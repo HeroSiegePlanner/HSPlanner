@@ -1,143 +1,9 @@
 //! What a simulated object does besides moving and hitting: orbits, procs, swells, frostbite,
 //! mana drain, buffs and pulls, and the record of them one use leaves.
-use crate::skill_motion::Accel;
+pub(crate) use crate::skill_centre::{Drift, Swirl};
+pub(crate) use crate::skill_orbit::{Breakout, Lunge, Narrow, Orbit, Ride, Slowdown};
 use crate::skill_sim::Spawn;
 use serde::Deserialize;
-
-#[derive(Deserialize, Clone, Copy)]
-pub(crate) struct Orbit {
-    pub radius: f32,
-    /// Degrees per frame, counter-clockwise; the angle turns before the position follows.
-    pub speed: f32,
-    pub count: u32,
-    /// px below the player at which the circle is centred.
-    pub below: f32,
-    /// Age of its first turn; until then it stays where it was made.
-    #[serde(default)]
-    pub from: u32,
-    /// Points outward along its turn, as an orbiting whip does.
-    #[serde(default)]
-    pub turns: bool,
-    /// Degrees past the angle it is made at where its circling starts.
-    #[serde(default)]
-    pub at: f32,
-    /// Forgets whom it hit after each full turn of its own travel, instead of on a tick.
-    #[serde(default)]
-    pub clears: bool,
-    #[serde(default)]
-    pub breakout: Option<Breakout>,
-    #[serde(default)]
-    pub lunge: Option<Lunge>,
-    /// px its circle widens each frame of its age.
-    #[serde(default)]
-    pub spread: f32,
-    /// Degrees past its turn an object that turns with the orbit faces.
-    #[serde(default)]
-    pub face: f32,
-    /// The circle's centre charges along the aim, as a dashing player carries its orbs.
-    #[serde(default)]
-    pub ride: Option<Ride>,
-    /// Its turn slows down frame by frame.
-    #[serde(default)]
-    pub slowdown: Option<Slowdown>,
-}
-
-/// Before each turn it slows by `rate` degrees a frame while it is faster than `floor`.
-#[derive(Deserialize, Clone, Copy)]
-pub(crate) struct Slowdown {
-    pub rate: f32,
-    pub floor: f32,
-}
-
-/// A charge along the aim: `speed` px a frame at most, ramping up as `accel` says.
-#[derive(Deserialize, Clone, Copy)]
-pub(crate) struct Ride {
-    pub speed: f32,
-    pub accel: Option<Accel>,
-}
-
-/// From `at` frames of age it leaves the circle and flies `speed` px a frame along its last turn.
-#[derive(Deserialize, Clone, Copy)]
-pub(crate) struct Breakout {
-    pub at: u32,
-    pub speed: f32,
-}
-
-/// On a hit, with `chance`, it flies `speed` px a frame toward the enemy for `frames`, then back
-/// toward its place on the circle until it is within `near` px of it.
-#[derive(Deserialize, Clone, Copy)]
-pub(crate) struct Lunge {
-    pub chance: f32,
-    pub frames: u32,
-    pub speed: f32,
-    pub near: f32,
-}
-
-impl Orbit {
-    /// One unturned object circling the player from its first frame, which others build on.
-    pub(crate) const CIRCLE: Orbit = Orbit {
-        radius: 0.,
-        speed: 0.,
-        count: 1,
-        below: 0.,
-        from: 0,
-        turns: false,
-        at: 0.,
-        clears: false,
-        breakout: None,
-        lunge: None,
-        spread: 0.,
-        face: 0.,
-        ride: None,
-        slowdown: None,
-    };
-
-    /// Degrees it turns in the frame at `age`, its slowdown taken off first.
-    pub(crate) fn speed_at(self, age: u32) -> f32 {
-        let Some(slow) = self
-            .slowdown
-            .filter(|s| s.rate > 0. && self.speed > s.floor)
-        else {
-            return self.speed;
-        };
-        let slowing = ((self.speed - slow.floor) / slow.rate).ceil() as u32;
-        self.speed - slow.rate * (age + 1).min(slowing) as f32
-    }
-
-    /// The angle an orbiting object is made with: its throw when it turns with the orbit.
-    pub(crate) fn facing(self, angle: f32) -> f32 {
-        if self.turns { angle } else { 0. }
-    }
-
-    /// Whether at `age` it has broken out of the circle.
-    pub(crate) fn broken(self, age: u32) -> bool {
-        self.breakout.is_some_and(|breakout| age >= breakout.at)
-    }
-
-    /// Its turn, position and angle after the frame at `age`: GameMaker's lengthdir around the
-    /// player, recomputed every frame from its start, or its flight once broken out.
-    pub(crate) fn step(
-        self,
-        age: u32,
-        turn: f32,
-        pos: [f32; 2],
-        angle: f32,
-    ) -> (f32, [f32; 2], f32) {
-        if age < self.from {
-            return (turn, pos, angle);
-        }
-        if let Some(breakout) = self.breakout.filter(|_| self.broken(age)) {
-            let (sin, cos) = turn.to_radians().sin_cos();
-            let flown = [pos[0] + cos * breakout.speed, pos[1] - sin * breakout.speed];
-            return (turn, flown, angle);
-        }
-        let turn = turn + self.speed_at(age);
-        let (sin, cos) = turn.to_radians().sin_cos();
-        let radius = self.radius + self.spread * age as f32;
-        let pos = [cos * radius, self.below - sin * radius];
-        (turn, pos, if self.turns { turn + self.face } else { angle })
-    }
-}
 
 #[derive(Deserialize, Clone)]
 pub(crate) struct Proc {
@@ -653,6 +519,32 @@ mod tests {
         assert_eq!((turn, angle), (90., 0.));
         assert!(
             flown[0].abs() < 1e-4 && (flown[1] + 48.).abs() < 1e-4,
+            "{flown:?}"
+        );
+    }
+
+    #[test]
+    fn a_drifting_orbit_circles_a_moving_centre_and_breaks_out_along_its_fly_angle() {
+        use super::{Breakout, Drift, Orbit};
+        let orbit = Orbit {
+            radius: 10.,
+            speed: 5.,
+            drift: Some(Drift {
+                from: [20., 0.],
+                step: [2., -1.],
+            }),
+            breakout: Some(Breakout { at: 6, speed: 3. }),
+            fly: 90.,
+            ..Orbit::CIRCLE
+        };
+        let (turn, pos, _) = orbit.step(4, 0., [0., 0.], 0.);
+        assert_eq!(turn, 5.);
+        let (sin, cos) = 5f32.to_radians().sin_cos();
+        assert!((pos[0] - (28. + 10. * cos)).abs() < 1e-4, "{pos:?}");
+        assert!((pos[1] - (-4. - 10. * sin)).abs() < 1e-4, "{pos:?}");
+        let (_, flown, _) = orbit.step(6, 0., [1., 1.], 0.);
+        assert!(
+            (flown[0] - 1.).abs() < 1e-4 && (flown[1] + 2.).abs() < 1e-4,
             "{flown:?}"
         );
     }

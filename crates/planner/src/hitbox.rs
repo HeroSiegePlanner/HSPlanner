@@ -623,7 +623,8 @@ mod tests {
         assert_eq!(preview.ignored[0].percent, 30.);
         let blade = preview.headline().expect("blender hitbox");
         let [scale, _] = preview.scale(blade);
-        assert!((scale - (0.66 * 2.05 + 0.075)).abs() < 1e-9);
+        // Season 11: the blades take 40 % of the size bonus.
+        assert!((scale - (0.66 * 2.05 + 0.4 * 0.075)).abs() < 1e-9);
     }
 
     // Explosions take Explosion AoE from their parent even when the skill lacks the tag.

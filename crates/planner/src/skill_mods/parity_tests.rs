@@ -6,7 +6,7 @@ use hsplanner_engine::calc::build::{
 };
 use hsplanner_engine::calc::data;
 use hsplanner_engine::calc::subskill::subskill_key;
-use hsplanner_engine::calc::types::SubskillNodeSpec;
+use hsplanner_engine::calc::types::{CustomStat, SubskillNodeSpec};
 use std::collections::{HashMap, HashSet};
 
 /// The build the engine's numbers are taken on, as build_dps_snapshot_tests takes them.
@@ -229,6 +229,17 @@ pub(crate) fn performance(
     ranks: &[(&str, u32)],
     projectiles: Option<u32>,
 ) -> BuildPerformance {
+    performance_with(class, skill, ranks, projectiles, &[])
+}
+
+/// The same with the build's `custom_stats` on top.
+pub(crate) fn performance_with(
+    class: &str,
+    skill: &str,
+    ranks: &[(&str, u32)],
+    projectiles: Option<u32>,
+    custom_stats: &[CustomStat],
+) -> BuildPerformance {
     let skill_ranks = HashMap::from([(skill.to_owned(), SKILL_RANK)]);
     let subskill_ranks: HashMap<String, u32> = ranks
         .iter()
@@ -247,7 +258,7 @@ pub(crate) fn performance(
         subskill_ranks: &subskill_ranks,
         active_aura_id: None,
         active_buffs: &HashMap::new(),
-        custom_stats: &[],
+        custom_stats,
         allocated_tree_nodes: &HashSet::new(),
         tree_socketed: &HashMap::new(),
         main_skill_id: Some(skill),

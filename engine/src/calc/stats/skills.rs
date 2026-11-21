@@ -201,8 +201,9 @@ pub(super) fn apply_triggered_subskill_buffs(
             for (key, per_rank) in effects.per_rank.iter().flatten() {
                 *combined.entry(key.clone()).or_default() += per_rank * f64::from(rank);
             }
+            // The node's skill-scoped stats are its skill's own, with or without the buff.
             for (key, value) in combined {
-                if value == 0.0 {
+                if value == 0.0 || is_skill_scoped(&key) {
                     continue;
                 }
                 push_source(

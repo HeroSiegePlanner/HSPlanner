@@ -9,6 +9,38 @@ const CRUSHING_BLOW_DURATION_SECS: f64 = 3.0;
 thread_local! {
     static CRUSHING_BLOW_CONTACTS: std::cell::RefCell<Option<Ranged>> =
         const { std::cell::RefCell::new(None) };
+    static MAIN_SKILL_USES: std::cell::RefCell<Option<Ranged>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Main-skill uses per second for the stats rerun that holds the states its subtree rolls once a
+/// use at their uptime (`subskill::use_roll_uptime`).
+pub struct UseRateScope {
+    _not_send: std::marker::PhantomData<*const ()>,
+}
+
+impl UseRateScope {
+    #[must_use]
+    pub fn enter(uses_per_sec: Ranged) -> Self {
+        MAIN_SKILL_USES.with(|c| *c.borrow_mut() = Some(uses_per_sec));
+        Self {
+            _not_send: std::marker::PhantomData,
+        }
+    }
+
+    pub fn active() -> bool {
+        MAIN_SKILL_USES.with(|c| c.borrow().is_some())
+    }
+}
+
+impl Drop for UseRateScope {
+    fn drop(&mut self) {
+        MAIN_SKILL_USES.with(|c| *c.borrow_mut() = None);
+    }
+}
+
+pub fn main_skill_use_rate() -> Option<Ranged> {
+    MAIN_SKILL_USES.with(|c| *c.borrow())
 }
 
 /// In-combat stacks (Rage today). Count is a Config knob that defaults to the

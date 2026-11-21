@@ -56,6 +56,11 @@ const BACK: f32 = 180.;
 const ORB: &str = "Exo_Solar_Dash_Solar_Orb_obj";
 const ORB_SCALE: f32 = 0.75;
 const ORB_RADIUS: f32 = 120.;
+/// Orb Step_0 runs its hit check (event_inherited, L1) before it moves (L7-L8), so each check
+/// sees where it stood a frame earlier: it is made a frame into the use and lives a frame less,
+/// still deadly 2 frames into the use (the parent's Alarm_11).
+const ORB_BEHIND: u32 = 1;
+const PARENT_DEADLY: u32 = 2;
 /// ProjectileCollision20Exo L0x12a-L0x12c: Photon Dash's flame at the enemy hit is 0.6 big.
 const PHOTON_SCALE: f32 = 0.6;
 
@@ -324,14 +329,17 @@ impl Dash<'_> {
     }
 
     /// The Sun Goddess: its count of orbs around the dashing player, dealing (1 + its share) of the
-    /// damage, forgetting whom they hit each turn and gone with the dash.
+    /// damage, forgetting whom they hit each turn (the flag at L0xb, after the check, lands a
+    /// frame late) and gone with the dash.
     fn orbs(&self, mover: &Spawn, speed: f32) -> Option<Spawn> {
         let count = self.tree.own(GODDESS, "projectile_count").round() as u32;
         let more = self.tree.own(GODDESS, "fire_skill_damage") / 100.;
         self.tree.learned(GODDESS).then(|| Spawn {
             object: ORB.into(),
+            frame: ORB_BEHIND,
+            active_from: Some(PARENT_DEADLY - ORB_BEHIND),
             scale: Some([ORB_SCALE; 2]),
-            life: mover.life,
+            life: mover.life.map(|life| life.saturating_sub(ORB_BEHIND)),
             share: Some(1. + more),
             orbit: Some(Orbit {
                 radius: ORB_RADIUS,
@@ -339,6 +347,7 @@ impl Dash<'_> {
                 count: count.max(1),
                 below: BELOW,
                 clears: true,
+                late: true,
                 ride: Some(Ride {
                     speed: mover.speed,
                     accel: mover.accel,

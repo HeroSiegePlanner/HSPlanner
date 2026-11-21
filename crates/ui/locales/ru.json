@@ -1217,6 +1217,7 @@
   "planner.stat.skill_crit_chance": "Шанс критического удара умения",
   "planner.stat.skill_crit_damage": "Критический урон умения",
   "planner.stat.skill_extra_damage_bleeding": "Урон умения по кровоточащим целям",
+  "planner.stat.skill_extra_damage_stunned": "Урон умения по оглушённым целям",
   "planner.stat.skill_crit_damage_multiplier_pct": "Множитель собственного критического урона умения",
   "planner.stat.skill_crit_damage_multiplier_per_100_vitality": "Собственный критический урон умения за 100 живучести",
   "planner.stat.crit_damage": "Урон критического удара",

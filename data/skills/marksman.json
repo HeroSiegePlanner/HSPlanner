@@ -314,7 +314,7 @@
       {
         "id": "high_leap",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "period_frames", "byRank": [2.5, 4.7, 7.1, 9.1, 11.2], "note": "High Leap: T_lot 27.0 -> 29.5/31.7/34.1/36.1/38.2 kl (frames); use period = t_wyw + T_lot, t_wyw unchanged"}], "confidence": "I", "note": "High Leap: T_lot 27.0 -> 29.5 / 31.7 / 34.1 / 36.1 / 38.2 frames, period = t_wyw (9) + T_lot (R4, 0.64-0.79 s); salvo gap n = 9 / 10 / 11 / 11 / 12 frames, N_s = 3 (Resztki E). The base already has N_s = 3, so the old +0.5 hits (N_s 2.5 -> 3) is removed. Vault table p5 + Resztki E.", "plannerFix": "planner has no jump-time effect: p5 only lengthens the use period (period_frames); hits per cast stay at the base N_s = 3"},
+        "dummy": {"effects": [{"kind": "use_frames", "byRank": [29, 31, 33, 35, 37, 39, 40, 42], "note": "TalentsMarksman case 39 (Sep 16 exe): [144] = -96 + floor(64 (1 + 0.1r)) lifts the leap, v = sqrt(2 x 0.35 x ([144] + 64)) from [146] = 16 px, and skillsLeap's dash lands ceil(T) = 31/33/35/37/39/41/43/44/46 frames in at r0-r8; the rows add the gain over r0 to the base 27"}], "confidence": "I", "note": "High Leap: T_lot 27.0 -> 29.5 / 31.7 / 34.1 / 36.1 / 38.2 frames, period = t_wyw (9) + T_lot (R4, 0.64-0.79 s); salvo gap n = 9 / 10 / 11 / 11 / 12 frames, N_s = 3 (Resztki E). The base already has N_s = 3, so the old +0.5 hits (N_s 2.5 -> 3) is removed. Vault table p5 + Resztki E.", "plannerFix": "planner has no jump-time effect: p5 only lengthens the use period (period_frames); hits per cast stay at the base N_s = 3"},
         "name": "High Leap",
         "description": "Increases air time when vaulting. Vault can now go over hard terrain.",
         "maxRank": 5,

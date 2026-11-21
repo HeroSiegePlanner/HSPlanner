@@ -7,11 +7,20 @@ const DUMMY_RADIUS: f32 = 12.;
 /// GameMaker's epsilon when it compares reals.
 const EPSILON: f32 = 1e-5;
 
+/// Frames from its making to the first homing Step of a Frost Sunder icicle Dissecting Vortex
+/// turned back, made the frame after its hit: frostHomingTimer 0.25 s (ProjectileCollision18Jotunn
+/// case 13 L0x103) counted down from the hit's Step (icicle Step_0 L0x26-L0x29).
+pub(crate) const VORTEX_WAIT: u32 = 14;
+
 /// Objects whose own Step homes and ends on touching: Exo_Solar_Flare_obj Create_0 (turnRate 1.75)
 /// and Step_0 L0x13-L0x16 (0.025 more a Step, straight at it from 5) and L0x1f-L0x22; Fireflies'
 /// Pyromancer_Fire_Ball_Fly_obj the same from 3.5 (Create_0, Step_0 L5-L7), its direction left
-/// at GameMaker's 0; Scorching Harvester's soul from 2 (Create_0, Step_0 L8-L0x12).
-const HOMERS: [(&str, Homing); 3] = [
+/// at GameMaker's 0; Scorching Harvester's soul from 2 (Create_0, Step_0 L8-L0x12). A Frost
+/// Sunder icicle Dissecting Vortex turned back homes from turnRate 2 (Create_0 L0x13), 0.2 more a
+/// Step (Step_0 L0x18, LoadHomingStep), straight at it from 6 (L0x17-L0x1a, which sets only its
+/// direction, so it keeps facing its last turn), and only stops homing where its centre meets the
+/// enemy (L0x1d-L0x1f).
+const HOMERS: [(&str, Homing); 4] = [
     (
         "Exo_Solar_Flare_obj",
         Homing {
@@ -19,6 +28,9 @@ const HOMERS: [(&str, Homing); 3] = [
             gain: 0.025,
             snap: 5.,
             start: None,
+            wait: 1,
+            passes: false,
+            keeps_facing: false,
         },
     ),
     (
@@ -28,6 +40,9 @@ const HOMERS: [(&str, Homing); 3] = [
             gain: 0.025,
             snap: 5.,
             start: Some(0.),
+            wait: 1,
+            passes: false,
+            keeps_facing: false,
         },
     ),
     (
@@ -37,6 +52,21 @@ const HOMERS: [(&str, Homing); 3] = [
             gain: 0.025,
             snap: 5.,
             start: None,
+            wait: 1,
+            passes: false,
+            keeps_facing: false,
+        },
+    ),
+    (
+        "Jotunn_Frost_Sunder_Icicle_obj:Vortex",
+        Homing {
+            turn: 2.,
+            gain: 0.2,
+            snap: 6.,
+            start: None,
+            wait: VORTEX_WAIT,
+            passes: true,
+            keeps_facing: true,
         },
     ),
 ];
@@ -50,6 +80,12 @@ pub(crate) struct Homing {
     pub snap: f32,
     /// The direction it starts from when nothing sets one, whatever it is made with.
     pub start: Option<f32>,
+    /// Its age at its first homing Step; until then it flies straight.
+    pub wait: u32,
+    /// Meeting its target ends its homing, not the object.
+    pub passes: bool,
+    /// Pointing straight at its target turns only its direction: it keeps facing its last turn.
+    pub keeps_facing: bool,
 }
 
 /// What an instance does on its own: homes unless it circles (isOrbital skips the homing) and
@@ -73,9 +109,24 @@ impl Seeker {
         self.homing.and_then(|homing| homing.start)
     }
 
+    /// Whether meeting its target only ends its homing.
+    pub(crate) fn passes(self) -> bool {
+        self.homing.is_some_and(|homing| homing.passes)
+    }
+
+    /// Whether the Step at `age` points it straight at its target and leaves it facing as it was.
+    pub(crate) fn freezes(self, age: u32) -> bool {
+        self.homing.is_some_and(|homing| {
+            homing.keeps_facing && age >= homing.wait && homing.rate(age) >= homing.snap - EPSILON
+        })
+    }
+
     /// The Step at `age` (the first being 1) at `pos`: its angle turned toward `enemy`, and
-    /// whether its centre meets it.
+    /// whether its centre meets it; one still waiting to home neither turns nor looks.
     pub(crate) fn step(self, age: u32, pos: [f32; 2], enemy: [f32; 2], angle: f32) -> (f32, bool) {
+        if self.homing.is_some_and(|homing| age < homing.wait) {
+            return (angle, false);
+        }
         let turned = self
             .homing
             .map_or(angle, |homing| homing.steer(age, pos, enemy, angle));
@@ -88,12 +139,17 @@ impl Homing {
     /// The direction after the Step at `age`: turned toward `enemy` by at most its rate.
     pub(crate) fn steer(self, age: u32, pos: [f32; 2], enemy: [f32; 2], angle: f32) -> f32 {
         let toward = point_direction(pos, enemy);
-        let rate = self.turn + self.gain * age.saturating_sub(1) as f32;
+        let rate = self.rate(age);
         if rate >= self.snap - EPSILON {
             return toward;
         }
         let difference = angle_difference(toward, angle);
         angle + difference.abs().min(rate).copysign(difference)
+    }
+
+    /// Its turn rate at the Step at `age`.
+    fn rate(self, age: u32) -> f32 {
+        self.turn + self.gain * age.saturating_sub(self.wait) as f32
     }
 }
 
@@ -118,6 +174,9 @@ mod tests {
         gain: 0.025,
         snap: 5.,
         start: None,
+        wait: 1,
+        passes: false,
+        keeps_facing: false,
     };
 
     fn near(a: f32, b: f32) -> bool {
@@ -182,6 +241,27 @@ mod tests {
             Course::new(&flare, 12.).home([24., 0.], [160., 0.], 12., &mut end),
             12.
         );
+    }
+
+    #[test]
+    fn a_vortex_icicle_flies_straight_until_its_wait_then_turns_faster_each_step() {
+        let icicle = Seeker::of(&spawn("Jotunn_Frost_Sunder_Icicle_obj:Vortex", None));
+        let icicle = icicle.expect("a seeker");
+        assert!(icicle.passes());
+        let wait = super::VORTEX_WAIT;
+        assert_eq!(
+            icicle.step(wait - 1, [200., 0.], [100., 0.], 0.),
+            (0., false)
+        );
+        let (first, _) = icicle.step(wait, [200., 0.], [100., 0.], 90.);
+        assert!(near(first, 92.), "{first}");
+        let (second, _) = icicle.step(wait + 1, [200., 0.], [100., 0.], 90.);
+        assert!(near(second, 92.2), "{second}");
+        // From turnRate 6, 20 Steps on, it heads straight at its target, its sprite left as it was.
+        assert!(!icicle.freezes(wait + 19) && icicle.freezes(wait + 20));
+        let (snapped, meets) = icicle.step(wait + 20, [200., 10.], [100., 0.], 90.);
+        assert!(near(snapped, 174.2894) && !meets, "{snapped}");
+        assert!(icicle.step(wait, [104., 0.], [100., 0.], 0.).1);
     }
 
     #[test]

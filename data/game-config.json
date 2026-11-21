@@ -594,6 +594,13 @@
       "skillScoped": true
     },
     {
+      "key": "skill_extra_damage_stunned",
+      "name": "Skill Damage to Stunned Targets",
+      "category": "offense",
+      "format": "percent",
+      "skillScoped": true
+    },
+    {
       "key": "skill_crit_damage_multiplier_pct",
       "name": "Intrinsic Skill Critical Damage Multiplier",
       "category": "offense",

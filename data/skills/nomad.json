@@ -2276,7 +2276,7 @@
       {
         "id": "deadly_rush",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "period_frames", "byRank": [-1, -2, -3, -3, -4], "note": "run time over 160 px (T_c) = 12/11/10/9/9/8 frames at p6 r0..5 (charge_sim.py, steps 12*(1+0.12r) growing 2.5 %/frame to 20*(1+0.12r)); applies to the charge extraFrames. Binds the period only for S > 3.75 (otherwise the attack-path floor ceil(45/S) dominates)."}], "confidence": "C", "note": "Resztki po R4 (B/klasowe Scimitar Charge) + Okresy table; code constants C, simulation of the run"},
+        "dummy": {"effects": [{"kind": "use_frames", "byRank": [11, 11, 10, 9, 9, 8, 8, 8], "note": "TalentsNomad case 84 (Sep 16 exe) starts the charge at 12 (1 + 0.12r) px a frame growing to 20 (1 + 0.12r) over [22], the 160 px to the cursor; skillsCharge's moves (one px past the speed, 2.5 % more a frame, skill_mods/charge.rs) end it 12/11/11/10/9/9/8/8/8 frames in at r0-r8; it binds only above 3.75 casts a second"}], "confidence": "C", "note": "Resztki po R4 (B/klasowe Scimitar Charge) + Okresy table; code constants C, simulation of the run"},
         "name": "Deadly Rush",
         "description": "Increases travel speed when using scimitar charge.",
         "maxRank": 5,

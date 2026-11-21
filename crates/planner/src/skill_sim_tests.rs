@@ -1,10 +1,12 @@
 //! The simulation against the engine's dummy counts, and its generic features played with
 //! hand-made spawns over the asteroid's objects.
-use super::{FX, Fall, Placement, Shape, Spawn, Timeline, replay_use, simulate, skill};
+use super::{FX, Fall, Placement, Shape, Spawn, Timeline, replay_use, run, simulate, skill};
 use crate::hitbox;
 use crate::skill_effects::{Frostbite, Proc, Ramp, Scatter, Stacks};
+use crate::skill_mods::Mods;
 use crate::skill_motion::{Accel, Rebound, Trail};
 use hsplanner_engine::calc::data;
+use hsplanner_engine::calc::types::{SkillActivationKind, SkillSpec};
 
 const ASTEROID: &str = "Exo_Asteroid_obj";
 const BLAST: &str = "Explosion_Item_obj";
@@ -13,8 +15,11 @@ const WAVE: &str = "Exo_Tsunami_obj";
 
 const FLARE: &str = "Exo_Solar_Flare_obj";
 
-/// The engine's base dummy hits of a skill, whatever its class; none when it counts none.
-fn engine_hits(skill: &str) -> Option<f64> {
+/// A sum of shares off a whole number of hits by f32 rounding only.
+const SHARE_ROUNDING: f64 = 1e-3;
+
+/// A skill's spec, whatever its class.
+fn spec(skill: &str) -> Option<&'static SkillSpec> {
     let classes = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/skills"))
         .expect("class skill files");
     classes
@@ -23,9 +28,32 @@ fn engine_hits(skill: &str) -> Option<f64> {
             data::get_skills_by_class(&class)
                 .iter()
                 .find(|s| s.id == skill)
-                .and_then(|s| s.dummy_hits.as_ref())
-                .map(|d| d.base)
         })
+}
+
+/// The engine's base dummy hits of a skill, whatever its class; none when it counts none.
+fn engine_hits(skill: &str) -> Option<f64> {
+    spec(skill)
+        .and_then(|s| s.dummy_hits.as_ref())
+        .map(|d| d.base)
+}
+
+/// A use's hits as the engine's base counts them: one each, or each weighed by its share of the
+/// skill's hit where the base is fractional (Brutalizing Slash's blood ripple, 0.68 of the swing's
+/// physical part), an attack's hit dealt all by the weapon as the engine's build without gear
+/// deals it.
+fn base_hits(skill: &str) -> f64 {
+    let fractional = engine_hits(skill).is_some_and(|base| base.fract() != 0.);
+    if !fractional || FX.skills[skill].random {
+        return simulate(skill, 1).expect(skill).len() as f64;
+    }
+    let mut mods = Mods::default();
+    if spec(skill).is_some_and(|s| s.activation_kind == Some(SkillActivationKind::Attack)) {
+        mods.elemental = 0.;
+    }
+    let timeline = run(skill, &mods, 1).expect(skill);
+    let hits = timeline.effects.damage.iter().filter(|d| !d.frost);
+    hits.map(|d| f64::from(d.share)).sum()
 }
 
 /// How a use's simulated hits miss the engine's base count; a random layout replays one case of
@@ -37,7 +65,7 @@ fn mismatch(got: f64, engine: Option<f64>, random: bool) -> Option<String> {
     let off = if random {
         (got - expected).abs() >= 0.5
     } else {
-        got != expected
+        (got - expected).abs() > SHARE_ROUNDING
     };
     off.then(|| format!("sim {got}, engine {expected}"))
 }
@@ -53,7 +81,7 @@ fn simulated_hits_match_the_engine_dummy_counts() {
     let off: Vec<String> = sorted_skills()
         .into_iter()
         .filter_map(|skill| {
-            let got = simulate(skill, 1).expect(skill).len() as f64;
+            let got = base_hits(skill);
             let random = FX.skills[skill].random;
             mismatch(got, engine_hits(skill), random).map(|why| format!("{skill}: {why}"))
         })
@@ -69,6 +97,15 @@ fn a_skill_the_engine_counts_no_hits_for_misses_its_parity() {
     // A random layout may miss the engine's average by under half a hit.
     assert_eq!(mismatch(2.6, Some(3.), true), None);
     assert_eq!(engine_hits("scorching_aura"), Some(1.));
+}
+
+#[test]
+fn a_fractional_base_weighs_each_hit_by_its_share_on_a_weapon_hit() {
+    // Brutalizing Slash: the swing and its blood ripple, 0.68 of the swing's physical part.
+    assert_eq!(simulate("brutalizing_slash", 1).expect("hits").len(), 2);
+    assert!((base_hits("brutalizing_slash") - 1.68).abs() < SHARE_ROUNDING);
+    // A whole base counts hits, whatever their shares.
+    assert_eq!(base_hits("flash_freeze"), 4.);
 }
 
 #[test]

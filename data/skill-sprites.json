@@ -6,6 +6,10 @@
     "speed": 0.2
   },
   "origins": {
+    "Ability_Indicator_spr": [
+      45,
+      45
+    ],
     "Dummy_Hit_Right_spr": [
       32,
       56
@@ -106,6 +110,142 @@
       123,
       122
     ],
+    "Jotunn_Freezing_Leap_Shockwave_spr": [
+      35,
+      46
+    ],
+    "Jotunn_Frozen_Geysir_spr": [
+      44,
+      158
+    ],
+    "Jotunn_Icy_Ground_spr": [
+      100,
+      76
+    ],
+    "Jotunn_Frozen_Boulder_Right_spr": [
+      35,
+      35
+    ],
+    "Jotunn_Frozen_Boulder_Fragment_spr": [
+      35,
+      35
+    ],
+    "Jotunn_Nova_Dissolve_Effect_spr": [
+      115,
+      115
+    ],
+    "Jotunn_Hit_Impact_spr": [
+      32,
+      34
+    ],
+    "Jotunn_Avalanche_spr": [
+      98,
+      382
+    ],
+    "Jotunn_Avalanche_Nordic_Stigma_spr": [
+      19,
+      19
+    ],
+    "Jotunn_Avalanche_Snow_Flake_spr": [
+      4,
+      3
+    ],
+    "Jotunn_Avalanche_Tectonic_Energy_spr": [
+      96,
+      96
+    ],
+    "Aurgelmir_Jotunn_Attack_Down_spr": [
+      113,
+      118
+    ],
+    "Aurgelmir_Jotunn_Idle_Down_spr": [
+      65,
+      89
+    ],
+    "Jotunn_Orb_Of_Frost_spr": [
+      42,
+      42
+    ],
+    "Jotunn_Orb_Of_Frost_Shred_spr": [
+      38,
+      26
+    ],
+    "Jotunn_Blizzard_spr": [
+      10,
+      27
+    ],
+    "Jotunn_Flash_Freeze_Attack_spr": [
+      90,
+      130
+    ],
+    "Butcher_Furious_Strike_spr": [
+      59,
+      95
+    ],
+    "Butcher_Furious_Strike_Cinder_spr": [
+      13,
+      13
+    ],
+    "Butcher_Furious_Strike_Cinder_Flame_spr": [
+      26,
+      49
+    ],
+    "Butcher_Fly_spr": [
+      12,
+      12
+    ],
+    "Butcher_Brutalizing_Slash_spr": [
+      86,
+      94
+    ],
+    "Butcher_Brutalizing_Slash_Slashwave_spr": [
+      71,
+      81
+    ],
+    "Butcher_Slicing_Throw_Blood_Ripple_spr": [
+      50,
+      49
+    ],
+    "Butcher_Slicing_Throw_Daisys_Regards_spr": [
+      64,
+      64
+    ],
+    "Butcher_Sword_spr": [
+      34,
+      68
+    ],
+    "Butcher_Hook_spr": [
+      26,
+      25
+    ],
+    "Butcher_Blender_spr": [
+      3,
+      152
+    ],
+    "Butcher_Meat_Hook_spr": [
+      12,
+      59
+    ],
+    "Butcher_Chain_spr": [
+      0,
+      6
+    ],
+    "Butcher_Chain_Warm_Welcome_spr": [
+      37,
+      124
+    ],
+    "Butcher_Knife_spr": [
+      13,
+      42
+    ],
+    "Butcher_Knife_Impale_spr": [
+      14,
+      42
+    ],
+    "Shadow_spr": [
+      12,
+      9
+    ],
     "Marksman_Explosion_spr": [
       74,
       67
@@ -131,6 +271,10 @@
       115
     ],
     "Pirate_Explosion_spr": [
+      74,
+      68
+    ],
+    "Pirate_Explosion_Ice_spr": [
       74,
       68
     ],
@@ -301,6 +445,10 @@
     "Stormweaver_Storm_Cloud_Indicator_spr": [
       45,
       45
+    ],
+    "Teleport_In_spr": [
+      12,
+      57
     ],
     "Viking_Odins_Fury_spr": [
       106,
@@ -979,13 +1127,372 @@
         }
       ]
     },
+    "frozen_boulder": {
+      "Jotunn_Frozen_Boulder_obj": [
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Right_spr",
+          "speed": 0.25,
+          "ground": true,
+          "heightScale": -0.01,
+          "heightAlpha": -0.01,
+          "tint": [0, 0, 0],
+          "alpha": 0.75,
+          "turns": true
+        },
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Right_spr",
+          "speed": 0.25,
+          "lift": 2,
+          "heightScale": 0.01,
+          "turns": true
+        }
+      ],
+      "Jotunn_Ice_Nova_obj": [
+        {
+          "sprite": "Jotunn_Nova_Dissolve_Effect_spr",
+          "tint": [30, 75, 255],
+          "alpha": 0.6,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Marksman_Frag_Grenade_Shrapnel_obj": [
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Fragment_spr",
+          "ground": true,
+          "tint": [0, 0, 0],
+          "alpha": 0.85,
+          "turns": true
+        },
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Fragment_spr",
+          "turns": true
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Jotunn_Hit_Impact_spr",
+          "speed": 0.5,
+          "lift": 8,
+          "add": true
+        }
+      ]
+    },
     "breath_of_ice": {
       "Jotunn_Breath_of_Ice_obj": [
         {
           "sprite": "Jotunn_Breath_of_Ice_spr",
           "speed": 0.25,
           "add": true,
-          "lift": 12
+          "lift": 12,
+          "turns": true
+        }
+      ],
+      "Jotunn_Breath_of_Ice_Skating_obj": [
+        {
+          "sprite": "Jotunn_Icy_Ground_spr",
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Avalanche_obj": [
+        {
+          "sprite": "Jotunn_Freezing_Leap_spr",
+          "speed": 0.5333,
+          "add": true
+        }
+      ]
+    },
+    "orb_of_frost": {
+      "Jotunn_Orb_of_Frost_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_spr",
+          "speed": 0.2,
+          "lift": 20,
+          "from": 2,
+          "add": true
+        }
+      ],
+      "Jotunn_Orb_Of_Frost_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "from": 2,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Jotunn_Chain_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 8,
+          "add": true
+        }
+      ]
+    },
+    "blizzard": {
+      "Jotunn_Blizzard_obj": [
+        {
+          "sprite": "Jotunn_Blizzard_spr",
+          "from": 2,
+          "scale": [0.75, 0.75],
+          "heightScale": 0.001333,
+          "alpha": 0.85
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Jotunn_Hit_Impact_spr",
+          "speed": 0.5,
+          "lift": 8,
+          "add": true
+        }
+      ],
+      "Jotunn_Ice_Nova_obj": [
+        {
+          "sprite": "Jotunn_Nova_Dissolve_Effect_spr",
+          "tint": [30, 75, 255],
+          "alpha": 0.6,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Blizzard_Snowmageddon_obj": [
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Right_spr",
+          "speed": 0.25,
+          "ground": true,
+          "heightScale": -0.001,
+          "heightAlpha": -0.001,
+          "tint": [0, 0, 0],
+          "alpha": 0.75
+        },
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Right_spr",
+          "speed": 0.25,
+          "lift": 2,
+          "heightScale": 0.001
+        }
+      ]
+    },
+    "flash_freeze": {
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Jotunn_Flash_Freeze_Attack_spr",
+          "speed": 0.5,
+          "lift": 12,
+          "scale": [0.66, 0.66],
+          "alpha": 0.65,
+          "from": 1,
+          "add": true,
+          "turns": true,
+          "flips": true
+        }
+      ],
+      "Projectile_Player_obj": [],
+      "Jotunn_Flash_Freeze_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_spr",
+          "speed": 0.2,
+          "lift": 8,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Jotunn_Flash_Freeze_Swirling_Orb_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_spr",
+          "speed": 0.2,
+          "lift": 20,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Jotunn_Orb_Of_Frost_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "from": 1,
+          "add": true,
+          "turns": true
+        }
+      ]
+    },
+    "frost_sunder": {
+      "Projectile_Player_obj": [],
+      "Jotunn_Frost_Sunder_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "from": 2,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Jotunn_Frost_Sunder_Icicle_obj:Vortex": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Explosion_Item_obj:Pirate_Explosion_Ice_spr": [
+        {
+          "sprite": "Pirate_Explosion_Ice_spr",
+          "speed": 0.375,
+          "lift": 8,
+          "add": true
+        }
+      ]
+    },
+    "freezing_leap": {
+      "Player_obj": [
+        {
+          "sprite": "Aurgelmir_Jotunn_Idle_Down_spr",
+          "speed": 0.1667,
+          "scale": [0.66, 0.66]
+        }
+      ],
+      "Jotunn_Freezing_Leap_obj": [
+        {
+          "sprite": "Jotunn_Freezing_Leap_spr",
+          "speed": 0.5333,
+          "first": 1.0667,
+          "from": 2,
+          "until": 27,
+          "add": true
+        }
+      ],
+      "Jotunn_Freezing_Leap_obj:Echo": [
+        {
+          "sprite": "Jotunn_Freezing_Leap_spr",
+          "speed": 0.5333,
+          "first": 0.5333,
+          "from": 1,
+          "until": 27,
+          "add": true
+        }
+      ],
+      "Jotunn_Breath_of_Ice_Skating_obj": [
+        {
+          "sprite": "Jotunn_Icy_Ground_spr",
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Freezing_Leap_Shockwave_obj": [
+        {
+          "sprite": "Jotunn_Frozen_Geysir_spr",
+          "speed": 0.5,
+          "first": 0.5,
+          "from": 2,
+          "until": 19,
+          "lift": 2,
+          "scale": [0.7188, 0.5313],
+          "add": true
+        },
+        {
+          "sprite": "Jotunn_Freezing_Leap_Shockwave_spr",
+          "speed": 0.5,
+          "first": 0.5,
+          "from": 2,
+          "until": 19
+        }
+      ]
+    },
+    "portal_of_ice": {
+      "Player_obj": [
+        {
+          "sprite": "Aurgelmir_Jotunn_Idle_Down_spr",
+          "speed": 0.1667,
+          "scale": [0.66, 0.66]
+        }
+      ],
+      "Teleport_Effect_obj": [
+        {
+          "sprite": "Teleport_In_spr",
+          "speed": 0.25
+        }
+      ],
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Ice_Nova_obj": [
+        {
+          "sprite": "Jotunn_Nova_Dissolve_Effect_spr",
+          "tint": [30, 75, 255],
+          "alpha": 0.6,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Ice_Nova_obj:Pinnacle": [
+        {
+          "sprite": "Jotunn_Nova_Dissolve_Effect_spr",
+          "tint": [30, 75, 255],
+          "alpha": 0.6,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 24,
+          "alpha": 0.75,
+          "from": 3,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Jotunn_Orb_of_Frost_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_spr",
+          "speed": 0.2,
+          "lift": 20,
+          "from": 2,
+          "add": true
+        }
+      ],
+      "Jotunn_Orb_Of_Frost_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "from": 2,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Jotunn_Blizzard_obj": [
+        {
+          "sprite": "Jotunn_Blizzard_spr",
+          "from": 2,
+          "scale": [0.75, 0.75],
+          "heightScale": 0.001333,
+          "alpha": 0.85
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Jotunn_Hit_Impact_spr",
+          "speed": 0.5,
+          "lift": 8,
+          "add": true
         }
       ]
     },
@@ -994,6 +1501,71 @@
         {
           "sprite": "Jotunn_Freezing_Leap_spr",
           "speed": 0.5333,
+          "first": 0.7333,
+          "from": 2,
+          "until": 27,
+          "add": true
+        },
+        {
+          "sprite": "Jotunn_Freezing_Leap_spr",
+          "speed": 0.5333,
+          "first": 0.5333,
+          "from": 28,
+          "until": 54,
+          "add": true
+        }
+      ],
+      "Jotunn_Avalanche_Tectonic_Energy_obj": [
+        {
+          "sprite": "Jotunn_Avalanche_Tectonic_Energy_spr",
+          "speed": 0.1667,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Avalanche_Snow_Flake_obj": [
+        {
+          "sprite": "Jotunn_Avalanche_Snow_Flake_spr",
+          "from": 2,
+          "tint": [0, 0, 0],
+          "alpha": 0.75
+        },
+        {
+          "sprite": "Jotunn_Avalanche_Snow_Flake_spr",
+          "from": 2,
+          "lift": 20
+        }
+      ],
+      "Jotunn_Avalanche_Snowshade_obj": [
+        {
+          "sprite": "Aurgelmir_Jotunn_Idle_Down_spr",
+          "speed": 0.1667,
+          "add": true
+        }
+      ],
+      "Jotunn_Avalanche_Snowshade_obj:Aurgelmir_Jotunn_Attack_Down_spr": [
+        {
+          "sprite": "Aurgelmir_Jotunn_Attack_Down_spr",
+          "speed": 0.1667,
+          "first": 5.03,
+          "add": true
+        }
+      ],
+      "Jotunn_Avalanche_Nordic_Stigma_obj": [
+        {
+          "sprite": "Jotunn_Avalanche_Nordic_Stigma_spr",
+          "speed": 0.15,
+          "lift": 16,
+          "from": 2,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj:Jotunn_Avalanche_spr": [
+        {
+          "sprite": "Jotunn_Avalanche_spr",
+          "speed": 0.15,
+          "lift": 8,
           "add": true
         }
       ]
@@ -1580,6 +2152,609 @@
           "turns": true
         }
       ]
+    },
+    "furious_strike": {
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Butcher_Furious_Strike_spr",
+          "speed": 0.5,
+          "lift": 12,
+          "scale": [
+            0.66,
+            0.66
+          ],
+          "alpha": 0.65,
+          "from": 1,
+          "add": true,
+          "turns": true,
+          "flips": true
+        }
+      ],
+      "Projectile_Player_obj": [],
+      "Butcher_Furious_Strike_Cinder_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Furious_Strike_Cinder_spr",
+          "speed": 0.1333,
+          "from": 2,
+          "add": true
+        }
+      ],
+      "Butcher_Furious_Strike_Cinder_Flame_obj": [
+        {
+          "sprite": "Butcher_Furious_Strike_Cinder_Flame_spr",
+          "speed": 0.3,
+          "from": 1,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Butcher_Furious_Strike_Fly_obj": [
+        {
+          "sprite": "Butcher_Fly_spr",
+          "speed": 0.2,
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Butcher_Fly_spr",
+          "speed": 0.2,
+          "lift": 16,
+          "from": 1
+        }
+      ],
+      "Draw_Player_Buff_obj": []
+    },
+    "brutalizing_slash": {
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Butcher_Brutalizing_Slash_spr",
+          "speed": 0.5,
+          "lift": 12,
+          "scale": [
+            0.66,
+            0.66
+          ],
+          "alpha": 0.65,
+          "from": 1,
+          "add": true,
+          "turns": true,
+          "flips": true
+        }
+      ],
+      "Projectile_Player_obj": [],
+      "Butcher_Slicing_Throw_Blood_Ripple_obj": [
+        {
+          "sprite": "Butcher_Slicing_Throw_Blood_Ripple_spr",
+          "speed": 1.0,
+          "from": 1
+        }
+      ],
+      "Butcher_Brutalizing_Slash_Slashwave_obj": [
+        {
+          "sprite": "Butcher_Brutalizing_Slash_Slashwave_spr",
+          "speed": 0.2667,
+          "ground": true,
+          "alpha": 0.35,
+          "from": 2,
+          "turns": true
+        },
+        {
+          "sprite": "Butcher_Brutalizing_Slash_Slashwave_spr",
+          "speed": 0.2667,
+          "lift": 18,
+          "from": 2,
+          "turns": true
+        }
+      ],
+      "Butcher_Brutalizing_Slash_Daisy_obj": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 2,
+          "turns": true
+        },
+        {
+          "sprite": "Butcher_Sword_spr",
+          "lift": 25,
+          "from": 2,
+          "turns": true
+        }
+      ]
+    },
+    "chain_rip": {
+      "Butcher_Chain_Rip_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 142,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 142,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Rip_obj:Carcass": [
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 1,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 1,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Rip_Chainfueled_Chain_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Rip_Chainfueled_Chain_obj:Up": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "first": 1,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "first": 1,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Rip_Chainfueled_Chain_obj:Down": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "first": 7,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "first": 7,
+          "fixed": true
+        }
+      ],
+      "Draw_Player_Buff_obj": []
+    },
+    "chain_swing": {
+      "Player_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        }
+      ],
+      "Butcher_Chain_Swing_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 144,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "ground": true,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "heightScale": 0.01,
+          "from": 2
+        }
+      ],
+      "Butcher_Chain_Swing_Chain_obj": [],
+      "Butcher_Chain_Rip_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 142,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 142,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Swing_Warm_Welcome_obj": [
+        {
+          "sprite": "Butcher_Chain_Warm_Welcome_spr",
+          "speed": 0.4167,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Butcher_Chain_Swing_Hookstorm_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 144,
+          "lift": 12,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Meat_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "radial": true,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Meat_Hook_spr",
+          "lift": 12,
+          "radial": true,
+          "from": 2
+        }
+      ],
+      "Draw_Player_Buff_obj": []
+    },
+    "slicing_throw": {
+      "Butcher_Slicing_Throw_obj": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 2,
+          "spin": 20
+        },
+        {
+          "sprite": "Butcher_Sword_spr",
+          "lift": 25,
+          "from": 2,
+          "spin": 20
+        }
+      ],
+      "Butcher_Slicing_Throw_Bladesaw_obj": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 2,
+          "spin": 30
+        },
+        {
+          "sprite": "Butcher_Sword_spr",
+          "lift": 25,
+          "from": 2,
+          "spin": 30
+        }
+      ],
+      "Butcher_Slicing_Throw_Chain_obj": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "from": 1,
+          "spin": 40
+        }
+      ],
+      "Butcher_Slicing_Throw_Blood_Ripple_obj": [
+        {
+          "sprite": "Butcher_Slicing_Throw_Blood_Ripple_spr",
+          "speed": 1.0,
+          "from": 1
+        }
+      ],
+      "Butcher_Slicing_Throw_Daisys_Regard_obj": [
+        {
+          "sprite": "Butcher_Slicing_Throw_Daisys_Regards_spr",
+          "speed": 0.1667,
+          "from": 1,
+          "fades": true
+        }
+      ],
+      "Butcher_Slicing_Throw_obj:Copy": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1,
+          "spin": 20
+        },
+        {
+          "sprite": "Butcher_Sword_spr",
+          "lift": 25,
+          "from": 1,
+          "spin": 20
+        }
+      ]
+    },
+    "butchers_hook": {
+      "Butcher_Butchers_Hook_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 144,
+          "lift": 12,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Meat_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "radial": true,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Meat_Hook_spr",
+          "lift": 12,
+          "radial": true,
+          "from": 2
+        }
+      ]
+    },
+    "blender": {
+      "Butcher_Blender_obj": [
+        {
+          "sprite": "Butcher_Blender_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "turns": true,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Blender_spr",
+          "lift": 18,
+          "turns": true,
+          "from": 2
+        }
+      ],
+      "Butcher_Blender_Nanoblades_obj": []
+    },
+    "submerged_knives": {
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Butcher_Submerged_Knives_obj": [],
+      "Visual_Effect_Destroy_obj": [
+        {
+          "sprite": "Butcher_Knife_spr",
+          "speed": 0.25,
+          "lift": 3,
+          "from": 2,
+          "burst": {
+            "gap": 16,
+            "first": 4,
+            "more": 2,
+            "turn": 12,
+            "width": 112
+          }
+        }
+      ],
+      "Butcher_Impale_obj": [
+        {
+          "sprite": "Butcher_Knife_Impale_spr",
+          "from": 1
+        }
+      ],
+      "Butcher_Chain_Rip_Chainfueled_Chain_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 1
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "lift": 6,
+          "from": 1
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 1,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 1,
+          "fixed": true
+        }
+      ],
+      "Butcher_Submerged_Knives_Knifehoarder_obj": []
     }
   }
 }

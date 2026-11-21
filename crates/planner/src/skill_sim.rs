@@ -1,20 +1,23 @@
 //! Frame-by-frame skill simulation against a training dummy (data/skill-fx.json).
 use crate::hitbox::{self, HitObject, Mask, SkillHitbox};
+use crate::skill_chain::{Chain, chained};
+use crate::skill_clock::HitClock;
 use crate::skill_effects::{
     Buff, Dice, Drain, Effects, Frostbite, Orbit, Proc, Pull, Ramp, Scatter, Stacks, Swell,
 };
+use crate::skill_hops::{Hopping, Hops};
 use crate::skill_mods::{self, Mods};
 use crate::skill_motion::{Accel, Course, Rebound, Trail};
+use crate::skill_scale;
+pub(crate) use crate::skill_scale::Grow;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex};
 
 /// The dummy's collision circle, as the dps cards count it.
-const DUMMY_RADIUS: i32 = 12;
+pub(crate) const DUMMY_RADIUS: i32 = 12;
 /// Cursor skills appear 6 px above the cursor, which sits 24 px above the dummy.
 pub(crate) const TARGET_ABOVE: f32 = 30.;
-/// After a contact a damage object checks collision again only every 3 frames.
-const CHECK_EVERY: u32 = 3;
 /// Damage objects turn deadly and start falling 2 frames after creation (parent Alarm_11).
 const ACTIVATION: u32 = 2;
 /// A destroyTimer that runs out sets alarm[10] = 1; Alarm_10 starts the fade a frame later.
@@ -25,6 +28,8 @@ const ANIMATION_LIFE: u32 = 30;
 const MAX_FRAMES: u32 = 3600;
 /// Live objects of a use at most: what procs make past it is left out, to keep cascades drawable.
 const MAX_LIVE: usize = 256;
+/// The player's own mover in a use: its chains are drawn from where it is.
+const PLAYER: &str = "Player_obj";
 
 static FX: LazyLock<SkillFxFile> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../data/skill-fx.json"))
@@ -94,6 +99,10 @@ pub(crate) struct Spawn {
     pub fall: Option<Fall>,
     /// Bounces off the first enemy it touches.
     pub bounce: Option<Bounce>,
+    /// Bounces where it lands instead of ending there.
+    pub hops: Option<Box<Hops>>,
+    /// Leaves this chain on the enemy whose touch ends it.
+    pub chain: Option<Box<Chain>>,
     pub rebound: Option<Rebound>,
     pub trail: Option<Box<Trail>>,
     pub scale: Option<[f32; 2]>,
@@ -107,6 +116,9 @@ pub(crate) struct Spawn {
     pub deadly: Option<u32>,
     /// Frames between hit-map clears; 0 hits each target once.
     pub tick: f32,
+    /// Age at which an alarm makes it forget whom it hit, once, before that frame's contact check
+    /// (singleHitListClear).
+    pub clears_at: Option<u32>,
     /// A Player_Ability_Parent_obj: it hits only through what it creates.
     pub ability: bool,
     pub ends_on_contact: bool,
@@ -163,77 +175,35 @@ pub(crate) struct Bounce {
     pub gravity: f32,
 }
 
-#[derive(Deserialize, Default, Clone, Copy)]
-#[serde(rename_all = "camelCase", default)]
-pub(crate) struct Grow {
-    /// Scale added per frame.
-    pub step: f32,
-    /// Share of the gap to `max` closed per frame.
-    pub lerp: f32,
-    pub max: Option<f32>,
-    pub x_only: bool,
-}
-
 pub(crate) fn skill(id: &str) -> Option<&'static SkillFx> {
     FX.skills.get(id)
 }
 
-/// One target's hit map as the game's damage objects keep it (METODA rule 20, `tick_hits`).
-#[derive(Default)]
-struct HitClock {
-    tick: f32,
-    cooldown: u32,
-    hit_map: bool,
-}
-
-impl HitClock {
-    /// One active frame; true when it lands a new hit.
-    fn frame(&mut self, overlap: bool, tick_frames: f32) -> bool {
-        self.cooldown = self.cooldown.saturating_sub(1);
-        let mut hit = false;
-        if self.cooldown == 0 && overlap {
-            self.cooldown = CHECK_EVERY;
-            hit = !self.hit_map;
-            self.hit_map = true;
-        }
-        if tick_frames > 0. {
-            if self.tick > 0. {
-                self.tick -= 1.;
-                if self.tick <= 0. {
-                    self.hit_map = false;
-                }
-            } else {
-                self.tick = tick_frames;
-            }
-        }
-        hit
-    }
-}
-
-struct Instance<'a> {
-    spawn: &'a Spawn,
+pub(crate) struct Instance<'a> {
+    pub(crate) spawn: &'a Spawn,
     object: &'static HitObject,
-    pos: [f32; 2],
+    pub(crate) pos: [f32; 2],
     /// Degrees, counter-clockwise with y down, as GameMaker turns sprites.
-    angle: f32,
-    scale: [f32; 2],
-    speed: f32,
+    pub(crate) angle: f32,
+    pub(crate) scale: [f32; 2],
+    pub(crate) speed: f32,
     /// Height above the ground, its speed and the gravity pulling it.
-    fall: Option<[f32; 3]>,
+    pub(crate) fall: Option<[f32; 3]>,
     bounced: bool,
+    pub(crate) hopping: Hopping,
     /// The scale it grows toward, raised by a swell.
     max: Option<f32>,
     /// Share of the skill's hit a swell added to its hits.
     bonus: f32,
     /// Growth its creator's hits had when it made it.
-    carry: f32,
+    pub(crate) carry: f32,
     /// Whether this use's frostbite roll came up.
     frostbites: bool,
     /// Whether it already fell under its `low` height.
     lowered: bool,
-    course: Course,
-    age: u32,
-    end: u32,
+    pub(crate) course: Course,
+    pub(crate) age: u32,
+    pub(crate) end: u32,
     clock: HitClock,
 }
 
@@ -243,6 +213,8 @@ struct Frame {
     active: bool,
     /// Fell under its `low` height in this frame.
     low: bool,
+    /// The bounce it landed in this frame and the growth its hits had before it.
+    bounce: Option<(usize, f32)>,
     /// Gone after this frame; true when it ended on touching the dummy.
     ended: Option<bool>,
 }
@@ -262,6 +234,8 @@ pub(crate) struct Shape {
     pub age: u32,
     /// Share of its fade-out already gone: 0 until `life` ends, 1 when it is gone.
     pub fade: f32,
+    /// Where the player stands: the use's Player_obj mover, else the origin.
+    pub anchor: [f32; 2],
 }
 
 /// One use replayed frame by frame: what is on screen and when the dummy is hit.
@@ -302,6 +276,7 @@ impl<'a> Instance<'a> {
             speed: spawn.accel.map_or(spawn.speed, |accel| accel.from),
             fall,
             bounced: false,
+            hopping: Hopping::default(),
             max: spawn.grow.and_then(|grow| grow.max),
             bonus: 0.,
             carry: 1.,
@@ -323,7 +298,7 @@ impl<'a> Instance<'a> {
     }
 
     /// The growth of its hits in this step: what its creator handed down and its own ramp.
-    fn grown(&self) -> f32 {
+    pub(crate) fn grown(&self) -> f32 {
         let steps = self.age.saturating_sub(1);
         self.carry * self.spawn.ramp.map_or(1., |ramp| ramp.growth(steps))
     }
@@ -344,22 +319,8 @@ impl<'a> Instance<'a> {
             fall[1] -= fall[2];
             fall[0] += fall[1];
         }
-        let spawn = self.spawn;
-        let fading = fade_from(spawn).is_some_and(|from| self.age >= from);
-        if fading && spawn.shrink > 0. {
-            self.scale = self.scale.map(|s| (s - spawn.shrink).max(0.));
-        } else if let Some(grow) = spawn.grow.filter(|_| !fading) {
-            let max = self.max;
-            let next = |s: f32| {
-                let s = s + grow.step + max.map_or(0., |m| (m - s) * grow.lerp);
-                max.map_or(s, |m| s.min(m))
-            };
-            self.scale = if grow.x_only {
-                [next(self.scale[0]), self.scale[1]]
-            } else {
-                self.scale.map(next)
-            };
-        }
+        let fading = fade_from(self.spawn).is_some_and(|from| self.age >= from);
+        self.scale = skill_scale::next(self.spawn, self.scale, self.max, fading);
     }
 
     fn step(&mut self, dummy: [f32; 2], dice: &mut Dice) -> Frame {
@@ -367,6 +328,7 @@ impl<'a> Instance<'a> {
             self.circle(orbit);
         }
         if self.age > 0 {
+            self.recoil(dummy);
             self.advance();
         }
         self.angle = self.course.home(self.pos, dummy, self.angle, &mut self.end);
@@ -379,7 +341,7 @@ impl<'a> Instance<'a> {
             self.bonus += swell.damage;
         }
         let spawn = self.spawn;
-        let landed = self.fall.is_some_and(|[height, ..]| height <= 0.);
+        let (landed, bounce) = self.land();
         let low = !self.lowered
             && !spawn.on_low.is_empty()
             && self.fall.is_some_and(|[height, ..]| height < spawn.low);
@@ -388,7 +350,7 @@ impl<'a> Instance<'a> {
             && spawn.deadly.is_none_or(|deadly| self.age <= deadly + 1);
         let looks = (active && (!spawn.ability || spawn.ends_on_contact))
             || (spawn.bounce.is_some() && !self.bounced);
-        let overlap = looks && overlaps(self.object, self.scale, self.pos, self.angle, dummy);
+        let overlap = looks && overlaps(self.object, self.scale, self.pos, self.facing(), dummy);
         if overlap
             && !self.bounced
             && let (Some(bounce), Some(fall)) = (spawn.bounce, self.fall.as_mut())
@@ -398,7 +360,9 @@ impl<'a> Instance<'a> {
             fall[1] = bounce.z_speed;
             fall[2] = bounce.gravity;
         }
-        let hit = active && !spawn.ability && self.clock.frame(overlap, spawn.tick);
+        self.clock.hit_map &= spawn.clears_at != Some(self.age);
+        let hit = active && !self.harmless() && self.clock.frame(overlap, spawn.tick);
+        self.clock.hit_map &= bounce.is_none();
         if self.course.react(spawn, self.pos, dummy, hit, dice) {
             self.angle = aim(self.pos, dummy);
             self.clock.hit_map = false;
@@ -413,6 +377,7 @@ impl<'a> Instance<'a> {
             hit,
             active: active && !spawn.ability,
             low,
+            bounce,
             ended,
         }
     }
@@ -427,12 +392,13 @@ impl<'a> Instance<'a> {
         Shape {
             object: self.object,
             pos: self.pos,
-            angle: self.angle,
+            angle: self.facing(),
             height: self.fall.map_or(0., |[height, ..]| height.max(0.)),
             scale: self.scale,
             active,
             age: self.age,
             fade,
+            anchor: [0.; 2],
         }
     }
 }
@@ -500,6 +466,7 @@ fn known(spawns: &[Spawn], hitbox: &SkillHitbox) -> bool {
         hitbox.objects.iter().any(|o| o.name == spawn.object)
             && known(&spawn.on_end, hitbox)
             && known(&spawn.on_low, hitbox)
+            && (spawn.hops.iter()).all(|h| h.lands.iter().all(|lands| known(lands, hitbox)))
             && spawn
                 .trail
                 .iter()
@@ -519,7 +486,7 @@ fn aim(from: [f32; 2], to: [f32; 2]) -> f32 {
 /// An object another creates: at the enemy it hit or where the creator is, turned to the dummy
 /// when it aims or from the creator's throw when it turns, with the use's frostbite roll and the
 /// growth of the creator's hits.
-fn child<'a>(
+pub(crate) fn child<'a>(
     spawn: &'a Spawn,
     hitbox: &'static SkillHitbox,
     creator: &Instance,
@@ -716,6 +683,9 @@ fn replay(
             stage.leaves(frame, instance, &step, &mut born);
             step.ended.is_none()
         });
+        let player = shapes.iter().find(|s| s.object.name == PLAYER);
+        let anchor = player.map_or([0.; 2], |s| s.pos);
+        shapes.iter_mut().for_each(|shape| shape.anchor = anchor);
         frames.push(shapes);
         let room = MAX_LIVE.saturating_sub(live.len() + pending.len());
         for instance in born.into_iter().take(room) {
@@ -781,12 +751,18 @@ impl Stage<'_> {
         }
         let low = spawn.on_low.iter().filter(|_| step.low);
         born.extend(low.filter_map(|low| child(low, self.hitbox, instance, dummy, false)));
+        if let Some((bounce, carry)) = step.bounce {
+            let lands = Hops::lands(spawn, bounce);
+            let made = lands.filter_map(|land| child(land, self.hitbox, instance, dummy, false));
+            born.extend(made.map(|made| Instance { carry, ..made }));
+        }
         if let Some(by_contact) = step.ended {
             let ends = spawn.on_end.iter().filter(|end| self.dice.comes_up(end));
             born.extend(
                 ends.filter_map(|end| child(end, self.hitbox, instance, dummy, by_contact)),
             );
         }
+        born.extend(chained(self.hitbox, instance, step.ended, dummy));
     }
 }
 

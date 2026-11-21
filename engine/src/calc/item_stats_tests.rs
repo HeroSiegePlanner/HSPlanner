@@ -97,6 +97,7 @@ const NOT_IN_CALCULATION: &[(&str, &[&str])] = &[
     (
         "read only by the planner's hit-area and flight diagrams",
         &[
+            "area_of_effect",
             "attack_radius",
             "explosion_aoe",
             "melee_range",

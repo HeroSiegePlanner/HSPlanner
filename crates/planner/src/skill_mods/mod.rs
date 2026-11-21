@@ -12,28 +12,50 @@ use std::collections::{BTreeMap, HashMap};
 
 mod armageddon;
 mod asteroid;
+mod avalanche;
 mod black_hole;
 mod blazing_trail;
+mod blender;
+mod blizzard;
 mod breath_of_fire;
+mod breath_of_ice;
+mod brutalizing_slash;
+mod butcher;
+mod butchers_hook;
+mod chain_rip;
+mod chain_swing;
 mod charge;
 mod comet;
 mod fire_nova;
 mod fireball;
+mod flash_freeze;
+mod freezing_leap;
+mod frost_sunder;
+mod frozen_boulder;
+mod furious_strike;
 mod hydra;
 mod inferno_slash;
+mod jotunn;
 mod lunar_orbit;
+mod melee;
+mod orb_of_frost;
 #[cfg(test)]
 mod parity_tests;
 mod phoenix_flight;
+mod portal_of_ice;
 #[cfg(test)]
 mod proc_odds;
 mod pyro;
 mod scorching_aura;
 mod scorching_whip;
+mod slicing_throw;
 mod solar_dash;
 mod solar_flare;
+mod submerged_knives;
 mod supernova;
 mod tsunami;
+#[cfg(test)]
+mod use_frames_tests;
 mod volcano;
 
 const MODELLED: &[Modelled] = &[
@@ -61,6 +83,33 @@ const MODELLED: &[Modelled] = &[
     ("phoenix_flight", "pyromancer", phoenix_flight::apply, &[]),
     ("blazing_trail", "pyromancer", blazing_trail::apply, &[]),
     ("scorching_aura", "pyromancer", scorching_aura::apply, &[]),
+    ("breath_of_ice", "jotunn", breath_of_ice::apply, &[]),
+    ("avalanche", "jotunn", avalanche::apply, &[]),
+    (
+        "frozen_boulder",
+        "jotunn",
+        frozen_boulder::apply,
+        &["demolishing_frostone"],
+    ),
+    ("orb_of_frost", "jotunn", orb_of_frost::apply, &[]),
+    ("blizzard", "jotunn", blizzard::apply, &["crackling_ice"]),
+    ("flash_freeze", "jotunn", flash_freeze::apply, &[]),
+    ("frost_sunder", "jotunn", frost_sunder::apply, &[]),
+    ("freezing_leap", "jotunn", freezing_leap::apply, &[]),
+    ("portal_of_ice", "jotunn", portal_of_ice::apply, &[]),
+    ("furious_strike", "butcher", furious_strike::apply, &[]),
+    (
+        "brutalizing_slash",
+        "butcher",
+        brutalizing_slash::apply,
+        &[],
+    ),
+    ("chain_rip", "butcher", chain_rip::apply, &[]),
+    ("slicing_throw", "butcher", slicing_throw::apply, &[]),
+    ("butchers_hook", "butcher", butchers_hook::apply, &[]),
+    ("chain_swing", "butcher", chain_swing::apply, &[]),
+    ("submerged_knives", "butcher", submerged_knives::apply, &[]),
+    ("blender", "butcher", blender::apply, &[]),
 ];
 
 /// A modelled skill: its id, its class, how its modifiers rewrite one use's spawns, and the nodes
@@ -182,6 +231,23 @@ pub(crate) fn casts(skill_id: &str, uses: u64) -> u64 {
         "phoenix_flight" => phoenix_flight::CASTS,
         "blazing_trail" => blazing_trail::CASTS,
         "scorching_aura" => scorching_aura::CASTS,
+        "breath_of_ice" => breath_of_ice::CASTS,
+        "avalanche" => avalanche::CASTS,
+        "frozen_boulder" => frozen_boulder::CASTS,
+        "orb_of_frost" => orb_of_frost::CASTS,
+        "blizzard" => blizzard::CASTS,
+        "flash_freeze" => flash_freeze::CASTS,
+        "frost_sunder" => frost_sunder::CASTS,
+        "freezing_leap" => freezing_leap::CASTS,
+        "portal_of_ice" => portal_of_ice::CASTS,
+        "furious_strike" => furious_strike::CASTS,
+        "brutalizing_slash" => brutalizing_slash::CASTS,
+        "chain_rip" => chain_rip::CASTS,
+        "slicing_throw" => slicing_throw::CASTS,
+        "butchers_hook" => butchers_hook::CASTS,
+        "chain_swing" => chain_swing::CASTS,
+        "submerged_knives" => submerged_knives::CASTS,
+        "blender" => blender::CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)
@@ -279,7 +345,7 @@ impl Tree<'_> {
                     state: name,
                     amount: Some(amount),
                     ..
-                } if name == state => Some(at(amount.base, amount.per_rank, rank)),
+                } if name == state => Some(amount.at(rank) as f32),
                 _ => None,
             })
         });

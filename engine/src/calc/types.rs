@@ -781,13 +781,28 @@ pub enum AppliedStateValue {
     },
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, Default)]
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct AmountSpec {
     #[serde(default)]
     pub base: Option<f64>,
     #[serde(default)]
     pub per_rank: Option<f64>,
+    /// Amounts at ranks 1, 2, …, for a node whose amount is not linear in its rank; past the
+    /// table the last one holds.
+    #[serde(default)]
+    pub by_rank: Option<Vec<f64>>,
+}
+
+impl AmountSpec {
+    pub fn at(&self, rank: u32) -> f64 {
+        match self.by_rank.as_deref() {
+            Some(table) if !table.is_empty() && rank > 0 => {
+                table[(rank as usize).min(table.len()) - 1]
+            }
+            _ => self.base.unwrap_or(0.0) + self.per_rank.unwrap_or(0.0) * f64::from(rank),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Default)]
@@ -814,6 +829,10 @@ pub struct SubskillProcSpec {
     pub target: Option<String>,
     #[serde(default)]
     pub applies_states: Option<Vec<AppliedStateValue>>,
+    /// Seconds the state lasts when the roll is made once a use (`on_cast` / `on_attack`): the
+    /// node's effects then hold for that state's uptime (`subskill::use_roll_uptime`).
+    #[serde(default)]
+    pub duration: Option<f64>,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -847,6 +866,10 @@ pub struct SubskillNodeSpec {
     pub proc: Option<SubskillProcSpec>,
     #[serde(default)]
     pub requires_subskill: Option<String>,
+    /// The game applies the node's stats only to its skill's own objects: they stay in the
+    /// skill's scoped stats, never the shared ones.
+    #[serde(default)]
+    pub local: bool,
     /// dps_cards: what this subskill does to the training-dummy hit model.
     #[serde(default)]
     pub dummy: Option<SubskillDummySpec>,

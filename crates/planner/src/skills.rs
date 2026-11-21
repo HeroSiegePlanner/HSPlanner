@@ -2155,16 +2155,8 @@ impl Render for SubskillTooltip {
             for state in proc.applies_states.iter().flatten() {
                 if let AppliedStateValue::Full { state, amount, .. } = state {
                     let amount = amount.as_ref();
-                    let current = at_rank(
-                        amount.and_then(|a| a.base),
-                        amount.and_then(|a| a.per_rank),
-                        self.rank,
-                    );
-                    let upcoming = at_rank(
-                        amount.and_then(|a| a.base),
-                        amount.and_then(|a| a.per_rank),
-                        next,
-                    );
+                    let current = amount.map_or(0., |a| a.at(self.rank));
+                    let upcoming = amount.map_or(0., |a| a.at(next));
                     section = section.child(Self::stat(
                         node_stat_label(&self.node, state, state.replace('_', " ")),
                         Self::rank_value(

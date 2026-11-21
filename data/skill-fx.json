@@ -406,6 +406,32 @@
       ],
       "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
     },
+    "frozen_boulder": {
+      "dummy": 160,
+      "fan": 12,
+      "spawn": [
+        {
+          "object": "Jotunn_Frozen_Boulder_obj",
+          "offset": 10,
+          "speed": 2.5,
+          "scale": [0.8, 0.8],
+          "life": 211,
+          "fall": {
+            "height": 10,
+            "zSpeed": 1,
+            "gravity": 0.1
+          },
+          "hops": {
+            "count": 2,
+            "height": 8,
+            "lift": 1.5,
+            "linger": 9,
+            "upright": true
+          }
+        }
+      ],
+      "src": "TalentsJotunn#326 (Sep 16 exe) L0x17-L0x19, L0x55, L0x57-L0x6b: bounces 2, image_xscale 0.8, deltaSpeed 2.5 x roomSpd, n = ReturnExtraSpellProjectiles(1) boulders at host + lengthdir(10, D - 6n + 12i + 6), 12 deg apart about the aim. Jotunn_Frozen_Boulder_obj Create_0 L3-L0xb: destroyTimer 3.5 s (211 frames with the parent's Alarm_11 and Alarm_10), yy 10, zSpeed 1 x roomSpd, gravityPower 0.1, singleHit; Alarm_0 picks Jotunn_Frozen_Boulder_Right_spr by GetDirection and never sets image_angle, so its rectangle mask stays unturned (Player_Damage_Parent_obj Alarm_11 L0xbd-L0xc2 turns image_angle with direction only under projEffect 1090 and only once it is turned; Step_1 only reads it). Player_Damage_Parent_obj Step_1 sets speed = deltaSpeed; StepDamageParentGravity (zSpeed -= g, yy += zSpeed) runs from Alarm_11. Step_0 L0x22-L0x31: a landing with bounces left takes one off, sets singleHitListClear (read by the next frame's parent Step before its check) and restarts the fall 8 px up at 1.5 px a frame; L0x27, L0x4b-L0x4c: the landing past them sets alarm[10] = 0.15 s and it flies on, deadly, until Alarm_10 destroys it. It lands at ages 28, 62 and 96 (x 80, 165, 250 px) and is gone at 105; it hits the dummy at frame 45 and again after the frame-62 landing clears its map (2 = dummyHits.base)"
+    },
     "breath_of_ice": {
       "dummy": 160,
       "fan": 20,
@@ -413,21 +439,24 @@
         {
           "object": "Jotunn_Breath_of_Ice_obj",
           "offset": 8,
-          "life": 37,
+          "life": 30,
           "fade": 7,
+          "shrink": 0.2,
           "activeFrom": 2,
-          "tick": 30,
+          "clearsAt": 30,
           "scale": [0.75, 1],
           "grow": {
             "step": 0.035,
-            "xOnly": true
+            "yStep": 0.01,
+            "max": 3.5,
+            "fadeY": true
           }
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner; xScaleStart 0.75 + 0.035/frame (yScaleStep 0.01 left out)"
+      "src": "TalentsJotunn#327 (Sep 16 exe) L0x85, L0x87, L0xcb-L0xcc, L0xe8-L0xf7: destroyTimer 0.5 s, maxScale 3.5, tick_frequency 0 (Frostbitten Lungs' only), each breath at host + lengthdir(8, its angle). Jotunn_Breath_of_Ice_obj Create_0 L9-L0xa: image_xscale 0.75 (yscale 1), alarm[1] = 0.5 s; Alarm_1 L3 sets singleHitListClear, once; Alarm_10 L3 sets fade; Step_0 L5-L8 keeps it 8 px from the host along its angle, L0xb-L0xe grows image_xscale 0.035 and image_yscale 0.01 a frame (× 1 + scalePower + lengthPower, the height × 1 + scalePower) while xscale < maxScale, L0x11-L0x13 then takes 0.2 a frame off yscale and destroys it at 0 or below: 1 + 0.01 × 31 = 1.31 high, 7 frames. Draw_0 draws it with bm_add, yy 12 above, at image_angle. The base hits the dummy at frame 5 and again after the frame-30 clear (2 = dummyHits.base)"
     },
     "avalanche": {
-      "dummy": 125,
+      "dummy": 160,
       "spawn": [
         {
           "object": "Jotunn_Avalanche_obj",
@@ -436,7 +465,288 @@
           "activeFrom": 2
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsJotunn#341 (Sep 16 exe) L0xd-L0xe (prologue), L0x3f3-L0x3f4, L0x431, L0x457-L0x464: one Jotunn_Avalanche_obj at the host's x, y (the player, not the cursor), image_xscale = image_yscale = 1.35 x (1 + the nodes' added size), echo = Further Collapse's roll; L0x3f2's 2 s is projEffect[47] (freeze), not a destroyTimer. Jotunn_Avalanche_obj Create_0 L5-L0xb: singleHit, invisible, alarm[1] = 1, echo 0; Alarm_1 makes it visible with LoadClassSkillSprite('Freezing_Leap', 18, skin) = Jotunn_Freezing_Leap_spr (the case's Jotunn_Avalanche_spr lasts one invisible frame); Other_7 destroys it when the 14 frames at 32 fps end (27 frames) unless echo > 0 (image_index 0, singleHitListClear, echo - 1); Draw_0 draws it with bm_add. Mask Jotunn_Freezing_Leap_Mask_spr, a circle r 124 x 1.35 = 167 px round the player: the dummy at 160 px is hit once, at frame 2 (Alarm_11) = dummyHits.base"
+    },
+    "orb_of_frost": {
+      "dummy": 160,
+      "fan": 16,
+      "spawn": [
+        {
+          "object": "Jotunn_Orb_of_Frost_obj",
+          "offset": 16,
+          "speed": 2.4,
+          "scale": [0, 0],
+          "grow": { "step": 0.02, "max": 1, "perMax": true },
+          "life": 110,
+          "fade": 26,
+          "shrink": 0.04
+        }
+      ],
+      "src": "TalentsJotunn#329 (Sep 16 exe) L0x116-L0x11c, L0x153, L0x157-L0x177: destroyTimer game_get_speed x GetTalentInfo(329, 25), taken as 1.85 s (Create_0 L10's default and the skill's effectDuration; GetTalentInfo not decompiled), deltaSpeed 2.4 x roomSpd, maxScale 1, icicleSpeed 7, icicleRadius 4, icicleAmount 5 (L0x115), projEffect[47] = 2 s freeze; n = ReturnExtraSpellProjectiles(1) orbs at host + lengthdir(16, D - 8n + 16i + 8), 16 deg apart about the aim. Jotunn_Orb_of_Frost_obj Create_0 L3-L0x2c: singleHit, yy 20, projTimer 0, projTimerValue 0.3 s, orbitTimer 0.35 s, invisible, alarm[1] = 1, image_x/yscale 0; Alarm_1 makes it visible; Step_0 L0x47-L0x49 grows it 0.02 x maxScale x roomSpd a frame while under maxScale (1.0000000000000004 at age 50); Alarm_10 (no inherit) sets fade at age 112 (Player_Damage_Parent_obj Alarm_11 stretch, destroyTimer out at 111); Step_0 L0x4c-L0x4e then takes 0.04 x maxScale a frame and L0x50 destroys it at 0 or below (age 137). Step_0 L0x14-L0x41 lets a salvo out when projTimer <= 0 and resets it to 0.3 s: ages 1, 20, 39, 58, 77, 96 (skill_mods/orb_of_frost.rs makes the icicles). Mask Jotunn_Orb_Of_Frost_Mask_spr, a disk r 42.5 x scale; Draw_0 draws Jotunn_Orb_Of_Frost_spr (12 fps) with bm_add, yy above, unturned. The orb reaches the dummy at frame 41 and its icicles hit 12 times: 13 = dummyHits.base"
+    },
+    "blizzard": {
+      "dummy": 160,
+      "random": true,
+      "spawn": [
+        {
+          "object": "Jotunn_Blizzard_obj",
+          "target": true,
+          "ability": true,
+          "fall": {
+            "height": 400,
+            "gravity": 0.45
+          },
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [-4.702, 6.472]
+            },
+            {
+              "frame": 6,
+              "offset": [-41.298, -58.979]
+            },
+            {
+              "frame": 12,
+              "offset": [48.864, 17.785]
+            },
+            {
+              "frame": 18,
+              "offset": [37.613, -80.661]
+            },
+            {
+              "frame": 24,
+              "offset": [-87.04, -70.484]
+            },
+            {
+              "frame": 30,
+              "offset": [32.02, -7.983]
+            },
+            {
+              "frame": 36,
+              "offset": [44.167, -25.5]
+            },
+            {
+              "frame": 42,
+              "offset": [85.568, 79.794]
+            },
+            {
+              "frame": 48,
+              "offset": [40.095, -20.43]
+            },
+            {
+              "frame": 54,
+              "offset": [50.346, 62.172]
+            },
+            {
+              "frame": 60,
+              "offset": [33.915, -54.275]
+            },
+            {
+              "frame": 66,
+              "offset": [-35.901, -8.951]
+            },
+            {
+              "frame": 72,
+              "offset": [-3.34, 23.766]
+            },
+            {
+              "frame": 78,
+              "offset": [-10.595, 5.634]
+            },
+            {
+              "frame": 84,
+              "offset": [-80.369, -27.673]
+            },
+            {
+              "frame": 90,
+              "offset": [-17.096, -35.053]
+            },
+            {
+              "frame": 96,
+              "offset": [-38.015, -15.359]
+            },
+            {
+              "frame": 102,
+              "offset": [-5.511, 78.808]
+            },
+            {
+              "frame": 108,
+              "offset": [73.82, 5.162]
+            },
+            {
+              "frame": 114,
+              "offset": [-22.368, 33.162]
+            },
+            {
+              "frame": 120,
+              "offset": [26.5, 45.899]
+            },
+            {
+              "frame": 126,
+              "offset": [-35.812, 104.007]
+            },
+            {
+              "frame": 132,
+              "offset": [-1.672, 15.912]
+            },
+            {
+              "frame": 138,
+              "offset": [2.721, -51.929]
+            },
+            {
+              "frame": 144,
+              "offset": [1.312, 1.509]
+            }
+          ],
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 16,
+              "scale": [1, 1]
+            }
+          ]
+        }
+      ],
+      "src": "TalentsJotunn#334 (Sep 16 exe) L0xd-L0xe, L8-L9 (prologue: host x, y; tupm[6] distance, tupm[7] direction), L0x1ea-L0x1f0, L0x22f-L0x234, L0x23d-L0x25a: skillAmount = floor(ReturnExtraSpellProjectiles(25 x (1 + nodes))), skillRadius 128, skillFrequency 0.075 s, skillSize 1, damage floor(LTD x (1 + LSSD)), projEffect[47] = 2 s freeze; one Jotunn_Blizzard_Controller_obj (Skill_Controller_obj child, unseen) at host + lengthdir(tupm[6] + skillRadius x i, tupm[7]): the cursor point. Controller Step_0 L0x23-L0x88 (skillTimer 0 from Skill_Controller_obj Create_0 L7): when skillTimer <= 0 it drops a Jotunn_Blizzard_obj at x + lengthdir(irandom(skillRadius), irandom(360)) (L0x25-L0x26, L0x43; irandom = helper 0x14b4dd020, bound + 1), then skillTimer = game_get_speed x skillFrequency = 4.5, a frame off each later step: a flake every 6 frames, 25 in all, then instance_destroy (L0x8b). Jotunn_Blizzard_obj (Player_Ability_Parent_obj child) Create_0 L6-L7 yy 400, gravityPower 0.45; playerAbilityParentStep L0x47 -> StepAbilityParentGravity L4-L6: zSpeed -= 0.45, yy = max(0, yy + zSpeed); Step_0 L3-L0x34: at yy <= 0 (42 frames) it makes an Explosion_Item_obj there as big as itself (skillSize 1) with its damage (InheritModifiers), and is destroyed (L0x4c). One replayable layout (seed 40 of Python random.Random, randint(0, 360) then randint(0, 128) a flake: 7 hits); the engine's dummyHits.base is the mean over every irandom spot (blizzard_parity_tests.rs). Explosion_Item_obj: mask Mask_Explosion_spr, deadly at 4 frames, gone with Jotunn_Hit_Impact_spr's 8 frames at 30 fps (Alarm_0 of the flake sets hit_effect_sprite = LoadClassSkillSprite('Hit_Impact', 18, skin))"
+    },
+    "flash_freeze": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Visual_Effect_obj",
+          "ability": true,
+          "life": 12
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        }
+      ],
+      "src": "TalentsJotunn#336 (Sep 16 exe) L0x261-L0x2b6: projEffect slots on the player ([994] floor(cold), [1020] weapon %, [130] Boreal Reach; [234] 3 + Excess Cold icicles, [235] 3 + Gelid Sequence bounces and [236] Eternal Cascade's chance only without Coldflash Volley, L0x2a3), SetAllModifiersNew, then attackClasses (TalentsJotunn 0x14674cb6b) swings the weapon: a Projectile_Player_obj at the player whose Alarm_11 (2 frames on) runs LoadProjectileSettings, giving it the weapon's hitbox as sprite and mask (Hitbox_Two_Axe_spr for an axe or a mace, DefineItemNormalWeaponsAxe/Mace: 74 x 36 from the player), and LoadProjectileMeleeSettings adds (melee size + [130]) / 100 to its scale and sets alarm[0] = 2. L0x2d0-L0x2da: a Visual_Effect_obj with Jotunn_Flash_Freeze_Attack_spr on the player, 0.66 big, alpha 0.65, yy 12, additive, turned to the aim (hasAngle: mirrored when aiming left), shown from its Alarm_0 and gone with its 6 frames at 30 fps (Other_7). The strike's first hit runs ProjectileCollision00Skills case 234 (0x145152e14), which makes a Jotunn_Flash_Freeze_obj on the enemy (skill_mods/flash_freeze.rs makes it, its icicles and the nodes' objects). In-zone dummy at 64 px, inside the strike: the strike hits once, the orb twice as its 3 jumps run out and its burst once (the icicles share a singleHitPackId): 4 = dummyHits.base, cold-only hits counted as full ones (a build without a weapon)."
+    },
+    "frost_sunder": {
+      "dummy": 64,
+      "fan": 8,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        },
+        {
+          "object": "Jotunn_Frost_Sunder_Icicle_obj",
+          "extra": 3,
+          "offset": 8,
+          "speed": 8,
+          "scale": [0.9, 0.9],
+          "life": 91
+        }
+      ],
+      "src": "TalentsJotunn#340 (Sep 16 exe 0x146763132) L0x35d-L0x363: V2 weapon % and V1 cold (x (1 + LSSD), L0x39b-L0x39c), [47] freeze 2 s, 4 icicles, deltaSpeed 8 x roomSpd, destroyTimer 1.5 s; L0x3a2-L0x3b5 the player's [994] floor(V1), [1020] V2, [1022], [185], [1019], [1018] and collision list, then attackClasses swings the weapon (jotunn::strike: a Projectile_Player_obj at the player a frame into the attack, Hitbox_Two_Axe_spr for an axe or mace, alarm[0] = 2). L0x3ba-L0x3c8: for each wave (1, L0x36f), for i < n: a Jotunn_Frost_Sunder_Icicle_obj at the player + lengthdir(8, dir + 8i - 4n + 4), image_angle = direction = that angle, destroyTimer, host, decaySprite Jotunn_Orb_Of_Frost_Shred_Decay_spr, alarm[0] = 1 + 0.1 s x wave; L0x3c9-L0x3d6 damage[2] = floor(V1), damage[0] = floor(projDamage x (1 + V2 / 100)) (the swing's hit), the nodes' projEffects; L0x3e4 deltaSpeed. Icicle (Player_Damage_Parent_obj child, mask Jotunn_Orb_Of_Frost_Shred_Mask_spr 38 x 19 at 0.9): Create_0 invisible, asleep, alarm[0] = 1; Alarm_0 wakes it (visible, sprite Jotunn_Orb_Of_Frost_Shred_spr, yy 22); Step_1 lets the parent's Begin Step set speed = deltaSpeed only once awake, so it moves from the end of its second frame: its hit check at age 2 sees where it was made. Each hits an enemy once (no tick). In-zone dummy at 64 px (a melee attack, as Flash Freeze): the swing hits once and the 4 icicles (+-4 and +-12 deg) once each: 5 = dummyHits.base. skill_mods/frost_sunder.rs makes the exact flights, the waves and the nodes' objects; the icicle above is the plain fan of 4."
+    },
+    "freezing_leap": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [5.1613, -0.9677]
+            }
+          ],
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "drift": {
+              "from": [5.1613, -0.9677],
+              "step": [5.1613, -0.9677]
+            }
+          },
+          "fall": {
+            "height": 27.925,
+            "zSpeed": 11.925,
+            "gravity": 0.85
+          }
+        },
+        {
+          "object": "Jotunn_Freezing_Leap_obj",
+          "layout": [
+            {
+              "frame": 32,
+              "offset": [160, -24]
+            }
+          ],
+          "scale": [1, 1],
+          "life": 27
+        }
+      ],
+      "src": "TalentsJotunn#337 (Sep 16 exe 0x14675cafe) L0x2e2-L0x2e3: damage LoadTalentDamage(337), projEffect[47] freeze 2 s; L0x2e4-L0x319: the subtree into the controller's values ([71] = (1 + Concentrated Detonation's -8r%) x (1 + Grand Impact 15r% + Tectonic Stampede 20r% + Frostbending Leap 40r%), [811] Echoing Frostquake's chance, [812] Frosted Territory 25r%, [813] Superhero Landing [20r%, 2r, 3r], [814] Seismic Icequake's r echoes, [815]/[817] flags, [816] Hare Spirit; Dazing Impact's stun [51] and Arctic Vulnerability's cold break [973] rolled once a cast), L0x318 damage x (1 + LSSD of nodes 1, 5, 12, 13); L0x328-L0x32f playerEffect[142] = 1 (leap), [143] = 337, [154] = the aim, [150]/[151] = the player + lengthdir(tupm[6], tupm[7]): the cursor (TalentUseClass L0x6f-L0x78 clamps the distance to abilityLength 320 px, GetTalentInfo 24), [144] = 32, [155] = 0.5; L0x331-L0x343 Charge_Controller_obj (playerEffect[176]) with damage[2] and the projEffects. L0x32d playerEffect[146] = pSt[40] + 16, which skillsLeap (0x1460e9110) L0x1d makes the player's height: it takes off 16 px up and rises sqrt(2 (pSt[42] 0.35 + [155]) (64 + [144])) = 12.775 px a frame under 0.85 (L0x16-L0x1c), and playerJumpGravity L0x33-L0x38 lands it when its height is 0 or less, 31 frames into the leap; its case 337 (0x146116a9b) L0x37d-L0x394 makes a Jotunn_Freezing_Leap_obj at the player's (x, y + 6), echo = [814] (+1 when irandom(99) < [811]), image scale [71], damage[2] and the projEffects copied from the controller, InheritModifiers. Jotunn_Freezing_Leap_obj (Player_Damage_Parent_obj child, mask Jotunn_Freezing_Leap_Mask_spr, a circle r 124): Create_0 singleHit, invisible, alarm[1] = 1, echo 0; Alarm_1 shows Jotunn_Freezing_Leap_spr (LoadClassSkillSprite('Freezing_Leap', 18, skin)); Other_7 ends it with the sprite's 14 frames at 32 fps (27 frames) unless echo > 0 (echo - 1, singleHitListClear, image_index 0); Draw_0 bm_add. With the cursor 30 px above the dummy the leap object stands 24 px from it and hits once, at frame 34 = dummyHits.base. Player_obj draws the player in the air, frames 1-31 on a straight line to the cursor; skill_mods/freezing_leap.rs makes the echoes, Frosted Territory's slab, Superhero Landing's shockwaves and Tectonic Stampede's cascade."
+    },
+    "portal_of_ice": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [160, -30]
+            }
+          ],
+          "life": 80
+        },
+        {
+          "object": "Teleport_Effect_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [0, 0]
+            }
+          ],
+          "life": 28
+        },
+        {
+          "object": "Skill_Ground_Effect_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [160, -24]
+            }
+          ],
+          "scale": [0.5, 0.5],
+          "life": 8,
+          "fade": 20
+        },
+        {
+          "object": "Jotunn_Ice_Nova_obj",
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [160, -24]
+            }
+          ],
+          "scale": [0.1, 0.1],
+          "grow": {
+            "lerp": 0.075,
+            "max": 1
+          },
+          "life": 38,
+          "fade": 40,
+          "deadly": 15
+        }
+      ],
+      "src": "TalentsJotunn#332 (Sep 16 exe 0x14674e3f5) L0x18c-L0x1c2: damage LoadTalentDamage(332) x (1 + LSSD of nodes 2, 11-14), projEffect[47] freeze 2 s, [71] = 1 + Engulfing Nova 15r% + Permafrost Voidpull 25r%, [800] Spiky Approach's 25r% on a lucky cast (irandom(99) < 4r, L0x19f), [801] Hailstorm Orb's 15r%, [802] Winter Aparition [3r, 6r], [803] = 1, [804] Crystallized Pinnacles [50r%, 6r], cold break [973] rolled once a cast, crit [1004]/[1003], buffs 150/151; L0x1c4-L0x1cc the collision list (47, 973, 800, 802, 801, 803, 804, 1004, 1003); L0x1ce-L0x1e2 playerEffect[128] = 1, [129]/[130] = tupm[6]/tupm[7] (the cursor's distance and direction from the TalentsJotunn prologue L8-L9), [131] = 332, [135] = a Charge_Controller_obj holding damage and the projEffects. Player_obj Step_0 runs skillsBlink (0x14606a980, call at 0x14927cbee) before TalentUseClass (0x1492a997f), so the blink comes the frame after the cast: L0xb Teleport_Effect_obj (Teleport_In_spr, 7 frames at 15 fps, Other_7 ends it) where the player stood; L0x28-L0x2c Skill_Ground_Effect_obj at x + lengthdir_x([129], [130]), y + 6 + lengthdir_y (0.5 big, imageAlpha 1.5, fading 0.05 a frame); L0x2f-L0x3f the player put on the farthest obtainable place along the ray (the cursor: nothing blocks it in the training room); its case 332 (switch 0x14606f0a2 -> 0x146071a4e) L0x81-L0x8e: Jotunn_Ice_Nova_obj at the player's (x, y + 6), maxScale [71], damage and projEffects 47, 973, 802-804, 1004, 1003 from the controller, InheritModifiers. Jotunn_Ice_Nova_obj (Player_Damage_Parent_obj child, Nova_Dissolve_Effect_spr's round mask r 114): Create_0 singleHit, deadlyFrames 0.25 s, image scale 0.1; Step_0 lerps it 0.075 a frame toward maxScale and dissolves it over 80 frames. The cursor 30 px above the dummy puts the nova 24 px from it: one hit at frame 3 = dummyHits.base. Player_obj draws the player at the cursor; skill_mods/portal_of_ice.rs makes Spiky Approach's icicles, Hailstorm Orb's orb and icicles and the procs every hit rolls (Winter Aparition's blizzard, Crystallized Pinnacles' nova, Permafrost Voidpull's pull)."
     },
     "landmine": {
       "dummy": 160,
@@ -1112,6 +1422,383 @@
         }
       ],
       "src": "LoadAura case 32 (Sep 16 exe): BuffAdd 13 [floor(LTD(32)), Burnt Feet's speed]; skillsAura L0x15-L0x18 counts playerEffect[52] down a frame at a time and at 0 runs LoadAuraScorching, whose L0x8d restarts it at game_get_speed x (1 - LST(32, 5, 9) / 100): a pulse every ceil(60 x (1 - Rapid Burning)) + 1 frames (61). LoadAuraScorching L8-L0xf pulses only while distance_to_object(Enemy_Parent_obj) < 128 x (1 + area), area = (LST(32, 1, 9) + stat 544) / 100: Mask_Player_spr's and Mask_Circle_24x_spr's boxes are 137 px apart for a dummy 160 px out, so the base aura never pulses there; in-zone dummy at 120 px. L0x60-L0x72: one Pyromancer_Scorching_Aura_obj at (x, y + 6), image_x/yscale 2 x (1 + area + stat 544 / 100), damage floor(buff x (1 + LSSD)); Create_0: Aura_Hitbox_spr (a 128 px circle, invisible), singleHit, alarm[10] = 0.1 s; Step_0 puts it on its host each Step. A preview use is one pulse and the player's shadow (myShadow, at the player's x, y) lasts it, so the next pulse's takes over: LoadAuraTimer L0x38-L0x39 sets its sprite_index to LoadAuraSprite's Scorching_Aura sprite and L0x52-L0x6c circleSprite Scorching_Aura_Circle, circleRadius floor(128 x (1 + area)), circleSize floor(12 x (1 + area)) (Create_0: circleAlpha 0.25). Shadow_Parent_obj Draw_0 L5-L12 draws its sprite with bm_add, then L0x18-L0x22 adds 0.2 x roomSpd to circleIndex and, with bm_add, calls draw_sprite_circle(x, y, circleSize, circleSprite, circleIndex, c_white, circleAlpha, 64, circleRadius): a 64-step triangle strip circleSize px across that wraps the frame once round from the right (u = i / 64), its bottom row outside. The shadow's scale stands for 1 + area. The engine's dummyHits count one hit a pulse"
+    },
+    "furious_strike": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Visual_Effect_obj",
+          "ability": true,
+          "life": 12
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        }
+      ],
+      "src": "TalentsButcher#363 (Sep 16 exe 0x1467cf390, GML line marker [rsp+0x58]) L0xab-L0xae: raw weapon bonus LTD(363, 1), AR LTD(363, 2), rabies LTD(363, 3), [1026] 3 stacks; L0xb4 LSSD (LoadSubSkillDamage); L0xc2-L0xe0 the nodes' values (Down with Sickness and Blade Uppercut rolled once a cast, L0xc9, L0xcd); L0xe3-L0xe5 AR x (1 + its pool), raw bonus x (1 + LSSD), rabies x (1 + Wide Spread Epidemic); L0xe9-L0xf3 PushToCollisionList 1022, 1025, 1026, 51, 828, 179, 829, 830, 831, 832, 0; L0xf5-L0x103 the player's projEffect [1020] raw bonus, [1022], [130] Furious Reach, [1025], [1026], [51], [110], [828]-[832], [0] poison, [70]. L0x107-L0x112: a Visual_Effect_obj on the player with sprite 3982 (Aug 25 Butcher_Furious_Strike_spr; Soul_Ripper_Furious_Strike_spr with skin 210, L0xb0-L0xb1), 0.66 big, alpha 0.65, yy 12, additive (setBlend), stuck to the host, turned to the aim (hasAngle: mirrored when aiming left), held on frame 0 until its Alarm_0 activates it (Step_0 L3), then gone as its 6 frames at 30 fps wrap (Other_7 destroys it before it draws the wrapped frame: 12 frames shown); L0x114 then attackClasses (0x1467d61bb) swings the weapon (melee::strike: a Projectile_Player_obj at the player a frame into the attack, Hitbox_Two_Axe_spr for an axe or a mace, alarm[0] = 2). In-zone dummy at 64 px, inside the swing: the swing hits once = dummyHits.base. Its hit runs ProjectileCollision00Skills case 1025 (0x14508d3e3: a stack of rabies, buff 41, 5 s, up to [1026]) and ProjectileCollision21Butcher (0x145275f50, one case per effect id): skill_mods/furious_strike.rs makes Flames of Fury's cinders (case 831), Spread the Word's flies (case 829) and the cast's rolls."
+    },
+    "brutalizing_slash": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Visual_Effect_obj",
+          "ability": true,
+          "life": 12
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3,
+          "procs": [
+            {
+              "chance": 1,
+              "once": true,
+              "spawn": {
+                "object": "Butcher_Slicing_Throw_Blood_Ripple_obj",
+                "atEnemy": true,
+                "share": 0.68,
+                "deadly": 15,
+                "life": 16
+              }
+            }
+          ]
+        }
+      ],
+      "src": "TalentsButcher#372 (Sep 16 exe 0x1467f034c, GML line marker [rsp+0x58], zpm1 in r15) L0x1ed-L0x1f0: raw weapon bonus LTD(372, 1) = 30 + 20r, bleed LTD(372, 2) = (16 + 4r)%, AR LTD(372, 3), ripple LTD(372, 4) = (28 + 2r)%; L0x1f2 LSSD; L0x200-L0x226 the nodes (With 2 Hands' irandom(99) < 4n once a cast, L0x205-L0x206; Meet Daisy's playerEffect[279] counter, L0x21e-L0x226); L0x22a raw bonus x (1 + LSSD); L0x22d [1388] = floor(projDamage[0] x (1 + raw bonus / 100)), the swing's physical part; L0x22f-L0x238 PushToCollisionList 1022, 22, 24, 1018, 1019, 835, 177, 23, 837, 836; L0x264-L0x274 the player's projEffect [1020], [1022], [22] = floor([1388] x bleed), [24], [1018], [1019], [835], [177], [23], [837], [836] = LTD(372, 4) / 100, [130], [117], [120] = 0.175, [70]. L0x276-L0x287: a Visual_Effect_obj on the player with sprite 3969 (Aug 25 3968 Butcher_Brutalizing_Slash_spr; 26687 Soul_Ripper with skin 210), 0.66 big, alpha 0.65, yy 12, additive, stuck to the host, turned to the aim: 12 frames shown, as Furious Strike's; L0x289 then attackClasses (0x1467d61bb) swings the weapon (melee::strike). The swing's hit runs ProjectileCollision00Skills case 836 (0x14510b142, L0x6a8-L0x6b6): while [836] > 0 a Butcher_Slicing_Throw_Blood_Ripple_obj on the enemy, damage[0] = floor(the swing's damage[0] x [836]), 1 + [130] / 100 big, InheritModifiers skipping 836, then [836] = 0 on the swing. Ripple Create_0 (0x147457c50): alarm[0] = 1 (Alarm_0 shows it), deadlyFrames 0.25 s, no tick; Other_7 ends it with Butcher_Slicing_Throw_Blood_Ripple_spr's 16 frames at 60 fps. In-zone dummy at 64 px: the swing and the ripple hit once each, 1 + 0.68 (rank 20) = dummyHits.base, the ripple weighed on the engine's all-physical hit. skill_mods/brutalizing_slash.rs builds the swings, the ripples and the nodes' objects."
+    },
+    "chain_rip": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Butcher_Chain_Rip_obj",
+          "orbit": {
+            "radius": -14,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "from": 2,
+            "spread": 7,
+            "widest": 64,
+            "breakout": {
+              "at": 13,
+              "speed": 7
+            },
+            "fly": 180,
+            "drift": {
+              "from": [
+                0,
+                0
+              ],
+              "step": [
+                0,
+                0
+              ]
+            }
+          },
+          "life": 17
+        },
+        {
+          "object": "Draw_Player_Buff_obj",
+          "frame": 11,
+          "ability": true,
+          "scale": [
+            0,
+            0
+          ],
+          "life": 0,
+          "pull": {
+            "frames": 6,
+            "beyond": 0,
+            "at": [
+              22.4,
+              0
+            ]
+          }
+        }
+      ],
+      "src": "TalentsButcher#371 (Sep 16 exe 0x1467e974e, GML line marker [rsp+0x58], zpm1 in r15) L0x160: damage = projDamage[0] x LTD(371) %; L0x161-L0x163: search radius 128, its centre 96 px out, hookSpeed 7; L0x166 LSSD; L0x174-L0x19d the nodes (Torture the Skin, Break the Flesh and They Never Know What Hit Them roll irandom(99) once a cast, L0x17b, L0x183, L0x188; Rage Trance's BuffAdd 154, L0x18e); L0x1a0-L0x1a2 radius x (1 + range), damage x (1 + LSSD), hookSpeed x (1 + Rocket Propelled Chains); L0x1a4-L0x1ad PushToCollisionList 22, 969, 967, 966, 75, 51, 179, 833, 834, 53. L0x1c2: collision_circle_list 96 px out along the aim (prec false: the circle against the enemy's box); L0x1c5-L0x1df for each enemy with no wall in the way (collision_line, L0x1c8) a Butcher_Chain_Rip_obj 48 px out along the aim with myHost the player, nearest the enemy, getNearest false, max_length the radius, damage[0] = floor(damage) and the player's singleHitPackId (one pack for the cast, L0x1e3). Hook Create_0 (0x147415a80): singleHit, alarm[1] = 1, unseen; Alarm_1 (0x1474166c0): lengthToTarget = its distance to the enemy, hookSpeed += floor(lengthToTarget / 32), dir toward the enemy, shown; Step_0 (0x147417d70): the parent's hit check (L1), then x, y = host + lengthdir(length, dir) (L0x22-L0x23), length += hookSpeed (L0x29) until it reaches lengthToTarget = host to enemy (L0x2b-L0x2e), then -= hookSpeed (L0x31) dragging the enemy (L0x34-L0x39) until 0.35 of it is left (L0x3d), where it drops it and ends (L0x49). Draw_0 (0x14741af70): Butcher_Chain_spr from the host, xscale length / 142, turned to dir, black at half alpha then white 6 px up; the hook's GetDirection8 frame of Butcher_Hook_spr likewise, unscaled. In-zone dummy at 64 px (16 px from where the hook is made): 7 px a Step, the check sees the hook at the player from its 2nd Step and 7 px further each Step; its box reaches the dummy at its 6th Step: one hit = dummyHits.base. It catches the dummy in its 10th Step, drags it from its 11th and ends in its 16th 22.4 px out (the pull line). skill_mods/chain_rip.rs and butcher.rs build the hooks and the nodes' objects."
+    },
+    "chain_swing": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "path": {
+              "from": [0, 0],
+              "wait": 14,
+              "to": [156, 0],
+              "speed": 5.312815,
+              "moves": 600
+            }
+          },
+          "life": 54
+        },
+        {
+          "object": "Butcher_Chain_Swing_obj",
+          "orbit": {
+            "radius": -12,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "spread": 12,
+            "widest": 168,
+            "at": 0,
+            "turns": true,
+            "from": 1
+          },
+          "fall": {
+            "height": 10,
+            "zSpeed": 6,
+            "gravity": 0.3
+          },
+          "hops": {
+            "linger": 1200
+          },
+          "scale": [2, 2],
+          "life": 42,
+          "fade": 10,
+          "shrink": 0.2
+        },
+        {
+          "object": "Butcher_Chain_Swing_Chain_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true
+          },
+          "scale": [-0.14285715, 1],
+          "grow": {
+            "step": 0.14285715,
+            "max": 2,
+            "xOnly": true
+          },
+          "life": 42
+        },
+        {
+          "object": "Butcher_Chain_Rip_obj",
+          "layout": [
+            {
+              "frame": 15,
+              "offset": [156, 0]
+            }
+          ],
+          "orbit": {
+            "radius": -11,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "spread": 11,
+            "widest": 106.87186,
+            "narrow": {
+              "from": 11,
+              "step": 11
+            },
+            "path": {
+              "from": [0, 0],
+              "wait": 0,
+              "to": [156, 0],
+              "speed": 5.312815,
+              "moves": 600
+            },
+            "toward": {
+              "at": [160, 0]
+            },
+            "from": 1
+          },
+          "activeFrom": 1,
+          "life": 17
+        },
+        {
+          "object": "Draw_Player_Buff_obj",
+          "frame": 25,
+          "ability": true,
+          "scale": [0, 0],
+          "life": 0,
+          "pull": {
+            "frames": 7,
+            "beyond": 0,
+            "at": [127.72301, 0]
+          }
+        }
+      ],
+      "src": "TalentsButcher#376 (Sep 16 exe 0x1467feb5b, GML line marker [rsp+0x58], zpm1 in r15) L0x320: damage = projDamage[0] x LTD(376) %; L0x321 AR LTD(376, 2) (projEffect[1022]); L0x322 hookRange 128; L0x323 hookSpeed 12; L0x325 LSSD; L0x334-L0x357 the nodes (The Huntsman +10r% speed, Introduce Fear +15r% range, Killing Spree's 8r payload, Scent of Prey [177], Entry Frenzy [1019]; Immobilizing Hit and Physical Torture roll irandom(99) once a cast, L0x33b, L0x33f; Unblessed Path a flag; Warm Welcome 50r%; Hookstorm 30r% damage and 15r% range and half the speed; Prey of the Day +30r% range and 0.75 the speed; Centrifugal Force zeroes the speed); L0x35a-L0x35c speed x (1 + The Huntsman), hookRange x (1 + its shares), damage x (1 + LSSD); L0x35e-L0x362 PushToCollisionList 1022, 51, 177, 969, 1019; L0x364-L0x376 a Butcher_Chain_Swing_obj (711) at the player with direction = the aim, hookRange, deltaSpeed, the node flags, damage[0] = floor(damage) and SetAllModifiersNew; L0x378-L0x37a xTarget/yTarget = the cursor with Centrifugal Force; L0x37d-L0x391 Hookstorm's five Butcher_Chain_Swing_Hookstorm_obj. Swing Create_0 (0x147421910): yy 10, zSpeed 6, gravityPower 0.3, singleHit, image scale 2, invisible, alarm[0] = 1; StepDamageParentGravity (0x1452d71d0, listed by PDP Alarm_11's PopulateProjectileStepLoop at 0x1452e9110) takes 0.3 off zSpeed then adds it to yy from Step 2. Alarm_0 (0x147422b80): the GetDirection8 frame of Butcher_Hook_spr, myHitBox = a Butcher_Chain_Swing_Chain_obj (709) from the player to the hook (Hitbox_Katana_spr's 84 x 20 box, image_xscale = length / 84, singleHit; Step_0 0x14741cb60 places it after its hit check), shown. Step_0 (0x147425d50): the parent's hit check (L1), image_angle = direction (L0xf); it lands where its point falls on an enemy's mask (position_meeting, L0x1a), on a wall at its height (L0x19-L0x20) or once yy <= 0 (L0x2b): deltaSpeed 0, phase 1 (its Begin Step speed still moves it once more); L0x41-L0x56 the player's leap to it (playerEffect[142] = 1, [143] = 376, [150]/[151] its x/y, [145] = 15 px a Step, 8 with Hookstorm; skillsLeap 0x1460e9110 lifts the player from pSt[40] = 8 + 16 = 24 px (L0x40, L0x47) at sqrt(2 x 0.85 x 80) px a Step, sets [145] to the distance over the flight time, 29.36 Steps (L0x101-L0x103, the case's 15 px overwritten), and ends the leap on the hook 30 Steps in (L0x202-L0x211)); L0x5b-L0x72 each enemy within hookRange of it with no wall between gets a Butcher_Chain_Rip_obj (myHost the player, nearest the enemy, hookSpeed 11) and with Warm Welcome a Butcher_Chain_Swing_Warm_Welcome_obj at the enemy (damage[3] = damage[0], burn [18] = floor(damage[0] x 0.5r)); L0x84-L0x96 the leap's end fades it, destroys the line and adds Killing Spree's buff 308. Dummy at 160 px on the +x aim: the hook's 2x box reaches it at Step 10, its point lands on it at Step 14 (156 px), the line reaches it at Step 15 and the chain, thrown from the leaping player, at Step 24: 3 hits = dummyHits.base. skill_mods/chain_swing.rs builds the use and the nodes' objects."
+    },
+    "slicing_throw": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Butcher_Slicing_Throw_obj",
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "turns": true,
+            "at": 0,
+            "drift": {
+              "from": [
+                0,
+                0
+              ],
+              "step": [
+                0,
+                0
+              ]
+            },
+            "breakout": {
+              "at": 2,
+              "speed": 10
+            }
+          },
+          "life": 58,
+          "onEnd": [
+            {
+              "object": "Butcher_Slicing_Throw_obj",
+              "turn": -179.38614,
+              "speed": 10,
+              "accel": {
+                "from": 0.175,
+                "step": 0.175,
+                "rate": 0
+              },
+              "activeFrom": 0,
+              "life": 84
+            }
+          ]
+        }
+      ],
+      "src": "TalentsButcher#362 (Sep 16 exe 0x1467c86ba, GML line marker [rsp+0x58], zpm1 in r15) L0x18: damage = projDamage[0] x (1 + LTD(362, 1) / 100), L0x19 AR LTD(362, 2) (projEffect[1022]); L0x1a scale 1.1, L0x1b spinForce 30, L0x1c returnTimer 0.915 s, L0x1d deltaSpeed 10 x roomSpd; L0x1f LSSD; L0x30-L0x5a the nodes (Cuts and Wounds and Burn the Corpses roll irandom(99) once a cast, L0x36, L0x43; Slicing Vortex L0x4b-L0x52; Bladesaw Massacre L0x55-L0x57; One Swift Strike L0x5d-L0x5e: returnTimer x (1 - 0.65 x speed)); L0x61-L0x65 damage x (1 + LSSD), scale x (1 + Bladestorm), deltaSpeed x (1 + One Swift Strike), spinForce x (1 + Bladestorm); L0x67-L0x6f PushToCollisionList 1022, 1019, 969, 824, 18, 140, 825, 827, 826. Without Bladesaw Massacre (L0x71) L0x88-L0xa1: a Butcher_Slicing_Throw_obj (726) at the player (playerEffect[92]), direction the aim, orbitAngle aim - 90, deltaSpeed, slicingVortexSpeed, spinForce, isOrbit, returnTimer, image scale, damage[0] = floor(damage) only, projEffect [1022] [1019] [969] [824] [18] [140] [825] [826] [827], SetAllModifiersNew. Create_0 (0x147460570): singleHit, yy 25, unseen until Alarm_1 (alarm[1] = 1). Step_0 (0x147462110): the parent's hit check (L1), spin (L0x10-L0x16); while returnTimer lasts it flies on deltaSpeed (the parent's Begin Step makes it its speed; L0x36); the Step it is out (L0x31-L0x34) destroyTimer 2 s, retrn, singleHitListClear, deltaSpeed 0; then (L0x39-L0x43) direction = point_direction to (host.x, host.y + 6) (L0x1b-L0x1c), deltaSpeed + 0.175 a Step up to 10, instance_destroy within 1.5 x deltaSpeed of it. Draw_0 (0x147465890): Butcher_Sword_spr black at 0.75 alpha on the ground, then yy 25 up, turned by image_angle. Its mask is Butcher_Sword_spr's 120 x 118 disc (4037). In-zone dummy at 64 px (the skill is Melee): 10 px a frame, it meets the dummy at its first check (age 2), turns in its 56th Step 560 px out and passes the dummy again on its way home (age 128): 2 = dummyHits.base, each damage[0]. skill_mods/slicing_throw.rs builds the throw, Slicing Vortex's orbit, Bladesaw Massacre's saws and ProjectileCollision21Butcher's objects (0x145275f50 cases 824 chain, 825 blood ripple, 826 copies, 827 pentagram)."
+    },
+    "butchers_hook": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Butcher_Butchers_Hook_obj",
+          "orbit": {
+            "radius": -0.65,
+            "speed": 7,
+            "count": 1,
+            "below": 0,
+            "from": 2,
+            "at": -90,
+            "clears": true,
+            "late": true,
+            "spread": 1.65,
+            "widest": 174.25,
+            "narrow": {
+              "from": 106,
+              "step": 8
+            }
+          },
+          "life": 127
+        }
+      ],
+      "src": "TalentsButcher#375 (Sep 16 exe 0x1467f8f7c, GML line marker [rsp+0x58], zpm1 in r15) L0x2af: damage = projDamage[0] x (1 + LTD(375, 1) / 100), L0x2b0 AR LTD(375, 2) (projEffect[1022]); L0x2b1 lifetime 1.75 s; L0x2b2 stun 2 s (projEffect[51]); L0x2b3 orbit_speed 7; L0x2b4 scale 1; L0x2b6 LSSD; L0x2b9 amount 1; L0x2c3-L0x2e9 the nodes (Hook Discharge, Fresh Meat and Pierce the Torso roll irandom(99) once a cast, L0x2c8, L0x2cc, L0x2d0; Hellsent BuffAdd 156, L0x2d7); L0x2ec-L0x2ef damage, lifetime, orbit_speed and scale x (1 + their pools); L0x2f1-L0x2f5 PushToCollisionList 1022, 51, 22, 969, 1019; L0x2f7-L0x317 for each of amount: direction = orbitAngle = aim - 90 x (i + 1) (L0x2f8), a Butcher_Butchers_Hook_obj (705) at the player (L0x302) with that scale and lifetime, host = orbitObject = the player, damage[0] = floor(damage) (L0x310), SetAllModifiersNew. Hook Create_0 (0x147400060): singleHit, yy 12, orbitRadius 1, alarm[1] = 1, unseen; Alarm_1 (0x147405a00) shows it, image_angle left 0 (only Welcome to Hell turns it, L0x12-L0x16); Step_0 (0x1474068d0): event_inherited (L1) runs the parent's enemy hit check (Player_Damage_Parent_obj Step_0 L0x32-L0x42: instance_place_list, m_EnemyDamageParent at 0x149120dc7), then orbitAngle += orbit_speed (L0x22), orbitRadius += 1.65 while life < lifetime (L0x47-L0x53), then -8 while over 16 (L0x55-L0x56), else instance_destroy (L0x58), placed at the player + lengthdir(orbitRadius, orbitAngle) (L0x5f-L0x60): a check sees the Step before. Its unturned box (Butcher_Meat_Hook_spr's manual bbox, -49..115 x -16..14 px about it) reaches the dummy at 160 px as the circle passes +x 105 px out (age 64) and 86 px out on the way back in (age 115): 2 hits, damage[0] only. The user sees it hit once a turn in the Sep 16 build, though no event of the hook, Player_Damage_Parent_obj or the dummy clears its singleHit list (Create_0 L0xc) in the code read: modelled as Hookstorm's per-turn clear (clears, late). Draw_0 (0x14740e810): Butcher_Chain_spr from the player to the hook (xscale = distance / 144), the hook 12 px up and its shadow, both turned to orbitAngle. skill_mods/butchers_hook.rs"
+    },
+    "blender": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Butcher_Blender_obj",
+          "orbit": {
+            "radius": 1,
+            "speed": 3.9715,
+            "count": 2,
+            "below": 6,
+            "from": 2,
+            "turns": true,
+            "wraps": true,
+            "late": true,
+            "slowdown": {
+              "rate": -0.0095,
+              "floor": 1000
+            }
+          },
+          "scale": [
+            0.025,
+            0.025
+          ],
+          "grow": {
+            "step": 0.075,
+            "max": 0.66
+          },
+          "life": 301,
+          "fade": 8,
+          "shrink": 0.075
+        }
+      ],
+      "src": "TalentsButcher#379 (Sep 16 exe 0x1468074f5, GML line marker [rsp+0x58], zpm1 in r15) L0x401: damage = projDamage[0] x (1 + LTD(379, 1) / 100); L0x402 AR LTD(379, 2) (projEffect[1022]); L0x403 destroyTimer = GetTalentInfo(379, 25) x game_get_speed = 300 frames; L0x404 spinRadius 1; L0x405 2 blades; L0x406 maxScale 0.66; L0x407 the object, Butcher_Blender_obj (702); L0x409 LSSD; L0x419-L0x43a the nodes (Industrial Sized's area, No Bits Nor Pieces' AR, Ragefueled Energy's duration, Extra Cleaver Addon's 2r blades, Obsidian Blades [1019], Attachment Malfunction [838], It Will Blend [177], Blood Thirsting [839], Will it Blend? [53] [103] [104], Nanoblenders' groups, 0.4 x maxScale, spinRadius 160 and object 701, Blenderang's blendarang, Attachable Microblades [840], Blending Blood Pact [841]); L0x43d-L0x440 damage, maxScale, AR and duration x (1 + their pools); L0x442-L0x449 PushToCollisionList 1022, 1019, 838, 177, 839, 840, 841, 53; L0x44b-L0x467 for each blade: the object at the player (L0x44d), image_angle = spinAngle = 360 i / n (L0x44c-L0x450, no aim term), direction = the aim (L0x44f), spinRadius, host = the player, maxScale, destroyTimer, blendarang, damage[0] = floor(damage) only (L0x457), the projEffects (L0x458-L0x461), orbitBlades (L0x464), SetAllModifiersNew. The case reads no projectile stat. Blade Create_0 (0x1473f4620): singleHit, spinSpeed 4, yy 18, image scale 0.1, unseen, alarm[0] = 1; Alarm_0 (0x1473f5860) shows it, myHost = host; Step_0 (0x1473f68a0): event_inherited (L1) runs the parent's hit check first, then (L6-L7) its centre is myHost's x and y + 6, image_angle and spinAngle += spinSpeed, spinSpeed += 0.0095 (L0x24-L0x27), placed spinRadius out at spinAngle (L0x3f-L0x40), singleHitListClear when spinAngle passes 360 (L0x44-L0x46; the parent clears after its next check), scale + 0.075 up to maxScale (L0x53-L0x5a) or, once Alarm_10 (0x1473f6790) set fade, - 0.075 until gone (L0x4d-L0x50). Draw_0 (0x1473f9530): Butcher_Blender_spr in black at alpha 0.75 on the ground, then itself yy px up, both turned to image_angle. Its cleaver (mask 3965, origin (3, 152), 236 px reach at scale 1) sweeps the dummy once a turn: 9 hits at 64 px, 9 at 160 px (= dummyHits.base). skill_mods/blender.rs builds the blades, Nanoblenders' controllers and blades, Blenderang's throw, Attachment Malfunction's excursions (skill_attach.rs) and Attachable Microblades' groups (PC21 case 840)."
+    },
+    "submerged_knives": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Skill_Ground_Effect_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [
+                64,
+                -30
+              ]
+            }
+          ],
+          "ability": true,
+          "scale": [
+            1.2307693,
+            1.2307693
+          ],
+          "life": 0,
+          "fade": 20
+        },
+        {
+          "object": "Butcher_Submerged_Knives_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [
+                64,
+                -30
+              ]
+            }
+          ],
+          "deadly": 1,
+          "life": 15
+        },
+        {
+          "object": "Visual_Effect_Destroy_obj",
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [
+                64,
+                -30
+              ]
+            }
+          ],
+          "ability": true,
+          "scale": [
+            1,
+            1
+          ],
+          "life": 44
+        }
+      ],
+      "src": "TalentsButcher#377 (Sep 16 exe 0x14680487b, GML line marker [rsp+0x58], zpm1 in r15) L0x39a: damage = projDamage[0] x (1 + LTD(377, 1) / 100); L0x39b AR LTD(377, 2) (projEffect[1022]); L0x39c scale 1; L0x39e the object, Butcher_Submerged_Knives_obj (730); L0x3a1 LSSD; L0x3ae-L0x3d1 the nodes (Sharp Edges' AR share, Encased Cutters' area, Impaling Horde's number, Jugular Cut [179], The Bigger They Are [121]; Blunt Cleaver (L0x3b4-L0x3b5) and Meat Skewer (L0x3b8-L0x3b9) roll irandom(99) < 4r once a cast: [51] += 3 s, [843] = [48, 3 s]; Tidal Knives tidalKnives += 3 + r (L0x3be); Sudden Chaining [842] = [0.4r, 6r] (L0x3c1); Knifehoarder's bleed [22] = 75r % of the damage, 30r % area, 5r % mana drain and its controller object 729 (L0x3c3-L0x3c7), which a second cast destroys instead (L0x3c9-L0x3cc, L0x3e0); Bone Daggers' boneDaggers (L0x3d1)); L0x3d4-L0x3d6 damage x (1 + LSSD), AR x (1 + Sharp Edges), scale = 1 + area; L0x3d8-L0x3de PushToCollisionList 1022, 51, 843, 179, 121, 22, 842; L0x3e1 the knife at the player + lengthdir(tupm[6], tupm[7]), the cursor; L0x3e2 damage[0] = floor(damage) only; L0x3e5-L0x3e9 scale, direction = tupm[7] (the aim), number, tidalKnives; L0x3ed-L0x3f3 projEffect [1022] [51] [843] [179] [121] [22] [842]; L0x3f5 SetAllModifiersNew; L0x3f7 CreateAoeIndicator(x, y, 1.7 s, 1, 112 x (scale + [1086]), fade): a Skill_Ground_Effect_obj drawing Ability_Indicator_spr (91 px) as wide as the knife's circle, fading 0.05 alpha a frame. The case reads no projectile stat. Knife Create_0 (0x14746faf0): alarm[0] = 1, destroyTimer 0.225 s, scale 1, singleHit, hitSprite Butcher_Knife_spr, number, tidalKnives and boneDaggers 0; unseen, its mask Butcher_Submerged_Knives_Hitbox_spr's 112 px disc (4036). Alarm_0 (0x147470880): Visual_Effect_Destroy_obj knives in round(sprite_width / 16) rings 16 px apart, 4 + 2i a ring turned 12 deg a ring (L9-L0x1b; their random image_speed is reset to 1 by their Step_1 0x14b271700: Butcher_Knife_spr's 11 frames at 15 fps, 44 frames, until Other_7), then alarm[1] = 2 (L0x20). Alarm_11 (0x147474a60): the parent's (deadly at age 2); Alarm_1 (0x147477c00): setDeadly and deadly false at age 3, so one deadly Step. Alarm_10 (0x147474d40): while tidalKnives > 0 (L3-L0x1c) a knife sprite_width / 2 on along direction keeping number, tidalKnives - 1; while number > 0 (L0x1f-L0x32) one on the spot with number - 1 and no tidalKnives; then the parent's, which ends it. In-zone dummy at 64 px (the skill is Melee), the knife at the cursor (64, -30): 1 hit at age 2, damage[0] = dummyHits.base. skill_mods/submerged_knives.rs builds the knives, Tidal Knives' and Impaling Horde's knives, ProjectileCollision21Butcher's impales (case 843) and chains (case 842) and Knifehoarder's controller."
     }
   }
 }

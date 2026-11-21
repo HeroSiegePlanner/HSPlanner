@@ -207,11 +207,12 @@ fn butcher_secondary_coefficients_preserve_primary_packets_and_other_skills() {
             assert_eq!(b.physical_hit_min, a.physical_hit_min, "{node} r{rank}");
             assert_eq!(b.physical_hit_max, a.physical_hit_max, "{node} r{rank}");
             assert_eq!(b.physical_avg_max, a.physical_avg_max, "{node} r{rank}");
-            // Hookstorm's own contacts come from the dps_cards dummy model.
+            // Hookstorm's own contacts and the turn Concussive Blow's slam cuts off the hook's
+            // circling come from the dps_cards dummy model.
             if node == "hookstorm" {
                 assert!(changed.avg_hit_dps_max > baseline.avg_hit_dps_max);
             } else {
-                assert_eq!(changed.avg_hit_dps_max, baseline.avg_hit_dps_max);
+                assert!(changed.avg_hit_dps_max < baseline.avg_hit_dps_max);
             }
             assert_eq!(
                 changed.stats, baseline.stats,
