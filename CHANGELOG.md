@@ -2,6 +2,8 @@
 
 - Jotunn and Butcher skills show the animated skill preview, with the game's hitboxes, sprites and subskill effects.
 - The skill preview draws objects that have a game sprite as the sprite alone, without the green hitbox over it.
+- Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
+- The app runs on GPUI Kit 0.10.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
 
 ## Calculations
 

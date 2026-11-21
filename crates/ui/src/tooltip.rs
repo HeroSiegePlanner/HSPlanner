@@ -12,7 +12,7 @@ use gpui_kit::{
 };
 
 /// Above gpui-base popups (100) and dialogs (10 + layer).
-const TOOLTIP_PRIORITY: usize = 200;
+pub const TOOLTIP_PRIORITY: usize = 200;
 
 /// Component tooltips (`.tooltip()`) appear about as quickly as the cursor tooltips.
 const COMPONENT_TOOLTIP_DELAY: Duration = Duration::from_millis(200);
