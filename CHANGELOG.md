@@ -4,6 +4,7 @@
 - The skill preview draws objects that have a game sprite as the sprite alone, without the green hitbox over it.
 - Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
 - The app runs on GPUI Kit 0.10.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
+- The skill details panel no longer shakes when its content is a few pixels taller than the window, as a skill preview could make it.
 
 ## Items
 
