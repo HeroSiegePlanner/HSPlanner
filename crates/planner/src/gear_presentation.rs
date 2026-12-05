@@ -25,6 +25,8 @@ static ITEM_IMAGES: LazyLock<Mutex<HashMap<String, Arc<RenderImage>>>> =
     LazyLock::new(Default::default);
 
 pub(crate) fn item_icon(id: &str) -> Option<Arc<RenderImage>> {
+    // A build may hold the id of a removed duplicate, whose art went with it.
+    let id = data::get_item(id).map_or(id, |base| base.id.as_str());
     cached_icon(ITEM_ICONS, id, id)
 }
 

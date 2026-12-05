@@ -9725,58 +9725,6 @@
     "maxSockets": 0
   },
   {
-    "id": "polearm_satanic_thorn_of_noxus",
-    "name": "Thorn of Noxus",
-    "baseType": "Polearm",
-    "slot": "weapon",
-    "rarity": "heroic",
-    "grade": "SS",
-    "requiresLevel": 100,
-    "implicit": {
-      "all_skills": 8,
-      "enhanced_damage": [
-        850,
-        1150
-      ],
-      "poison_skills": [
-        5,
-        10
-      ],
-      "defense_ignored": 75,
-      "poison_skill_damage": [
-        60,
-        80
-      ],
-      "increased_attack_speed_more": -60,
-      "to_strength": [
-        80,
-        140
-      ],
-      "deadly_blow": 75,
-      "less_dmg_with_cd_skills": -85
-    },
-    "sockets": 6,
-    "maxSockets": 6,
-    "twoHanded": true,
-    "skillBonuses": {
-      "Noxious Strike": [
-        40,
-        60
-      ]
-    },
-    "procs": [
-      {
-        "trigger": "on_kill",
-        "chance": 15,
-        "description": "cast Envenom Level [30-40]",
-        "details": "Strikes have a chance to explode toxic fissures on all monsters around you dealing poison damage and inflicting Poisoned."
-      }
-    ],
-    "damageMin": 226,
-    "damageMax": 232,
-    "attackSpeed": 0.5
-  },
-  {
     "id": "dagger_satanic_thunder_dagger",
     "name": "Thunder Dagger",
     "baseType": "Dagger",

@@ -5,6 +5,12 @@
 - Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
 - The app runs on GPUI Kit 0.10.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
 
+## Items
+
+- Noxious Hunter's Reward and Thorn of Noxus are listed once; builds that hold the removed copy keep the item.
+- The "+% Increased All Attributes" affix is gone, as the game has only the flat one.
+- "Ailment Damage increased by" is offered only on the bases that roll it in the game: boots, chests, helmets, shields and weapons.
+
 ## Calculations
 
 - Jotunn's dummy hits follow its skill preview, which replays each skill's objects as the game makes them.

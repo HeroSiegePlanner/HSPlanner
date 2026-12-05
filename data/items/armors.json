@@ -2906,46 +2906,6 @@
     "maxSockets": 3
   },
   {
-    "id": "body_armor_satanic_noxious_hunter_s_reward",
-    "name": "Noxious Hunter's Reward",
-    "baseType": "Armor",
-    "slot": "armor",
-    "rarity": "heroic",
-    "grade": "SS",
-    "requiresLevel": 84,
-    "defenseMin": 220,
-    "defenseMax": 250,
-    "implicit": {
-      "enhanced_defense": [
-        270,
-        330
-      ],
-      "all_skills": [
-        2,
-        3
-      ],
-      "poison_skills": [
-        3,
-        5
-      ],
-      "ignore_poison_res": 25,
-      "poison_resistance": [
-        50,
-        75
-      ],
-      "poison_absorption": [
-        10,
-        20
-      ],
-      "extra_damage_poisoned": [
-        35,
-        75
-      ]
-    },
-    "sockets": 3,
-    "maxSockets": 6
-  },
-  {
     "id": "body_armor_satanic_odin_s_battlearmor",
     "name": "Odin's Battlearmor",
     "baseType": "Armor",

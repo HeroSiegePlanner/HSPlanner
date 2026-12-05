@@ -547,6 +547,22 @@ fn every_item_stat_is_defined_and_reaches_the_calculation() {
     );
 }
 
+#[test]
+fn an_affix_the_data_no_longer_has_adds_nothing() {
+    let scenario = &scenarios()[0];
+    let mut item = equipped(CARRIER_ID);
+    item.affixes = vec![EquippedAffix {
+        affix_id: "1_3_increased_all_attributes_t5_ascendant".into(),
+        roll: 1.0,
+        ..Default::default()
+    }];
+    let plain = run(build(scenario, equipped(CARRIER_ID)));
+    assert_eq!(
+        observable(&run(build(scenario, item)), ""),
+        observable(&plain, "")
+    );
+}
+
 // #218: Lady Luck's blessing turns on by itself once the crown's rolls sum above 777.
 #[test]
 fn roll_the_dice_blesses_only_above_777_combined_stats() {
