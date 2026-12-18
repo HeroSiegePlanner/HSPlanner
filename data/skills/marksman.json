@@ -79,7 +79,7 @@
       {
         "id": "archery_skills",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.0, 1.2, 2.0, 3.0, 3.2], "per": "use", "note": "chain hits H0(M) relative to base H0(5)=3, M = 5+2r; Runda 3 table M=7,9,11,13,15 -> 4,4.2,5,6,6.2 (the card row shows 5.9 for M=13; Runda 3 says 6, used)"}], "confidence": "I", "note": "Archery Skills: sets chain bounces M = 5+2r (planner projectile_bounces 2/r matches); the bounce-to-hit conversion is the card's H0 table (Runda 3), which the engine must use via the explicit extra_hits. Base hits = 1 arrow + H0(5)=3 = planner base 4. Interplay with p5/p11 (which replace the M-hit pattern) is not modelled here."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0, 1.0, 2.0, 2.0, 3.0, 4.0, 4.0, 5.0], "per": "use", "requires": "!snipers_touch", "note": "chain hits H0(M) relative to base H0(5)=3, M = 5+2r (preview sim: the arrow leaves its chain 16 px out, which lands in its first move, so it hits every 3 frames until M + 4: H0(M) = 1 + floor((M+1)/3)); Sniper's Touch sets M = 1 instead. Was Runda 3's position average 1, 1.2, 2, 3, 3.2"}], "confidence": "I", "note": "Archery Skills: sets chain bounces M = 5+2r (planner projectile_bounces 2/r matches); the bounce-to-hit conversion is the card's H0 table (Runda 3), which the engine must use via the explicit extra_hits. Base hits = 1 arrow + H0(5)=3 = planner base 4. Interplay with p5/p11 (which replace the M-hit pattern) is not modelled here."},
         "name": "Archery Skills",
         "description": "Increases the amount of bounces for trickshot.",
         "maxRank": 5,
@@ -91,7 +91,7 @@
       {
         "id": "looping_shot",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1.75, -0.5, 0.75, 2.0, 3.25, 4.5], "per": "use", "note": "Looping Shot (assumes p4 rank 0, M=5): chain = M hits at damage 0.25*r5 each -> 5*0.25r - 3; r1..3 (maxRank 3)"}], "confidence": "I", "note": "Looping Shot (T1, reguly 17/21/23 Runda 2c/3). Delta is main-hit units vs base H0(5)=3; depends on p4 rank (at r4>0 the delta is (5+2r4)*0.25r - H0(5+2r4)).", "plannerFix": "planner models +25 %/r as LSSD; game: chain hits x0.25r each with M=5+2*r4 hits instead of H0(M) hits at 100 %"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [-1.75, -0.5, 0.75, 2.0, 3.25, 4.5], "per": "use", "note": "Looping Shot (assumes p4 rank 0, M=5): chain = M hits at damage 0.25*r5 each -> 5*0.25r - 3; r1..3 (maxRank 3)"}], "confidence": "I", "note": "Looping Shot (T1, reguly 17/21/23 Runda 2c/3). Delta is main-hit units vs base H0(5)=3; depends on p4 rank (at r4>0 the delta is (5+2r4)*0.25r - H0(5+2r4)).", "plannerFix": "planner models +25 %/r as LSSD; game: chain hits x0.25r each with M=5+2*r4 hits instead of H0(M) hits at 100 %; ownDamage keeps the 25 %/r to the chain, which the row counts at 0.25r a hit"},
         "name": "Looping Shot",
         "description": "Trickshot can hit the same monster multiple times if there are no others nearby with reduced damage.",
         "maxRank": 3,
@@ -170,7 +170,7 @@
       {
         "id": "snipers_touch",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 48, "note": "LSSD += (4 + p4.s9)*12 %*r; with p4 = 0 this is 48 %*r (planner has 12/r)"}, {"kind": "extra_hits", "byRank": [-1.3, -1.3, -1.3], "per": "use", "note": "Sniper's Touch sets chain M = 1: H0(1) = 1.7 (Runda 3; range 1-2) minus base H0(5) = 3"}, {"kind": "crit", "note": "crit damage +0.3 pkt %/r ([1019] += p11.s10%)"}], "confidence": "I", "note": "Sniper's Touch, card table p11; H0(1) from Runda 3 (d0 dependent, I).", "plannerFix": "planner gives physical_skill_damage 12/r and crit_damage 30/r; game gives LSSD (4+p4)*12 %*r, crit +0.3 pts/r and sets the chain to M=1 (1.7 hits)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 48, "note": "LSSD += (4 + p4.s9)*12 %*r; with p4 = 0 this is 48 %*r (planner has 12/r)"}, {"kind": "extra_hits", "byRank": [-2.0, -2.0, -2.0], "per": "use", "note": "Sniper's Touch sets chain M = 1: H0(1) = 1 (preview sim: one hit before its jump runs out; Runda 3's position average was 1.7) minus base H0(5) = 3"}, {"kind": "crit", "note": "crit damage +0.3 pkt %/r ([1019] += p11.s10%)"}], "confidence": "I", "note": "Sniper's Touch, card table p11; H0(1) from Runda 3 (d0 dependent, I).", "plannerFix": "planner gives physical_skill_damage 12/r and crit_damage 30/r; game gives LSSD (4+p4)*12 %*r, crit +0.3 pts/r and sets the chain to M=1 (1.7 hits)"},
         "name": "Sniper's Touch",
         "description": "Trickshot now only bounces to one additional target but multiplies its damage with the amount of bounces with increased damage and critical strike damage.",
         "maxRank": 3,
@@ -182,7 +182,7 @@
       {
         "id": "splitting_trickshot",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 25}, {"kind": "extra_hits", "byRank": [4, 4, 4], "per": "use", "note": "1 + H0(M) children, one per ProjectileCollision03Marksman call [1056] (arrow hit + every chain hit; fresh pack id per call, so 1 of the 3r children hits), each = damage[0] of the hitting object (arrow = 1 main hit; chain hit floor([1053]) = 1 main hit at LSSD 0). Value at M = 5 (p4 = 0): 1 + 3 = 4, independent of r12. With p4: 1 + H0(M) = 5 / 5.2 / 6 / 6.9 / 7.2 for r4 = 1..5; with p5 the chain children carry floor([1053]*0.25*r5) each; with p11 (M = 1) 1 + 1.7."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); dummy aimed through its centre; children start 8 px from the centre, first check F+2] R4 38#1 (C handler, I timing) + Trickshot table p12 + Po R4. Was other = 0 (children of chain hits unresolved).", "plannerFix": "planner converts projectile_count 3/r into dummy hits (3r) and adds nothing for the chain; game: LSSD 25 %/r plus 1 + H0(M) child hits per use (one child per handler call, independent of r12)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 25}, {"kind": "hits_mult", "byRank": [2.0, 2.0, 2.0], "note": "doubles the use's hits (preview sim): 1 + H0(M) children, one per ProjectileCollision03Marksman call [1056] (arrow hit + every chain hit; fresh pack id per call, so 1 of the 3r children hits), each = damage[0] of the hitting object (arrow = 1 main hit; chain hit floor([1053]) = 1 main hit at LSSD 0). Value at M = 5 (p4 = 0): 1 + 3 = 4, independent of r12. With p4: 1 + H0(M) = 5 / 5.2 / 6 / 6.9 / 7.2 for r4 = 1..5; with p5 the chain children carry floor([1053]*0.25*r5) each; with p11 (M = 1) 1 + 1.7."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); dummy aimed through its centre; children start 8 px from the centre, first check F+2] R4 38#1 (C handler, I timing) + Trickshot table p12 + Po R4. Was other = 0 (children of chain hits unresolved).", "plannerFix": "planner converts projectile_count 3/r into dummy hits (3r) and adds nothing for the chain; game: LSSD 25 %/r plus 1 + H0(M) child hits per use (one child per handler call, independent of r12)"},
         "name": "Splitting Trickshot",
         "description": "Each bounce fires additional piercing projectiles.",
         "maxRank": 3,
@@ -302,7 +302,7 @@
       {
         "id": "rapidshot",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [3, 6, 9, 12, 15, 18, 21, 24], "per": "use", "replacesProjectileHits": true, "note": "[165] = 1 + r: r extra consecutive arrows at every trigger, each of the N_s = 3 salvos (fan caps do not bind for 1 arrow per volley): 3r extra hits per cast"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); dummy 157 px along the track, 29.5 px sideways, cursor (x, y-24)] Vault table p4 + Resztki E (N_s = 3). Was 2.5r (N_s 2.5).", "plannerFix": "planner adds projectile_count 1/r as a plain hit count; game: r extra arrows in each of the 3 salvos (3r per cast, N_s = 3 at cursor (x, y-24))"},
+        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1, 2, 3, 4, 5, 6, 7, 8], "per": "hit", "requires": "!leaping_cyclone", "replacesProjectileHits": true, "note": "[165] = 1 + r rows of each salvo's fan, row i held by alarm[0] = 1 + 6i: r more of every hit the fan lands; Leaping Cyclone's rows circle on the first row's pack, so only one counts (preview sim)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); dummy 157 px along the track, 29.5 px sideways, cursor (x, y-24)] Vault table p4 + Resztki E (N_s = 3). Was 2.5r (N_s 2.5).", "plannerFix": "planner adds projectile_count 1/r as a plain hit count; game: r extra arrows in each of the 3 salvos (3r per cast, N_s = 3 at cursor (x, y-24))"},
         "name": "Rapidshot",
         "description": "Increases the amount of projectiles fired when vaulting.",
         "maxRank": 5,
@@ -326,7 +326,7 @@
       {
         "id": "landing_strike",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 8, "note": "LSSD +8 %/r"}, {"kind": "extra_hits", "byRank": [1, 2, 3, 3, 5], "per": "use", "note": "landing ring of [167] = 3r arrows from (x, y+6) at the landing point (cursor - 6 px, 30 px above the dummy): 1 / 2 / 3 / 3 / 5 arrows hit (rotated 16x16 rectangles, I); each = damage[0] of the controller = 1 main hit. At cursor (x, y) all 3r hit (3 / 6 / 9 / 12 / 15)."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24)] Resztki E (Vault p6 ring, new; earlier not counted). LSSD 8 %/r kept. Was other = 0.", "plannerFix": "planner has no landing ring: game adds a ring of 3r arrows at the landing point, 1 / 2 / 3 / 3 / 5 of them reach the dummy at cursor (x, y-24)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 8, "note": "LSSD +8 %/r"}, {"kind": "extra_hits", "byRank": [1, 1, 2, 2, 3, 3, 4, 5], "per": "use", "note": "landing ring of [167] = 3r Marksman_Vault_Arrow_obj 360/n deg apart out of (x, y+6) (skillsLeap L0x281); the preview sim, each arrow colliding as its turned box, lands 1 / 1 / 2 / 2 / 3 / 3 / 4 / 5 of them on the dummy at r1-r8, each one main hit"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use)] Follows the preview sim (skill_mods/marksman/vault.rs). LSSD 8 %/r kept.", "plannerFix": "planner has no landing ring: game adds a ring of 3r arrows at the landing point, 1 / 2 / 3 / 4 / 5 of them reach the dummy at r1-r5"},
         "name": "Landing Strike",
         "description": "When landing fire projectiles in a circle around you.",
         "maxRank": 5,
@@ -381,7 +381,7 @@
       {
         "id": "explosive_trail",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0, 0, 0, 0, 0], "note": "explosion on the jump route: hits the dummy only if the route passes it (I); explosion ratio p10.s9 not read, counted as 0"}], "confidence": "I", "note": "Explosive Trail, card table p10.", "plannerFix": "planner gives 8 %/r physical plus area 15/r; the game adds a route explosion that hits the dummy only if the path passes close to it"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0, 0, 0, 0, 0, 0.48, 0.56, 0.64], "per": "use", "note": "an Explosion_Item_obj at the player's (x, y) each salvo, [173] = 0.15r big for floor([172] = 0.08r x damage) (skillsLeap L0x17b); the preview sim's blasts reach the dummy from r6: 0.08r of a hit"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use)] Explosive Trail; follows the preview sim (skill_mods/marksman/vault.rs).", "plannerFix": "planner gives 8 %/r physical plus area 15/r to the whole skill; the game puts both on a trail blast each salvo, which reaches the dummy only from r6; ownDamage keeps the 8 %/r to that blast, which the row counts at 0.08r"},
         "name": "Explosive Trail",
         "description": "Vault now leaves a trail of explosions with increased damage and area of effect.",
         "maxRank": 5,
@@ -393,7 +393,7 @@
       {
         "id": "multivault",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 45, "note": "LSSD +45 %/r"}, {"kind": "projectiles", "base": 0, "perRank": 2}, {"kind": "extra_hits", "byRank": [6, 10, 12], "per": "use", "replacesProjectileHits": true, "note": "[166] = 1 + 2r arrows per salvo in an 8 deg fan; per-salvo caps 3 / 5 / inf (salvos at 48 / 96 / 144 px): hits per cast 9 / 13 / 15 (r = 1..3) minus the base 3 = +6 / +10 / +12 (was 5r from N_s 2.5 x 2r without caps)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); N_s = 3 salvos, cursor (x, y-24)] R4 39#0 (caps, C mechanism / I geometry) + Resztki E (caps unchanged for the new salvo positions 48 / 96 / 144 px) + table p11. LSSD 45 %/r kept.", "plannerFix": "planner adds projectile_count 2/r as a plain hit count; game: arrows fan 8 deg, only min([166], 3/5/inf) of each salvo reach the dummy (9 / 13 / 15 per cast)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 45, "note": "LSSD +45 %/r"}, {"kind": "projectiles", "base": 0, "perRank": 2}, {"kind": "set_hits", "byRank": [8, 11, 14, 16, 17, 18], "requires": "!leaping_cyclone", "note": "[166] = 1 + 2r arrows per salvo, 8 deg apart round the enemy; the preview sim's 3 salvos, each arrow colliding as its turned box, land 8 / 11 / 14 / 16 / 17 / 18 of them at r1-r6, which Rapidshot's rows repeat; with Leaping Cyclone a salvo's cyclones share one pack instead"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); N_s = 3 salvos] Follows the preview sim (skill_mods/marksman/vault.rs). LSSD 45 %/r kept.", "plannerFix": "planner adds projectile_count 2/r as a plain hit count; game: arrows fan 8 deg and the outer ones miss the dummy (8 / 11 / 14 per cast at r1-r3)"},
         "name": "Multivault",
         "description": "Vault now fires multiple projectiles in an arc.",
         "maxRank": 3,
@@ -405,7 +405,7 @@
       {
         "id": "leaping_cyclone",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 2, "perRank": 1}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "Leaping Cyclone: the extra arrows orbit the player (orbit radius 12) and share the pack; the dummy at 160 px is out of their reach: 0"}], "confidence": "I", "note": "Leaping Cyclone (maxRank 3), card table p12.", "plannerFix": "planner adds projectile_count 2 + 1/r as hits; game: orbiting arrows around the player never reach the dummy"},
+        "dummy": {"effects": [{"kind": "projectiles", "base": 2, "perRank": 1}, {"kind": "extra_hits", "byRank": [-1, -1, -1, 0, -1, -1], "per": "use", "replacesProjectileHits": true, "note": "Leaping Cyclone: each salvo's [166] arrows become Marksman_Cycloning_Projectile_obj circling where they are made, 12 px out, on one singleHitPackId; the preview sim's salvos hit 2 / 2 / 2 / 3 / 2 / 2 times at r1-r6 against the base 3"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use)] Leaping Cyclone (maxRank 3); follows the preview sim (skill_mods/marksman/vault.rs).", "plannerFix": "planner adds projectile_count 2 + 1/r as hits; game: a salvo's cyclones share one hit pack, at most one hit a salvo"},
         "name": "Leaping Cyclone",
         "description": "Vault fires orbiting projectiles that fly in all directions.",
         "maxRank": 3,
@@ -417,7 +417,7 @@
       {
         "id": "safespace",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 75, "note": "LSSD +75 %/r"}, {"kind": "other", "byRank": [0, 0, 0], "note": "landing explosion [175] = 2r with rain of arrows from the handler: final size and hits not resolved (I), counted as 0"}], "confidence": "I", "note": "Safespace (maxRank 3), card table p13.", "plannerFix": "planner adds projectile_count 2/r as hits; game: a landing explosion of unresolved reach at the cursor, 24 px from the dummy"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 75, "note": "LSSD +75 %/r"}, {"kind": "extra_hits", "byRank": [3, 5, 7, 9, 11, 13], "per": "use", "note": "landing Explosion_Item_obj 2.5 big at (x, y) (skillsLeap L0x295); its hit makes projEffect[362] = [175] = 2r Marksman_Raining_Arrow_obj on the enemy (PC03 case 362 loop), each exploding 0.35 big: 1 + 2r hits in the preview sim"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use)] Safespace (maxRank 3); follows the preview sim (skill_mods/marksman/vault.rs).", "plannerFix": "planner adds projectile_count 2/r as hits (x 2.67 each); game: a landing blast plus 2r raining arrows, 1 + 2r hits"},
         "name": "Safespace",
         "description": "When landing from leap knock back all monsters around you and drop raining arrows on them.",
         "maxRank": 3,
@@ -429,7 +429,7 @@
       {
         "id": "iarrow",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "note": "iArrow object (Marksman_Volatile_Shot_spr x0.75, an oval ~36x19 px hanging left of (host.x, host.y+6)) never touches the dummy circle at cursor (x, y-24) (landing 30 px above the centre): 0 hits. Variant cursor exactly on (x, y): 1 hit per jump (contact ~4 frames << 24-frame tick) with damage D*(1 + 1.25r), i.e. 2.25 / 3.5 / 4.75 units."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24)] Resztki E (iArrow bitmap, I). Was extra_hits 1*(1 + 1.25r) = [2.25, 3.5, 4.75] (bbox estimate).", "plannerFix": "planner adds +125 %/r to the main hit and area 50; game adds a separate iArrow hit (D*(1+1.25r), once per jump) that does not reach the dummy at cursor (x, y-24)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [2.25, 3.5, 9.5, 12, 14.5, 17], "per": "use", "note": "Marksman_Vault_iArrow_obj (case 39 L0xe7) rides the player's (x, y+6), 1 + 0.5r big, ticking every 0.4 s for floor((1 + 1.25r) x damage), then pulses an Explosion_Item_obj 1 + its size big with that damage (Step_0 0x14892e6d0); the preview sim lands the pulse from r1 and the ride from r3"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use)] iArrow; follows the preview sim (skill_mods/marksman/vault.rs).", "plannerFix": "planner adds +125 %/r and area 50/r to the whole skill; game puts them on the iArrow and its pulse, separate hits of D x (1 + 1.25r); ownDamage keeps the 125 %/r to them, which the row counts, while the area still goes to the whole skill"},
         "name": "iArrow",
         "description": "Turn into a big arrow dealing damage to monsters on your path. Upon landing cause a big explosion pulse dealing damage to monsters around you.",
         "maxRank": 3,
@@ -444,7 +444,7 @@
     "id": "multishot",
     "activationKind": "attack",
     "speedPath": "attack",
-    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack: [76] = 4 + XPR + p4.s9 arrows in an 8 deg fan with [78] = 0 -> one shared singleHitPackId (asm 0x1402b4086) for the whole salvo, so the dummy is hit ONCE per salvo = 1 hit (the two central arrows +-4 deg pass through it but the pack allows one hit). Hence extra projectiles add nothing: perExtraProjectile = 0. p13 Concentration Volley (separate packs, 5-6 hits at 30 %*r of V1), p11 tornadoes (+1 hit split), p12 nova (0.27*(2+2r) hits) are subskill effects."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack: [76] = 4 + XPR + p4.s9 arrows in an 8 deg fan with [78] = 0 -> one shared singleHitPackId (asm 0x1402b4086) for the whole salvo, so the dummy is hit ONCE per salvo = 1 hit (the two central arrows +-4 deg pass through it but the pack allows one hit). Hence extra projectiles add nothing: perExtraProjectile = 0. p13 Concentration Volley (separate packs, 5-6 hits at 30 %*r of V1), p11 tornadoes (no hit: they circle off the dummy), p12 nova (0.27*(2+2r) hits) are subskill effects."},
     "weaponRequirement": "ranged",
     "classId": "marksman",
     "name": "Multishot",
@@ -611,7 +611,7 @@
       {
         "id": "tornadoshot",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 55}, {"kind": "extra_hits", "byRank": [1, 1, 1], "per": "use", "note": "Tornadoshot: [363] = r tornados per hit with damage ceil(damage/r); their sum is the full arrow damage, so +1 main hit per use if they hit the dummy (they start on the hit point)"}], "confidence": "I", "note": "Tornadoshot, card table p11 (C/I: sum C, tornado hits I).", "plannerFix": "planner gives projectile_count +1/r; game splits one arrow's damage into r tornados = +1 hit total, plus LSSD 55 %/r"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 55}, {"kind": "zero_on_dummy", "note": "Tornadoshot: [363] = r tornados per hit with damage ceil(damage/r), made on the enemy; each circles it 16 px out and 2 px wider a Step, and its turned box, reaching 12 px along its flight and 6 px across it, is past the dummy's mask by its first check: no hits, Concentration Volley's arrows' tornados too (preview sim); in-game check"}], "confidence": "I", "note": "Tornadoshot, card table p11 (C/I: sum C, tornado hits I).", "plannerFix": "planner gives projectile_count +1/r; game splits one arrow's damage into r tornados = +1 hit total, plus LSSD 55 %/r"},
         "name": "Tornadoshot",
         "description": "Multishot now unleashes a cycloning tornado of projectiles on hit that are launched in all directions.",
         "maxRank": 3,
@@ -623,7 +623,7 @@
       {
         "id": "arrow_nova",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [4, 6, 8, 10, 12, 14], "per": "use", "note": "Arrow Nova: [364] = 2 + 2r Marksman_Turret_Arrow_obj created at the dummy centre (self.x, self.y) on a salvo hit, no pack, first check F+2 on the start position: every one hits exactly once for damage[0] of the arrow = 4 / 6 / 8 hits (r = 1..3). Needs the salvo to hit (aim through the centre; the fan is 3 / 2 / 2 arrows after p12, one of them within 5.5 deg)."}, {"kind": "projectiles", "base": 0, "perRank": -20, "note": "fan count reduced ((1 - (20+10r)%) ) but one shared pack -> 0 dummy effect"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); dummy aimed through its centre (attack-type skill)] R4 40#0 (C/I) + table p12. Was 0.27*(2+2r) = [1.08, 1.62, 2.16] (start 15-27 px from the hit point was an assumption).", "plannerFix": "planner gives of_total_damage 20/r and projectile_count 2/r; game gives 2 + 2r novas of full damage that all hit (4 / 6 / 8 per use), fan count reduced"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [4, 6, 8, 10, 12, 14], "per": "hit", "note": "Arrow Nova, per arrow hit, so per Concentration Volley arrow too (preview sim): [364] = 2 + 2r Marksman_Turret_Arrow_obj created at the dummy centre (self.x, self.y) on a salvo hit, no pack, first check F+2 on the start position: every one hits exactly once for damage[0] of the arrow = 4 / 6 / 8 hits (r = 1..3). Needs the salvo to hit (aim through the centre; the fan is 3 / 2 / 2 arrows after p12, one of them within 5.5 deg)."}, {"kind": "projectiles", "base": 0, "perRank": -20, "note": "fan count reduced ((1 - (20+10r)%) ) but one shared pack -> 0 dummy effect"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); dummy aimed through its centre (attack-type skill)] R4 40#0 (C/I) + table p12. Was 0.27*(2+2r) = [1.08, 1.62, 2.16] (start 15-27 px from the hit point was an assumption).", "plannerFix": "planner gives of_total_damage 20/r and projectile_count 2/r; game gives 2 + 2r novas of full damage that all hit (4 / 6 / 8 per use), fan count reduced"},
         "name": "Arrow Nova",
         "description": "Multishot now fires a decreased amount of projectiles which when landing or hitting a monster split into multiple projectiles flying in all directions.",
         "maxRank": 3,
@@ -909,7 +909,7 @@
       {
         "id": "volatile_multishot",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 60, "note": "LSSD +60 %/r"}, {"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [0.4, 1.0, 0.4, 1.0, 0.3], "per": "use", "replacesProjectileHits": true, "note": "fan of n = 1 + r projectiles (8 deg, scale 0.45 and a 6 px aim offset at p12): total hits (projectile + explosion) for r = 0..3: 2; 2.4; 3; 2.4 -> +0.4 / +1.0 / +0.4 over the base 2 (r4, r5: 3; 2.3). Exactly 1 projectile stops on the dummy for every r (p13/p14 are per stopped projectile). Variant cursor (x, y-24): 0; 0; 2; 2; 3; 2 hits."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor on (x, y), aimed through the centre] Resztki Volatile p12 (scale 0.45 TalentsMarksman L726 asm 0x1462a72e6 + 6 px aim offset, I). Was extra_hits [2, 4, 6] (each extra projectile = 2 hits).", "plannerFix": "planner gives of_total_damage 60 instead of LSSD 60 %/r and counts projectile_count 1/r as hits; game: LSSD 60 %/r plus a fan whose hits are 2; 2.4; 3; 2.4 for r = 0..3 (about 1-1.5x, not x(1+r))"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 60, "note": "LSSD +60 %/r"}, {"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1.0], "per": "use", "replacesProjectileHits": true, "note": "Preview sim: fan of n = 1 + r projectiles (8 deg, scale 0.45, aimed from 6 px below the player through the dummy): one stops on the dummy (projectile + explosion), the nearest other one grazes it on its way past (+1 at every rank). Was 0.4 / 1.0 / 0.4 / 1.0 / 0.3 (an average over cursor offsets)."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor on (x, y), aimed through the centre] Resztki Volatile p12 (scale 0.45 TalentsMarksman L726 asm 0x1462a72e6 + 6 px aim offset, I). Was extra_hits [2, 4, 6] (each extra projectile = 2 hits).", "plannerFix": "planner gives of_total_damage 60 instead of LSSD 60 %/r and counts projectile_count 1/r as hits; game: LSSD 60 %/r plus a fan whose hits are 3 at every rank on the dummy (not x(1+r))"},
         "name": "Volatile Multishot",
         "description": "Fire multiple smaller projectiles in a cone.",
         "maxRank": 3,
@@ -1032,7 +1032,7 @@
       {
         "id": "rain_of_pain",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1, "note": "procProj +1 per ring-1 step; the card gives explicit per-wave hits"}, {"kind": "extra_hits", "byRank": [-3, 0, 0, 3, 0], "per": "use", "replacesProjectileHits": true, "note": "per cast at cursor (x, y-24): per-wave hits for p3 = 0,1,2 are 2,1,2 (x3 waves); base 6 -> r1 = 3 (delta -3), r2 = 6 (delta 0). Non-monotonic in the card (p3=3..6: 2,3,2,3 per wave). At cursor (x, y) the count is different (not modelled)."}], "confidence": "I", "note": "Rain Of Pain (maxRank 2), per-wave hits at cursor (x, y-24) for p3 = 0,1,2: 2, 1, 2 (6, 3, 6 per cast); numbers unchanged but now on the 22.96 px edge: p3 = 0, 2, 4, 6 are I (pixel-cell model 0, 1, 1, 2, 1, 2, 2 per wave: base 0, r1 1, r2 1). Resztki E (I). At cursor (x, y) always 1 per wave.", "plannerFix": "planner adds a plain projectile_count +1/r; game: the ring-1 angles change so the dummy hit count per wave goes 2 -> 1 -> 2 (non-linear)"},
+        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1, "note": "procProj +1 per ring-1 step; the card gives explicit per-wave hits"}, {"kind": "extra_hits", "byRank": [-3, 0, 0, 3, 0], "per": "use", "replacesProjectileHits": true, "requires": "!contract_killer&!kill_command", "note": "per cast at cursor (x, y-24): per-wave hits for p3 = 0,1,2 are 2,1,2 (x3 waves); base 6 -> r1 = 3 (delta -3), r2 = 6 (delta 0). Non-monotonic in the card (p3=3..6: 2,3,2,3 per wave). At cursor (x, y) the count is different (not modelled)."}, {"kind": "extra_hits", "byRank": [3, 9, 9, 15, 21], "per": "use", "requires": "contract_killer&!kill_command", "note": "with Contract Killer's 16 px rings: 5, 7, 7, 9, 11 hits per wave for p3 = 1..5 against its 4 at p3 = 0, x 3 waves (sim)"}], "confidence": "I", "note": "Rain Of Pain (maxRank 2), per-wave hits at cursor (x, y-24) for p3 = 0,1,2: 2, 1, 2 (6, 3, 6 per cast); numbers unchanged but now on the 22.96 px edge: p3 = 0, 2, 4, 6 are I (pixel-cell model 0, 1, 1, 2, 1, 2, 2 per wave: base 0, r1 1, r2 1). Resztki E (I). At cursor (x, y) always 1 per wave.", "plannerFix": "planner adds a plain projectile_count +1/r; game: the ring-1 angles change so the dummy hit count per wave goes 2 -> 1 -> 2 (non-linear)"},
         "name": "Rain Of Pain",
         "description": "Increases the amount of arrow rain projectiles.",
         "maxRank": 2,
@@ -1068,7 +1068,7 @@
       {
         "id": "split_fall",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.135, 0.54, 1.215, 2.16, 3.375, 4.86, 6.615, 8.64], "per": "use", "note": "Split Fall: on landing, chance [369] = 3r % of 3 Turret_Arrow children (damage x [368] = 15r %); R4: 10 of the 78 children per wave hit the dummy (26 landings x 3; cursor (x, y-24); 11 at (x, y)), so per cast E = 3 waves x 10 x 0.03r = 0.9r hits of 0.15r main hits = 0.135 r^2 (r5: 3.4 units, +56 % of the 6-hit base)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base rain (without p12/p13)] R4 41#1 (C mechanism, I geometry) + Resztki E (Split Fall 10 unchanged, kombinacje p12 14 / p13 37 children per wave). Was extra_hits per hit 0.0045 r^2 (x 6 base hits = 0.027 r^2)."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.2025, 0.81, 1.8225, 3.24, 5.0625, 7.29, 9.9225, 12.96], "per": "use", "requires": "!contract_killer&!kill_command", "note": "Split Fall: on landing, chance [369] = 3r % of 5 Turret_Arrow children 8 px out at 120 deg steps (Destroy_0 L0x1c-0x1d: i < 5, direction 120 i, so 0 and 120 deg twice; damage x [368] = 15r %): 15 of the 130 children per wave hit the dummy, so per cast E = 3 waves x 15 x 0.03r hits of 0.15r main hits = 0.2025 r^2 (sim)"}, {"kind": "extra_hits", "byRank": [0.351, 1.404, 3.159, 5.616, 8.775, 12.636, 17.199, 22.464], "per": "use", "requires": "contract_killer&!kill_command", "note": "with Contract Killer's rings 26 children per wave hit: 0.351 r^2 (sim)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base rain (without p12/p13)] R4 41#1 (C mechanism, I geometry) + Resztki E (Split Fall 10 unchanged, kombinacje p12 14 / p13 37 children per wave). Was extra_hits per hit 0.0045 r^2 (x 6 base hits = 0.027 r^2)."},
         "name": "Split Fall",
         "description": "Chance on hit for arrows to split into multiple projectiles flying in all directions.",
         "maxRank": 5,
@@ -1171,7 +1171,7 @@
       {
         "id": "contract_killer",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 50, "note": "LSSD += 50 %/r"}, {"kind": "extra_hits", "byRank": [6, 6, 6], "per": "use", "note": "procPadding 16 (7 rings): per wave 4 hits at p3 = 0 (cursor (x, y-24), centre 30 px above the dummy: ring 0 misses, rings 1-3 hit) x 3 waves = 12 per cast, minus the base 6 = +6. With p3 the per-wave hits are 4, 5, 8, 8, 9, 11, 12 for p3 = 0..6 (I: 4, 5, 7, 7, 9, 11, 12 with the narrower reach); this entry assumes p3 = 0. Cursor (x, y): 5 + p3 per wave."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), p3 = 0] Resztki E (Contract Killer: 4, 5, 8, 8, 9, 11, 12; was 5, 5, 5, 5, 8, 9, 9 -> base-0 value 5 per wave = +9). LSSD 50 %/r kept.", "plannerFix": "planner has only LSSD for p13; game packs 7 rings 16 px apart: 4 hits per wave (12 per cast) at p3 = 0, growing with p3"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 50, "note": "LSSD += 50 %/r"}, {"kind": "extra_hits", "byRank": [6, 6, 6], "per": "use", "requires": "!kill_command", "note": "procPadding 16 and image_xscale x 0.55 (4 rings, floor(120 x 0.55 / 16)): per wave 4 hits at p3 = 0 (cursor (x, y-24), centre 30 px above the dummy: ring 0 misses, rings 1-3 hit) x 3 waves = 12 per cast, minus the base 6 = +6. With p3 the per-wave hits are 4, 5, 8, 8, 9, 11, 12 for p3 = 0..6 (I: 4, 5, 7, 7, 9, 11, 12 with the narrower reach); this entry assumes p3 = 0. Cursor (x, y): 5 + p3 per wave."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), p3 = 0] Resztki E (Contract Killer: 4, 5, 8, 8, 9, 11, 12; was 5, 5, 5, 5, 8, 9, 9 -> base-0 value 5 per wave = +9). LSSD 50 %/r kept.", "plannerFix": "planner has only LSSD for p13; game packs 4 rings 16 px apart: 4 hits per wave (12 per cast) at p3 = 0, growing with p3"},
         "name": "Contract Killer",
         "description": "Decreases the radius of arrow rain significantly dealing increased damage.",
         "maxRank": 3,
@@ -1183,7 +1183,7 @@
       {
         "id": "arrow_splinter",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.594, 4.752, 17.82, 34.848, 74.25], "per": "use", "note": "Arrow Splinter: on landing, chance 12r % of [370][1] = r arrows every 360/n deg, damage x 55r %; hits per wave if every landing splinters: 3 / 6 / 10 / 11 / 15 (r14 = 1..5, rotated rectangles, I; was 16 for r5); per cast E = 3 waves x H x 0.12r hits of 0.55r main hits: 0.594 / 4.752 / 17.82 units (r5 79.2)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base rain] R4 41#1 + Resztki E (Splinter 3, 6, 10, 11, 15). Was extra_hits per hit 0.066 r^3 (x 6 base hits = 0.396 / 3.17 / 10.7)."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.594, 4.752, 17.82, 34.848, 79.2, 142.56], "per": "use", "requires": "!contract_killer&!kill_command", "note": "Arrow Splinter: on landing, chance 12r % of [370][1] = r arrows every 360/n deg, damage x 55r %; hits per wave if every landing splinters: 3 / 6 / 10 / 11 / 16 / 20 (r = 1..6, each turret arrow colliding as its turned box); per cast E = 3 waves x H x 0.12r hits of 0.55r main hits (sim)"}, {"kind": "extra_hits", "byRank": [1.188, 9.504, 33.858, 76.032, 143.55, 270.864], "per": "use", "requires": "contract_killer&!kill_command", "note": "with Contract Killer's rings 6 / 12 / 19 / 24 / 29 / 38 per wave (sim)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base rain] R4 41#1 + Resztki E (Splinter 3, 6, 10, 11, 15). Was extra_hits per hit 0.066 r^3 (x 6 base hits = 0.396 / 3.17 / 10.7)."},
         "name": "Arrow Splinter",
         "description": "When hitting the ground arrows split into multiple piercing arrows flying in all directions.",
         "maxRank": 3,
@@ -1291,7 +1291,7 @@
       {
         "id": "bigger_is_better",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.13, 0.46, 1.01, 1.77, 2.73], "per": "use", "note": "I, own derivation from the card hit model: 40 arrows, window half-width h = 16.5 px scaled by s = 1+0.16r with chance c = 0.20r per arrow; delta = 40*c*(p(s)-p(1)), p = (2*(12+h)+1)/401; base E = 5.69 per cast"}], "confidence": "I", "note": "Bigger is Better; card gives only the mechanism (scale x(1+16r%) with chance 20r% per arrow) and says more hits; numbers are my estimate from the card's window model."},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.0175, 1.0702, 1.1579, 1.2947, 1.4561, 1.5439, 1.6491, 1.7368], "requires": "!marked_for_destruction", "note": "controller Step_0 rolls 20r % (always from r5) per plain arrow for image_x/yscale 1 + 16r %: of the 401 offsets across the aim 57 arrows meet the dummy, 62/67/72/78/83/88/94/99 big (the arrow's box turned with its flight), so the hitting arrows grow by min(0.2r, 1) x (big - 57) / 57, each with what it lands (skill_mods/marksman/arrow_rampage.rs sim); Marked's arrows never roll it"}], "confidence": "I", "note": "Bigger is Better (scale x(1+16r%) with chance 20r% per arrow). Was extra_hits per use 0.13/0.46/1.01/1.77/2.73 from the card's window model."},
         "name": "Bigger is Better",
         "description": "Chance to increase arrow size and area of effect of arrow rampage.",
         "maxRank": 5,
@@ -1386,7 +1386,7 @@
       {
         "id": "marked_for_destruction",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.85, 1.71, 2.56, 3.42, 4.27, 5.13], "per": "use", "note": "skillAmount x(1 + 15 %*r): hits scale with arrow count, 5.69 * 0.15r; targeted arrows may raise the hit rate (I, not counted)"}], "confidence": "I", "note": "Marked For Destruction, card table p11.", "plannerFix": "planner gives skill_duration 15/r; game adds 15 %*r arrows per cast (about +0.85 hits per rank)"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [24.3518, 27.5281, 30.7044, 33.8807, 37.057, 40.2333], "note": "the controller sits on the cursor and each of skillAmount = floor(40 x (1 + 15r %)) ticks makes 4 arrows 260 px round it at 90i deg, the same spread across the aim and 128 px back, flying at the cursor and ended within 16 px of it (Step_0): 1207 of the 4 x 401 offsets meet the dummy under the cursor, so a use lands skillAmount x 1207 / 401 hits, 24.35 x the plain base at r1 (skill_mods/marksman/arrow_rampage.rs sim)"}], "confidence": "I", "note": "Marked For Destruction, card table p11. Was extra_hits per use 0.85r (arrow count only, targeting not counted).", "plannerFix": "planner gives skill_duration 15/r; game adds 15 %*r arrows per cast and aims four a tick at the cursor"},
         "name": "Marked For Destruction",
         "description": "Arrow rampage now spawns from all directions flying towards target area for an extended period of time. Cooldown is increased.",
         "maxRank": 3,
@@ -1398,7 +1398,7 @@
       {
         "id": "tricky_tactics",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.55, 3.28, 9.83], "per": "use", "note": "per arrow hit: chance 16 %*r starts a Trickshot chain with M = 3r bounces (H0 = 2, 3, 4 for r = 1..3, card T0 model); each chain hit = 0.30*r of D. Total = 5.69 * 0.16r * H0(3r) * 0.30r. Card gives E 5.7 base hits (I)"}], "confidence": "I", "note": "Tricky Tactics, card table p12 (chain hits on the dummy I, from the Trickshot T0 model).", "plannerFix": "planner models the chain as of_total_damage plus bounces; game: chain on 16 %*r of arrow hits, H0(3r) chain hits each of 0.30r*D"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.144, 0.768, 2.16, 4.608, 8.4, 13.824], "per": "hit", "requires": "!marked_for_destruction", "note": "per plain arrow hit: chance 16 %*r leaves a Marksman_Trick_Shot_obj chain (hitboxCollisionTrickShot) of max_bounces 3r and 0.30r of D, made where the arrow touched and travelling 16 px a frame onto the dummy: 2 + r chain hits, so 0.16r x 0.3r x (2 + r) a hit (skill_mods/marksman/arrow_rampage.rs sim); Marked's arrows never roll it"}], "confidence": "I", "note": "Tricky Tactics, card table p12. Was extra_hits per use 0.55/3.28/9.83 (H0(3r) = 1 + r chain hits on a 5.69 base).", "plannerFix": "planner models the chain as of_total_damage plus bounces; game: chain on 16 %*r of arrow hits, H0(3r) chain hits each of 0.30r*D"},
         "name": "Tricky Tactics",
         "description": "Arrow rampage projectiles have a chance to cast trickshot when hitting a monster.",
         "maxRank": 3,
@@ -1414,7 +1414,7 @@
       {
         "id": "arrow_mayhem",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.18, 1.44, 4.86, 11.52, 22.5, 32.4], "per": "hit", "note": "child turret arrows: chance 20 %*r x count 2r x damage 45 %*r per dummy hit = 0.18 r^3 per hit (extra per base hit); child hits I"}], "confidence": "I", "note": "Arrow Mayhem, card table p13.", "plannerFix": "planner gives arcane_skill_damage 15/r and projectile_count 2/r; game gives child count 2r with damage 45 %*r and chance 20 %*r per hit"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.18, 1.44, 4.86, 11.52, 22.5, 32.4], "per": "hit", "requires": "!marked_for_destruction", "note": "child turret arrows: chance 20 %*r (always from r5) x count 2r x damage 45 %*r per dummy hit = 0.18 r^3 per hit (extra per base hit), every child meeting the dummy it starts on (skill_mods/marksman/arrow_rampage.rs sim); Marked's arrows never roll it"}], "confidence": "I", "note": "Arrow Mayhem, card table p13.", "plannerFix": "planner gives arcane_skill_damage 15/r and projectile_count 2/r; game gives child count 2r with damage 45 %*r and chance 20 %*r per hit"},
         "name": "Arrow Mayhem",
         "description": "Arrow rampage projectiles have a chance to shatter into a spread of arrows when hitting a target.",
         "maxRank": 3,
@@ -1430,7 +1430,7 @@
       {
         "id": "fiery_rain_of_arrows",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 15, "note": "LSSD +15 %/r on physical part"}, {"kind": "extra_hits", "byRank": [-1.48, -2.35, -2.91, -3.32, -3.62, -3.85], "per": "use", "note": "radius x(1 + 35 %*r): hits per cast proportional to 1/R, 5.69*(1/(1+0.35r) - 1) (I)"}, {"kind": "dot", "byRank": [1.5, 3.0, 4.5], "note": "burning [18] = floor((d1+d0)*150 %*r): burn ratio 1.5r of D per application"}], "confidence": "I", "note": "Fiery Rain of Arrows, card table p14 (C code, I for the hit-rate scaling).", "plannerFix": "planner adds area_of_effect 35/r (raises hits); game: bigger radius lowers hits on one target (1/R), burn 150 %*r"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 15, "note": "LSSD +15 %/r on physical part"}, {"kind": "hits_mult", "byRank": [0.7412, 0.5888, 0.4884, 0.4173, 0.3642, 0.3231], "requires": "!marked_for_destruction", "note": "skillRadius 400 x (1 + 35 %*r): the same 57 offsets meet the dummy out of R + 1, so hits x 401 / (R + 1) (skill_mods/marksman/arrow_rampage.rs sim)"}, {"kind": "hits_mult", "byRank": [1.0139, 1.0284, 1.0606, 1.0866, 1.1062, 1.1206], "requires": "marked_for_destruction", "note": "Marked's arrows fly at the cursor wherever the spread starts them: a wider spread lands only a few more of them (up to 12 %) (skill_mods/marksman/arrow_rampage.rs sim)"}, {"kind": "dot", "byRank": [1.5, 3.0, 4.5], "note": "burning [18] = floor((d1+d0)*150 %*r): burn ratio 1.5r of D per application"}], "confidence": "I", "note": "Fiery Rain of Arrows, card table p14. Was extra_hits per use 5.69 x (1/(1 + 0.35r) - 1).", "plannerFix": "planner adds area_of_effect 35/r (raises hits); game: bigger radius lowers hits on one target (1/R), burn 150 %*r"},
         "name": "Fiery Rain of Arrows",
         "description": "Arrow rampage area becomes much wider and deals a portion of its damage as fire causing burning on monsters hit based on fire damage dealt.",
         "maxRank": 3,
@@ -1487,7 +1487,7 @@
       {
         "id": "shrapnel",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [0.4, 0.4, 0.8], "per": "use", "replacesProjectileHits": true, "note": "shrapnel n = 6 + r, cursor (x, y-24): k = 1.7 / 2.1 / 2.1 / 2.5 (n = 6..9, midpoints of Po R4 1.6 / 1.9 / 1.9 / 2.4 and Resztki own sim 1.8 / 2.3 / 2.3 / 2.6) -> +0.4 / +0.4 / +0.8 over the base k = 1.7. At cursor (x, y) k = 3.1..6.2."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base 2.7 = blast + k 1.7] Po R4 (c) rule 40 + Resztki Frag 48 (range of two I models, midpoints). Was [0.3, 0.4, 1.0] relative to k = 1.", "plannerFix": "planner converts projectile_count +1/r with the generic perExtraProjectile; game: shrapnel hit count from the 360/n geometry (k = 1 .. 2 of n, not 1 per projectile)"},
+        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1, 0, 0, 1, 0, 1], "per": "use", "replacesProjectileHits": true, "note": "skill sim (skill_mods/marksman/frag_grenade.rs): the grenade stops 183.75 px out along the aim, 39.6 px from the dummy at 238.75 deg from it; of n = 6 + r shards at 360/n*i deg (Mask_Arrow_spr unturned, 8 px a frame) 1 / 2 / 1 / 1 / 2 / 1 / 2 meet the dummy for n = 6..12 -> +1 / 0 / 0 / +1 / 0 / +1 over the base shard. Was +0.4 / +0.4 / +0.8 from two I models with Smart Fuse landing short."}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base 2.7 = blast + k 1.7] Po R4 (c) rule 40 + Resztki Frag 48 (range of two I models, midpoints). Was [0.3, 0.4, 1.0] relative to k = 1.", "plannerFix": "planner converts projectile_count +1/r with the generic perExtraProjectile; game: shrapnel hit count from the 360/n geometry (k = 1 .. 2 of n, not 1 per projectile)"},
         "name": "Shrapnel",
         "description": "Increases the amount of shrapnel when using frag grenade.",
         "maxRank": 3,
@@ -1621,7 +1621,7 @@
       {
         "id": "cluster_bomb",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0, 0, 0], "note": "transformation to Cluster_obj with [376] = 2r cluster grenades from the blast point (scatter not resolved, I); counted as 0"}], "confidence": "I", "note": "Cluster Bomb, card table p11.", "plannerFix": "planner adds projectile_count +2/r; game is a cluster transformation with unresolved scatter"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1, 0, 1, 0, 0, -1], "per": "use", "note": "skill sim: Marksman_Frag_Grenade_Cluster_obj explodes where the grenade would (1 hit) but makes no shards; its 2r grenades (Destroy_0 0x1488b9db0) fly 8 px out at 360/n*i deg, 1 + j px a frame, lobbed from yy 12 + 4j at zSpeed 6 + j (j = 0, 0.5, 1 over and over, L0x2b-L0x2d, L0x3c-L0x3f) under 0.25 - 0.025i, so they land 50 to 480 px away and the 11th on never: on the dummy 30 px off the aim point 0 / 1 / 2 / 1 / 1 / 0 of them explode -> -1 / 0 / 1 / 0 / 0 / -1 (was 0, scatter unresolved)."}], "confidence": "I", "note": "Cluster Bomb, card table p11.", "plannerFix": "planner adds projectile_count +2/r; game is a cluster transformation with unresolved scatter"},
         "name": "Cluster Bomb",
         "description": "Throw a cluster bomb exploding into multiple frag grenades around the impact point.",
         "maxRank": 3,
@@ -1645,7 +1645,7 @@
       {
         "id": "flames_and_explosions",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [10.5, 15.0, 19.5, 24.0, 28.5, 33.0], "per": "use", "note": "Flames and Explosions: fire flame (6 ticks, one flame under the target at a time, created on hit) with damage floor(d1*(1 + 0.75r)): 6 * (1 + 0.75r). Upper bound if the flame is always present (card says +6 hits, I)"}, {"kind": "dot", "byRank": [0.3, 0.6, 0.9], "note": "burning [18] = floor(dmg*30 %*r) on hit (chance 100 %)"}], "confidence": "I", "note": "Flames and Explosions, card table p13 (C code, flame uptime I).", "plannerFix": "planner gives fire_skill_damage 75/r (as LSSD-like) and burn 30/r; game: 6 flame ticks of d1*(1+0.75r) under the target plus burn 30 %*r"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [10.5, 15.0, 19.5, 24.0, 28.5, 33.0], "per": "use", "note": "Flames and Explosions: PC03 lights a Marksman_Frag_Grenade_Flames_obj where the explosion or a shard hits, damage floor(damage[1] * (1 + [377])) with [377] = 0.75r (L0xe0 0x145184e5a, Sep 16 exe), tick 30 for destroyTimer 150 + fade 20; skill sim: the shard's flame under the dummy hits 6 times, the explosion's 39.6 px away none -> 6 * (1 + 0.75r)."}, {"kind": "dot", "byRank": [0.3, 0.6, 0.9], "note": "burning [18] = floor(dmg*30 %*r) on hit (chance 100 %)"}], "confidence": "I", "note": "Flames and Explosions, card table p13 (C code, flame uptime I).", "plannerFix": "planner gives fire_skill_damage 75/r (as LSSD-like) and burn 30/r; game: 6 flame ticks of d1*(1+0.75r) under the target plus burn 30 %*r"},
         "name": "Flames and Explosions",
         "description": "Incendiary grenades sets the area under monsters hit on fire dealing additional fire damage causing burning.",
         "maxRank": 3,
@@ -1664,7 +1664,7 @@
       {
         "id": "giga_grenade",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 175, "note": "LSSD +175 %/r"}, {"kind": "zero_on_dummy", "note": "size +75 %/r: radius only"}], "confidence": "C", "note": "Giga Grenade, card table p14."},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 175, "note": "LSSD +175 %/r"}, {"kind": "extra_hits", "byRank": [0, 0, 1, 1, 1, 1], "per": "use", "note": "skill sim: image_xscale 1 + 0.75r for the grenade, its explosion and its shards: from r3 (3.25) a second shard's mask reaches the dummy -> +1 (was size only)."}], "confidence": "C", "note": "Giga Grenade, card table p14."},
         "name": "Giga Grenade",
         "description": "Throw a huge grenade with increased explosion radius and damage.",
         "maxRank": 3,
@@ -1713,7 +1713,7 @@
       {
         "id": "burstshot",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "per": "use", "note": "burstShotChance 3 %*r per shot: an extra salvo with 1 hit (expected per shot, base 1)"}], "confidence": "I", "note": "Burstshot, card table p1 (C code, chance roll I in the count)."},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.03, 1.06, 1.09, 1.12, 1.15, 1.18, 1.21, 1.24], "note": "burstShotChance 3 %*r per shot: the whole volley again 0.15 s later (turret Step_0 L0xc, L0x78), its arrowheads included (preview sim)"}], "confidence": "I", "note": "Burstshot, card table p1 (C code, chance roll I in the count)."},
         "name": "Burstshot",
         "description": "Chance on attack for arrow turret to fire twice.",
         "maxRank": 5,
@@ -1779,7 +1779,7 @@
       {
         "id": "multishot",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1, 2, 3, 4, 5, 6, 7, 8], "per": "use", "replacesProjectileHits": true, "note": "+1 arrow per rank per shot, each hits the dummy (targeted)"}], "confidence": "C", "note": "Multishot, card table p6 (projectileAmount = 1 + p6)."},
+        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1, "note": "+1 arrow per rank per shot, 8 deg apart from 8 px out, each hits the dummy 30 px away: counted through perExtraProjectile 1, so each arrow rolls the per-hit nodes (Exploding Arrowhead) and Burstshot repeats it (preview sim)"}], "confidence": "C", "note": "Multishot, card table p6 (projectileAmount = 1 + p6)."},
         "name": "Multishot",
         "description": "Turrets fire additional projectiles in an arc.",
         "maxRank": 5,
@@ -1815,7 +1815,7 @@
       {
         "id": "exploding_arrowhead",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.12, 1.24, 1.36, 1.48, 1.6, 1.72, 1.84, 1.96], "per": "hit", "note": "Exploding Arrowhead: 1 fire explosion per arrow hit with damage d1*(1 + 12 %*r) (x = p9.s9, I); chance not read"}], "confidence": "I", "note": "Exploding Arrowhead, card table p9."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.12, 1.24, 1.36, 1.48, 1.6, 1.72, 1.84, 1.96], "per": "hit", "note": "Exploding Arrowhead: 1 fire explosion per arrow hit with damage d1*(1 + 12 %*r) (x = p9.s9, I); chance not read"}], "confidence": "I", "note": "Exploding Arrowhead, card table p9.", "plannerFix": "planner adds arcane_skill_damage 12 %/r to the turret; ownDamage keeps it to the head's blast, which the row counts at 1 + 0.12r"},
         "name": "Exploding Arrowhead",
         "description": "Projectiles now stick an explosive to the target on hit that explodes dealing additional damage after a short delay.",
         "maxRank": 5,
@@ -2220,7 +2220,7 @@
       {
         "id": "cannonballs",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.12, 0.48, 1.08, 1.92, 3.0, 4.32, 5.88, 7.68], "per": "use", "note": "extra cannonball per landing with chance 3 %*r and count r: expected 0.03 r^2 extra balls per shot, each ball = 1 explosion + shrapnel (1 + k = 4 hits); assumes the extra balls land near the dummy (I)"}], "confidence": "I", "note": "Cannonballs, card table p3 (chance 3r, count r; hit geometry I)."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.18, 0.45, 0.84, 1.35, 1.98, 2.73, 3.6], "per": "use", "note": "the turret rolls 3r % once a shot (Step_0 L0x7) for r more balls out of every landing, 360/r*i deg at 0.5 px a frame with no target, area or Mid-Air Crisis and Create_0's 3 shards (ball Destroy_0 L0x1e-L0x33): each lands 14 px out and their blasts and r - 1 of their shards hit, 2r - 1 in all (preview sim) -> 0.03r (2r - 1) over the sim's base"}], "confidence": "I", "note": "Cannonballs, card table p3 (chance 3r, count r; hit geometry I)."},
         "name": "Cannonballs",
         "description": "Chance when hitting the ground to unleash additional cannonballs on nearby targets.",
         "maxRank": 5,
@@ -2301,7 +2301,7 @@
       {
         "id": "multishred",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1.0, 1.6, 2.4, 2.6, 3.6], "per": "use", "replacesProjectileHits": true, "note": "shrapnel n = 4 + r; hits per ball k = 3 (n=4), 4 (n=5), 4.6, 5.4, 5.6, 6.6 (n=9): deltas vs base k=3 for r = 1..5 (Runda 3)"}], "confidence": "I", "note": "Multishred, card table p9 (C/I).", "plannerFix": "planner converts projectile_count +1/r generically; game gives the shrapnel hit count from the 360/n geometry (k = 4 .. 6.6)"},
+        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1, 0, 1, 2, 1, 2, 2, 2], "per": "use", "replacesProjectileHits": true, "note": "shrapnel n = 4 + r, 8 px out at 360/n*i (ball Destroy_0 L0x3f-L0x40) at 8 + j px a frame, j 0, 0.5, 1 over and over: 2, 1, 2, 3, 2, 3, 3, 3 of n = 5..12 hit against 1 of 4 (preview sim), deltas over the sim's base"}], "confidence": "I", "note": "Multishred, card table p9 (C/I).", "plannerFix": "planner converts projectile_count +1/r generically; game gives the shrapnel hit count from the 360/n geometry (k = 4 .. 6.6)"},
         "name": "Multishred",
         "description": "Increases the amount of explosion shrapnel from cannon turret projectiles.",
         "maxRank": 5,
@@ -2338,7 +2338,7 @@
       {
         "id": "mid_air_crisis",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [1.0, 2.0, 3.0], "note": "mid-air crisis: bleed [22] = floor(dmg*100 %*r) per shot (ratio of hit, physical bleed B3); extra shrapnel += p12.s10 not resolved (I), not counted"}], "confidence": "C", "note": "Mid Air Crisis, card table p12.", "plannerFix": "planner models increased_bleeding_damage 100/r; the card gives a bleed of 100 %*r of the hit per shot (DoT ratio), not a bleed-damage bonus"},
+        "dummy": {"effects": [{"kind": "dot", "byRank": [1.0, 2.0, 3.0], "note": "mid-air crisis: bleed [22] = floor(dmg*100 %*r) per shot (ratio of hit, physical bleed B3)"}, {"kind": "extra_hits", "byRank": [5, 6, 8, 9, 9, 9], "per": "use", "note": "gravityPower 0.15 (ball Alarm_1 L0xf-L0x10) and the ball goes off 64 px up within 32 px of its target (Step_0 L0x3-L0x5), 6 Steps in; Destroy_0 sends its 4 + 2r shards (case 50 L0x47d) in a 12 deg fan along its heading, irandom(12) px above it at 1.5 + random(0.25) px a frame (L0x4f-L0x51): 6, 7, 9, 10, 10, 10 of them hit with the blast (preview sim), deltas over the sim's base"}], "confidence": "C", "note": "Mid Air Crisis, card table p12.", "plannerFix": "planner models increased_bleeding_damage 100/r; the card gives a bleed of 100 %*r of the hit per shot (DoT ratio), not a bleed-damage bonus"},
         "name": "Mid Air Crisis",
         "description": "The bomb explodes into shrapnel mid-air that hits monsters below causing them to bleed based on your attack damage.",
         "maxRank": 3,
@@ -2357,7 +2357,7 @@
       {
         "id": "burst_artillery",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 2}, {"kind": "extra_hits", "byRank": [8, 16, 24, 32, 40, 48], "per": "use", "replacesProjectileHits": true, "note": "+2r cannonballs per shot, each 1 explosion + shrapnel (1 + k = 4 hits): 2r * 4 = 8r extra"}], "confidence": "C", "note": "Burst Artillery, card table p13 (each ball = 1 + k hits, planner base 4 per ball)."},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [3, 5, 7, 9, 11, 13], "note": "1 + 2r balls a shot (turret Step_0 L0xd), alarm[1] = 1 + 9i (L0x2a), each the same lob onto the dummy: the whole landing 1 + 2r times (preview sim)"}], "confidence": "C", "note": "Burst Artillery, card table p13 (each ball a full landing, preview sim)."},
         "name": "Burst Artillery",
         "description": "Fires multiple cannonballs in a quick succession.",
         "maxRank": 3,
@@ -2479,7 +2479,7 @@
       {
         "id": "explosive_toolkit",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03675, 0.087, 0.15075, 0.228, 0.31875, 0.423, 0.54075, 0.672], "per": "hit", "note": "Explosive Toolkit: chance 3 %*r per bullet x explosion damage (1 + 0.225r) = extra per hit (I: explosion damage taken as (d1+d4+d0)*(1+0.225r) ~ d1)"}], "confidence": "C", "note": "Explosive Toolkit (maxRank 5), card table p4 (C/I)."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0735, 0.174, 0.3015, 0.456, 0.6375, 0.846, 1.0815, 1.344], "per": "use", "requires": "!circuit_breaker|c_y_c_l_o_p_s", "note": "Explosive Toolkit: chance 3 %*r per bullet; PC03 case 379 makes an Explosion_Item_obj 1.75 big dealing (1 + 0.225r) of the hit on its carrier's first hit and zeroes [379], and the bullet's chain inherits it (InheritModifiers): 2 carriers a volley on the dummy (preview sim)"}, {"kind": "extra_hits", "byRank": [0.03675, 0.087, 0.15075, 0.228, 0.31875, 0.423, 0.54075, 0.672], "per": "use", "requires": "circuit_breaker&!c_y_c_l_o_p_s", "note": "Circuit Breaker's chain lightning carries it alone: 1 roll a volley (preview sim)"}, {"kind": "extra_hits", "byRank": [0.18375, 0.435, 0.75375, 1.14, 1.59375, 2.115, 2.70375, 3.36], "per": "use", "requires": "c_y_c_l_o_p_s", "note": "the C.Y.C.L.O.P.S. laser re-rolls it every tick (Step_1): 5 rolls a volley interval (preview sim)"}], "confidence": "C", "note": "Explosive Toolkit (maxRank 5), card table p4 (C/I)."},
         "name": "Explosive Toolkit",
         "description": "Chance on hit for projectile to explode on impact dealing additional area of effect damage.",
         "maxRank": 5,
@@ -2538,7 +2538,7 @@
       {
         "id": "burst_engine",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.02, 0.08, 0.18, 0.32, 0.5, 0.72, 0.98, 1.28], "per": "use", "note": "Burst Engine: extra salvo with chance 2 %*r (x count r): 0.02 r^2 extra volleys per action (I)"}], "confidence": "I", "note": "Burst Engine (maxRank 5), card table p8."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.04, 0.16, 0.36, 0.64, 1.0, 1.44, 1.96, 2.56], "per": "use", "requires": "!nanodrones|circuit_breaker|c_y_c_l_o_p_s", "note": "Burst Engine: with chance 2 %*r the drone fires r more volleys with the first, on its pack, so their bullets land no hit but each leaves its 2-hit chain: 0.02r x r x 2 (preview sim); Circuit Breaker and C.Y.C.L.O.P.S. replace the volley it repeats"}, {"kind": "extra_hits", "byRank": [0.02, 0.08, 0.18, 0.32, 0.5, 0.72, 0.98, 1.28], "per": "use", "requires": "nanodrones&!circuit_breaker|c_y_c_l_o_p_s", "note": "with p14 Nanodrones each repeated bullet leaves a 1-hit explosion instead: 0.02r x r (preview sim)"}], "confidence": "I", "note": "Burst Engine (maxRank 5), card table p8."},
         "name": "Burst Engine",
         "description": "Chance on attack to shoot additional projectiles in sequence.",
         "maxRank": 5,
@@ -2554,7 +2554,7 @@
       {
         "id": "immolating_impact",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.048, 0.112, 0.192, 0.288, 0.4, 0.528, 0.672, 0.832], "per": "hit", "note": "Immolating Impact (needs p7 burn): nova with chance 4 %*r (I) and damage d1*(1 + 0.2r) per hit on a burning target: 0.04r * (1+0.2r)"}], "confidence": "I", "note": "Immolating Impact, card table p9 (chance value from planner, I)."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.144, 0.336, 0.576, 0.864, 1.2, 1.584, 2.016, 2.496], "per": "use", "requires": "burning_shot&!nanodrones|circuit_breaker|c_y_c_l_o_p_s", "note": "Immolating Impact: on an enemy Burning Shot set burning, PC03 case 380 rolls 4 %*r on each hit for a Pyromancer_Firenova_obj 0.5 big dealing (1 + 0.2r): the bullet's hit and its chain's 2, 3 rolls a volley (preview sim)"}, {"kind": "extra_hits", "byRank": [0.096, 0.224, 0.384, 0.576, 0.8, 1.056, 1.344, 1.664], "per": "use", "requires": "burning_shot&nanodrones&!circuit_breaker|c_y_c_l_o_p_s", "note": "with p14 Nanodrones the bullet and its explosion: 2 rolls (preview sim)"}, {"kind": "extra_hits", "byRank": [0.048, 0.112, 0.192, 0.288, 0.4, 0.528, 0.672, 0.832], "per": "use", "requires": "burning_shot&circuit_breaker&!c_y_c_l_o_p_s", "note": "Circuit Breaker's chain lightning: 1 roll (preview sim)"}, {"kind": "extra_hits", "byRank": [0.24, 0.56, 0.96, 1.44, 2, 2.64, 3.36, 4.16], "per": "use", "requires": "burning_shot&c_y_c_l_o_p_s", "note": "the C.Y.C.L.O.P.S. laser's 5 ticks (preview sim)"}], "confidence": "I", "note": "Immolating Impact, card table p9 (chance value from planner, I)."},
         "name": "Immolating Impact",
         "description": "Unleash a small fire nova when hitting a burning target.",
         "maxRank": 5,
@@ -2571,7 +2571,7 @@
       {
         "id": "splitting_shot",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "splitting bullets share the volley pack: 0 extra hits on the dummy"}, {"kind": "extra_hits", "byRank": [2, 4, 4], "per": "use", "requires": "nanodrones", "note": "only with p14 nanodrones: every volley bullet creates its own nanodrone at its own instance_place; the first bullet's nanodrone has the dummy in its cloned map (floor((4 + 1)/3) = 1 hit), the nanodrones of the other k - 1 bullets (pack-blocked, empty map) give H0 = 1 + floor((4 + 1)/3) = 2 hits each; k = bullets within +-8.6 deg of the dummy at 160 px, up to 3 (6 deg spacing) -> extra 2*(k-1) = 2 / 4 / 4 / 4 / 4 (upper bound k = min(1 + r, 3); a symmetric fan gives k = 2, 3, 2, 3, 2 -> 2 / 4 / 2 / 4 / 2)."}], "confidence": "I", "note": "Splitting Shot: the bullets of a volley share the player pack (0 extra hits on their own); R4 55#1 (narrowed, I): with p14 each bullet spawns a nanodrone, giving 2 hits for every bullet beyond the first that reaches the dummy. Was only the 0 entry.", "plannerFix": "planner adds projectile_count +1/r as hits; game: split bullets share one singleHitPackId (0 extra hits), except through p14 nanodrones (2 hits per additional bullet reaching the dummy)"},
+        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [2, 4, 2, 4, 2, 4], "per": "use", "replacesProjectileHits": true, "requires": "!nanodrones|circuit_breaker|c_y_c_l_o_p_s", "note": "splitting bullets share the volley pack, so they land no hit, but each one reaching the dummy leaves its 2-hit Marksman_Drone_Shot_obj chain; of the 6 deg fan, colliding as their turned boxes, the middle 3 of an odd count reach it and the middle 2 of an even one (+-9 deg and wider miss); Circuit Breaker and C.Y.C.L.O.P.S. replace the bullets (preview sim)"}, {"kind": "extra_hits", "byRank": [1, 2, 1, 2, 1, 2], "per": "use", "replacesProjectileHits": true, "requires": "nanodrones&!circuit_breaker|c_y_c_l_o_p_s", "note": "with p14 Nanodrones each of them leaves a 1-hit Explosion_Item_obj 0.5 big instead (bullet Step_0 L0xd-L0x33, preview sim)"}], "confidence": "I", "note": "Splitting Shot: the bullets of a volley share the player pack (no hit of their own), but each one reaching the dummy leaves its chain (2 hits), or with p14 Nanodrones an explosion (1 hit) (preview sim).", "plannerFix": "planner adds projectile_count +1/r as hits; game: split bullets share one singleHitPackId (no hit of their own) and hit through what they leave on the dummy"},
         "name": "Splitting Shot",
         "description": "Gunner drones now fires multiple projectiles in an arc.",
         "maxRank": 3,
@@ -2583,7 +2583,7 @@
       {
         "id": "circuit_breaker",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 25, "note": "LSSD +17.5 %/r"}, {"kind": "extra_hits", "byRank": [-0.41, -0.41, -0.41], "per": "use", "note": "chain replaces the volley bullets: 1 hit when drone within 180 px of dummy (~59 % of orbit phases, I), else 0 -> 0.59 per volley instead of 1"}], "confidence": "I", "note": "Circuit Breaker (maxRank 3), card table p11 + druga runda (N0).", "plannerFix": "planner gives bounces 2/r and lightning break as hits; game: the chain replaces the volley (1 hit if drone <= 180 px from the dummy, ~59 %), lightning break 30 %*r"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 25, "note": "LSSD +17.5 %/r"}, {"kind": "extra_hits", "byRank": [-0.41, -0.41, -0.41], "per": "use", "requires": "!c_y_c_l_o_p_s", "note": "chain replaces the volley bullets: 1 hit when drone within 180 px of dummy (~59 % of orbit phases, I), else 0 -> 0.59 per volley instead of 1"}], "confidence": "I", "note": "Circuit Breaker (maxRank 3), card table p11 + druga runda (N0).", "plannerFix": "planner gives bounces 2/r and lightning break as hits; game: the chain replaces the volley (1 hit if drone <= 180 px from the dummy, ~59 %), lightning break 30 %*r"},
         "name": "Circuit Breaker",
         "description": "Drones now fire chain lightning dealing their damage as lightning and inflicting lightning break.",
         "maxRank": 3,
@@ -2617,7 +2617,7 @@
       {
         "id": "m_e_c_h_a",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0.4, 0.7, 1], "note": "M.E.C.H.A.: one merged drone with damage = N * 0.4r * LTD (N drones in one); per action hits-equivalent 0.4r per drone-equivalent, entity count replaced by 1 (engine must not multiply by N); damage ratio approx 0.4r * N"}, {"kind": "cooldown_pct", "byRank": [-20, -40, -60], "entity": true, "note": "shootAS += 100 %*r: T = 1.35 - 0.27 r s (I)"}], "confidence": "I", "note": "M.E.C.H.A. (maxRank 3), card table p13 (transformation, C/I).", "plannerFix": "planner models of_total_damage 40/r with the normal drone count; the game merges the drones into one mech with damage N*0.4r and AS +100 %*r"},
+        "dummy": {"effects": [{"kind": "other", "byRank": [0.4, 0.7, 1], "note": "M.E.C.H.A.: one merged drone with damage = N * 0.4r * LTD (N drones in one); per action hits-equivalent 0.4r per drone-equivalent, entity count replaced by 1 (engine must not multiply by N); damage ratio approx 0.4r * N"}, {"kind": "extra_hits", "byRank": [4, 2, 4, 2, 4, 2], "per": "use", "requires": "!nanodrones|circuit_breaker|c_y_c_l_o_p_s", "note": "M.E.C.H.A. adds 1 + r bullets to the volley (Alarm_2 L0x30); on the pack they land no hit, but the fan's middle 3 (odd count) or 2 (even count) reach the dummy and leave their 2-hit chains; Circuit Breaker and C.Y.C.L.O.P.S. replace the bullets (preview sim)"}, {"kind": "extra_hits", "byRank": [2, 1, 2, 1, 2, 1], "per": "use", "requires": "nanodrones&!circuit_breaker|c_y_c_l_o_p_s", "note": "with p14 Nanodrones each of those bullets leaves a 1-hit explosion instead (preview sim)"}, {"kind": "cooldown_pct", "byRank": [-20, -40, -60], "entity": true, "note": "shootAS += 100 %*r: T = 1.35 - 0.27 r s (I)"}], "confidence": "I", "note": "M.E.C.H.A. (maxRank 3), card table p13 (transformation, C/I).", "plannerFix": "planner models of_total_damage 40/r with the normal drone count; the game merges the drones into one mech with damage N*0.4r and AS +100 %*r"},
         "name": "M.E.C.H.A.",
         "description": "Now only spawn a single drone scaling its damage based on the amount of drones and shooting at an increased rate of fire.",
         "maxRank": 3,
@@ -2678,7 +2678,7 @@
       {
         "id": "mini_sarmat",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1, 2, 3, 4, 5, 6, 7, 8], "per": "use", "replacesProjectileHits": true, "note": "shootProjectileAmount = 1 + p1: +1 rocket (1 explosion) per rank per shot"}], "confidence": "C", "note": "Mini Sarmat, card table p1."},
+        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1, 2, 3, 4, 5, 6, 7, 8], "per": "use", "replacesProjectileHits": true, "requires": "!barret_shot", "note": "shootProjectileAmount = 1 + p1: +1 rocket (1 explosion) per rank per shot; Barret Shot sets it to 1 (case 53 L0x58c)"}], "confidence": "C", "note": "Mini Sarmat, card table p1."},
         "name": "Mini Sarmat",
         "description": "Increases the amount of rockets fired by rocket turret.",
         "maxRank": 5,
@@ -2726,7 +2726,7 @@
       {
         "id": "multiblast",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Multiblast: multiBlast -> Explosion_Item_obj.pulses (Collision_Enemy_Parent 0x1488ea0f3); pulses create extra explosions every 0.15 s with damage[0] = floor(pulseDamage[0]*(1 + pulseDamage)), and the rocket never sets pulseDamage (Create: 0), so the pulses carry no arcane damage[1]: 0 extra hits (open: behaviour of 0[0] in YYC)."}], "confidence": "I", "note": "Multiblast, R4 53#0 (narrowed; C structure, I that 0[0] = 0). Was extra_hits per hit 0.03 r^2 (consumer not read).", "plannerFix": "planner has an extra_hits proc for multiblast; game: the pulses carry no damage[1], 0 on the dummy"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0], "per": "use", "note": "Multiblast: multiBlast -> Explosion_Item_obj.pulses (Collision_Enemy_Parent 0x1488ea0f3); pulses create extra explosions every 0.15 s with damage[0] = floor(pulseDamage[0]*(1 + pulseDamage)), and the rocket never sets pulseDamage (Create: 0), so the pulses carry no arcane damage[1]: 0 extra hits (open: behaviour of 0[0] in YYC). The row keeps the proc's projectile_count out of the volley."}], "confidence": "I", "note": "Multiblast, R4 53#0 (narrowed; C structure, I that 0[0] = 0). Was extra_hits per hit 0.03 r^2 (consumer not read).", "plannerFix": "planner has an extra_hits proc for multiblast; game: the pulses carry no damage[1], 0 on the dummy"},
         "name": "Multiblast",
         "description": "Chance on hit for rocket turret projectiles to explode additional times with increased damage.",
         "maxRank": 5,
@@ -2818,7 +2818,7 @@
       {
         "id": "locked_on",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 40, "note": "LSSD +40 %/r"}, {"kind": "projectiles", "base": 0, "perRank": 10}, {"kind": "extra_hits", "byRank": [10, 20, 30, 40, 50, 60], "per": "use", "replacesProjectileHits": true, "note": "Locked On: +10 rockets per shot (1 explosion each)"}, {"kind": "cooldown_pct", "byRank": [200, 200, 200], "note": "shootFrequency x3 (period 7.5 s per salvo): +200 %"}], "confidence": "C", "note": "Locked On (maxRank 3), card table p11.", "plannerFix": "planner gives +10 projectiles at the same cadence; game fires them x3 less often (cooldown x3), so DPS factor is (1+p1+10r)/(3(1+p1))"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 40, "note": "LSSD +40 %/r"}, {"kind": "projectiles", "base": 0, "perRank": 10}, {"kind": "extra_hits", "byRank": [10, 20, 30, 40, 50, 60], "per": "use", "replacesProjectileHits": true, "requires": "!barret_shot", "note": "Locked On: +10 rockets per shot (1 explosion each); Barret Shot sets shootProjectileAmount to 1 (case 53 L0x58c)"}, {"kind": "cooldown_pct", "byRank": [200, 200, 200], "note": "shootFrequency x3 (period 7.5 s per salvo): +200 %"}], "confidence": "C", "note": "Locked On (maxRank 3), card table p11.", "plannerFix": "planner gives +10 projectiles at the same cadence; game fires them x3 less often (cooldown x3), so DPS factor is (1+p1+10r)/(3(1+p1))"},
         "name": "Locked On",
         "description": "Fires a bigger barrage of missiles that target an area dealing massive damage over three seconds. Attack speed reduced.",
         "maxRank": 3,

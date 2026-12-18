@@ -67,6 +67,7 @@ mod leap;
 mod leaping_ambush;
 mod lunar_orbit;
 mod madness_control;
+mod marksman;
 mod melee;
 mod moshpit_massacre;
 mod noxious_strike;
@@ -110,7 +111,7 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 1] = [MODELLED];
+const TABLES: [&[Modelled]; 2] = [MODELLED, marksman::MODELLED];
 
 const MODELLED: &[Modelled] = &[
     ("black_hole", "exo", black_hole::apply, &[]),
@@ -409,6 +410,7 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "slaying_riffs" => slaying_riffs::CASTS,
         "temporal_heroes" => temporal_heroes::CASTS,
         "circle_of_guardians" => circle_of_guardians::CASTS,
+        "arrow_rampage" => marksman::RAMPAGE_CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)

@@ -10,6 +10,31 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Marksman_Rampage_spr": [12, 16],
+    "Marksman_Drone_Down_spr": [10, 14],
+    "Marksman_Drone_Bullet_spr": [5, 3],
+    "Marksman_Drone_Chainlightning_spr": [208, 37],
+    "Marksman_Drone_Laser_spr": [12, 18],
+    "Marksman_Arrow_Turret_Down_spr": [27, 24],
+    "Marksman_Arrow_Turret_Attack_Down_spr": [32, 28],
+    "Marksman_Augment_Arrow_Turret_spr": [25, 26],
+    "Marksman_Turret_Explosive_Arrowhead_spr": [19, 19],
+    "Marksman_Fighter_Plane_spr": [132, 103],
+    "Marksman_Cannon_Turret_Down_spr": [20, 25],
+    "Marksman_Cannon_Turret_Attack_Down_spr": [28, 39],
+    "Marksman_Cannonball_spr": [14, 14],
+    "Marksman_Cannonball_Shrapnel_spr": [8, 9],
+    "Marksman_Grenade_spr": [8, 11],
+    "Marksman_Grenade_Shrapnel_spr": [8, 9],
+    "Marksman_Frag_Grenade_Flames_spr": [26, 49],
+    "Marksman_Turret_Base_spr": [13, 29],
+    "Marksman_Rocket_Turret_Down_spr": [17, 16],
+    "Marksman_Rocket_Turret_Attack_Down_spr": [17, 20],
+    "Marksman_Rocket_Turret_Blastwave_spr": [37, 124],
+    "Marksman_Homing_Missile_spr": [25, 7],
+    "Marksman_Volatile_Shot_spr": [53, 14],
+    "Marksman_Hit_Blood_spr": [32, 34],
+    "Marksman_Raining_Arrow_spr": [14, 4],
     "Marauder_Bomb_Shred_spr": [13, 12],
     "Marauder_Bomb_Small_spr": [10, 10],
     "Marauder_Bomb_spr": [29, 29],
@@ -1855,18 +1880,16 @@
     },
     "landmine": {
       "Marksman_Landmine_obj": [
-        {
-          "sprite": "Marksman_Landmine_spr",
-          "speed": 0.1333
-        }
+        {"sprite": "Marksman_Landmine_spr", "speed": 0.1333}
       ],
       "Explosion_Item_obj": [
-        {
-          "sprite": "Marksman_Explosion_spr",
-          "speed": 0.375,
-          "add": true,
-          "lift": 8
-        }
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marksman_Landmine_Air_Raid_obj": [
+        {"sprite": "Marksman_Fighter_Plane_spr", "speed": 0.2, "lift": 320}
+      ],
+      "Marksman_Landmine_Air_Raid_Bomb_obj": [
+        {"sprite": "Marksman_Grenade_spr", "speed": 0.15}
       ]
     },
     "bone_spear": {
@@ -4604,6 +4627,205 @@
       ],
       "Marauder_Bomb_Shrapnel_obj": [
         {"sprite": "Marauder_Bomb_Shred_spr", "speed": 0, "turns": true}
+      ]
+    },
+    "multishot": {
+      "Projectile_Player_obj": [
+        {"sprite": "Marksman_Arrow_spr", "speed": 0.25, "turns": true}
+      ],
+      "Marksman_Cycloning_Projectile_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "add": true, "from": 2}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ]
+    },
+    "trickshot": {
+      "Projectile_Player_obj": [
+        {"sprite": "Marksman_Arrow_spr", "speed": 0.25, "turns": true}
+      ],
+      "Marksman_Trick_Shot_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 1}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ]
+    },
+    "volatile_shot": {
+      "Marksman_Volatile_Shot_obj": [
+        {"sprite": "Marksman_Volatile_Shot_spr", "speed": 0.25, "turns": true, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Explosion_Item_obj:Marksman_Hit_Blood_spr": [
+        {"sprite": "Marksman_Hit_Blood_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ],
+      "Marksman_Raining_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ]
+    },
+    "homing_missile": {
+      "Marksman_Homing_Missile_obj": [
+        {"sprite": "Marksman_Homing_Missile_spr", "speed": 0.35, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ]
+    },
+    "rocket_turret": {
+      "Marksman_Rocket_Turret_obj": [
+        {"sprite": "Marksman_Turret_Base_spr", "speed": 0},
+        {"sprite": "Marksman_Rocket_Turret_Down_spr", "speed": 0, "until": 1},
+        {"sprite": "Marksman_Rocket_Turret_Attack_Down_spr", "speed": 0.16666667, "from": 1, "until": 25},
+        {"sprite": "Marksman_Rocket_Turret_Down_spr", "speed": 0, "from": 25}
+      ],
+      "Marksman_Homing_Missile_obj": [
+        {"sprite": "Marksman_Homing_Missile_spr", "speed": 0.35, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Rocket_Turret_Blastwave_obj": [
+        {"sprite": "Marksman_Rocket_Turret_Blastwave_spr", "speed": 0.5, "add": true}
+      ]
+    },
+    "frag_grenade": {
+      "Marksman_Frag_Grenade_obj": [
+        {"sprite": "Marksman_Grenade_spr", "speed": 0.15, "spin": -4}
+      ],
+      "Marksman_Frag_Grenade_Cluster_obj": [
+        {"sprite": "Marksman_Grenade_spr", "speed": 0.15, "spin": -4}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Frag_Grenade_Shrapnel_obj": [
+        {"sprite": "Marksman_Grenade_Shrapnel_spr", "speed": 0}
+      ],
+      "Marksman_Frag_Grenade_Flames_obj": [
+        {"sprite": "Marksman_Frag_Grenade_Flames_spr", "speed": 0.3, "add": true, "fades": true}
+      ]
+    },
+    "cannon_turret": {
+      "Marksman_Cannon_Turret_obj": [
+        {"sprite": "Marksman_Turret_Base_spr", "speed": 0},
+        {"sprite": "Marksman_Cannon_Turret_Down_spr", "speed": 0, "until": 1},
+        {"sprite": "Marksman_Cannon_Turret_Attack_Down_spr", "speed": 0.16666667, "from": 1, "until": 25},
+        {"sprite": "Marksman_Cannon_Turret_Down_spr", "speed": 0, "from": 25}
+      ],
+      "Marksman_Turret_Cannonball_obj": [
+        {"sprite": "Marksman_Cannonball_spr", "speed": 0.23333333}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Frag_Grenade_Shrapnel_obj": [
+        {"sprite": "Marksman_Cannonball_Shrapnel_spr", "speed": 0}
+      ],
+      "Marksman_Cannon_Turret_obj_Step_0": []
+    },
+    "arrow_turret": {
+      "Marksman_Arrow_Turret_obj": [
+        {"sprite": "Marksman_Turret_Base_spr", "speed": 0},
+        {"sprite": "Marksman_Arrow_Turret_Down_spr", "speed": 0, "until": 1},
+        {"sprite": "Marksman_Arrow_Turret_Attack_Down_spr", "speed": 0.16666667, "from": 1, "until": 31},
+        {"sprite": "Marksman_Arrow_Turret_Down_spr", "speed": 0, "from": 31}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Arrow_spr", "speed": 0.25, "turns": true, "from": 2}
+      ],
+      "Marksman_Arrow_Turret_Explosive_Arrow_Head_obj": [
+        {"sprite": "Marksman_Turret_Explosive_Arrowhead_spr", "speed": 0.41666667, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Arrow_Turret_Augment_obj": [
+        {"sprite": "Marksman_Augment_Arrow_Turret_spr", "speed": 0, "until": 8},
+        {"sprite": "Marksman_Augment_Arrow_Turret_spr", "speed": 0, "from": 8, "spin": 20}
+      ],
+      "Marksman_Arrow_Turret_obj_Step_0": []
+    },
+    "gunner_drone": {
+      "Marksman_Gunner_Drone_Orbitting_obj": [
+        {"sprite": "Marksman_Drone_Down_spr", "speed": 0.2}
+      ],
+      "Marksman_Drone_Bullet_obj": [
+        {"sprite": "Marksman_Drone_Bullet_spr", "speed": 0, "turns": true, "from": 1}
+      ],
+      "Marksman_Drone_Shot_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "lift": 8}
+      ],
+      "Marksman_Drone_Chainlightning_obj": [],
+      "Marksman_Drone_Chainlightning_obj:Bolt": [
+        {"sprite": "Marksman_Drone_Chainlightning_spr", "speed": 0.2667, "turns": true, "add": true}
+      ],
+      "Marksman_Drone_Laser_obj": [],
+      "Marksman_Drone_Laser_obj:Beam": [
+        {"sprite": "Marksman_Drone_Laser_spr", "speed": 0.2667, "turns": true, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Pyromancer_Firenova_obj": [
+        {"sprite": "Pyromancer_Nova_Effect_spr", "speed": 0.3333, "add": true}
+      ],
+      "Marksman_Gunner_Drone_Orbitting_obj_Step_0": []
+    },
+    "arrow_rain": {
+      "Marksman_Raining_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Hit_Blood_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ],
+      "Marksman_Raining_Arrow_obj_Destroy_0": []
+    },
+    "arrow_rampage": {
+      "Marksman_Arrow_Rampage_obj": [
+        {"sprite": "Marksman_Rampage_spr", "speed": 0.35, "turns": true, "from": 3}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marksman_Arrow_Rampage_Shrapnel_obj": [
+        {"sprite": "Marksman_Rampage_spr", "speed": 0.35, "spin": -18, "from": 2}
+      ],
+      "Explosion_Item_obj:Marksman_Explosion_spr": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Turret_Arrow_obj:Marksman_Rampage_spr": [
+        {"sprite": "Marksman_Rampage_spr", "speed": 0.35, "turns": true, "from": 2}
+      ],
+      "Marksman_Trick_Shot_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 1}
+      ]
+    },
+    "vault": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Marksman_Vault_Arrow_obj": [
+        {"sprite": "Marksman_Arrow_spr", "speed": 0.25, "turns": true, "from": 2}
+      ],
+      "Marksman_Cycloning_Projectile_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "add": true, "from": 2}
+      ],
+      "Marksman_Vault_iArrow_obj": [
+        {"sprite": "Marksman_Volatile_Shot_spr", "speed": 0.25, "turns": true, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marksman_Raining_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
       ]
     }
   }

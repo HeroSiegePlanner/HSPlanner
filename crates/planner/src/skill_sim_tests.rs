@@ -21,14 +21,16 @@ const SHARE_ROUNDING: f64 = 1e-3;
 /// Skills whose engine base is a mean over uses, which one replayed use cannot show (Noxious
 /// Strike's whole turn at the engine's own poison share, Slaying Riffs' sweep places, Sacrilegious
 /// Symphony's notes in random directions, Temporal Heroes' three heroes weighed by their attack
-/// rates, Bouncing Grenade's shrapnel over 72 aims, Circle of Guardians' strike over the dummy's
-/// places on the ring, Fast Slices' three stages); their parity tests replay the uses.
-const TURN_MEANS: [&str; 7] = [
+/// rates, Bouncing Grenade's shrapnel over 72 aims, Arrow Rampage's arrows over their random
+/// offsets, Circle of Guardians' strike over the dummy's places on the ring, Fast Slices' three
+/// stages); their parity tests replay the uses.
+const TURN_MEANS: [&str; 8] = [
     "noxious_strike",
     "slaying_riffs",
     "sacrilegious_symphony",
     "temporal_heroes",
     "bouncing_grenade",
+    "arrow_rampage",
     "circle_of_guardians",
     "fast_slices",
 ];
@@ -40,9 +42,17 @@ const UNCOUNTED: [&str; 1] = ["moshpit_massacre"];
 /// Skills that deal no damage, with no engine count.
 const HARMLESS: [&str; 0] = [];
 
-/// Skills whose engine base waits on the user's call, with the sim's own base held instead; their
-/// parity tests pin the gap.
-const BASE_GAPS: [(&str, f64); 0] = [];
+/// Skills whose engine base waits on the user's call, with the sim's own base held instead (Frag
+/// Grenade's 2.7 counts Smart Fuse, a set bonus, landing it short; Cannon Turret's 4 counts three
+/// shards the sim sees fly past; Gunner Drone's 1 leaves out the bullet's 2-hit chain; Arrow Rain's
+/// 6 counts two arrows a wave landing 22.96 px out, on the edge the masks miss); their parity tests
+/// pin the gap.
+const BASE_GAPS: [(&str, f64); 4] = [
+    ("frag_grenade", 2.),
+    ("cannon_turret", 2.),
+    ("gunner_drone", 3.),
+    ("arrow_rain", 0.),
+];
 
 /// Attacks whose base hit splits between objects, the weapon's part on one and the lightning's on
 /// another: their shares, not their hits, add up to the engine's base.
