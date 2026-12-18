@@ -192,7 +192,7 @@ fn effective_projectile_count(
     let boosted = spell_extra.map_or(boosted, |stats| extra_spell_projectiles(boosted, stats));
     let cap = subtree_stat("single_target_hit_cap") as u32;
     let capped = if cap > 0 { boosted.min(cap) } else { boosted };
-    // ponytail: whole hits; go f64 if a 1-projectile skill ever takes a wave node
+    // Whole hits; go f64 if a 1-projectile skill ever takes a wave node
     (capped as f64 * (1.0 + subtree_stat("extra_volleys_pct") / 100.0)).round() as u32
 }
 
@@ -255,16 +255,20 @@ struct SubskillDummyAdjustment {
     steps: Vec<String>,
 }
 
+/// `extra`: the use's projectiles past the skill's base count, items and nodes included.
 fn subskill_dummy_adjustment(
     spec: &SkillSpec,
     subskill_ranks: &HashMap<String, u32>,
     weapon_kind: &str,
+    extra: f64,
 ) -> SubskillDummyAdjustment {
     let mut adj = SubskillDummyAdjustment {
         hits_mult: 1.0,
         ..Default::default()
     };
     let mut chains = Chains::default();
+    let mut cascade = false;
+    let mut apart = false;
     for node in spec.subskills.iter().flatten() {
         let Some(dummy) = node
             .dummy
@@ -298,7 +302,7 @@ fn subskill_dummy_adjustment(
             if !super::subskill::requires_hold(e.requires.as_deref(), rank_of) {
                 continue;
             }
-            let v = e.value_at(rank);
+            let v = e.value_with(rank, extra);
             let proc = |hits| ChainProc {
                 hits,
                 base_only: e.base_only,
@@ -310,6 +314,14 @@ fn subskill_dummy_adjustment(
                 "set_hits" => {
                     adj.set_hits = Some(v);
                     true
+                }
+                "cascade" => {
+                    cascade = true;
+                    false
+                }
+                "chain_apart" => {
+                    apart = true;
+                    false
                 }
                 "hits_mult" if e.chain => {
                     join(
@@ -325,9 +337,8 @@ fn subskill_dummy_adjustment(
                     true
                 }
                 "extra_hits" if e.per.as_deref() != Some("hit") && e.rolls.is_some() => {
-                    chains
-                        .sources
-                        .push((v, e.rolls.as_deref().unwrap_or_default()));
+                    let rolls = e.rolls.as_deref().unwrap_or_default();
+                    chains.sources.push((v, e.count_at(rank), rolls));
                     true
                 }
                 "hits_mult" => {
@@ -364,7 +375,13 @@ fn subskill_dummy_adjustment(
             }
         }
     }
-    chains.apply(&mut adj);
+    if let Some(hits) = super::rebound::hits(spec, subskill_ranks).filter(|_| cascade) {
+        adj.set_hits = Some(hits);
+        adj.steps
+            .push(format!("{} cascade: {}", spec.name, number(hits)));
+    }
+    let chain = spec.dummy_hits.as_ref().and_then(|d| d.chain);
+    chains.apply(&mut adj, chain, apart);
     adj
 }
 
@@ -384,24 +401,45 @@ struct ChainProc {
 type Entry<'a> = (&'a str, ChainProc, Option<&'a [String]>);
 
 /// The learned chain procs of a use: per base hit, as multipliers of every hit, and per-use
-/// objects that roll only some of the per-hit ones.
+/// objects (their hits, their count and the per-hit procs they roll).
 #[derive(Default)]
 struct Chains<'a> {
     per_hit: Vec<Entry<'a>>,
     every_hit: Vec<Entry<'a>>,
-    sources: Vec<(f64, &'a [String])>,
+    sources: Vec<(f64, Option<f64>, &'a [String])>,
 }
 
 impl Chains<'_> {
-    fn apply(&self, adj: &mut SubskillDummyAdjustment) {
+    /// `chain`: the base's chain share; `apart`, a node sets it rolling the procs on its own.
+    fn apply(&self, adj: &mut SubskillDummyAdjustment, chain: Option<f64>, apart: bool) {
         let all = |list: &[Entry]| (1u64 << list.len()) - 1;
         let per_hit = resolved(&self.per_hit);
-        adj.extra_per_hit += chain_hits(&per_hit, all(&self.per_hit));
+        let rolled = chain_hits(&per_hit, all(&self.per_hit));
+        // A base with a chain is one hit and its chain.
+        match chain {
+            None => adj.extra_per_hit += rolled,
+            Some(_) if apart => adj.extra_per_use += 2.0 * rolled,
+            Some(share) => adj.extra_per_use += riding(&per_hit, share) - share,
+        }
         adj.hits_mult *= 1.0 + chain_hits(&resolved(&self.every_hit), all(&self.every_hit));
-        for (hits, rolls) in &self.sources {
-            adj.extra_per_use += hits * (1.0 + chain_hits(&per_hit, bits(&self.per_hit, rolls)));
+        for &(hits, count, rolls) in &self.sources {
+            let (relative, absolute) = chain_parts(&per_hit, bits(&self.per_hit, rolls));
+            adj.extra_per_use += hits * (1.0 + relative) + count.unwrap_or(hits) * absolute;
         }
     }
+}
+
+/// Hits a base hit adds through `procs` with its chain of `share` rolled after them, so what each
+/// makes from the hit makes a chain too.
+fn riding(procs: &[ChainProc], share: f64) -> f64 {
+    let chain = ChainProc {
+        hits: share,
+        absolute: true,
+        count: Some(1.0),
+        ..ChainProc::default()
+    };
+    let all: Vec<ChainProc> = procs.iter().copied().chain([chain]).collect();
+    chain_hits(&all, (1u64 << all.len()) - 1)
 }
 
 /// The bits of the procs in `list` that `ids` names.
@@ -1616,7 +1654,7 @@ pub(crate) fn performance_from_stats(
         let n = effective_projectiles.unwrap_or(1) as f64;
         // Extra projectiles count above the planner's own base count.
         let base_n = spec.base_projectiles.unwrap_or(1) as f64;
-        let sub = subskill_dummy_adjustment(spec, deps.subskill_ranks, &weapon_kind);
+        let sub = subskill_dummy_adjustment(spec, deps.subskill_ranks, &weapon_kind, n - base_n);
         let converted = (n - base_n - sub.covered_projectiles).max(0.0);
         let per_hit_base = match sub.set_hits {
             Some(set) => set,
@@ -2051,7 +2089,7 @@ pub(crate) fn performance_from_stats(
     }
 
     {
-        // ponytail: no ignore_res / crit parity with class skills — add when a proc build cares.
+        // No ignore_res / crit parity with class skills — add when a proc build cares.
         // Granted effects share gear and global buffs, but never inherit the
         // selected class skill's subtree. Build this context only when needed.
         let mut granted_computed = None;

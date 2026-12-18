@@ -706,6 +706,10 @@ pub struct DummyHitsSpec {
     /// `per_extra_projectile` carries on past the last.
     #[serde(default)]
     pub by_projectiles: Option<Vec<f64>>,
+    /// Share of `base` that is a chain its hit makes after rolling the chain procs, so what those
+    /// make from the hit makes one too: InheritModifiers hands on the skill's own entry.
+    #[serde(default)]
+    pub chain: Option<f64>,
     #[serde(default)]
     pub confidence: Option<String>,
     #[serde(default)]
@@ -906,11 +910,8 @@ impl SubskillNodeSpec {
 
     /// The node's dps_cards dummy data changes the hits per use.
     pub fn counts_dummy_hits(&self) -> bool {
-        self.dummy.as_ref().is_some_and(|d| {
-            d.effects
-                .iter()
-                .any(|e| matches!(e.kind.as_str(), "set_hits" | "hits_mult" | "extra_hits"))
-        })
+        (self.dummy.as_ref())
+            .is_some_and(|d| d.effects.iter().any(SubskillDummyEffect::counts_hits))
     }
 
     /// The game keeps this node's damage to what its dummy effects count, or never reads it.
@@ -978,11 +979,23 @@ pub struct SubskillDummyEffect {
     /// own `usePeriod.trigger` when absent.
     #[serde(default)]
     pub trigger: Option<bool>,
+    /// Values at the skill's base projectile count and at each one more, items and every node's
+    /// projectiles counted, in place of the rank's.
+    #[serde(default)]
+    pub by_projectiles: Option<Vec<f64>>,
     #[serde(default)]
     pub note: Option<String>,
 }
 
 impl SubskillDummyEffect {
+    /// Whether the effect changes the hits per use.
+    pub fn counts_hits(&self) -> bool {
+        matches!(
+            self.kind.as_str(),
+            "set_hits" | "hits_mult" | "extra_hits" | "cascade" | "chain_apart"
+        )
+    }
+
     /// Value at `rank` (1-based); ranks past the table keep its last value.
     pub fn value_at(&self, rank: u32) -> f64 {
         if let Some(table) = self.by_rank.as_ref().filter(|t| !t.is_empty()) {
@@ -990,6 +1003,16 @@ impl SubskillDummyEffect {
             return table[i];
         }
         self.base.unwrap_or(0.0) + self.per_rank.unwrap_or(0.0) * rank as f64
+    }
+
+    /// Value with `extra` projectiles past the skill's base count, where `byProjectiles` holds a
+    /// table, else at `rank`.
+    pub fn value_with(&self, rank: u32, extra: f64) -> f64 {
+        let Some(table) = self.by_projectiles.as_ref().filter(|t| !t.is_empty()) else {
+            return self.value_at(rank);
+        };
+        // The last value holds past the table; lengthen the table if counts outgrow it.
+        table[(extra.max(0.0) as usize).min(table.len() - 1)]
     }
 
     /// `countByRank` at `rank`, when the effect sets it.

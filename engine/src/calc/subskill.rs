@@ -628,6 +628,26 @@ mod tests {
     }
 
     #[test]
+    fn a_projectile_table_holds_its_last_value_past_its_end() {
+        use crate::calc::types::SubskillDummyEffect;
+        let table = SubskillDummyEffect {
+            kind: "set_hits".into(),
+            by_rank: Some(vec![9.0]),
+            by_projectiles: Some(vec![0.5, 0.75, 1.0]),
+            ..Default::default()
+        };
+        assert_eq!(
+            [0.0, 2.0, 7.0].map(|extra| table.value_with(1, extra)),
+            [0.5, 1.0, 1.0]
+        );
+        let by_rank = SubskillDummyEffect {
+            by_projectiles: None,
+            ..table
+        };
+        assert_eq!(by_rank.value_with(1, 2.0), 9.0);
+    }
+
+    #[test]
     fn a_requirement_can_name_the_rank_a_sibling_must_have() {
         let rank = |id: &str| match id {
             "circle" => 2,
