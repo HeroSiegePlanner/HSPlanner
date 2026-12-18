@@ -18,9 +18,10 @@ const FLARE: &str = "Exo_Solar_Flare_obj";
 /// A sum of shares off a whole number of hits by f32 rounding only.
 const SHARE_ROUNDING: f64 = 1e-3;
 
-/// Skills whose engine base is a mean over uses, which one replayed use cannot show (Fast Slices'
-/// three stages); their parity tests replay the uses.
-const TURN_MEANS: [&str; 1] = ["fast_slices"];
+/// Skills whose engine base is a mean over uses, which one replayed use cannot show (Noxious
+/// Strike's whole turn at the engine's own poison share, Fast Slices' three stages); their parity
+/// tests replay the uses.
+const TURN_MEANS: [&str; 2] = ["noxious_strike", "fast_slices"];
 
 /// Skills whose replay also holds hits the engine doesn't count; their parity tests pin those as a
 /// GAP.
@@ -35,7 +36,7 @@ const BASE_GAPS: [(&str, f64); 0] = [];
 
 /// Attacks whose base hit splits between objects, the weapon's part on one and the lightning's on
 /// another: their shares, not their hits, add up to the engine's base.
-const SPLIT_HITS: [&str; 0] = [];
+const SPLIT_HITS: [&str; 1] = ["thunder_fury"];
 /// Skills that play the game's objects on one spot as one, its share counting them.
 const COLLAPSED: [&str; 0] = [];
 

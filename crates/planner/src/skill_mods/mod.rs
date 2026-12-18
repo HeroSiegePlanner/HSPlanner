@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, HashMap};
 mod absolute_mayhem;
 mod armageddon;
 mod asteroid;
+mod astropes_gift;
 mod avalanche;
 mod black_hole;
 mod blazing_trail;
@@ -29,12 +30,14 @@ mod brutalizing_slash;
 mod bullet_hell;
 mod butcher;
 mod butchers_hook;
+mod caustic_spearhead;
 mod chain_rip;
 mod chain_swing;
 mod charge;
 mod comet;
 #[cfg(test)]
 mod coverage_tests;
+mod death_from_above;
 mod demon_slayer;
 mod demons_calling;
 mod demonspawn;
@@ -51,8 +54,10 @@ mod impale;
 mod inferno_slash;
 mod jotunn;
 mod leap;
+mod leaping_ambush;
 mod lunar_orbit;
 mod melee;
+mod noxious_strike;
 mod orb_of_frost;
 #[cfg(test)]
 mod parity_tests;
@@ -62,6 +67,7 @@ mod possessed_bullet;
 #[cfg(test)]
 mod proc_odds;
 mod pyro;
+mod rebound;
 mod scorching_aura;
 mod scorching_whip;
 mod shredder_trap;
@@ -69,9 +75,12 @@ mod slice_of_shadows;
 mod slicing_throw;
 mod solar_dash;
 mod solar_flare;
+mod spearnage;
 mod spinal_tap;
+mod storm_dash;
 mod submerged_knives;
 mod supernova;
+mod thunder_fury;
 mod trigger_finger;
 mod tsunami;
 #[cfg(test)]
@@ -163,6 +172,15 @@ const MODELLED: &[Modelled] = &[
         &[],
     ),
     ("fast_slices", "demon_slayer", fast_slices::apply, &[]),
+    ("spearnage", "amazon", spearnage::apply, &[]),
+    ("leaping_ambush", "amazon", leaping_ambush::apply, &[]),
+    ("death_from_above", "amazon", death_from_above::apply, &[]),
+    ("storm_dash", "amazon", storm_dash::apply, &[]),
+    ("caustic_spearhead", "amazon", caustic_spearhead::apply, &[]),
+    ("noxious_strike", "amazon", noxious_strike::apply, &[]),
+    ("astropes_gift", "amazon", astropes_gift::apply, &[]),
+    ("rebound", "amazon", rebound::apply, &[]),
+    ("thunder_fury", "amazon", thunder_fury::apply, &[]),
 ];
 
 /// A modelled skill: its id, its class, how its modifiers rewrite one use's spawns, and the nodes
@@ -274,7 +292,7 @@ pub(crate) fn pulse_frames(skill_id: &str, mods: &Mods) -> Option<usize> {
 
 /// Uses to replay, raised to whole turns of a skill whose casts carry state from one to the next
 /// or roll on their own before their objects exist.
-pub(crate) fn casts(skill_id: &str, _mods: &Mods, uses: u64) -> u64 {
+pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
     let turn = match skill_id {
         "lunar_orbit" => lunar_orbit::CASTS,
         "solar_flare" => solar_flare::CASTS,
@@ -315,6 +333,9 @@ pub(crate) fn casts(skill_id: &str, _mods: &Mods, uses: u64) -> u64 {
         "demons_calling" => demons_calling::CASTS,
         "slice_of_shadows" => slice_of_shadows::CASTS,
         "fast_slices" => fast_slices::CASTS,
+        "death_from_above" => death_from_above::CASTS,
+        "caustic_spearhead" => caustic_spearhead::CASTS,
+        "noxious_strike" => noxious_strike::casts(mods),
         _ => 1,
     };
     uses.next_multiple_of(turn)

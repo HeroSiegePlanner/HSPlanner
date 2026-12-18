@@ -3163,6 +3163,576 @@
         }
       ],
       "src": "TalentsButcher#377 (Sep 16 exe 0x14680487b, GML line marker [rsp+0x58], zpm1 in r15) L0x39a: damage = projDamage[0] x (1 + LTD(377, 1) / 100); L0x39b AR LTD(377, 2) (projEffect[1022]); L0x39c scale 1; L0x39e the object, Butcher_Submerged_Knives_obj (730); L0x3a1 LSSD; L0x3ae-L0x3d1 the nodes (Sharp Edges' AR share, Encased Cutters' area, Impaling Horde's number, Jugular Cut [179], The Bigger They Are [121]; Blunt Cleaver (L0x3b4-L0x3b5) and Meat Skewer (L0x3b8-L0x3b9) roll irandom(99) < 4r once a cast: [51] += 3 s, [843] = [48, 3 s]; Tidal Knives tidalKnives += 3 + r (L0x3be); Sudden Chaining [842] = [0.4r, 6r] (L0x3c1); Knifehoarder's bleed [22] = 75r % of the damage, 30r % area, 5r % mana drain and its controller object 729 (L0x3c3-L0x3c7), which a second cast destroys instead (L0x3c9-L0x3cc, L0x3e0); Bone Daggers' boneDaggers (L0x3d1)); L0x3d4-L0x3d6 damage x (1 + LSSD), AR x (1 + Sharp Edges), scale = 1 + area; L0x3d8-L0x3de PushToCollisionList 1022, 51, 843, 179, 121, 22, 842; L0x3e1 the knife at the player + lengthdir(tupm[6], tupm[7]), the cursor; L0x3e2 damage[0] = floor(damage) only; L0x3e5-L0x3e9 scale, direction = tupm[7] (the aim), number, tidalKnives; L0x3ed-L0x3f3 projEffect [1022] [51] [843] [179] [121] [22] [842]; L0x3f5 SetAllModifiersNew; L0x3f7 CreateAoeIndicator(x, y, 1.7 s, 1, 112 x (scale + [1086]), fade): a Skill_Ground_Effect_obj drawing Ability_Indicator_spr (91 px) as wide as the knife's circle, fading 0.05 alpha a frame. The case reads no projectile stat. Knife Create_0 (0x14746faf0): alarm[0] = 1, destroyTimer 0.225 s, scale 1, singleHit, hitSprite Butcher_Knife_spr, number, tidalKnives and boneDaggers 0; unseen, its mask Butcher_Submerged_Knives_Hitbox_spr's 112 px disc (4036). Alarm_0 (0x147470880): Visual_Effect_Destroy_obj knives in round(sprite_width / 16) rings 16 px apart, 4 + 2i a ring turned 12 deg a ring (L9-L0x1b; their random image_speed is reset to 1 by their Step_1 0x14b271700: Butcher_Knife_spr's 11 frames at 15 fps, 44 frames, until Other_7), then alarm[1] = 2 (L0x20). Alarm_11 (0x147474a60): the parent's (deadly at age 2); Alarm_1 (0x147477c00): setDeadly and deadly false at age 3, so one deadly Step. Alarm_10 (0x147474d40): while tidalKnives > 0 (L3-L0x1c) a knife sprite_width / 2 on along direction keeping number, tidalKnives - 1; while number > 0 (L0x1f-L0x32) one on the spot with number - 1 and no tidalKnives; then the parent's, which ends it. In-zone dummy at 64 px (the skill is Melee), the knife at the cursor (64, -30): 1 hit at age 2, damage[0] = dummyHits.base. skill_mods/submerged_knives.rs builds the knives, Tidal Knives' and Impaling Horde's knives, ProjectileCollision21Butcher's impales (case 843) and chains (case 842) and Knifehoarder's controller."
+    },
+    "leaping_ambush": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [
+                5.7143,
+                -1.0714
+              ]
+            }
+          ],
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "drift": {
+              "from": [
+                5.7143,
+                -1.0714
+              ],
+              "step": [
+                5.7143,
+                -1.0714
+              ]
+            }
+          },
+          "fall": {
+            "height": 26.8119,
+            "zSpeed": 10.8119,
+            "gravity": 0.85
+          }
+        },
+        {
+          "object": "Amazon_Leaping_Ambush_obj",
+          "layout": [
+            {
+              "frame": 29,
+              "offset": [
+                160,
+                -24
+              ]
+            }
+          ],
+          "scale": [
+            0,
+            0
+          ],
+          "grow": {
+            "step": 0.1,
+            "max": 1,
+            "perMax": true
+          },
+          "life": 8,
+          "fade": 5
+        }
+      ],
+      "src": "TalentsAmazon#166 (Sep 16 exe 0x146494bfa): [142] = 1 (leap), [143] = 166, [150]/[151] = the cursor, [146] = pSt[40] + 16, [144] 16, [155] 0.5, [71] = 1 + Landing Blast's 20r % + Ground Stomper's 33r % (L0x10c-L0x147, RValue +=); Charge_Controller_obj (playerEffect[176]) holds the subtree. skillsLeap (0x1460e9110) takes the player off 16 px up rising sqrt(2 x 0.85 x 80) px a frame under 0.85 and lands it at frame 28; its case 166 (L0x2ec-L0x321) makes Amazon_Leaping_Ambush_obj at the player's (x, y + 6) with maxScale [71]: Create_0 scale 0, Step_0 grows it 0.1 x maxScale a Step, then drops its alpha 0.2 a Step (10 + 5 Steps), singleHit, mask Amazon_Leap_spr (463: an ellipse 342 x 213 centred 64.5 px right of the origin). With the cursor 30 px above the dummy the blast lands at frame 29 and hits once = dummyHits.base. skill_mods/leaping_ambush.rs adds Arc of Spears' ring, Ground Stomper's hops in place (32 px up, rising sqrt(2 x 0.85 x 68), 29 frames a hop) and the Tribal Spearnage / Envenomous Groundslam procs (PC10 568/570)."
+    },
+    "storm_dash": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [
+                6.9565,
+                -1.3043
+              ]
+            }
+          ],
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "drift": {
+              "from": [
+                6.9565,
+                -1.3043
+              ],
+              "step": [
+                6.9565,
+                -1.3043
+              ]
+            }
+          },
+          "fall": {
+            "height": 18.9966,
+            "zSpeed": 2.9966,
+            "gravity": 0.35
+          }
+        },
+        {
+          "object": "Amazon_Storm_Dash_obj:Amazon_Chainlightning_spr",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 12,
+              "offset": [
+                118.1212,
+                -5.5773
+              ]
+            }
+          ],
+          "heading": -7.5858,
+          "scale": [
+            0.1993,
+            1
+          ],
+          "life": 13
+        },
+        {
+          "object": "Amazon_Storm_Dash_obj",
+          "layout": [
+            {
+              "frame": 12,
+              "offset": [
+                160,
+                0
+              ]
+            }
+          ],
+          "life": 13
+        },
+        {
+          "object": "Amazon_Storm_Dash_obj:Amazon_Chainlightning_spr",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 23,
+              "offset": [
+                156.2423,
+                -14.1545
+              ]
+            }
+          ],
+          "heading": -75.1323,
+          "scale": [
+            0.0691,
+            1
+          ],
+          "life": 13
+        },
+        {
+          "object": "Amazon_Storm_Dash_obj",
+          "layout": [
+            {
+              "frame": 23,
+              "offset": [
+                160,
+                0
+              ]
+            }
+          ],
+          "life": 13
+        }
+      ],
+      "src": "TalentsAmazon#177 (Sep 16 exe 0x1464b578f): a leap to the cursor from 16 px up, [144] -48, gravity 0.35; Charge_Controller_obj holds the subtree. skillsLeap (0x1460e9110) moves the player d / T px a call along the line from its (x, y + 6) to the cursor, T = (v + sqrt(v^2 + 2 g 16)) / g = 23.08 (L0x112-L0x127), and lands it at the call ceil(T) = 24. Before each move L0x143 lets an Amazon_Storm_Dash_obj chain lightning (Chain_Lightning_Parent_obj, no projTravel: one hit on a lone dummy, gone 13 frames in) out at (x, y + 6) once point_distance from the last one is at least [162] = floor(72 (1 - 6.25r %)): calls 12 and 23 with the cursor 30 px above the dummy = dummyHits.base. skill_mods/storm_dash.rs adds Agile Zapper's spacing, Landing Surge's nova (scale 0.1 lerped 0.075 a Step to 1 + [601]) and Lightning Strikes' strike (2 (1 + [601]), 6 frames) at the landing (switch case 177 L0x24a) and Lightning Trail's trail, stretched from the cast point to the player while it leaps, then 2 s, tick 0.25 s."
+    },
+    "astropes_gift": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        }
+      ],
+      "src": "TalentsAmazon#173 fills the player's projEffect and attackClasses swings the weapon: one Projectile_Player_obj made a frame into the attack (skill_mods/melee.rs), the spear's Hitbox_Spear_spr. Its hit runs hitboxCollisionAstropesGift (Sep 16 exe 0x143d37410), which makes the thunderbolt Amazon_Astropes_Gift_obj on the enemy (Thunder_spr, shown and deadly from alarm[0] 15 Steps on); skill_mods/astropes_gift.rs adds Thundering Storm's storm in its place, Astrope's Revenge's second strike, Surging Stormbolt's pulse and Eye of Storm's eye at the player, which replaces them all."
+    },
+    "rebound": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 3,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 12
+            },
+            "drift": {
+              "from": [
+                0,
+                0
+              ],
+              "step": [
+                0,
+                0
+              ]
+            }
+          },
+          "activeFrom": 1,
+          "life": 26,
+          "endsOnContact": true
+        }
+      ],
+      "src": "TalentsAmazon#175 (Sep 16 exe) fills the player's projEffect and attackClasses fires one weapon Projectile_Player_obj (skill_mods/trigger_finger.rs volley_bullet) at 12 px a frame. Its hit runs hitboxCollisionRebound (PC00Skills L0x349, while [210] > 0): an Amazon_Rebound_obj on the enemy, 0.75 big (Create_0), max_bounces 2 + Jumping Spear, a traveling chain hitting a lone dummy every 3 frames (skill_chain.rs), or with Orbital Rebound's [591] an Amazon_Rebound_Orbital_obj circling the player 64 px out. ProjectileCollision10's 215, 213 and 589 make Multi Rebound's spears, Splitting Speartip's chain of no bounces and Electrocharged Rebound's Astrope bolt; the chain's Destroy_0 makes Rebomb's Explosion_Item_obj (Amazon_Explosion_spr) and Kickback's still Amazon_Spearnage_obj."
+    },
+    "thunder_fury": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 3,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 12
+            },
+            "drift": {
+              "from": [
+                0,
+                0
+              ],
+              "step": [
+                0,
+                0
+              ]
+            }
+          },
+          "activeFrom": 1,
+          "life": 26,
+          "endsOnContact": true
+        }
+      ],
+      "src": "TalentsAmazon#180 (Sep 16 exe 0x1464ba15a) fills the player's projEffect and attackClasses fires one weapon Projectile_Player_obj (skill_mods/trigger_finger.rs volley_bullet) at 12 px a frame. Its hit runs hitboxCollisionThunderFury (PC00Skills case 205, 0x143d50a10): an Amazon_Thunder_Fury_obj on the enemy for each enemy within GetTalentInfo(180, 24) up to [208], one at 0 deg on a lone dummy, at deltaSpeed [209] = 10 (1 + Thunder's Reach), 0.75 wide widening 0.05 a Step to 1.5 (Create_0, Step_0), singleHit, destroyTimer 75. ProjectileCollision10's 603 and 207 make Arc Lightning's 1 + [603] bolts 8 px out, 10 deg apart, at 8 px a frame and Leaping Thunder's Chain_Lightning_Parent_obj on the enemy (drawn as nothing: on a lone dummy it has no jump to draw); InheritModifiers skips each handler's own id and 205, so arcs carry 207."
+    },
+    "noxious_strike": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        }
+      ],
+      "src": "TalentsAmazon#164 (Sep 16 exe 0x14648b458) fills the player's projEffect and attackClasses swings the weapon: one Projectile_Player_obj made a frame into the attack (skill_mods/melee.rs), the spear's Hitbox_Spear_spr (100 x 32, origin 0, 16, sepMasks 2). Every third use of playerEffect[79]'s turn holds [241], whose hit (ProjectileCollision00Skills 241, 0x145150436) throws the poison bolts; skill_mods/noxious_strike.rs adds them, Spinning Speartips' spears, Noxious Duality's second swing and Explosive Toxins' gas and pool (ProjectileCollision10Amazon 567, 0x1451f07c0)."
+    },
+    "caustic_spearhead": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 3,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 12
+            },
+            "drift": {
+              "from": [
+                0,
+                0
+              ],
+              "step": [
+                0,
+                0
+              ]
+            }
+          },
+          "activeFrom": 1,
+          "life": 26,
+          "endsOnContact": true
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 6,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -5,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 12
+            },
+            "drift": {
+              "from": [
+                0,
+                0
+              ],
+              "step": [
+                0,
+                0
+              ]
+            }
+          },
+          "activeFrom": 1,
+          "life": 26,
+          "endsOnContact": true
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 8,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 12
+            },
+            "drift": {
+              "from": [
+                0,
+                0
+              ],
+              "step": [
+                0,
+                0
+              ]
+            }
+          },
+          "activeFrom": 1,
+          "life": 26,
+          "endsOnContact": true
+        }
+      ],
+      "src": "TalentsAmazon#165 (Sep 16 exe 0x1464913b3) n = [117] = 2 + RSS391 + Stocked Quiver's r + Caustic Rampage's r, [118] = 5 deg (4 with Caustic Rampage), attack flag; attackClasses (Sep 16 exe 0x14027a6c0) 1 + n volleys of one Projectile_Player_obj made a frame into the attack, alarm[11] = 2 + 0.035 s x k, turned 0 then -n [118] / 2 + [118] (k - 1) deg off the aim; weapon arrow at 12 px a frame (skill-projectile-speed), drawn with Marksman_Arrow_spr (box 0..28 x 0..6, sepMasks 0). skill_mods/caustic_spearhead.rs adds the hits' ProjectileCollision10 5, 573, 575 and 576."
+    },
+    "spearnage": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Amazon_Spearnage_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 5,
+            "turns": true,
+            "face": -2.36111,
+            "breakout": {
+              "at": 2,
+              "speed": 15
+            },
+            "drift": {
+              "from": [31.87823, 3.21102],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 22,
+            "zSpeed": 1.5,
+            "gravity": 0.085
+          }
+        },
+        {
+          "object": "Amazon_Spearnage_obj",
+          "frame": 5,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 3,
+            "turns": true,
+            "face": -1.45,
+            "breakout": {
+              "at": 2,
+              "speed": 15
+            },
+            "drift": {
+              "from": [31.95615, 4.32525],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 22,
+            "zSpeed": 1.5,
+            "gravity": 0.085
+          }
+        },
+        {
+          "object": "Amazon_Spearnage_obj",
+          "frame": 9,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 1,
+            "turns": true,
+            "face": -0.49444,
+            "breakout": {
+              "at": 2,
+              "speed": 15
+            },
+            "drift": {
+              "from": [31.99513, 5.44152],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 22,
+            "zSpeed": 1.5,
+            "gravity": 0.085
+          }
+        },
+        {
+          "object": "Amazon_Spearnage_obj",
+          "frame": 13,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -1,
+            "turns": true,
+            "face": 0.49444,
+            "breakout": {
+              "at": 2,
+              "speed": 15
+            },
+            "drift": {
+              "from": [31.99513, 6.55848],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 22,
+            "zSpeed": 1.5,
+            "gravity": 0.085
+          }
+        },
+        {
+          "object": "Amazon_Spearnage_obj",
+          "frame": 17,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -3,
+            "turns": true,
+            "face": 1.45,
+            "breakout": {
+              "at": 2,
+              "speed": 15
+            },
+            "drift": {
+              "from": [31.95615, 7.67475],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 22,
+            "zSpeed": 1.5,
+            "gravity": 0.085
+          }
+        },
+        {
+          "object": "Amazon_Spearnage_obj",
+          "frame": 21,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -5,
+            "turns": true,
+            "face": 2.36111,
+            "breakout": {
+              "at": 2,
+              "speed": 15
+            },
+            "drift": {
+              "from": [31.87823, 8.78898],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 22,
+            "zSpeed": 1.5,
+            "gravity": 0.085
+          }
+        }
+      ],
+      "src": "TalentsAmazon#176 (Sep 16 exe 0x1464b0335) makes Amazon_Spearnage_Controller_obj with skillAmount 6 + RSS391 + XPR + Spear Storm; Controller Step_0 (0x146f2cfb0) L4-L0x4f throws one Amazon_Spearnage_obj from its first Step, then skillTimer 0.05 s (3) counted down in the Steps between (if/else): one every 4 frames; L0xf-L0x10 heading skillDirection - 7 + 2 x the spears left (+5 ... -5 deg); L0x16 made at host + lengthdir(32, dir), 6 px lower; deltaSpeed = spearSpeed 15 (case). Spear Create_0: singleHit, yy 22, zSpeed 1.5, gravityPower 0.085 (parent Alarm_11 from age 2); Step_0 L0x1a-L0x1b instance_destroy once yy <= 0 (lands in Step 47), L10-L0x13 image_angle = dir - 0.5 h angle_difference(dir, 0 or 180), h = |angle_difference(dir, 90)| / 90 folded under 1 (the mask leans about half the fan); Alarm_0 sprite Amazon_Rebound_spr (491), visible from age 1. skill_mods/spearnage.rs builds the nodes."
+    },
+    "death_from_above": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Amazon_Death_From_Above_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [
+                160,
+                -30
+              ]
+            }
+          ],
+          "ability": true,
+          "life": 1,
+          "onEnd": [
+            {
+              "object": "Amazon_Death_From_Above_Damage_obj",
+              "scale": [
+                1,
+                1
+              ],
+              "life": 56,
+              "tick": 15
+            },
+            {
+              "object": "Amazon_Raining_Spear_Dummy_obj",
+              "ability": true,
+              "scale": [
+                1,
+                1
+              ],
+              "fall": {
+                "height": 360,
+                "gravity": 0.75
+              },
+              "onEnd": [
+                {
+                  "object": "Visual_Effect_Simple_obj:Amazon_Hit_Poison_spr",
+                  "ability": true,
+                  "scale": [
+                    1,
+                    1
+                  ],
+                  "life": 16
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "src": "TalentsAmazon#167 (Sep 16 exe 0x14649aaf1) L0x184-L0x1ee: one Amazon_Death_From_Above_obj on the cursor, scale 1 + Safeheaven's 15r % + Storm of Spears' 35r % (L0x19c, L0x1b3), waves 0 over Create's 1 (L0x187). Its Alarm_0 (0x146ee9300) at age 1 rains rings of Amazon_Raining_Spear_Dummy_obj (32 px apart within sprite_width / 2, 4, 5, 7 spears turned 45 degrees a ring, yy 360 + 10j under gravityPower 0.75) and an Amazon_Death_From_Above_Damage_obj as big as itself (mask Amazon_Death_From_Above_spr, a 150 px disc): deadly from age 2 (PDP Alarm_11), tick_frequency 0.25 s, damageTimer 0.4 s then destroyTimer 0.51 s, 4 hits = dummyHits.base. skill_mods/death_from_above.rs adds Dual Spearshower's second controller (once a cast, 9 Steps later), Spear Delivery's arrows and Ancient Device's towers (their controllers keep Create's waves 1: two rains), Storm of Spears' waves 12 Steps apart and Detonation Shower (once a rain)."
     }
   }
 }

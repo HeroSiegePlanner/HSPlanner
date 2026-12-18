@@ -1,5 +1,14 @@
 use super::*;
 
+fn rate(p: &BuildPerformance) -> f64 {
+    let steps = p.calculation();
+    let step = steps
+        .iter()
+        .rev()
+        .find(|s| s.label() == "Actions per second");
+    step.unwrap().value().1
+}
+
 #[test]
 fn amazon_neutral_elemental_hits_match_executable_coefficients() {
     // Supplied YYC: Amazon constructor + inherited zero intercept from s_TalentInfo.
@@ -99,6 +108,47 @@ fn amazon_storm_orbs_use_cooldown_and_not_unconditional_extra_hits() {
 }
 
 #[test]
+fn amazon_storm_orbs_add_three_chains_an_orb_to_each_dash() {
+    let one = perf("amazon", "storm_dash", 10, &[("storm_orbs", 1)], &[]);
+    let three = perf("amazon", "storm_dash", 10, &[("storm_orbs", 3)], &[]);
+    let got = three.avg_hit_dps_max.unwrap() / one.avg_hit_dps_max.unwrap();
+    // 2 discharges and 6r orb chains a dash, both ranks under the orbs' 2.25 s cooldown.
+    assert!((got - 20. / 8.).abs() < 1e-9, "{got}");
+}
+
+#[test]
+fn amazon_storm_gates_blink_ends_the_use_a_step_in_and_its_storm_takes_the_hits() {
+    let leap = perf("amazon", "storm_dash", 10, &[], &[]);
+    let gates = perf("amazon", "storm_dash", 10, &[("storm_gates", 1)], &[]);
+    // The blink lands 1 Step in, not the leap's 24, and its storm's 8 hits replace the 2 chains.
+    assert!(rate(&gates) > rate(&leap));
+    let got = gates.avg_hit_dps_max.unwrap() / leap.avg_hit_dps_max.unwrap();
+    let expected = 8. * rate(&gates) / (2. * rate(&leap));
+    assert!((got - expected).abs() < 1e-9, "{got} vs {expected}");
+}
+
+#[test]
+fn amazon_pillar_of_storm_never_attacks_so_it_leaves_dps_alone() {
+    for shaping in [&[][..], &[("storm_gates", 1)][..]] {
+        let without = perf("amazon", "storm_dash", 10, shaping, &[]);
+        let with: Vec<_> = shaping
+            .iter()
+            .copied()
+            .chain([("pillar_of_storm", 3)])
+            .collect();
+        let with = perf("amazon", "storm_dash", 10, &with, &[]);
+        let (got, base) = (
+            with.avg_hit_dps_max.unwrap(),
+            without.avg_hit_dps_max.unwrap(),
+        );
+        assert!(
+            (got / base - 1.).abs() < 1e-9,
+            "{shaping:?}: {got} vs {base}"
+        );
+    }
+}
+
+#[test]
 fn amazon_death_waves_are_separate_from_projectiles_and_rehit_interval() {
     let base = perf("amazon", "death_from_above", 10, &[], &[]);
     let waves = perf(
@@ -114,20 +164,39 @@ fn amazon_death_waves_are_separate_from_projectiles_and_rehit_interval() {
     assert_eq!(waves.hits_per_cast, Some((36.0, 36.0)));
     // Storm of Spears adds a 4 s cooldown (dps_cards p14, GetTalentCooldown),
     // so the 9x hits come at one use per 4 s instead of the attack rate.
-    let rate = |p: &BuildPerformance| {
-        p.calculation()
-            .iter()
-            .rev()
-            .find(|s| s.label() == "Actions per second")
-            .unwrap()
-            .value()
-            .1
-    };
     assert!((rate(&waves) - 0.25).abs() < 1e-9);
     let expected = 9.0 * rate(&waves) / rate(&base);
     assert!(
         (waves.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap() - expected).abs() < 1e-9
     );
+}
+
+#[test]
+fn amazon_death_dual_and_detonation_raise_dps_only_through_their_dummy_hits() {
+    let base = perf("amazon", "death_from_above", 10, &[], &[]);
+    for (node, rank, ratio) in [
+        ("dual_spearshower", 5, 1.15),
+        ("detonation_shower", 3, 1.36),
+    ] {
+        let changed = perf("amazon", "death_from_above", 10, &[(node, rank)], &[]);
+        let got = changed.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap();
+        assert!((got - ratio).abs() < 1e-9, "{node} {rank}: {got}");
+    }
+}
+
+#[test]
+fn amazon_caustic_fan_and_wounds_raise_dps_only_through_their_dummy_hits() {
+    let base = perf("amazon", "caustic_spearhead", 10, &[], &[]);
+    for (node, rank, ratio) in [
+        ("stocked_quiver", 1, 1.),
+        ("stocked_quiver", 2, 4. / 3.),
+        ("arrow_wound", 1, 1.045),
+        ("erupting_spearheads", 2, 1.018),
+    ] {
+        let changed = perf("amazon", "caustic_spearhead", 10, &[(node, rank)], &[]);
+        let got = changed.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap();
+        assert!((got - ratio).abs() < 1e-9, "{node} {rank}: {got}");
+    }
 }
 
 #[test]
@@ -225,4 +294,96 @@ fn amazon_third_strike_bonus_changes_average_but_not_every_hit() {
     assert!(b.physical_avg_max > a.physical_avg_max);
     assert!(b.poison_avg_max > a.poison_avg_max);
     assert_eq!(a.projectile_count, b.projectile_count);
+}
+
+#[test]
+fn amazon_noxious_bolts_spears_and_turns_raise_dps_only_through_their_dummy_hits() {
+    let base = perf("amazon", "noxious_strike", 10, &[], &[]);
+    for (node, rank, ratio) in [
+        ("noxious_bolts", 1, 1.0),
+        ("noxious_bolts", 2, 2.1887 / 1.89),
+        ("spinning_speartips", 1, (1.89 + 0.6667) / 1.89),
+        ("noxious_sequence", 2, (1.89 + 0.717) / 1.89),
+    ] {
+        let changed = perf("amazon", "noxious_strike", 10, &[(node, rank)], &[]);
+        let got = changed.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap();
+        assert!((got - ratio).abs() < 1e-9, "{node} {rank}: {got}");
+    }
+}
+
+#[test]
+fn amazon_astropes_storm_pulse_and_eye_raise_dps_only_through_their_dummy_hits() {
+    let base = perf("amazon", "astropes_gift", 10, &[], &[]);
+    let eye_and_all = [
+        ("eye_of_storm", 1),
+        ("thundering_storm", 3),
+        ("surging_stormbolt", 3),
+        ("astropes_revenge", 5),
+    ];
+    for (ranks, hits) in [
+        (&[("thundering_storm", 1)][..], 8.25),
+        (
+            &[("thundering_storm", 1), ("astropes_revenge", 5)][..],
+            8.25,
+        ),
+        (&[("surging_stormbolt", 2)][..], 2. + 1.3103),
+        (&eye_and_all[..], 1.),
+    ] {
+        let changed = perf("amazon", "astropes_gift", 10, ranks, &[]);
+        let got = changed.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap();
+        assert!((got - hits / 2.).abs() < 1e-9, "{ranks:?}: {got}");
+    }
+}
+
+#[test]
+fn amazon_rebound_cascade_raises_dps_only_through_its_dummy_hits() {
+    let base = perf("amazon", "rebound", 10, &[], &[]);
+    let (p, e) = (0.11, 0.89);
+    for (ranks, hits) in [
+        (&[("jumping_spear", 3)][..], p + 3. * e),
+        (&[("rebomb", 3)][..], p + e * (1.24 + 2. * 1.24 * 1.24)),
+        (&[("kickback_projectile", 2)][..], p + e * (2. + 1.8)),
+        (&[("splitting_speartip", 1)][..], (p + 2. * e) * 1.04),
+        (&[("orbital_rebound", 1)][..], p),
+    ] {
+        let changed = perf("amazon", "rebound", 10, ranks, &[]);
+        let got = changed.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap();
+        assert!((got - hits / 1.89).abs() < 1e-9, "{ranks:?}: {got}");
+    }
+}
+
+#[test]
+fn amazon_thunder_fury_nodes_that_make_nothing_on_the_dummy_leave_dps_alone() {
+    let base = perf("amazon", "thunder_fury", 10, &[], &[]);
+    let dps = |p: &BuildPerformance| (p.avg_hit_dps_max, p.combined_dps_max);
+    for node in ["tectonic_impact", "vacuuming_thunder", "thunders_reach"] {
+        let changed = perf("amazon", "thunder_fury", 10, &[(node, 5)], &[]);
+        assert_eq!(dps(&changed), dps(&base), "{node}");
+    }
+}
+
+#[test]
+fn amazon_thunder_fury_arcs_and_chains_add_bolt_hits_at_the_base_split() {
+    let per_hit = |p: &BuildPerformance| p.attack_damage.as_ref().unwrap().combined_avg_max as f64;
+    let base = perf("amazon", "thunder_fury", 10, &[], &[]);
+    let physical = base.attack_damage.as_ref().unwrap().physical_avg_max as f64;
+    let lightning = per_hit(&base) - physical;
+    let split = 0.99095;
+    for (ranks, hits, raise) in [
+        (&[("arc_lightning", 1)][..], 1. + 3. * split, 0.4),
+        (&[("leaping_thunder", 2)][..], 1. + split, 0.6),
+        (
+            &[("arc_lightning", 3), ("leaping_thunder", 1)][..],
+            1. + 11. * split,
+            1.5,
+        ),
+        (&[("roaring_thunder", 5)][..], 1., 0.4),
+    ] {
+        let changed = perf("amazon", "thunder_fury", 10, ranks, &[]);
+        let hit = physical + lightning * (1. + raise);
+        assert!((per_hit(&changed) / hit - 1.).abs() < 1e-2, "{ranks:?} hit");
+        let dps = changed.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap();
+        let got = dps * per_hit(&base) / per_hit(&changed);
+        assert!((got - hits).abs() < 1e-6, "{ranks:?}: {got}");
+    }
 }

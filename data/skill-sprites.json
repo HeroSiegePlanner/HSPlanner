@@ -10,6 +10,74 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Amazon_Astropes_Gift_Thunder_spr": [
+      43,
+      168
+    ],
+    "Amazon_Astropes_Gift_Circle_spr": [
+      0,
+      0
+    ],
+    "Amazon_Envenom_Nova_spr": [
+      13,
+      5
+    ],
+    "Amazon_Noxious_Strike_Pool_spr": [
+      35,
+      31
+    ],
+    "Amazon_Poison_Gas_spr": [
+      64,
+      62
+    ],
+    "Marksman_Arrow_spr": [
+      13,
+      3
+    ],
+    "Amazon_Thunder_Fury_spr": [
+      50,
+      18
+    ],
+    "Amazon_Chainlightning_spr": [
+      212,
+      39
+    ],
+    "Amazon_Storm_Dash_Chainlightning_spr": [
+      21,
+      39
+    ],
+    "Amazon_Nova_Dissolve_Effect_spr": [
+      115,
+      115
+    ],
+    "Amazon_Hit_Poison_spr": [
+      32,
+      34
+    ],
+    "Amazon_Explosion_spr": [
+      74,
+      67
+    ],
+    "Amazon_Death_From_Above_Device_spr": [
+      13,
+      29
+    ],
+    "Amazon_Leap_spr": [
+      106,
+      106
+    ],
+    "Amazon_Death_From_Above_Spear_spr": [
+      31,
+      5
+    ],
+    "Amazon_Envenom_Ground_spr": [
+      33,
+      33
+    ],
+    "Amazon_Envenom_Burst_spr": [
+      44,
+      164
+    ],
     "Ability_Indicator_spr": [
       45,
       45
@@ -585,6 +653,34 @@
     "Demon_Slayer_Slice_of_Shadows_Ball_spr": [
       43,
       36
+    ],
+    "Amazon_Rebound_spr": [
+      29,
+      13
+    ],
+    "Amazon_Rebound_Orbital_spr": [
+      69,
+      68
+    ],
+    "Enemy_Skill_Indicator_spr": [
+      45,
+      45
+    ],
+    "Amazon_Astropes_Gift_Cloud_spr": [
+      126,
+      94
+    ],
+    "Amazon_Storm_Dash_Pillar_spr": [
+      14,
+      34
+    ],
+    "Explosion_Lightning_spr": [
+      66,
+      67
+    ],
+    "Explosion_Pulse_spr": [
+      74,
+      74
     ]
   },
   "skills": {
@@ -3592,6 +3688,509 @@
           "speed": 0.375,
           "add": true,
           "lift": 8
+        }
+      ]
+    },
+    "leaping_ambush": {
+      "Player_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        }
+      ],
+      "Amazon_Leaping_Ambush_obj": [
+        {
+          "sprite": "Amazon_Leap_spr",
+          "fades": true
+        }
+      ],
+      "Amazon_Spearnage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Raining_Spear_obj": [
+        {
+          "sprite": "Amazon_Death_From_Above_Spear_spr",
+          "speed": 0.1667,
+          "angle": 270
+        }
+      ],
+      "Explosion_Item_obj:Mask_Fire_spr": [],
+      "Amazon_Envenom_obj": [
+        {
+          "sprite": "Amazon_Envenom_Ground_spr",
+          "speed": 0.5,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj:Amazon_Envenom_Burst_spr": [
+        {
+          "sprite": "Amazon_Envenom_Burst_spr",
+          "speed": 0.6667,
+          "add": true
+        }
+      ]
+    },
+    "storm_dash": {
+      "Player_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        }
+      ],
+      "Amazon_Storm_Dash_obj": [],
+      "Amazon_Storm_Dash_obj:Amazon_Chainlightning_spr": [
+        {
+          "sprite": "Amazon_Chainlightning_spr",
+          "speed": 0.25,
+          "turns": true,
+          "add": true
+        }
+      ],
+      "Amazon_Storm_Dash_Landing_Surge_obj": [
+        {
+          "sprite": "Amazon_Nova_Dissolve_Effect_spr",
+          "add": true,
+          "tint": [
+            0,
+            140,
+            255
+          ]
+        }
+      ],
+      "Amazon_Storm_Dash_Lightning_Strikes_obj": [],
+      "Amazon_Storm_Dash_Trail_obj": [
+        {
+          "sprite": "Amazon_Storm_Dash_Chainlightning_spr",
+          "speed": 0.25,
+          "turns": true,
+          "add": true
+        }
+      ],
+      "Amazon_Storm_Dash_Orbs_obj": [
+        {
+          "sprite": "Amazon_Rebound_Orbital_spr",
+          "speed": 0.3,
+          "add": true,
+          "lift": 20
+        }
+      ],
+      "Teleport_Effect_obj": [
+        {
+          "sprite": "Teleport_In_spr",
+          "speed": 0.25
+        }
+      ],
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Amazon_Storm_Dash_Storm_obj": [
+        {
+          "sprite": "Enemy_Skill_Indicator_spr",
+          "scale": [1.325, 1.325],
+          "alpha": 0.75,
+          "tint": [58, 225, 255],
+          "add": true,
+          "fades": true
+        },
+        {
+          "sprite": "Amazon_Astropes_Gift_Cloud_spr",
+          "lift": 224,
+          "scale": [0.75, 0.9],
+          "alpha": 0.825,
+          "fades": true
+        }
+      ],
+      "Amazon_Storm_Dash_Pillar_obj": [
+        {
+          "sprite": "Amazon_Storm_Dash_Pillar_spr",
+          "speed": 0.2,
+          "from": 1
+        }
+      ]
+    },
+    "astropes_gift": {
+      "Projectile_Player_obj": [],
+      "Amazon_Astropes_Gift_obj": [
+        {
+          "sprite": "Amazon_Astropes_Gift_Thunder_spr",
+          "speed": 0.3,
+          "add": true
+        }
+      ],
+      "Amazon_Astropes_Gift_Storm_obj": [
+        {
+          "sprite": "Enemy_Skill_Indicator_spr",
+          "scale": [
+            1.325,
+            1.325
+          ],
+          "alpha": 0.75,
+          "tint": [
+            58,
+            225,
+            255
+          ],
+          "add": true,
+          "fades": true
+        },
+        {
+          "sprite": "Amazon_Astropes_Gift_Cloud_spr",
+          "lift": 224,
+          "scale": [
+            0.75,
+            0.9
+          ],
+          "alpha": 0.825,
+          "fades": true
+        }
+      ],
+      "Amazon_Astropes_Gift_Pulse_obj": [
+        {
+          "sprite": "Amazon_Astropes_Gift_Circle_spr",
+          "speed": 0.3,
+          "add": true,
+          "fades": true,
+          "circle": {
+            "radius": 32,
+            "width": 70,
+            "fixedWidth": true
+          }
+        }
+      ],
+      "Amazon_Astropes_Gift_Eye_of_Storm_obj": [
+        {
+          "sprite": "Enemy_Skill_Indicator_spr",
+          "scale": [
+            1.325,
+            1.325
+          ],
+          "alpha": 0.75,
+          "tint": [
+            255,
+            160,
+            64
+          ],
+          "add": true,
+          "fades": true
+        },
+        {
+          "sprite": "Amazon_Astropes_Gift_Cloud_spr",
+          "lift": 224,
+          "scale": [
+            0.75,
+            0.9
+          ],
+          "alpha": 0.825,
+          "fades": true
+        }
+      ]
+    },
+    "rebound": {
+      "Projectile_Player_obj": [
+        {
+          "sprite": "Marksman_Arrow_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Amazon_Rebound_obj": [
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "ProjectileCollision10Amazon_215": [],
+      "Amazon_Rebound_Multi_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Rebound_Orbital_obj": [
+        {
+          "sprite": "Amazon_Rebound_Orbital_spr",
+          "speed": 0.3,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj:Amazon_Explosion_spr": [
+        {
+          "sprite": "Amazon_Explosion_spr",
+          "speed": 0.5,
+          "add": true
+        }
+      ],
+      "Amazon_Spearnage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Astropes_Gift_obj": [
+        {
+          "sprite": "Amazon_Astropes_Gift_Thunder_spr",
+          "speed": 0.3,
+          "add": true
+        }
+      ]
+    },
+    "thunder_fury": {
+      "Projectile_Player_obj": [
+        {
+          "sprite": "Marksman_Arrow_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Amazon_Thunder_Fury_obj": [
+        {
+          "sprite": "Amazon_Thunder_Fury_spr",
+          "speed": 0.2667,
+          "turns": true,
+          "add": true,
+          "fades": true,
+          "from": 1
+        }
+      ],
+      "Chain_Lightning_Parent_obj": []
+    },
+    "noxious_strike": {
+      "Projectile_Player_obj": [],
+      "Amazon_Noxious_Strike_obj": [
+        {
+          "sprite": "Amazon_Envenom_Nova_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Amazon_Noxious_Strike_Spinning_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Death_From_Above_Spear_spr",
+          "speed": 0.1667,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj:Amazon_Poison_Gas_spr": [
+        {
+          "sprite": "Amazon_Poison_Gas_spr",
+          "speed": 0.4375,
+          "add": true
+        }
+      ],
+      "Amazon_Noxious_Strike_Pool_obj": [
+        {
+          "sprite": "Amazon_Noxious_Strike_Pool_spr",
+          "speed": 0.25,
+          "add": true
+        }
+      ]
+    },
+    "caustic_spearhead": {
+      "Projectile_Player_obj": [
+        {
+          "sprite": "Marksman_Arrow_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Amazon_Caustic_Spearhead_Wound_obj": [
+        {
+          "sprite": "Marksman_Arrow_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Explosion_Item_obj:Explosion_Pulse_spr": [
+        {
+          "sprite": "Explosion_Pulse_spr",
+          "add": true,
+          "fades": true
+        }
+      ],
+      "ProjectileCollision10Amazon_576": [],
+      "Amazon_Spearnage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Envenom_obj": [
+        {
+          "sprite": "Amazon_Envenom_Ground_spr",
+          "speed": 0.5,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj:Amazon_Envenom_Burst_spr": [
+        {
+          "sprite": "Amazon_Envenom_Burst_spr",
+          "speed": 0.6667,
+          "add": true
+        }
+      ]
+    },
+    "spearnage": {
+      "Amazon_Spearnage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Spearnage_Lightning_Ball_obj": [
+        {
+          "sprite": "Amazon_Rebound_Orbital_spr",
+          "speed": 0.3,
+          "add": true,
+          "lift": 16
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Explosion_Lightning_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ],
+      "Explosion_Item_obj:Explosion_Pulse_spr": [
+        {
+          "sprite": "Explosion_Pulse_spr",
+          "add": true,
+          "fades": true
+        }
+      ]
+    },
+    "death_from_above": {
+      "Amazon_Death_From_Above_obj": [],
+      "Amazon_Death_From_Above_Damage_obj": [],
+      "Amazon_Raining_Spear_Dummy_obj": [
+        {
+          "sprite": "Amazon_Death_From_Above_Spear_spr",
+          "speed": 0.1667,
+          "from": 1,
+          "burst": {
+            "gap": 32,
+            "first": 4,
+            "more": 1,
+            "turn": 45,
+            "width": 75,
+            "ceil": true,
+            "accel": 1,
+            "angle": 270,
+            "size": [
+              0.75,
+              0.5
+            ]
+          }
+        }
+      ],
+      "Visual_Effect_Simple_obj:Amazon_Hit_Poison_spr": [
+        {
+          "sprite": "Amazon_Hit_Poison_spr",
+          "speed": 0.5,
+          "add": true,
+          "burst": {
+            "gap": 32,
+            "first": 4,
+            "more": 1,
+            "turn": 45,
+            "width": 75,
+            "ceil": true,
+            "accel": 1
+          }
+        }
+      ],
+      "Visual_Effect_Simple_obj:Amazon_Explosion_spr": [
+        {
+          "sprite": "Amazon_Explosion_spr",
+          "speed": 0.5,
+          "add": true,
+          "burst": {
+            "gap": 32,
+            "first": 4,
+            "more": 1,
+            "turn": 45,
+            "width": 75,
+            "ceil": true,
+            "accel": 1
+          }
+        }
+      ],
+      "Amazon_Death_From_Above_Delivery_obj": [
+        {
+          "sprite": "Amazon_Death_From_Above_Spear_spr",
+          "speed": 0.1667,
+          "turns": true
+        }
+      ],
+      "Amazon_Death_From_Above_Ancient_Device_obj": [
+        {
+          "sprite": "Amazon_Death_From_Above_Device_spr",
+          "from": 1
         }
       ]
     }

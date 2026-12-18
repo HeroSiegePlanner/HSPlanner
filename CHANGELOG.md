@@ -2,6 +2,7 @@
 
 - Jotunn and Butcher skills show the animated skill preview, with the game's hitboxes, sprites and subskill effects.
 - The skill preview draws objects that have a game sprite as the sprite alone, without the green hitbox over it.
+- Death from Above's hit area shows its rain at the game's full size instead of two thirds of it.
 - Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
 - The app runs on GPUI Kit 0.10.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
 - The skill details panel no longer shakes when its content is a few pixels taller than the window, as a skill preview could make it.
@@ -38,3 +39,9 @@
 - Bits and Pieces' damage stays on its fragments instead of also raising every Shredder Trap hit.
 - Slice of Shadows lands one hit on the dummy instead of two, as its weapon swing falls short of it.
 - Shadow Duality and Shadow Extraction multiply every Slice of Shadows hit, Shadow's Arc and Scorching Shadow count only the waves and balls that reach the dummy, and Shadow Extraction adds its 1 s cooldown.
+- Spearnage's dummy hits follow a replay of its spears as the game throws them, so Lightning Ball counts only the balls that reach the dummy and Timefunneling Spears raises only Boomerang Spears' returning spears.
+- Leaping Ambush's dummy hits follow a replay of its landings, so Tribal Spearnage and Envenomous Groundslam roll on every hit of the blast, of Arc of Spears' spears and of each other's objects.
+- Death from Above's dummy hits follow a replay of its rains, so Ancient Device lands 40 hits a cast, Spear Delivery counts the arrows whose rains reach the dummy, and Dual Spearshower and Detonation Shower raise the whole use.
+- Storm Dash's dummy hits follow a replay of its leap, so Agile Zapper's top ranks add 3 chains, Lightning Trail's trail falls short of the dummy, each Storm Orbs orb adds 3 chains, Storm Gates' storm hits 10 and 13 times at ranks 2 and 4 and ends the use a frame in, and a dash lasts the game's 24 frames instead of 20.
+- The dummy hits of Caustic Spearhead, Noxious Strike, Astrope's Gift, Rebound and Thunder Fury follow a replay of their objects, so the nodes that add bolts, spears, chains and pools change the most.
+- Glimmering Venom, Thundertips, Roaring Thunder, Arc Lightning and Leaping Thunder raise only their skill's poison or lightning part, by their listed percentage instead of twice it.
