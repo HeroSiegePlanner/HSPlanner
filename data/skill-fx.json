@@ -2616,11 +2616,12 @@
         {
           "object": "Viking_Odins_Fury_obj",
           "scale": [2.0, 2.0],
-          "life": 31,
+          "life": 17,
+          "fade": 12,
           "deadly": 15
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsViking case 7 (Sep 16 exe 0x1461f0b90) makes one Viking_Odins_Fury_obj (5627) on the player, image scale 2 (Create_0's 1.5 overwritten), singleHit, deadlyFrames 0.25 s from Alarm_11 (frame 2); Step_0 (0x14b21db50) grows its drawn scale 0.15 to 2 by 0.1 a frame and then takes 0.085 a frame off its alpha, gone at 31 frames: 1 hit = dummyHits.base."
     },
     "soul_spurn": {
       "dummy": 160,
@@ -6465,6 +6466,161 @@
         }
       ],
       "src": "TalentsShieldLancer#292 (Sep 16 exe 0x146697070, L0xb2-L0x135) charges the player along the aim from playerEffect[12] = 0.75 x [13] up to [13] = 18 px a frame x (1 + Rocket Boots' %), for [22] = the cursor's distance, through enemies (skillsCharge: each move is ceil([12] + 1) px (L0xc4-L0xc5) while [22] runs down by [12] + 1, then [12] grows 2.5 % up to [13]; it ends after the move past [22]). From the start it drops a Shield_Lancer_Battle_Charge_obj (4472) on the player each time it has gone 48 px since the last, and one where it stops: Universal_Charge_Mask_spr's 80 px circle, singleHit from Alarm_0 (frame 1), Draw_0 bending Viking_Charge_Pulse_spr round myRadius 32 growing to 40 (the exe's 0x1007923 is 7 ahead of the Aug 25 data.win's index), then alpha -0.1 a frame. From 160 px the trail ring 112 px out and the end ring hit it, twice; the engine's dummyHits.base 1 is the steady state of a player already on the dummy (pinned in skill_sim_tests BASE_GAPS). Rocket Boots is modelled in skill_mods/shield_lancer/battle_charge.rs."
+    },
+    "whirlwind": {
+      "dummy": 128,
+      "spawn": [
+        {
+          "object": "Viking_Whirlwind_obj",
+          "life": 18,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "face": 22,
+            "spin": -22
+          }
+        }
+      ],
+      "src": "TalentsViking case 17 (Sep 16 exe 0x1461f0b90, L0x480-L0x4a6) makes one Viking_Whirlwind_obj (5633) on the player, image scale the skill's size (2 here; mask Viking_Whirlwind_spr, a wedge from its corner), singleHit. Its Step_0 runs event_inherited's hit check first and then turns it -22 deg, so the checks of ages 2-17 see 338, 316 ... 8 deg: one hit = dummyHits.base for a dummy within 155 px. L0x4b9-L0x4be: a Whirlwind_Effect_obj (5724) draws Viking_Whirlwind_Effect_spr additively on the player at the skill's size."
+    },
+    "ymirs_champion": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        },
+        {
+          "object": "Viking_Ymirs_Champion_obj",
+          "life": 60,
+          "share": 2.27,
+          "orbit": {
+            "radius": 32,
+            "speed": 7,
+            "count": 1,
+            "below": 0,
+            "wraps": true,
+            "spin": -16,
+            "sway": {
+              "low": 16,
+              "high": 64,
+              "step": 3
+            }
+          }
+        }
+      ],
+      "src": "TalentsViking case 14 (Sep 16 exe 0x1461f0b90): the weapon swing (attackClasses) and one Viking_Ymirs_Champion_obj (5637) axe round the player. Orbit_Parent_obj Alarm_0 re-spaces it to 0 deg (OrbitArrange); it turns 7 deg a frame at a radius starting 32 px and swinging 16-64 px by 3 px a frame, its mask (Viking_Ymirs_Axe_spr) turning -16 deg a Step, for destroyTimer 60 frames, forgetting its hits when its turn passes 360 deg. An axe hit deals floor(V2) + floor(V1) flat against the swing's W(1 + V2/100) + V1: 800 / 352.8 = 2.27 swings with the unarmed reference weapon, rounded as the engine's base, so the swing and two axe hits make dummyHits.base 5.54 for a dummy within 64 px."
+    },
+    "throw": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Viking_Monster_Throw_obj",
+          "layout": [
+            {
+              "frame": 3,
+              "offset": [0, 0]
+            }
+          ],
+          "ability": true,
+          "speed": 1.7839,
+          "fall": {
+            "height": 10,
+            "zSpeed": 6,
+            "gravity": 0.35
+          },
+          "carries": true,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj:Viking_Odins_Fury_spr",
+              "atEnemy": true,
+              "scale": [0.75, 0.75],
+              "activeFrom": 4,
+              "life": 0,
+              "fade": 48
+            }
+          ]
+        }
+      ],
+      "src": "TalentsViking case 13 (Sep 16 exe 0x1461f0b90): with an enemy within 128 px, a Viking_Monster_Throw_obj (5626) carries it from frame 3 (Alarm_1), zSpeed 6 and gravity 0.35 from 10 px up, min(64, the cursor's distance) px out along the aim: Alarm_1 sets deltaSpeed to that distance over its 35.9-frame fall, 1.7839 px a frame. The enemy waits hidden where it stood until the last landing sets it down on the carrier (Step_0 L0x58-L0x5c), so the Explosion_Item_obj that landing makes, with splashSprite Viking_Odins_Fury_spr as sprite and mask, size 0.75 big, notExplosive and animDead false (active from 4, fading as Volcano's bounces), is made on the dummy: 1 hit = dummyHits.base. The carried enemy isn't drawn."
+    },
+    "charge": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "speed": 13,
+          "accel": {
+            "from": 10,
+            "step": -0.025,
+            "rate": 0.025
+          },
+          "life": 15,
+          "onEnd": [
+            {
+              "object": "Viking_Charge_obj",
+              "life": 7,
+              "fade": 10
+            },
+            {
+              "object": "Player_obj",
+              "ability": true,
+              "life": 17
+            }
+          ]
+        }
+      ],
+      "src": "TalentsViking case 11 (Sep 16 exe 0x1461f0b90) charges the player from playerEffect[12] = 0.75 x [13] up to [13] = 12 px a frame x (1 + Berserking Ram's %) until it touches the dummy (no [22], no pass-through); skillsCharge then drops one Viking_Charge_obj (5617) there: Universal_Charge_Mask_spr's 80 px circle, singleHit from Alarm_0, Draw_0 bending Viking_Charge_Pulse_spr round its growing myRadius, then alpha -0.1 a frame, as Shield Lancer's Battle Charge rings: 1 hit = dummyHits.base. Forceful Grab's Viking_Charge_Forceful_Grab_obj (L0x194) needs the node. skill_mods/viking/charge.rs sets the run."
+    },
+    "zeal": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        }
+      ],
+      "src": "TalentsViking case 12 (Sep 16 exe 0x1461f0b90) arms the attack and attackClasses swings the axe once a use (1 + [117] = 1 projectile): 1 hit = dummyHits.base. The series' timing is the engine's."
+    },
+    "berserk": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        }
+      ],
+      "src": "TalentsViking case 18 (Sep 16 exe 0x1461f0b90) sets the attack's buff values in projEffect (L0x50c-L0x517) and attackClasses swings the axe once: 1 hit = dummyHits.base. The thrown axe (L0x51b-L0x525) needs its node."
+    },
+    "seismic_slam": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Viking_Seismic_Slam_obj",
+          "target": true,
+          "life": 16
+        }
+      ],
+      "src": "TalentsViking case 10 (Sep 16 exe 0x1461f0b90) makes one Viking_Seismic_Slam_obj (5630) on the cursor point, 2 big (mask Viking_Seismic_Slam_Hitbox_spr turned to the aim), singleHit, pulses 2. Step_0 (0x14b22bcb0): after pulseTimer 0.25 s it makes the next 0.4 x sprite_width = 55.2 px on along its angle with pulses - 1 and goes, so three slams stand in a line 16 frames apart; with the dummy 30 px under the cursor only the first covers it: 1 hit = dummyHits.base. skill_mods/viking/seismic_slam.rs lays them out."
+    },
+    "shockwave": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Viking_Shockwave_obj",
+          "life": 21
+        }
+      ],
+      "src": "TalentsViking case 16 (Sep 16 exe 0x1461f0b90) makes one Viking_Shockwave_obj (5632) 52 px out along the aim, scale 1 (mask Viking_Shockwave_Mask_spr, r 32), numb 5, singleHit, no shared pack for one wave. Alarm_1 shows it at age 1 with image_index 0 (Viking_Shockwave_spr, 10 frames at 30 fps, ended by its animation at age 21); from the Step its image_index passes 3 (age 8) Step_0 (0x14b236330) takes one off numb and makes one more 48 px on with that numb, Step after Step until numb runs out. Nothing stops a segment after its first (fuckThis is set in Create_0 and never read; Necromancer's Vile Shock sets it after its one), so the line doubles: C(5, k) segments k steps on, 32 in all, each hitting on its own: 10 of them, 148 px out, hit the dummy where dummyHits.base counts 2. skill_mods/viking/shockwave.rs lays them out."
     }
   }
 }

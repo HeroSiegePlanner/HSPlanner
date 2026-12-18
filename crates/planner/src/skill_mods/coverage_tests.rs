@@ -17,6 +17,48 @@ const MOVED: f32 = 1e-3;
 /// Nodes the preview leaves on the engine's rows, as (skill, node, the game's reason).
 const SKIPPED: &[(&str, &str, &str)] = &[
     (
+        "zeal",
+        "rapid_striking",
+        "it adds a strike a rank to the series before Zeal's 1 s pause, so it changes how often \
+         Zeal is used, not what a use hits; the engine folds the longer series into its hits_mult",
+    ),
+    (
+        "odins_fury",
+        "roaring_carnage",
+        "it throws the enemies it hits into the air and on landing deals 75 %/r of all the damage \
+         they took while airborne, so its hit is a share of whatever else lands in the lift, not \
+         a hit of the burst's own",
+    ),
+    (
+        "berserk",
+        "graaaaagh",
+        "it blasts only when a swing finds the Berserk stacks full and then empties them, so it \
+         goes off once in the stack cycle of 8 + 3/r of Berserker's Insanity swings, not in a \
+         use; the engine spreads the blast over the cycle as a share of each use",
+    ),
+    (
+        "whirlwind",
+        "airborne",
+        "its Universal_Damage_Return_obj throws the enemies the wedge hits into the air and on \
+         landing deals 40 %/r of all the damage they took while airborne, so its hit is a share \
+         of whatever else lands in the lift, not a hit of the sweep's own",
+    ),
+    (
+        "shockwave",
+        "earthen_maelstrom",
+        "its 6r more numb runs the doubling line to 2^11 segments a trail from rank 1, and every \
+         segment turns max(20, 45 - 4 x its own count of turns) on as it makes the next, so no \
+         two of them sit on one spot; from rank 2 a segment's 21 frames end before it has made \
+         its numb's children, millions of objects past what the preview plays",
+    ),
+    (
+        "charge",
+        "forceful_grab",
+        "it grabs the monsters on the charge's path and drags them along through the run, a pull \
+         the fixed dummy cannot follow, and its damage lands only when the charge crashes into \
+         terrain",
+    ),
+    (
         "crushing_lance",
         "annihilating_salvo",
         "S11 has its lances rain down around the landing spot, a layout the Sep 16 exe does not \

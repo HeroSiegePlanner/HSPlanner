@@ -117,11 +117,12 @@ mod trigger_finger;
 mod tsunami;
 #[cfg(test)]
 mod use_frames_tests;
+mod viking;
 mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 12] = [
+const TABLES: [&[Modelled]; 13] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
@@ -134,6 +135,7 @@ const TABLES: [&[Modelled]; 12] = [
     samurai::MODELLED,
     shaman::MODELLED,
     shield_lancer::MODELLED,
+    viking::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[

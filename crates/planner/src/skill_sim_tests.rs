@@ -93,7 +93,7 @@ const BASE_GAPS: [(&str, f64); 16] = [
 /// another: their shares, not their hits, add up to the engine's base.
 const SPLIT_HITS: [&str; 1] = ["thunder_fury"];
 /// Skills that play the game's objects on one spot as one, its share counting them.
-const COLLAPSED: [&str; 0] = [];
+const COLLAPSED: [&str; 1] = ["shockwave"];
 
 /// A skill's spec, whatever its class.
 fn spec(skill: &str) -> Option<&'static SkillSpec> {

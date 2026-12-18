@@ -8,6 +8,7 @@ mod lance_thrust;
 mod shield_slam;
 
 pub(super) use crushing_lance::CASTS as CRUSHING_LANCE_CASTS;
+pub(super) use crushing_lance::node as seismic_node;
 pub(super) use lance_thrust::CASTS as LANCE_THRUST_CASTS;
 
 pub(super) const MODELLED: &[Modelled] = &[
