@@ -1762,13 +1762,11 @@
     "time_deceleration": {
       "dummy": 160,
       "spawn": [
-        {
-          "object": "Illusionist_Time_Deceleration_obj",
-          "scale": [5, 5],
-          "life": 4
-        }
+        {"object": "Illusionist_Time_Deceleration_obj", "scale": [5, 5], "life": 4},
+        {"object": "Skill_Ground_Effect_obj", "frame": 1, "ability": true, "scale": [6.111111, 6.111111], "life": 102, "fade": 20},
+        {"object": "Illusionist_Time_Deceleration_Effect_obj", "frame": 2, "ability": true, "grow": {"step": 1.25}, "life": 13}
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsIllusionist#321 (Sep 16 exe 0x1467296bd): Illusionist_Time_Deceleration_obj at the player, damage LTD(321, 1), PushToCollisionList 53 with projEffect[53] = LTD(321, 2) x game speed (the slow, no hit). Create_0 (0x1482d2b40): event_inherited, image_xscale = image_yscale = 5, destroyTimer 0.05 s (3 frames: life 4 with the parent's alarms), singleHit, alarm[0] 1; invisible, its mask Illusionist_Gravitational_Slam_AOE_spr is a precise disc of r 55, 275 px at 5, deadly from frame 2 (parent Alarm_11): it covers the dummy at 160 px once = dummyHits.base 1. Alarm_0 (0x1482d38f0): a Skill_Ground_Effect_obj on it with lightEffect, scale 5 x 110 / 90 (Ability_Indicator_spr, bm_add, destroyTimer 1.7 s, then fades 0.05 a frame). Alarm_11 (0x1482d3100): event_inherited, then an effect object with sprite_index = decelerationSprite (Sep 0x2ae6 = Aug 10979 Illusionist_Time_Deceleration_spr) whose Step_0 adds 1.25 to its scale and takes 0.075 off its alpha a frame, gone after 13 Steps. The wave is drawn at its mean alpha 0.5 and the ground effect's 20-frame fade-in is left out."
     },
     "frozen_boulder": {
       "dummy": 160,
@@ -3802,6 +3800,65 @@
         {"object": "Hitbox_Summon_obj", "target": true, "layout": [{"frame": 37, "offset": [32, 30]}], "heading": 180, "activeFrom": 2, "life": 5}
       ],
       "src": "Talents_23_Bard#415 (Sep 16 exe) toggles a Bard_Moshpit_Massacre_obj on the player that follows it, moshpitRadius R = 280 x (1 + MAKE IT BIGGER!!'s 15 % a rank - Brutal Intimacy's 15 %), image_xscale R / 56 x 2; its Draw_0 lays three bm_add red rings of Bard_Pyro_Technician_Nova_spr (16 px, alpha 0.85) at R, 0, 8 and 16 px up, over a red disc (alpha 0.1). Its Alarm_0 (frame 1) makes three rings of ReturnSummonAmount(415) = 3 + Pit Crowd's 2 a rank Bard_Moshpitter_obj (Mask_Circle_32x_spr, damage copied from the zone) from one irandom(360), ring k at 80 + k (R - 120) / 3 px turning (2 - 0.33 k) deg a Step, the middle one clockwise, each forgetting its hits after 360 deg of its own travel. Its Step_0 sends 3 Pit_Fighter_Moshpit_obj (1 with Pitfighting Colossus) at 0.1 s and every 2 s after, irandom(R - 64) px out, for destroyTimer 2 s; a fighter chases the nearest enemy at 1.25 x its speed and attacks within distance_to_object 24 (attackRangeMin): SummonAttackScript makes a Hitbox_Summon_obj 8 px toward it, sprite_index = hitBoxSprite Hitbox_Damned_Legion_spr (80 x 68 rotated box, origin 1, 34), attack_frame 5 of the 10 fps punch (30 frames) into the attack; the hitbox is singleHit, deadly from frame 2, destroyTimer 0.075 s = dummyHits.base (1 hit per fighter action). The preview's fighter stands at its standoff right of the dummy and punches once; skill_mods/moshpit_massacre.rs sizes the pit and its crowd, drops them with Total Anarchy and draws the colossus."
+    },
+    "gravitation_slam": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Skill_Ground_Effect_obj", "target": true, "ability": true, "scale": [1.8131868, 1.8131868], "life": 0, "fade": 20}
+      ],
+      "src": "TalentsIllusionist#318 (Sep 16 exe 0x14671dc5b) L0x26c scale 1.5, L0x2a4 scale += scale x area; L0x2b1-L0x2b8 Illusionist_Gravitational_Slam_AOE_obj (2239) at the cursor, image_xscale = image_yscale = scale, waves, dimensionalSlam; L0x2c8 CreateAoeIndicator at the cursor, 110 x scale px across (Ability_Indicator_spr is 91 px: 165 / 91), fade true (Skill_Ground_Effect_obj takes 0.05 alpha a frame off: 20 frames). The AOE (Create_0 0x14827f940: grabTimer 0.05 s, slamTimer 0.5 s; Step_0 0x148286250) is an invisible Player_Ability_Parent_obj child that never deals damage itself: it lifts what its Collision_Enemy_Parent_obj event (0x14828a960) takes and slams each with an Illusionist_Gravitational_Slam_obj 0.5 s later. It takes only enemies with enemyModifier[26] == 0 and the dummy has 1 (Attack_Dummy_obj Create L14): 0 hits = dummyHits.base 0. Alarm_10 (0x148282d60): with waves left, the next AOE 40 x xscale further on, with a ground effect. The invisible AOE and its waves are left out, they never touch the dummy."
+    },
+    "split_reality": {
+      "dummy": 40,
+      "spawn": [
+        {"object": "Illusionist_Split_Reality_obj", "offset": 8, "ability": true, "life": 0, "fade": 10, "shrink": 0.1, "onEnd": [{"object": "Illusionist_Age_Proliferation_Hitbox_obj", "life": 32}]}
+      ],
+      "src": "TalentsIllusionist#319 (Sep 16 exe 0x146720dd0) L0x2db: Illusionist_Split_Reality_obj (2245) at the player + lengthdir(8, aim), sprite_index from the skin (Illusionist_Split_Reality_spr, 5 frames at 10 fps), damage LTD(319, 1), projEffect[51] = LTD(319, 2) x game speed (stun). Create_0 (0x1482bfbc0): lifetime 4 s, visible 0, alarm[0] 1 (Alarm_0 0x1482c39e0 shows it); a Summon_Parent_obj child, mask Mask_Circle_24x_spr. Step_0 (0x1482c44c0): counts lifetime down; at 0 it takes 0.1 a frame off image_xscale and adds 0.2 to image_yscale and is destroyed when the width reaches 0 (10 frames); distance_to_object(Enemy_Parent_obj) < 16 sets lifetime 0 (24 px masks: centres under 40 px). Destroy_0 (0x1482c2400): Illusionist_Age_Proliferation_Hitbox_obj (2233) on it with its damage and stun; Create_0 (0x148265150): singleHit, visible 0 until Alarm_0, no mask: its sprite's 150 px box covers the dummy, Other_7 destroys it when its 8 frames at 15 fps end (32 frames): 1 hit = dummyHits.base 1. dummy 40: the decoy touches it on its first Step. The decoy shrinks both ways (the game stretches it 0.2 a frame upward); 48-95 px out it waits its 4 s before the same blast, further out it misses."
+    },
+    "sand_guardians": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Illusionist_Sand_Guardian_obj", "target": true, "ability": true, "life": 80, "fade": 10},
+        {"object": "Hitbox_obj", "target": true, "layout": [{"frame": 52, "offset": [0, -32]}], "heading": -90, "scale": [1.0233334, 1.0], "life": 5, "activeFrom": 3}
+      ],
+      "src": "TalentsIllusionist#308 (Sep 16 exe) creates one Illusionist_Sand_Guardian_obj (2238) at the aim point, 30 px above the dummy here. Its Create_0 (0x148294e60) plays Sand_Guardian_Appear_spr (8 frames at 12 fps, 40 frames); Step_0 (0x1482a6f9e) then attacks the dummy it stands on without a charge (distance 0 < attackRange 58): Sand_Guardian_Attack_Down_spr at 16 fps, and on image_index >= 3 (about 12 frames in) one Hitbox_obj (2213) at (x, y - 32) turned toward the target, image_xscale attackRange / 75 + 0.25. Hitbox_obj Create_0 (0x1482317b0): invisible, alarm[0] 3; Alarm_0 (0x148231a80) sets deadly and alarm[1] 2: one hit = dummyHits.base 1 per entity action. Dashing Sandstrike (L0xfc-L0x104) rolls dashingSandStrike per attack for a second Hitbox_obj dealing damage x dashingSandStrikeDamage. One strike per use (the engine counts one entity action), so the guardian's 7 s stay, its later strikes, Reserve Army's extra guardians and Sand Mages', Sacrifice's and Orbital Sand's forms are left out; the dash strike lands where the strike does."
+    },
+    "link_of_sand": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Player_obj", "ability": true, "layout": [{"frame": 1, "offset": [3.6364, -0.6818]}], "orbit": {"radius": 0, "speed": 0, "count": 1, "below": 0, "drift": {"from": [3.6364, -0.6818], "step": [3.6364, -0.6818]}}, "fall": {"height": 23.1333, "zSpeed": 7.1333, "gravity": 0.35}},
+        {"object": "Illusionist_Link_of_Sand_obj", "target": true, "ability": true, "life": 38},
+        {"object": "Illusionist_Sand_Guardian_obj", "target": true, "ability": true, "life": 110, "fade": 10},
+        {"object": "Hitbox_obj", "target": true, "layout": [{"frame": 52, "offset": [0, -32]}], "heading": -90, "scale": [1.0233334, 1.0], "life": 5, "activeFrom": 3}
+      ],
+      "src": "TalentsIllusionist#311 (Sep 16 exe 0x1466ed2f0): CreateInFreePos(aim, Illusionist_Sand_Guardian_obj (2244), 8, 128) (0x1466fb751), 30 px above the dummy here, with Sand Guardians' damage and destroyTimer max(LTD(308, 2), 2) s = 120 frames; then the leap (0x1466fe995-0x1466fefa8): playerEffect[142] = 1, [143] = 311, [150]/[151] = the guardian's x/y, [146] = pSt[40] + 16, [144] = 16, g = pSt[42] = 0.35: skillsLeap takes the player off 16 px up rising sqrt(2 x 0.35 x 80) px a frame. Illusionist_Link_of_Sand_obj (2242, a Trail_Parent_obj) joins the guardian (xx, yy) and the player's start (xx2, yy2): drawn additive at their midpoint turned along them, image_xscale = distance / 121, 5 frames at 8 fps until Other_7. The guardian strikes as Sand Guardians' does (Create_0 attackRange 58, detectRange 174): Hitbox_obj at (x, y - 32) on attack image_index >= 3, deadly 3 frames later: 1 hit = dummyHits.base 1; a second strike would come at ~124 frames, past its 120. The player lands with this sim's fall at frame 44 (skillsLeap's ceil(T) reaches the guardian at 45) and the link hangs from the player's end, its 121 px sprite drawn from there."
+    },
+    "circle_of_guardians": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Illusionist_Sand_Guardian_obj", "layout": [{"frame": 0, "offset": [64, 0]}], "ability": true, "life": 110, "fade": 10},
+        {"object": "Illusionist_Sand_Guardian_obj:Idle", "layout": [{"frame": 0, "offset": [-32, -55.4256]}, {"frame": 0, "offset": [-32, 55.4256]}], "ability": true, "life": 110, "fade": 10},
+        {"object": "Hitbox_obj", "layout": [{"frame": 52, "offset": [64, -32]}], "heading": -90, "scale": [1.0766667, 1.0], "life": 5, "activeFrom": 3}
+      ],
+      "src": "TalentsIllusionist#315 (Sep 16 exe 0x14670445b): ReturnGuardianAmount N = 3 guardians (2244, instance_create_layer at 0x146718705) on a 64 px ring round the player at the world angles 360 / N x i, with Sand Guardians' damage, destroyTimer 7 s, attackRange 62, guardianNeverMore and cooldownAmount 1.35 x (1 - Well Trained Troops). The dummy stands on the ring (in-zone, rule 24); a guardian strikes as Sand Guardians' does: Hitbox_obj at (x, y - 32) on attack image_index >= 3, image_xscale 62 / 75 + 0.25, deadly 3 frames later = 1 hit. dummyHits.base 0.94 is the mean over the dummy's place on the ring: skill_mods::circle_of_guardians turns the ring over its uses, charges the striking guardian and plays Desert's Army's wall and the Ancient Sand Goliath. The other guardians stand idle, each strike being its own entity action; the tether and the 7 s of later strikes are left out."
+    },
+    "age_proliferation": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Illusionist_Age_Proliferation_obj", "layout": [{"frame": 0, "offset": [160, 0]}], "ability": true, "life": 150},
+        {"object": "Illusionist_Age_Proliferation_Hitbox_obj", "layout": [{"frame": 15, "offset": [160, 0]}, {"frame": 36, "offset": [160, 0]}, {"frame": 57, "offset": [160, 0]}, {"frame": 78, "offset": [160, 0]}, {"frame": 99, "offset": [160, 0]}, {"frame": 120, "offset": [160, 0]}, {"frame": 141, "offset": [160, 0]}], "life": 32}
+      ],
+      "src": "TalentsIllusionist#317 (Sep 16 exe 0x14671924c): Illusionist_Age_Proliferation_obj (2234, a Player_Ability_Parent_obj) at the player with lockedTarget = the nearest enemy in range 256, destroyTimer 2.5 s, hitTimer 0.35 s (0x14671d55e). Its Step_0 (0x14826c0fe) follows the player, turns toward the target and stretches image_xscale = distance / sprite_width (87), drawn additive (Draw_0); 0.25 s in and then each hitTimer it makes an Illusionist_Age_Proliferation_Hitbox_obj (2233) on the target (150 px box, singleHit, 8 frames at 15 fps, deadly from 2): 7 pulses = dummyHits.base 7. Arcane Echo makes Illusionist_Age_Proliferation_Arcane_Echo_obj (2231, a Player_Sentry_Parent_obj drawn as Illusionist_Split_Reality_spr) instead, shootFrequency 3 s (0x14671c400); Scorching Magic's [chance, balls, ...] makes Illusionist_Age_Proliferation_Fire_Ball_obj (2232) bursts on a pulse (Step_0 0x14826f37e). skill_mods/age_proliferation.rs lays the pulses out from the tree."
+    },
+    "temporal_heroes": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Temporal_Viking_obj", "layout": [{"frame": 0, "offset": [128, 0]}], "ability": true, "life": 150, "fade": 10},
+        {"object": "Temporal_Marksman_obj", "layout": [{"frame": 0, "offset": [0, -24]}], "ability": true, "life": 150, "fade": 10},
+        {"object": "Temporal_Pyromancer_obj", "layout": [{"frame": 0, "offset": [0, 24]}], "ability": true, "life": 150, "fade": 10},
+        {"object": "Viking_Ymirs_Champion_obj", "layout": [{"frame": 15, "offset": [128, 0]}], "life": 120, "orbit": {"radius": 32, "speed": 7, "count": 1, "below": 0, "wraps": true, "drift": {"from": [128, 0], "step": [0, 0]}, "sway": {"low": 16, "high": 64, "step": 3}}}
+      ],
+      "src": "TalentsIllusionist#325 (Sep 16 exe 0x146730082) summons Temporal_Viking_obj, Temporal_Marksman_obj and Temporal_Pyromancer_obj (Necro_Summon_Parent_obj) by the player for 25 s. SummonAttackScript (0x1461a03e0): the Viking's attackType 14 makes a Viking_Ymirs_Champion_obj (0x1461c6a7c) circling the hero, orbitRadius 32, orbitAngle = attackDirection; its Create_0 (0x14b2535e0): destroyTimer 2 s, orbit_speed 7, singleHit, orbitMin 16 / orbitMax 64, and Step_0 sways the radius 3 px a frame between them (Orbit_Parent_obj clears its hits at each full turn): 3 hits on the enemy by the hero. The Marksman and Pyromancer make their attackProj (0x1461a66a9), Illusionist_Summon_Arrow_obj / Illusionist_Summon_Fire_Bolt_obj: Create_0 6 px a frame, 22 px up, zSpeed 1, gravityPower 0.1, projType 1: one hit each. dummyHits.base 1.67 = the rate-weighted mean (3/1.15 + 1/1.0 + 1/1.35)/(1/1.15 + 1/1.0 + 1/1.35); skill_mods/temporal_heroes.rs shows one hero's attack a use, the three in turn. This entry is the Viking's."
     }
   }
 }

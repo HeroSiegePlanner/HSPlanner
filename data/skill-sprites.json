@@ -10,6 +10,29 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Temporal_Viking_Stand_Down_spr": [22, 35],
+    "Temporal_Marksman_Stand_Down_spr": [23, 34],
+    "Temporal_Pyromancer_Stand_Down_spr": [19, 45],
+    "Viking_Ymirs_Axe_spr": [31, 25],
+    "Illusionist_Summon_Arrow_spr": [16, 3],
+    "Illusionist_Summon_Fire_Ball_spr": [60, 16],
+    "Illusionist_Age_Proliferation_spr": [12, 19],
+    "Illusionist_Age_Proliferation_Fire_Ball_spr": [60, 16],
+    "Illusionist_Link_of_Sand_spr": [0, 3],
+    "Sand_Guardian_Appear_spr": [28, 83],
+    "Sand_Guardian_Attack_Down_spr": [29, 71],
+    "Sand_Guardian_Stand_Down_spr": [28, 71],
+    "Sand_Guardian_Charge_Right_spr": [29, 51],
+    "Sand_Guardian_Charge_Up_spr": [16, 97],
+    "Sand_Guardian_Charge_Left_spr": [80, 51],
+    "Sand_Guardian_Charge_Down_spr": [27, 44],
+    "Sand_Guardian_Charge_Down_Left_spr": [55, 40],
+    "Sand_Guardian_Charge_Down_Right_spr": [33, 40],
+    "Sand_Guardian_Charge_Up_Left_spr": [60, 71],
+    "Sand_Guardian_Charge_Up_Right_spr": [9, 71],
+    "Illusionist_Split_Reality_spr": [37, 57],
+    "Illusionist_Age_Proliferation_Hitbox_spr": [75, 75],
+    "Illusionist_Time_Deceleration_spr": [48, 48],
     "Bard_Pyro_Technician_Nova_spr": [1, 18],
     "Bard_Pit_Fighter_01_Run_Down_spr": [15, 48],
     "Bard_Pit_Fighter_01_Punch_Left_spr": [38, 44],
@@ -4343,6 +4366,121 @@
         {"sprite": "Bard_Pit_Fighter_Large_Idle_Left_spr", "speed": 0.1667, "from": 37}
       ],
       "Hitbox_Summon_obj": []
+    },
+    "time_deceleration": {
+      "Illusionist_Time_Deceleration_obj": [],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ],
+      "Illusionist_Time_Deceleration_Effect_obj": [
+        {"sprite": "Illusionist_Time_Deceleration_spr", "alpha": 0.5}
+      ]
+    },
+    "gravitation_slam": {
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ]
+    },
+    "split_reality": {
+      "Illusionist_Split_Reality_obj": [
+        {"sprite": "Illusionist_Split_Reality_spr", "speed": 0.16666667, "from": 1}
+      ],
+      "Illusionist_Age_Proliferation_Hitbox_obj": [
+        {"sprite": "Illusionist_Age_Proliferation_Hitbox_spr", "speed": 0.25, "from": 1, "first": 0.25, "add": true}
+      ]
+    },
+    "sand_guardians": {
+      "Illusionist_Sand_Guardian_obj": [
+        {"sprite": "Sand_Guardian_Appear_spr", "speed": 0.2, "until": 40},
+        {"sprite": "Sand_Guardian_Attack_Down_spr", "speed": 0.26666667, "from": 40, "until": 70},
+        {"sprite": "Sand_Guardian_Stand_Down_spr", "speed": 0.2, "from": 70, "fades": true}
+      ],
+      "Hitbox_obj": []
+    },
+    "link_of_sand": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Illusionist_Link_of_Sand_obj": [
+        {"sprite": "Illusionist_Link_of_Sand_spr", "speed": 0.13333334, "tether": 121, "from": 1, "add": true}
+      ],
+      "Illusionist_Sand_Guardian_obj": [
+        {"sprite": "Sand_Guardian_Appear_spr", "speed": 0.2, "until": 40},
+        {"sprite": "Sand_Guardian_Attack_Down_spr", "speed": 0.26666667, "from": 40, "until": 70},
+        {"sprite": "Sand_Guardian_Stand_Down_spr", "speed": 0.2, "from": 70, "fades": true}
+      ],
+      "Hitbox_obj": []
+    },
+    "circle_of_guardians": {
+      "Illusionist_Sand_Guardian_obj": [
+        {"sprite": "Sand_Guardian_Appear_spr", "speed": 0.2, "until": 40},
+        {"sprite": "Sand_Guardian_Attack_Down_spr", "speed": 0.26666667, "from": 40, "until": 70},
+        {"sprite": "Sand_Guardian_Stand_Down_spr", "speed": 0.2, "from": 70, "fades": true}
+      ],
+      "Illusionist_Sand_Guardian_obj:Idle": [
+        {"sprite": "Sand_Guardian_Appear_spr", "speed": 0.2, "until": 40},
+        {"sprite": "Sand_Guardian_Stand_Down_spr", "speed": 0.2, "from": 40, "fades": true}
+      ],
+      "Hitbox_obj": [],
+      "Illusionist_Circle_of_Guardians_Army_obj:Right": [
+        {"sprite": "Sand_Guardian_Charge_Right_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Up": [
+        {"sprite": "Sand_Guardian_Charge_Up_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Left": [
+        {"sprite": "Sand_Guardian_Charge_Left_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Down": [
+        {"sprite": "Sand_Guardian_Charge_Down_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Down_Left": [
+        {"sprite": "Sand_Guardian_Charge_Down_Left_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Down_Right": [
+        {"sprite": "Sand_Guardian_Charge_Down_Right_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Up_Left": [
+        {"sprite": "Sand_Guardian_Charge_Up_Left_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Up_Right": [
+        {"sprite": "Sand_Guardian_Charge_Up_Right_spr", "speed": 0.2, "from": 2, "fades": true}
+      ]
+    },
+    "age_proliferation": {
+      "Illusionist_Age_Proliferation_obj": [
+        {"sprite": "Illusionist_Age_Proliferation_spr", "speed": 0.6666667, "tether": 87, "from": 1, "add": true}
+      ],
+      "Illusionist_Age_Proliferation_Hitbox_obj": [
+        {"sprite": "Illusionist_Age_Proliferation_Hitbox_spr", "speed": 0.25, "from": 1, "first": 0.25, "add": true}
+      ],
+      "Illusionist_Age_Proliferation_Arcane_Echo_obj": [
+        {"sprite": "Illusionist_Split_Reality_spr", "speed": 0.16666667}
+      ],
+      "Illusionist_Age_Proliferation_Fire_Ball_obj": [
+        {"sprite": "Illusionist_Age_Proliferation_Fire_Ball_spr", "speed": 0.16666667, "turns": true}
+      ],
+      "Illusionist_Age_Proliferation_Fire_Ball_obj:Burst": []
+    },
+    "temporal_heroes": {
+      "Temporal_Viking_obj": [
+        {"sprite": "Temporal_Viking_Stand_Down_spr", "speed": 0.2}
+      ],
+      "Temporal_Marksman_obj": [
+        {"sprite": "Temporal_Marksman_Stand_Down_spr", "speed": 0.2}
+      ],
+      "Temporal_Pyromancer_obj": [
+        {"sprite": "Temporal_Pyromancer_Stand_Down_spr", "speed": 0.2}
+      ],
+      "Viking_Ymirs_Champion_obj": [
+        {"sprite": "Viking_Ymirs_Axe_spr", "speed": 0.0, "spin": 16}
+      ],
+      "Illusionist_Summon_Arrow_obj": [
+        {"sprite": "Illusionist_Summon_Arrow_spr", "speed": 0.25, "turns": true}
+      ],
+      "Illusionist_Summon_Fire_Bolt_obj": [
+        {"sprite": "Illusionist_Summon_Fire_Ball_spr", "speed": 0.16666667, "turns": true}
+      ]
     }
   }
 }

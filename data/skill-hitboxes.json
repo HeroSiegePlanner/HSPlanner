@@ -139,39 +139,12 @@
     },
     "age_proliferation": {
       "objects": [
-        {
-          "name": "Illusionist_Age_Proliferation_Hitbox_obj",
-          "origin": [75, 75],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 149, 149],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 106.1
-        },
-        {
-          "name": "Illusionist_Age_Proliferation_Fire_Ball_obj",
-          "origin": [60, 16],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 71, 31],
-          "bonus": 1.0,
-          "growth": "max",
-          "reach": 62.1
-        },
-        {
-          "name": "Illusionist_Age_Proliferation_Arcane_Echo_obj",
-          "origin": [37, 57],
-          "scale": [1.0, 1.0],
-          "box": [3, 45, 28, 60],
-          "reach": 36.1
-        },
-        {
-          "name": "Shaman_Totem_Chaos_Meteors_obj",
-          "origin": [64, 64],
-          "scale": [1.0, 1.0],
-          "mask": "1319",
-          "at": [0, 0],
-          "reach": 64.1
-        }
+        {"name": "Illusionist_Age_Proliferation_Hitbox_obj", "origin": [75, 75], "scale": [1.0, 1.0], "box": [0, 0, 149, 149], "bonus": 1.0, "growth": "add", "reach": 106.1},
+        {"name": "Illusionist_Age_Proliferation_Fire_Ball_obj", "origin": [60, 16], "scale": [1.0, 1.0], "box": [0, 0, 71, 31], "bonus": 1.0, "growth": "max", "reach": 62.1},
+        {"name": "Illusionist_Age_Proliferation_Arcane_Echo_obj", "origin": [37, 57], "scale": [1.0, 1.0], "box": [3, 45, 28, 60], "reach": 36.1},
+        {"name": "Shaman_Totem_Chaos_Meteors_obj", "origin": [64, 64], "scale": [1.0, 1.0], "mask": "1319", "at": [0, 0], "reach": 64.1},
+        {"name": "Illusionist_Age_Proliferation_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Illusionist_Age_Proliferation_Fire_Ball_obj:Burst", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0}
       ]
     },
     "amplify_damage": {
@@ -2360,95 +2333,26 @@
     },
     "circle_of_guardians": {
       "objects": [
-        {
-          "name": "Illusionist_Sand_Guardian_obj",
-          "origin": [12, 11],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 24, 21],
-          "reach": 17.0
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [1.0, 1.0],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Hitbox_obj",
-          "origin": [0, 24],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 79, 47],
-          "reach": 83.5
-        },
-        {
-          "name": "Universal_Guardian_Sand_Beam_obj",
-          "origin": [6, 34],
-          "scale": [3.5, 3.5],
-          "box": [16, 20, 195, 46],
-          "reach": 190.5
-        },
-        {
-          "name": "Illusionist_Cheap_Shot_obj",
-          "origin": [16, 16],
-          "scale": [1.0, 1.0],
-          "mask": "12788",
-          "at": [0, 0],
-          "reach": 15.7
-        },
-        {
-          "name": "Illusionist_Combat_Order_obj",
-          "origin": [73, 73],
-          "scale": [1.0, 1.0],
-          "mask": "10971",
-          "at": [0, 0],
-          "reach": 73.2
-        },
-        {
-          "name": "Illusionist_Circle_of_Guardians_Army_obj",
-          "origin": [23, 81],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 52, 97],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 86.4
-        },
-        {
-          "name": "Illusionist_Age_Proliferation_Hitbox_obj",
-          "origin": [75, 75],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 149, 149],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 106.1
-        },
-        {
-          "name": "Illusionist_Age_Proliferation_Fire_Ball_obj",
-          "origin": [60, 16],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 71, 31],
-          "bonus": 1.0,
-          "growth": "max",
-          "reach": 62.1
-        },
-        {
-          "name": "Illusionist_Age_Proliferation_Arcane_Echo_obj",
-          "origin": [37, 57],
-          "scale": [1.0, 1.0],
-          "box": [3, 45, 28, 60],
-          "reach": 36.1
-        },
-        {
-          "name": "Shaman_Totem_Chaos_Meteors_obj",
-          "origin": [64, 64],
-          "scale": [1.0, 1.0],
-          "mask": "1319",
-          "at": [0, 0],
-          "reach": 64.1
-        }
+        {"name": "Illusionist_Sand_Guardian_obj", "origin": [12, 11], "scale": [1.0, 1.0], "box": [0, 0, 24, 21], "reach": 17.0},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Hitbox_obj", "origin": [0, 24], "scale": [1.0, 1.0], "box": [0, 0, 79, 47], "reach": 83.5},
+        {"name": "Universal_Guardian_Sand_Beam_obj", "origin": [6, 34], "scale": [3.5, 3.5], "box": [16, 20, 195, 46], "reach": 190.5},
+        {"name": "Illusionist_Cheap_Shot_obj", "origin": [16, 16], "scale": [1.0, 1.0], "mask": "12788", "at": [0, 0], "reach": 15.7},
+        {"name": "Illusionist_Combat_Order_obj", "origin": [73, 73], "scale": [1.0, 1.0], "mask": "10971", "at": [0, 0], "reach": 73.2},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj", "origin": [23, 81], "scale": [1.0, 1.0], "box": [0, 0, 52, 97], "bonus": 1.0, "growth": "add", "reach": 86.4},
+        {"name": "Illusionist_Age_Proliferation_Hitbox_obj", "origin": [75, 75], "scale": [1.0, 1.0], "box": [0, 0, 149, 149], "bonus": 1.0, "growth": "add", "reach": 106.1},
+        {"name": "Illusionist_Age_Proliferation_Fire_Ball_obj", "origin": [60, 16], "scale": [1.0, 1.0], "box": [0, 0, 71, 31], "bonus": 1.0, "growth": "max", "reach": 62.1},
+        {"name": "Illusionist_Age_Proliferation_Arcane_Echo_obj", "origin": [37, 57], "scale": [1.0, 1.0], "box": [3, 45, 28, 60], "reach": 36.1},
+        {"name": "Shaman_Totem_Chaos_Meteors_obj", "origin": [64, 64], "scale": [1.0, 1.0], "mask": "1319", "at": [0, 0], "reach": 64.1},
+        {"name": "Illusionist_Sand_Guardian_obj:Idle", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj:Right", "origin": [29, 51], "scale": [1.0, 1.0], "box": [0, 0, 108, 55], "bonus": 1.0, "growth": "add", "reach": 94.9},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj:Up", "origin": [16, 97], "scale": [1.0, 1.0], "box": [0, 0, 46, 100], "bonus": 1.0, "growth": "add", "reach": 101.8},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj:Left", "origin": [80, 51], "scale": [1.0, 1.0], "box": [0, 0, 108, 55], "bonus": 1.0, "growth": "add", "reach": 94.9},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj:Down", "origin": [27, 44], "scale": [1.0, 1.0], "box": [0, 0, 43, 97], "bonus": 1.0, "growth": "add", "reach": 60.4},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj:Down_Left", "origin": [55, 40], "scale": [1.0, 1.0], "box": [0, 0, 87, 72], "bonus": 1.0, "growth": "add", "reach": 68.0},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj:Down_Right", "origin": [33, 40], "scale": [1.0, 1.0], "box": [0, 0, 87, 72], "bonus": 1.0, "growth": "add", "reach": 68.0},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj:Up_Left", "origin": [60, 71], "scale": [1.0, 1.0], "box": [0, 0, 68, 76], "bonus": 1.0, "growth": "add", "reach": 93.0},
+        {"name": "Illusionist_Circle_of_Guardians_Army_obj:Up_Right", "origin": [9, 71], "scale": [1.0, 1.0], "box": [0, 0, 68, 76], "bonus": 1.0, "growth": "add", "reach": 93.0}
       ]
     },
     "cloud_of_sand": {
@@ -3681,32 +3585,11 @@
     },
     "gravitation_slam": {
       "objects": [
-        {
-          "name": "Illusionist_Gravitational_Slam_AOE_obj",
-          "origin": [55, 55],
-          "scale": [1.5, 1.5],
-          "mask": "10925",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 54.9
-        },
-        {
-          "name": "Illusionist_Gravitational_Slam_obj",
-          "origin": [35, 53],
-          "scale": [1.0, 1.0],
-          "box": [16, 40, 50, 67],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 24.2
-        }
+        {"name": "Illusionist_Gravitational_Slam_AOE_obj", "origin": [55, 55], "scale": [1.5, 1.5], "mask": "10925", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 54.9},
+        {"name": "Illusionist_Gravitational_Slam_obj", "origin": [35, 53], "scale": [1.0, 1.0], "box": [16, 40, 50, 67], "bonus": 1.0, "growth": "add", "reach": 24.2},
+        {"name": "Skill_Ground_Effect_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0}
       ],
-      "rings": [
-        {
-          "radius": 82.5,
-          "band": 22
-        }
-      ]
+      "rings": [{"radius": 82.5, "band": 22}]
     },
     "grenade_jump": {
       "objects": [
@@ -4451,46 +4334,14 @@
     },
     "link_of_sand": {
       "objects": [
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [1.0, 1.0],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Hitbox_obj",
-          "origin": [0, 24],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 79, 47],
-          "reach": 83.5
-        },
-        {
-          "name": "Universal_Guardian_Sand_Beam_obj",
-          "origin": [6, 34],
-          "scale": [3.5, 3.5],
-          "box": [16, 20, 195, 46],
-          "reach": 190.5
-        },
-        {
-          "name": "Illusionist_Cheap_Shot_obj",
-          "origin": [16, 16],
-          "scale": [1.0, 1.0],
-          "mask": "12788",
-          "at": [0, 0],
-          "reach": 15.7
-        },
-        {
-          "name": "Illusionist_Combat_Order_obj",
-          "origin": [73, 73],
-          "scale": [1.0, 1.0],
-          "mask": "10971",
-          "at": [0, 0],
-          "reach": 73.2
-        }
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Hitbox_obj", "origin": [0, 24], "scale": [1.0, 1.0], "box": [0, 0, 79, 47], "reach": 83.5},
+        {"name": "Universal_Guardian_Sand_Beam_obj", "origin": [6, 34], "scale": [3.5, 3.5], "box": [16, 20, 195, 46], "reach": 190.5},
+        {"name": "Illusionist_Cheap_Shot_obj", "origin": [16, 16], "scale": [1.0, 1.0], "mask": "12788", "at": [0, 0], "reach": 15.7},
+        {"name": "Illusionist_Combat_Order_obj", "origin": [73, 73], "scale": [1.0, 1.0], "mask": "10971", "at": [0, 0], "reach": 73.2},
+        {"name": "Player_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Illusionist_Link_of_Sand_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Illusionist_Sand_Guardian_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0}
       ]
     },
     "lunar_orbit": {
@@ -5988,60 +5839,14 @@
     },
     "sand_guardians": {
       "objects": [
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [1.0, 1.0],
-          "mask": "12813",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Hitbox_obj",
-          "origin": [0, 24],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 79, 47],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 83.5
-        },
-        {
-          "name": "Universal_Guardian_Sand_Beam_obj",
-          "origin": [6, 34],
-          "scale": [3.5, 3.5],
-          "box": [16, 20, 195, 46],
-          "reach": 190.5
-        },
-        {
-          "name": "Illusionist_Cheap_Shot_obj",
-          "origin": [16, 16],
-          "scale": [1.0, 1.0],
-          "mask": "12788",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 15.7
-        },
-        {
-          "name": "Illusionist_Combat_Order_obj",
-          "origin": [73, 73],
-          "scale": [1.0, 1.0],
-          "mask": "10971",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 73.2
-        }
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "bonus": 1.0, "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Hitbox_obj", "origin": [0, 24], "scale": [1.0, 1.0], "box": [0, 0, 79, 47], "bonus": 2.0, "growth": "add", "reach": 83.5},
+        {"name": "Universal_Guardian_Sand_Beam_obj", "origin": [6, 34], "scale": [3.5, 3.5], "box": [16, 20, 195, 46], "reach": 190.5},
+        {"name": "Illusionist_Cheap_Shot_obj", "origin": [16, 16], "scale": [1.0, 1.0], "mask": "12788", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 15.7},
+        {"name": "Illusionist_Combat_Order_obj", "origin": [73, 73], "scale": [1.0, 1.0], "mask": "10971", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 73.2},
+        {"name": "Illusionist_Sand_Guardian_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0}
       ],
-      "rings": [
-        {
-          "radius": 45.5,
-          "band": 22
-        }
-      ]
+      "rings": [{"radius": 45.5, "band": 22}]
     },
     "sand_gush": {
       "objects": [
@@ -7647,15 +7452,8 @@
     },
     "split_reality": {
       "objects": [
-        {
-          "name": "Illusionist_Age_Proliferation_Hitbox_obj",
-          "origin": [75, 75],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 149, 149],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 106.1
-        }
+        {"name": "Illusionist_Age_Proliferation_Hitbox_obj", "origin": [75, 75], "scale": [1.0, 1.0], "box": [0, 0, 149, 149], "bonus": 1.0, "growth": "add", "reach": 106.1},
+        {"name": "Illusionist_Split_Reality_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0}
       ]
     },
     "static_shock": {
@@ -8188,42 +7986,16 @@
     },
     "temporal_heroes": {
       "objects": [
-        {
-          "name": "White_Mage_Healing_Zone_obj",
-          "origin": [59, 60],
-          "scale": [1.5, 1.5],
-          "mask": "31686",
-          "at": [0, 0],
-          "reach": 60.3
-        },
-        {
-          "name": "White_Mage_Shadow_Bolt_obj",
-          "origin": [41, 17],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 58, 34],
-          "reach": 44.8
-        },
-        {
-          "name": "Illusionist_Summon_Arrow_obj",
-          "origin": [0, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 15, 15],
-          "reach": 17.9
-        },
-        {
-          "name": "Illusionist_Summon_Fire_Bolt_obj",
-          "origin": [0, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 15, 15],
-          "reach": 17.9
-        }
+        {"name": "White_Mage_Healing_Zone_obj", "origin": [59, 60], "scale": [1.5, 1.5], "mask": "31686", "at": [0, 0], "reach": 60.3},
+        {"name": "White_Mage_Shadow_Bolt_obj", "origin": [41, 17], "scale": [1.0, 1.0], "box": [0, 0, 58, 34], "reach": 44.8},
+        {"name": "Illusionist_Summon_Arrow_obj", "origin": [0, 8], "scale": [1.0, 1.0], "box": [0, 0, 15, 15], "reach": 17.9},
+        {"name": "Illusionist_Summon_Fire_Bolt_obj", "origin": [0, 8], "scale": [1.0, 1.0], "box": [0, 0, 15, 15], "reach": 17.9},
+        {"name": "Viking_Ymirs_Champion_obj", "origin": [31, 25], "scale": [1.0, 1.0], "mask": "31076", "at": [10, 7], "bonus": 1.0, "growth": "add", "reach": 21.3, "spins": true},
+        {"name": "Temporal_Viking_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Temporal_Marksman_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Temporal_Pyromancer_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0}
       ],
-      "rings": [
-        {
-          "radius": 55.61,
-          "band": 22
-        }
-      ]
+      "rings": [{"radius": 55.61, "band": 22}]
     },
     "the_big_boom": {
       "objects": [
@@ -8360,16 +8132,9 @@
     },
     "time_deceleration": {
       "objects": [
-        {
-          "name": "Illusionist_Time_Deceleration_obj",
-          "origin": [55, 55],
-          "scale": [5.0, 5.0],
-          "mask": "10925",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 54.9
-        }
+        {"name": "Illusionist_Time_Deceleration_obj", "origin": [55, 55], "scale": [5.0, 5.0], "mask": "10925", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 54.9},
+        {"name": "Skill_Ground_Effect_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Illusionist_Time_Deceleration_Effect_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0}
       ]
     },
     "tire_fire": {

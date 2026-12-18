@@ -20,12 +20,15 @@ const SHARE_ROUNDING: f64 = 1e-3;
 
 /// Skills whose engine base is a mean over uses, which one replayed use cannot show (Noxious
 /// Strike's whole turn at the engine's own poison share, Slaying Riffs' sweep places, Sacrilegious
-/// Symphony's notes in random directions, Fast Slices' three stages); their parity tests replay the
-/// uses.
-const TURN_MEANS: [&str; 4] = [
+/// Symphony's notes in random directions, Temporal Heroes' three heroes weighed by their attack
+/// rates, Circle of Guardians' strike over the dummy's places on the ring, Fast Slices' three
+/// stages); their parity tests replay the uses.
+const TURN_MEANS: [&str; 6] = [
     "noxious_strike",
     "slaying_riffs",
     "sacrilegious_symphony",
+    "temporal_heroes",
+    "circle_of_guardians",
     "fast_slices",
 ];
 

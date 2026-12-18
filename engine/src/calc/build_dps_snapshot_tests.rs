@@ -461,10 +461,10 @@ fn solar_dash_burns_the_dummy_through_one_loop_round_the_cursor() {
 }
 
 #[test]
-fn circle_of_guardians_strikes_land_with_the_real_hitbox() {
-    // The 80x48 strike sprite reaches 86 px from 32 px above the guardian: 0.94 of strikes hit.
+fn circle_of_guardians_strikes_miss_a_dummy_far_under_or_just_above_a_guardian() {
+    // The strike starts 32 px above the guardian: it hits 0.875 of the dummy's places on the ring.
     let hits = dummy_hits_with("illusionist", "circle_of_guardians", &[]);
-    assert!((hits - 0.94).abs() < 1e-9, "{hits}");
+    assert!((hits - 0.875).abs() < 1e-9, "{hits}");
 }
 
 #[test]

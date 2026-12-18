@@ -11,6 +11,7 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 
 mod absolute_mayhem;
+mod age_proliferation;
 mod armageddon;
 mod asteroid;
 mod astropes_gift;
@@ -34,6 +35,7 @@ mod caustic_spearhead;
 mod chain_rip;
 mod chain_swing;
 mod charge;
+mod circle_of_guardians;
 mod comet;
 #[cfg(test)]
 mod coverage_tests;
@@ -74,6 +76,7 @@ mod pyro;
 mod pyro_technician;
 mod rebound;
 mod sacrilegious_symphony;
+mod sand_guardians;
 mod scorching_aura;
 mod scorching_whip;
 mod shredder_trap;
@@ -87,6 +90,7 @@ mod spinal_tap;
 mod storm_dash;
 mod submerged_knives;
 mod supernova;
+mod temporal_heroes;
 mod thunder_fury;
 mod trigger_finger;
 mod tsunami;
@@ -207,6 +211,25 @@ const MODELLED: &[Modelled] = &[
         &[],
     ),
     ("moshpit_massacre", "bard", moshpit_massacre::apply, &[]),
+    ("sand_guardians", "illusionist", sand_guardians::apply, &[]),
+    (
+        "circle_of_guardians",
+        "illusionist",
+        circle_of_guardians::apply,
+        &[],
+    ),
+    (
+        "age_proliferation",
+        "illusionist",
+        age_proliferation::apply,
+        &[],
+    ),
+    (
+        "temporal_heroes",
+        "illusionist",
+        temporal_heroes::apply,
+        &[],
+    ),
 ];
 
 /// A modelled skill: its id, its class, how its modifiers rewrite one use's spawns, and the nodes
@@ -364,6 +387,8 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "noxious_strike" => noxious_strike::casts(mods),
         "headbanger" => headbanger::CASTS,
         "slaying_riffs" => slaying_riffs::CASTS,
+        "temporal_heroes" => temporal_heroes::CASTS,
+        "circle_of_guardians" => circle_of_guardians::CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)
