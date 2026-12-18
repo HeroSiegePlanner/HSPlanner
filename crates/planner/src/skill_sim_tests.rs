@@ -48,13 +48,20 @@ const HARMLESS: [&str; 0] = [];
 /// shards the sim sees fly past; Gunner Drone's 1 leaves out the bullet's 2-hit chain; Arrow Rain's
 /// 6 counts two arrows a wave landing 22.96 px out, on the edge the masks miss; Sand Carver's 1.86
 /// throws its grains at fixed angles on a dummy 30-50 px out, where the game fans them round the
-/// swing); their parity tests pin the gap.
-const BASE_GAPS: [(&str, f64); 5] = [
+/// swing; Fist of the Heavens' 3 flies its fan through a dummy below the player, where the sim's
+/// fist lands above the dummy and its bolts fly on along the aim; Holy Hammer's 0.9 averages the
+/// dummy's distance, where its spiral passes 120 and 208 px out, either side of one 160 px out;
+/// Lightning Fury's 1.95 counts the chain at 0.95 of the hit, where it deals the hit's lightning
+/// part, none of a weapon's hit); their parity tests pin the gap.
+const BASE_GAPS: [(&str, f64); 8] = [
     ("frag_grenade", 2.),
     ("cannon_turret", 2.),
     ("gunner_drone", 3.),
     ("arrow_rain", 0.),
     ("sand_carver", 4.),
+    ("fist_of_the_heavens", 0.),
+    ("holy_hammer", 0.),
+    ("lightning_fury", 1.),
 ];
 
 /// Attacks whose base hit splits between objects, the weapon's part on one and the lightning's on

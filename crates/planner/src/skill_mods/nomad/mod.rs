@@ -14,6 +14,8 @@ mod sand_tremors;
 mod sand_vortex;
 mod scimitar_charge;
 
+pub(super) use flying_scimitar::{FIRST_MOVE, spun, way_home};
+
 pub(super) const BLADE_STRIKE_CASTS: u64 = blade_strike::CASTS;
 pub(super) const CLOUD_OF_SAND_CASTS: u64 = cloud_of_sand::CASTS;
 pub(super) const EYE_OF_RA_CASTS: u64 = eye_of_ra::CASTS;

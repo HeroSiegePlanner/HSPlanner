@@ -4178,6 +4178,49 @@
         {"object": "Phantom_Blade_obj", "target": true, "ability": true, "fade": 10}
       ],
       "src": "TalentsNomad#90 (Sep 16 exe) L0x5f2-L0x65c; Phantom_Blade_obj Create_0, Step_0, Other_7, Alarm_10; Hitbox_obj Create_0, Alarm_0, Alarm_1; Flying_Scimitar_obj Create_0, Step_0, Alarm_1"
+    },
+    "fist_of_the_heavens": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Paladin_Fist_of_Heavens_obj", "target": true, "ability": true, "scale": [0.75, 0.75], "fall": {"height": 320, "gravity": 0.4}}
+      ]
+    },
+    "holy_hammer": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Paladin_Holy_Hammer_obj", "activeFrom": 1, "life": 271, "orbit": {"radius": 33.15, "speed": 4.75, "count": 1, "below": 0, "spread": 1.15, "clears": true, "late": true, "spin": -8}}
+      ],
+      "src": "TalentsPaladin#158 (Sep 16 exe) makes one Paladin_Holy_Hammer_obj (3359) spiralling out from the player for 4.5 s: from 32 px on the aim, its Step_0 widens it 1.15 px and turns it 4.75° before placing it, turning its image 8° back, and forgets whom it hit after each full turn. It crosses the aim 32, 119 and 206 px out, missing a dummy 160 px out; the engine's 0.9 averages the dummy's distance. The nodes are modelled in skill_mods/paladin/holy_hammer.rs."
+    },
+    "divine_storm": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Paladin_Divine_Storm_obj", "scale": [0.1, 0.1], "grow": {"lerp": 0.15, "max": 1.0}, "life": 34, "activeFrom": 2, "orbit": {"radius": 0, "speed": 0, "count": 1, "below": 6, "spin": 18, "spindown": {"rate": 0.54, "floor": 0}}}
+      ],
+      "src": "TalentsPaladin#150 (Sep 16 exe) makes one Paladin_Divine_Storm_obj on the player: Create_0 makes it 0.1 big with dissolveAmount 1, the case lerps it 0.15 a Step toward maxScale 1 + Overloaded Coil's 0.15r, and its Step_0 keeps it at the player's (x, y + 6), turns it 18 x dissolveAmount degrees and takes dissolveAmount down 0.03 a Step, destroying it once that runs out (34 frames). With no tick it hits once; its mask is 100 px x scale wide, so the engine's 1 holds within about 112 px, the melee convention. The nodes are modelled in skill_mods/paladin/divine_storm.rs."
+    },
+    "ball_lightning": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Player_obj", "ability": true, "layout": [{"frame": 1, "offset": [5.7143, -1.2857]}], "orbit": {"radius": 0, "speed": 0, "count": 1, "below": 0, "drift": {"from": [5.7143, -1.2857], "step": [5.7143, -1.2857]}}, "fall": {"height": 26.8119, "zSpeed": 10.8119, "gravity": 0.85}},
+        {"object": "Paladin_Ball_Lightning_obj", "layout": [{"frame": 29, "offset": [160.0, -36.0]}], "scale": [0.1, 0.1], "grow": {"lerp": 0.075, "max": 1.25}, "life": 34, "orbit": {"radius": 0, "speed": 0, "count": 1, "below": 0, "drift": {"from": [160.0, -36.0], "step": [0, 0]}, "spin": 18, "spindown": {"rate": 0.54, "floor": 0}}}
+      ],
+      "src": "TalentsPaladin#152 (Sep 16 exe) leaps the player to 6 px above the cursor, max(distance, 128) px from its (x, y + 6) (tupm[6]), from 16 px up under gravity 0.35 + [155] 0.5 with [144] 16: skillsLeap lands it ceil(28.75) = 29 frames in and its case 152 (L0x337-L0x34e) makes one Paladin_Ball_Lightning_obj on the player, 0.1 big, lerped 0.075 a Step toward maxScale 1.25, turning 18 x dissolveAmount while that runs out 0.03 a Step (34 frames). With no tick it hits once; its 100 px mask x 1.25 holds the dummy 36 px below the landing. The nodes are modelled in skill_mods/paladin/ball_lightning.rs."
+    },
+    "vengeance": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Visual_Effect_obj", "ability": true, "life": 13},
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3}
+      ],
+      "src": "TalentsPaladin#146 (Sep 16 exe, GML line marker [rsp+0x50]) L0x14-L0x1e: a Visual_Effect_obj on the player with Paladin_Vengeance_Effect_spr (Aug 25 14877; 5 frames at 24 fps), image_angle the aim, 0.85 x 0.92 big, additive, yy 12, alpha 0.65, stickHost; L0x20-L0x22 LoadTalentDamage; L0x4b Alternative Current's cpr_irandom once a cast. The swing (melee::strike) runs hitboxCollisionVengeance (PC00 203), one Paladin_Vengeance_Lightning_obj from the player onto the enemy; with Overclock the case makes 3 + Uncontrolled Spike's 3r of them at once. ProjectileCollision09Paladin 521-524 make the nodes' objects on the enemy, InheritModifiers handing each every handler but its own."
+    },
+    "lightning_fury": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3}
+      ],
+      "src": "TalentsPaladin#148 (Sep 16 exe) L0x13b-L0x16d LoadTalentDamage and the nodes' values (L0x169: Ionizing Fury's 15r % cast roll halves V1); L0x174-L0x17e the swing's collision list 995, 1022, 26, 976, 548-550, 1004, 1003, then 200 (V1') and 201 (chain) unless Fury Within; L0x18f-L0x197 Fury Within's chains from the player at the enemies in its circle; L0x1b0 Storm Surge's Paladin_Lightning_Fury_Augment_obj (maxScale 1 + 0.3r); L0x1c2 Concentrated Fury's Paladin_Lightning_Fury_Concentration_obj. The swing (melee::strike) runs PC00 201, a Paladin_Lightning_Fury_obj on the enemy dealing V1'; PC09 548-550 make the nodes' objects on the enemy, InheritModifiers handing each every handler but its own."
     }
   }
 }

@@ -10,6 +10,21 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Paladin_Lightning_Fury_Concentration_spr": [69, 68],
+    "Paladin_Vengeance_Effect_spr": [100, 48],
+    "Paladin_Vengeance_Charge_Release_spr": [73, 72],
+    "Paladin_Lightning_Pillar_spr": [14, 34],
+    "Paladin_Ball_Lightning_spr": [36, 37],
+    "Paladin_Ball_Lightning_Charged_Bolt_spr": [40, 40],
+    "Paladin_Chainlightning_spr": [212, 39],
+    "Paladin_Lightning_Fury_Augment_spr": [21, 39],
+    "Paladin_Divine_Storm_Dissolve_Effect_spr": [115, 115],
+    "Paladin_Holy_Shock_spr": [14, 95],
+    "Paladin_Magic_Hammer_spr": [15, 15],
+    "Paladin_Holy_Hammer_Thors_Revenge_spr": [17, 47],
+    "Paladin_Explosion_spr": [74, 67],
+    "Paladin_Fist_of_Heavens_spr": [71, 82],
+    "Paladin_Fist_of_Heavens_Divine_Explosion_spr": [112, 112],
     "Nomad_Phantom_Blade_Attack_Down_spr": [42, 38],
     "Nomad_Cloud_of_Sand_spr": [42, 21],
     "Nomad_Cloud_Trail_spr": [21, 19],
@@ -509,6 +524,8 @@
       95,
       95
     ],
+    "Paladin_Holy_Bolt_Illumination_spr": [11, 39],
+    "Paladin_Vengeance_Thunder_Bolt_spr": [55, 215],
     "Paladin_Holy_Bolt_spr": [
       52,
       24
@@ -1982,14 +1999,29 @@
           "lift": 16,
           "fades": true
         }
+      ],
+      "Paladin_Holy_Bolt_obj:Stuck": [
+        {"sprite": "Paladin_Holy_Bolt_spr", "speed": 0.2, "add": true, "lift": 16}
+      ],
+      "Paladin_Holynova_obj": [
+        {"sprite": "Paladin_Nova_Dissolve_Effect_spr", "add": true}
+      ],
+      "Paladin_Holy_Bolt_Illumination_obj": [
+        {"sprite": "Paladin_Holy_Bolt_Illumination_spr", "speed": 0.2}
+      ],
+      "Paladin_Vengenace_Thunder_Bolt_obj": [
+        {"sprite": "Paladin_Vengeance_Thunder_Bolt_spr", "speed": 0.5, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
       ]
     },
     "holy_nova": {
       "Paladin_Holynova_obj": [
-        {
-          "sprite": "Paladin_Nova_Dissolve_Effect_spr",
-          "add": true
-        }
+        {"sprite": "Paladin_Nova_Dissolve_Effect_spr", "add": true}
+      ],
+      "Paladin_Fist_of_Heavens_Divine_Explosion_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_Divine_Explosion_spr", "speed": 0.5, "add": true}
       ]
     },
     "grenade_jump": {
@@ -5227,6 +5259,126 @@
       "Flying_Scimitar_obj:Hit": [
         {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
         {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
+      ]
+    },
+    "fist_of_the_heavens": {
+      "Paladin_Fist_of_Heavens_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_spr", "add": true}
+      ],
+      "Paladin_Fist_of_Heavens_obj:Forceful": [
+        {"sprite": "Paladin_Fist_of_Heavens_spr", "add": true, "lift": 32}
+      ],
+      "Paladin_Fist_of_Heavens_obj_Step_0": [],
+      "Paladin_Fist_of_Heavens_Warrior_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_spr", "add": true, "turns": true}
+      ],
+      "Paladin_Fist_of_Heavens_Orbit_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_spr", "add": true, "lift": 32}
+      ],
+      "Paladin_Fist_of_Heavens_Orbit_obj:Ring": [],
+      "Paladin_Holy_Bolt_obj": [
+        {"sprite": "Paladin_Holy_Bolt_spr", "speed": 0.2, "add": true, "lift": 16, "fades": true, "turns": true}
+      ],
+      "Paladin_Holynova_obj": [
+        {"sprite": "Paladin_Nova_Dissolve_Effect_spr", "add": true}
+      ],
+      "Paladin_Fist_of_Heavens_Divine_Explosion_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_Divine_Explosion_spr", "speed": 0.5, "add": true}
+      ]
+    },
+    "holy_hammer": {
+      "Paladin_Holy_Hammer_obj": [
+        {"sprite": "Paladin_Magic_Hammer_spr", "turns": true}
+      ],
+      "Paladin_Holy_Hammer_Lightforge_obj": [
+        {"sprite": "Paladin_Magic_Hammer_spr", "turns": true}
+      ],
+      "Paladin_Holy_Hammer_Chaining_Mallet_obj": [
+        {"sprite": "Paladin_Magic_Hammer_spr", "spin": -8}
+      ],
+      "Paladin_Holy_Hammer_Chain_obj": [
+        {"sprite": "Paladin_Magic_Hammer_spr", "spin": 40}
+      ],
+      "Paladin_Holy_Hammer_Thors_Revenge_obj": [
+        {"sprite": "Paladin_Holy_Hammer_Thors_Revenge_spr", "speed": 0.3333}
+      ],
+      "Explosion_Item_obj:Paladin_Explosion_spr": [
+        {"sprite": "Paladin_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Paladin_Holynova_obj": [
+        {"sprite": "Paladin_Nova_Dissolve_Effect_spr", "add": true}
+      ],
+      "Paladin_Lightning_Fury_obj:Hit": []
+    },
+    "divine_storm": {
+      "Paladin_Divine_Storm_obj": [
+        {"sprite": "Paladin_Divine_Storm_Dissolve_Effect_spr", "add": true, "turns": true}
+      ],
+      "Chain_Lightning_Parent_obj": [],
+      "Paladin_Vengeance_Alternative_Current_obj": [
+        {"sprite": "Paladin_Holy_Shock_spr", "speed": 0.35}
+      ]
+    },
+    "ball_lightning": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1},
+        {"sprite": "Paladin_Ball_Lightning_spr", "speed": 0.1333, "lift": 8}
+      ],
+      "Paladin_Ball_Lightning_obj": [
+        {"sprite": "Paladin_Divine_Storm_Dissolve_Effect_spr", "add": true, "turns": true}
+      ],
+      "Paladin_Lightning_Fury_obj:Hit": [],
+      "Paladin_Lightning_Fury_obj:Paladin_Chainlightning_spr": [
+        {"sprite": "Paladin_Chainlightning_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Paladin_Ball_Lightning_Charged_Bolt_obj": [
+        {"sprite": "Paladin_Ball_Lightning_Charged_Bolt_spr", "speed": 0.3333, "add": true}
+      ],
+      "Paladin_Vengeance_Lightning_obj": [
+        {"sprite": "Paladin_Lightning_Fury_Augment_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Paladin_Ball_Lightning_Phantom_obj": [
+        {"sprite": "Paladin_Ball_Lightning_spr", "speed": 0.1333, "from": 3}
+      ]
+    },
+    "vengeance": {
+      "Visual_Effect_obj": [
+        {"sprite": "Paladin_Vengeance_Effect_spr", "speed": 0.4, "lift": 12, "scale": [0.85, 0.92], "alpha": 0.65, "from": 1, "add": true, "turns": true, "flips": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Paladin_Vengeance_Lightning_obj": [
+        {"sprite": "Paladin_Lightning_Fury_Augment_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Paladin_Vengeance_Alternative_Current_obj": [
+        {"sprite": "Paladin_Holy_Shock_spr", "speed": 0.35}
+      ],
+      "Paladin_Vengeance_Charge_release_obj": [
+        {"sprite": "Paladin_Vengeance_Charge_Release_spr", "speed": 0.8333, "add": true}
+      ],
+      "Paladin_Vengenace_Thunder_Bolt_obj": [
+        {"sprite": "Paladin_Vengeance_Thunder_Bolt_spr", "speed": 0.5, "add": true}
+      ],
+      "Paladin_Vengeance_Electric_Pillar_obj": [
+        {"sprite": "Paladin_Lightning_Pillar_spr", "speed": 0.2, "from": 3}
+      ]
+    },
+    "lightning_fury": {
+      "Projectile_Player_obj": [],
+      "Paladin_Lightning_Fury_obj:Hit": [],
+      "Paladin_Lightning_Fury_obj:Paladin_Chainlightning_spr": [
+        {"sprite": "Paladin_Chainlightning_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Paladin_Vengeance_Charge_release_obj": [
+        {"sprite": "Paladin_Vengeance_Charge_Release_spr", "speed": 0.8333, "add": true}
+      ],
+      "Paladin_Vengenace_Thunder_Bolt_obj": [
+        {"sprite": "Paladin_Vengeance_Thunder_Bolt_spr", "speed": 0.5, "add": true}
+      ],
+      "Paladin_Lightning_Fury_Augment_obj": [
+        {"sprite": "Paladin_Lightning_Fury_Augment_spr", "speed": 0.3, "lift": 12, "turns": true, "add": true}
+      ],
+      "Paladin_Lightning_Fury_Concentration_obj": [
+        {"sprite": "Paladin_Lightning_Fury_Concentration_spr", "speed": 0.3, "lift": 20, "add": true}
       ]
     }
   }

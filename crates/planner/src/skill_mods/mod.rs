@@ -74,6 +74,7 @@ mod necromancer;
 mod nomad;
 mod noxious_strike;
 mod orb_of_frost;
+mod paladin;
 #[cfg(test)]
 mod parity_tests;
 mod phoenix_flight;
@@ -113,11 +114,12 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 4] = [
+const TABLES: [&[Modelled]; 5] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
     nomad::MODELLED,
+    paladin::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[
@@ -435,6 +437,12 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "sand_gush" => nomad::SAND_GUSH_CASTS,
         "sand_tremors" => nomad::SAND_TREMORS_CASTS,
         "scimitar_charge" => nomad::SCIMITAR_CHARGE_CASTS,
+        "holy_bolt" => paladin::HOLY_BOLT_CASTS,
+        "holy_hammer" => paladin::HOLY_HAMMER_CASTS,
+        "divine_storm" => paladin::DIVINE_STORM_CASTS,
+        "ball_lightning" => paladin::BALL_LIGHTNING_CASTS,
+        "vengeance" => paladin::VENGEANCE_CASTS,
+        "lightning_fury" => paladin::LIGHTNING_FURY_CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)
