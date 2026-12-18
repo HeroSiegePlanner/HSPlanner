@@ -26,6 +26,9 @@ pub(crate) mod editor;
 
 #[path = "gear_import.rs"]
 mod import;
+#[cfg(test)]
+#[path = "gear_modal_layer_tests.rs"]
+mod modal_layer_tests;
 #[path = "gear_picker.rs"]
 pub(crate) mod picker;
 #[path = "gear_presentation.rs"]

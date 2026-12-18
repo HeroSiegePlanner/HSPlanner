@@ -467,7 +467,8 @@
         10,
         15
       ],
-      "attack_damage": -25
+      "attack_damage": -25,
+      "ignore_all_res": 66
     },
     "sockets": 4,
     "maxSockets": 4,
@@ -556,12 +557,13 @@
         65,
         75
       ],
-      "to_vitality": 55,
+      "to_vitality": 30,
       "deadly_blow": [
         30,
         50
       ],
-      "to_armor": 55
+      "to_strength": 35,
+      "defense_ignored": 25
     },
     "skillBonuses": {
       "Crushing Lance": 20,
@@ -2161,7 +2163,8 @@
       "ailment_damage_all": [
         20,
         30
-      ]
+      ],
+      "ignore_arcane_res": 35
     },
     "skillBonuses": {
       "Blood Surge": [
@@ -2382,7 +2385,11 @@
         25,
         60
       ],
-      "ignore_all_res": 35
+      "ignore_all_res": 35,
+      "sentry_max_amount": [
+        1,
+        2
+      ]
     },
     "skillBonuses": {
       "Celestial Creation": [
@@ -2474,7 +2481,12 @@
       "increased_stasis_damage": [
         25,
         35
-      ]
+      ],
+      "extra_damage_stasis": [
+        30,
+        40
+      ],
+      "increased_stasis_frequency": 15
     },
     "sockets": 5,
     "maxSockets": 6,
@@ -2522,6 +2534,10 @@
       "ignore_all_res": [
         25,
         35
+      ],
+      "phys_dmg_taken_as_arcane": [
+        10,
+        20
       ]
     },
     "sockets": 4,
@@ -2871,6 +2887,10 @@
         "trigger": "on_attack",
         "chance": 4,
         "description": "cast Revved Up Level 15",
+        "grantedSkill": {
+          "name": "Revved Up",
+          "rank": 15
+        },
         "details": "Chance: 4-7%. "
       }
     ]
@@ -2979,6 +2999,13 @@
         "trigger": "on_cast",
         "chance": 15,
         "description": "cast Sands of Time Level [15-30]",
+        "grantedSkill": {
+          "name": "Sands of Time",
+          "rank": [
+            15,
+            30
+          ]
+        },
         "details": "Temporarily increase your arcane skill damage and cast rate."
       }
     ]
@@ -3623,6 +3650,10 @@
         "trigger": "when_struck",
         "chance": 20,
         "description": "cast Teleport Level 1",
+        "grantedSkill": {
+          "name": "Teleport",
+          "rank": 1
+        },
         "details": "Move through the ether for a short distance instantaneously"
       }
     ]
@@ -4488,6 +4519,10 @@
         "trigger": "when_struck",
         "chance": 5,
         "description": "cast Demon Form Level 40",
+        "grantedSkill": {
+          "name": "Demon Form",
+          "rank": 40
+        },
         "details": "Temporarily turn into a demon gaining increased attack damage and attack speed."
       }
     ],
@@ -6146,6 +6181,13 @@
         "trigger": "on_hit",
         "chance": 10,
         "description": "cast Revved Up Level [8-12]",
+        "grantedSkill": {
+          "name": "Revved Up",
+          "rank": [
+            8,
+            12
+          ]
+        },
         "details": "Temporarily increases your attack speed and damage."
       }
     ],
@@ -7582,6 +7624,10 @@
         "trigger": "when_struck",
         "chance": 12,
         "description": "cast Combat Orders Level 10",
+        "grantedSkill": {
+          "name": "Combat Orders",
+          "rank": 10
+        },
         "details": "Powerful warcry which buffs your and your party members maximum life and mana."
       }
     ],
@@ -8589,6 +8635,13 @@
         "trigger": "on_attack",
         "chance": 20,
         "description": "cast Symphony of Thunder Level [20-25]",
+        "grantedSkill": {
+          "name": "Symphony of Thunder",
+          "rank": [
+            20,
+            25
+          ]
+        },
         "details": "Gain increased lightning damage for a short period of time also zapping all monsters with thunderbolts when hit by a lightning skill."
       }
     ],
@@ -9653,13 +9706,13 @@
       ],
       "arcane_skills": [
         2,
-        4
+        3
       ],
       "to_energy": 25,
       "all_attributes": 15,
       "arcane_skill_damage": [
         20,
-        35
+        30
       ],
       "mana_replenish_pct": 30,
       "mana_per_kill": [
@@ -9669,8 +9722,8 @@
       "arcane_resistance": 75
     },
     "setId": "thor_s_thunder_hammer",
-    "sockets": 3,
-    "maxSockets": 5,
+    "sockets": 2,
+    "maxSockets": 4,
     "damageMin": 48,
     "damageMax": 54,
     "attackSpeed": 1.5
@@ -9723,58 +9776,6 @@
     "attackSpeed": 1.25,
     "sockets": 0,
     "maxSockets": 0
-  },
-  {
-    "id": "polearm_satanic_thorn_of_noxus",
-    "name": "Thorn of Noxus",
-    "baseType": "Polearm",
-    "slot": "weapon",
-    "rarity": "heroic",
-    "grade": "SS",
-    "requiresLevel": 100,
-    "implicit": {
-      "all_skills": 8,
-      "enhanced_damage": [
-        850,
-        1150
-      ],
-      "poison_skills": [
-        5,
-        10
-      ],
-      "defense_ignored": 75,
-      "poison_skill_damage": [
-        60,
-        80
-      ],
-      "increased_attack_speed_more": -60,
-      "to_strength": [
-        80,
-        140
-      ],
-      "deadly_blow": 75,
-      "less_dmg_with_cd_skills": -85
-    },
-    "sockets": 6,
-    "maxSockets": 6,
-    "twoHanded": true,
-    "skillBonuses": {
-      "Noxious Strike": [
-        40,
-        60
-      ]
-    },
-    "procs": [
-      {
-        "trigger": "on_kill",
-        "chance": 15,
-        "description": "cast Envenom Level [30-40]",
-        "details": "Strikes have a chance to explode toxic fissures on all monsters around you dealing poison damage and inflicting Poisoned."
-      }
-    ],
-    "damageMin": 226,
-    "damageMax": 232,
-    "attackSpeed": 0.5
   },
   {
     "id": "dagger_satanic_thunder_dagger",

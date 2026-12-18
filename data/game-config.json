@@ -16,8 +16,8 @@
     "gold_find": { "threshold": 200, "power": 0.75 },
     "movement_speed": { "threshold": 200, "power": 0.86, "cap": 600 },
     "magic_find": { "threshold": 1300, "power": 0.8 },
-    "physical_damage_reduction": { "threshold": 40, "power": 0.85 },
-    "magic_damage_reduction": { "threshold": 40, "power": 0.85 },
+    "physical_damage_reduction": { "threshold": 40, "power": 0.75 },
+    "magic_damage_reduction": { "threshold": 40, "power": 0.75 },
     "increased_attack_speed": { "threshold": 400, "power": 0.85 },
     "faster_cast_rate": { "threshold": 350, "power": 0.75 },
     "deadly_blow": { "threshold": 50, "power": 0.75, "cap": 100 },
@@ -589,6 +589,13 @@
     {
       "key": "skill_extra_damage_bleeding",
       "name": "Skill Damage to Bleeding Targets",
+      "category": "offense",
+      "format": "percent",
+      "skillScoped": true
+    },
+    {
+      "key": "skill_extra_damage_stunned",
+      "name": "Skill Damage to Stunned Targets",
       "category": "offense",
       "format": "percent",
       "skillScoped": true

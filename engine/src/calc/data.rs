@@ -26,6 +26,18 @@ const MIRROR_RING_ID: &str = "ring_heroic_rakhul_s_ritual_band";
 const SATANIC_CRYSTAL_RARITIES: &[&str] =
     &["satanic", "satanic_set", "heroic", "angelic", "unholy"];
 
+/// Ids of items the data once listed twice, and the id that stays: saved builds may hold either.
+const REMOVED_DUPLICATES: [(&str, &str); 2] = [
+    (
+        "body_armor_satanic_noxious_hunter_s_reward",
+        "body_armor_heroic_noxious_hunter_s_reward",
+    ),
+    (
+        "polearm_satanic_thorn_of_noxus",
+        "polearm_heroic_thorn_of_noxus",
+    ),
+];
+
 static GAME_DATA: LazyLock<GameData> = LazyLock::new(load);
 
 pub fn is_gear_slot(slot: &str) -> bool {
@@ -224,7 +236,11 @@ pub fn get_crystal_mod(id: &str) -> Option<&'static Affix> {
 }
 
 pub fn get_item(id: &str) -> Option<&'static ItemBase> {
-    data().items.get(id)
+    let kept = REMOVED_DUPLICATES
+        .iter()
+        .find(|(removed, _)| *removed == id)
+        .map_or(id, |(_, kept)| kept);
+    data().items.get(kept)
 }
 
 pub fn get_gem(id: &str) -> Option<&'static Gem> {
@@ -391,6 +407,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn no_item_is_listed_twice_under_one_name_and_rarity() {
+        let mut seen = HashSet::new();
+        for item in data().items.values() {
+            assert!(
+                seen.insert((&item.name, &item.rarity)),
+                "{} ({}) is listed twice",
+                item.name,
+                item.rarity
+            );
+        }
+    }
+
+    #[test]
+    fn builds_holding_a_removed_duplicate_keep_their_item() {
+        for (removed, kept) in REMOVED_DUPLICATES {
+            assert_eq!(get_item(removed).map(|base| base.id.as_str()), Some(kept));
+        }
+    }
+
+    #[test]
     fn every_runeword_rune_exists() {
         for runeword in runewords() {
             for rune in &runeword.runes {
@@ -423,6 +459,33 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(skill_bonus_entries(base, &plain).count(), 0);
+    }
+
+    #[test]
+    fn procs_casting_a_blessing_grant_it_to_config() {
+        for item in data().items.values() {
+            for proc in item.procs.iter().flatten() {
+                let Some((name, _)) = proc
+                    .description
+                    .as_deref()
+                    .and_then(|text| text.strip_prefix("cast "))
+                    .and_then(|text| text.split_once(" Level"))
+                else {
+                    continue;
+                };
+                let is_blessing = get_item_granted_skill_by_name(name)
+                    .is_some_and(|skill| skill.condition.is_some());
+                let is_granted = proc
+                    .granted_skill
+                    .as_ref()
+                    .is_some_and(|grant| grant.name.eq_ignore_ascii_case(name));
+                assert!(
+                    !is_blessing || is_granted,
+                    "{}'s {name} proc has no grantedSkill",
+                    item.name
+                );
+            }
+        }
     }
 
     #[test]

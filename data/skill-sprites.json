@@ -6,6 +6,397 @@
     "speed": 0.2
   },
   "origins": {
+    "Demon_Slayer_Fast_Slices_02_spr": [120, 67],
+    "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
+    "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
+    "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Shaman_Totem_Storm_Connected_spr": [21, 39],
+    "Shaman_Totem_Storm_Charged_spr": [40, 40],
+    "Shaman_Storm_Claw_spr": [50, 18],
+    "Stormweaver_Lightning_Nova_spr": [0, 0],
+    "Shaman_Totem_Light_Soil_spr": [26, 49],
+    "Shaman_Totem_Chaos_Pulse_spr": [73, 72],
+    "Shaman_Totem_Chaos_Meteor_spr": [17, 47],
+    "Explosion_Large_spr": [113, 121],
+    "Samurai_Battle_Glance_Shadow_Within_spr": [41, 17],
+    "Samurai_Shadow_Clone_Right_spr": [12, 54],
+    "Redneck_Motorcycle_spr": [51, 34],
+    "Redneck_Airplane_spr": [50, 62],
+    "Redneck_Buckshot_spr": [32, 11],
+    "Prophet_Raven_Wasp_Projectile_spr": [7, 3],
+    "Prophet_Raven_Screech_spr": [4, 84],
+    "Prophet_Ent_Fiery_Pulse_spr": [50, 49],
+    "Prophet_Ent_Colossus_Shockwave_spr": [35, 46],
+    "Prophet_Ent_Colossus_Branchsmash_spr": [37, 124],
+    "Plague_Doctor_Surgical_Sanguine_Eruption_spr": [50, 49],
+    "Plague_Doctor_Comet_spr": [33, 33],
+    "Plague_Doctor_Miasma_Meteor_Fireball_spr": [60, 16],
+    "White_Mage_Mana_Orb_spr": [26, 26],
+    "White_Mage_Nova_Dissolve_Effect_spr": [115, 115],
+    "White_Mage_Chain_of_Holy_Light_spr": [212, 39],
+    "White_Mage_Burst_Of_Light_spr": [-9, 11],
+    "White_Mage_Black_Mass_Cultist_Left_spr": [20, 38],
+    "White_Mage_Black_Mass_Cultist_Up_Left_spr": [23, 40],
+    "White_Mage_Black_Mass_Cultist_Up_spr": [12, 39],
+    "White_Mage_Black_Mass_Cultist_Down_Left_spr": [19, 40],
+    "White_Mage_Black_Mass_Cultist_Down_spr": [12, 45],
+    "White_Mage_Restless_Spirit_Left_spr": [21, 26],
+    "Explosion_Unholy_spr": [74, 67],
+    "White_Mage_Shadow_Bolt_spr": [41, 17],
+    "Viking_Shockwave_spr": [35, 46],
+    "Viking_Seismic_Slam_spr": [18, 53],
+    "Viking_Whirlwind_Effect_spr": [67, 67],
+    "Viking_Whirlwind_Effect_Sharpened_spr": [67, 67],
+    "Viking_Demolishing_Winds_spr": [21, 19],
+    "Viking_Comet_Fall_spr": [33, 33],
+    "Viking_Younger_Dryas_Comet_spr": [75, 107],
+    "Viking_Meteorology_spr": [17, 47],
+    "White_Mage_Dark_Oath_spr": [73, 72],
+    "White_Mage_Shadow_Bolt_Beam_spr": [21, 39],
+    "Universal_Shadows_Grasp_spr": [37, 90],
+    "White_Mage_Soul_Spurn_spr": [42, 22],
+    "White_Mage_Restless_Spirit_Down_spr": [22, 27],
+    "Explosion_Fire_spr": [74, 67],
+    "White_Mage_Burst_Of_Light_Orb_spr": [52, 24],
+    "White_Mage_Smite_spr": [41, 402],
+    "White_Mage_Burst_of_Light_Nova_spr": [0, 0],
+    "White_Mage_Chain_Altar_spr": [18, 42],
+    "White_Mage_Chain_Grasp_spr": [19, 19],
+    "White_Mage_Heavenly_Orb_spr": [44, 36],
+    "Viking_Younger_Dryas_Tsunami_spr": [140, 140],
+    "Stormweaver_Storm_Cloud_spr": [126, 94],
+    "Stormweaver_Storm_Cloud_Flames_spr": [27, 53],
+    "Stormweaver_Pulsing_Charge_spr": [73, 72],
+    "Stormweaver_Charged_Bolt_spr": [40, 40],
+    "Stormweaver_Storm_spr": [44, 396],
+    "Viking_Charge_Pulse_spr": [0, 0],
+    "Shield_Lancer_Shield_Slam_spr": [36, 38],
+    "Shield_Lancer_Glorious_Strike_spr": [105, 48],
+    "Shield_Lancer_Crushing_Lance_Magnetize_spr": [73, 72],
+    "Shield_Lancer_Crushing_Lance_Seismic_spr": [35, 46],
+    "Wolf_Attack_Left_spr": [62, 32],
+    "Wolf_Idle_Left_spr": [34, 28],
+    "Shaman_Chaos_Totem_spr": [18, 42],
+    "Shaman_Chaos_Totem_Projectile_spr": [39, 17],
+    "Shaman_Chaos_Totem_Explosion_spr": [74, 67],
+    "Shaman_Fire_Totem_spr": [11, 39],
+    "Shaman_Fire_Totem_Projectile_spr": [20, 14],
+    "Shaman_Storm_Totem_spr": [14, 34],
+    "Shaman_Storm_Totem_Projectile_spr": [212, 39],
+    "Shaman_Earth_Totem_spr": [11, 30],
+    "Shaman_Boulder_Down_spr": [35, 35],
+    "Shaman_Root_spr": [32, 46],
+    "Shaman_Meteor_spr": [16, 15],
+    "Shaman_Meteor_Shred_spr": [0, 0],
+    "Viking_Shattered_Earth_spr": [27, 79],
+    "Shaman_Totem_Storm_Rod_spr": [98, 382],
+    "Shaman_Rock_Fragments_Arcanastone_spr": [73, 72],
+    "Shaman_Rock_Fragments_spr": [18, 19],
+    "Shaman_Tornado_Small_spr": [16, 17],
+    "Shaman_Totem_Storm_Bolt_spr": [14, 95],
+    "Shaman_Molten_Ground_01_spr": [64, 30],
+    "Shaman_Boulder_Right_spr": [35, 35],
+    "Samurai_Shadowstep_spr": [106, 106],
+    "Samurai_Omnislash_Trail_spr": [125, 32],
+    "Samurai_Omnislash_Shadow_Meteor_spr": [17, 47],
+    "Samurai_Exploding_Bola_spr": [8, 8],
+    "Samurai_Cluster_Duck_spr": [22, 16],
+    "Samurai_Exploding_Bola_Attached_spr": [13, 13],
+    "Samurai_Blade_Barrier_spr": [16, 10],
+    "Samurai_Shuriken_spr": [9, 6],
+    "Samurai_Smoke_Bomb_spr": [35, 36],
+    "Samurai_Smoke_Bomb_Projectile_spr": [10, 15],
+    "Samurai_Battle_Glance_spr": [122, 60],
+    "Redneck_Tree_Fall_Right_spr": [31, 206],
+    "Redneck_Rogue_Chainsaw_spr": [20, 33],
+    "Redneck_Truck_Left_spr": [100, 100],
+    "Redneck_Bullet_Truck_spr": [22, 7],
+    "Redneck_Oil_Ground_Big_spr": [62, 48],
+    "Redneck_Tire_Left_spr": [20, 38],
+    "Redneck_Tire_Pulse_spr": [106, 106],
+    "Redneck_Pipe_Bomb_spr": [13, 4],
+    "Redneck_Explosion_spr": [74, 67],
+    "Redneck_Molotov_spr": [5, 23],
+    "Redneck_Oil_Flame_spr": [58, 109],
+    "Redneck_Oil_Flame_Small_spr": [25, 48],
+    "Redneck_Oil_Fly_spr": [16, 16],
+    "Plague_Doctor_Randy_Attack_Left_spr": [47, 33],
+    "Plague_Doctor_Randy_Idle_Left_spr": [40, 31],
+    "Prophet_Maelstrom_Effect_spr": [67, 67],
+    "Prophet_Wounding_Paw_Ripple_spr": [160, 160],
+    "Prophet_Roots_spr": [66, 46],
+    "Prophet_Thorned_Roots_Gigathorn_spr": [56, 13],
+    "Prophet_Worm_Hitbox_spr": [142, 118],
+    "Prophet_Leaping_Charge_Claw_spr": [17, 17],
+    "Prophet_Leaping_Charge_Shuriken_spr": [22, 22],
+    "Prophet_Leaping_Charge_Trail_spr": [35, 31],
+    "Prophet_Leaping_Charge_Slices_spr": [47, 70],
+    "Prophet_Maelstrom_Comet_spr": [33, 33],
+    "Prophet_Explosion_spr": [74, 67],
+    "Prophet_Branch_spr": [13, 56],
+    "Prophet_Branch_Splinters_spr": [38, 8],
+    "Prophet_Branch_Growth_Down_spr": [27, 194],
+    "Prophet_Spirit_Attack_Left_spr": [45, 87],
+    "Prophet_Spirit_Idle_Left_spr": [33, 87],
+    "Prophet_Worm_Attack_spr": [16, 63],
+    "Prophet_Ent_Colossus_Attack_Left_spr": [45, 73],
+    "Prophet_Ent_Colossus_Idle_Left_spr": [28, 72],
+    "Prophet_Ent_Attack_Left_spr": [21, 38],
+    "Prophet_Ent_Idle_Left_spr": [17, 37],
+    "Prophet_Raven_Attack_Left_spr": [32, 36],
+    "Prophet_Raven_Left_spr": [21, 32],
+    "Plague_Doctor_Jar_of_Leeches_spr": [15, 26],
+    "Plague_Doctor_Leech_Right_spr": [9, 4],
+    "Plague_Doctor_Leech_Explosion_spr": [74, 68],
+    "Plague_Doctor_Leech_Down_spr": [4, 8],
+    "Plague_Doctor_Leech_Toxicophile_spr": [73, 72],
+    "Plague_Doctor_Plague_Spread_spr": [67, 13],
+    "Plague_Doctor_Surgical_Bloodletting_spr": [11, 6],
+    "Plague_Doctor_Crematus_spr": [36, 36],
+    "Plague_Doctor_Crematus_Contamination_spr": [68, 64],
+    "Plague_Doctor_Crematus_Pyre_spr": [26, 49],
+    "Plague_Doctor_Bursting_Pustule_spr": [13, 5],
+    "Plague_Doctor_Container_spr": [10, 21],
+    "Plague_Doctor_Miasma_spr": [22, 20],
+    "Plague_Doctor_Plague_of_Rats_Carriers_spr": [8, 9],
+    "Plague_Doctor_Plague_of_Rats_Den_spr": [152, 223],
+    "Plague_Doctor_Oops_spr": [35, 31],
+    "Plague_Doctor_Bulbonic_Plague_spr": [64, 64],
+    "Plague_Doctor_Rat_Left_spr": [9, 8],
+    "Plague_Doctor_Rat_Right_spr": [13, 8],
+    "Pirate_Anchor_spr": [6, 32],
+    "Pirate_Freezing_Chainshot_Ball_spr": [10, 11],
+    "Pirate_Torrent_Ground_spr": [33, 33],
+    "Pirate_Powder_Barrel_Horizontal_spr": [13, 18],
+    "Pirate_Powder_Trail_spr": [14, 14],
+    "Pirate_Exploding_Shot_spr": [19, 19],
+    "Pirate_Cannonball_spr": [14, 14],
+    "Pirate_Buckshot_spr": [32, 11],
+    "Paladin_Lightning_Fury_Concentration_spr": [69, 68],
+    "Paladin_Vengeance_Effect_spr": [100, 48],
+    "Paladin_Vengeance_Charge_Release_spr": [73, 72],
+    "Paladin_Lightning_Pillar_spr": [14, 34],
+    "Paladin_Ball_Lightning_spr": [36, 37],
+    "Paladin_Ball_Lightning_Charged_Bolt_spr": [40, 40],
+    "Paladin_Chainlightning_spr": [212, 39],
+    "Paladin_Lightning_Fury_Augment_spr": [21, 39],
+    "Paladin_Divine_Storm_Dissolve_Effect_spr": [115, 115],
+    "Paladin_Holy_Shock_spr": [14, 95],
+    "Paladin_Magic_Hammer_spr": [15, 15],
+    "Paladin_Holy_Hammer_Thors_Revenge_spr": [17, 47],
+    "Paladin_Explosion_spr": [74, 67],
+    "Paladin_Fist_of_Heavens_spr": [71, 82],
+    "Paladin_Fist_of_Heavens_Divine_Explosion_spr": [112, 112],
+    "Nomad_Phantom_Blade_Attack_Down_spr": [42, 38],
+    "Nomad_Cloud_of_Sand_spr": [42, 21],
+    "Nomad_Cloud_Trail_spr": [21, 19],
+    "Nomad_Sand_Gush_Dissolve_Effect_spr": [115, 115],
+    "Nomad_Sand_Gush_Nova_spr": [0, 0],
+    "Nomad_Scimitar_Charge_Dissolve_Effect_spr": [115, 115],
+    "Nomad_Phantom_Charge_spr": [43, 57],
+    "Nomad_Sand_Carver_spr": [74, 58],
+    "Nomad_Flying_Sand_spr": [43, 32],
+    "Nomad_Sand_Parasite_spr": [19, 19],
+    "Nomad_Chainslice_Soulburn_spr": [50, 49],
+    "Nomad_Phantom_Blade_spr": [9, 29],
+    "Nomad_Phantom_Blade_Attack_Left_spr": [42, 38],
+    "Nomad_Eye_of_Ra_spr": [3, 60],
+    "Nomad_Pillar_of_Light_spr": [28, 194],
+    "Nomad_Sand_Tremors_spr": [70, 99],
+    "Nomad_Sand_Tremor_spr": [27, 99],
+    "Nomad_Orbiting_Tornado_spr": [29, 56],
+    "Nomad_Aura_Oasis_spr": [37, 37],
+    "Nomad_Dissipating_Tornado_spr": [139, 140],
+    "Nomad_Big_Scimitar_spr": [30, 46],
+    "Necro_Vengeful_Spirit_Attack_Left_spr": [18, 79],
+    "Necro_Vengeful_Spirit_Left_spr": [17, 79],
+    "Necromancer_Chain_Lightning_spr": [212, 39],
+    "Chainlightning_Poison_spr": [212, 39],
+    "Necromancer_Vacuuming_Apparation_spr": [95, 95],
+    "Necromancer_Poltergeist_Tornado_spr": [33, 34],
+    "Necro_Legion_Left_Attack_spr": [38, 65],
+    "Necro_Legion_Left_Idle_spr": [39, 63],
+    "Necromancer_Damned_Legion_Bolt_spr": [17, 6],
+    "Necro_Skeleton_Mage_Attack_Left_spr": [32, 35],
+    "Necro_Skeleton_Mage_Left_Idle_spr": [12, 35],
+    "Necromancer_Mage_Projectile_spr": [39, 17],
+    "Necromancer_Unholy_Lightning_spr": [23, 39],
+    "Necro_Skeleton_Warrior_Left_Attack_spr": [34, 47],
+    "Necro_Skeleton_Warrior_Left_Idle_spr": [18, 54],
+    "Necromancer_Whirlwind_Effect_spr": [64, 64],
+    "Necromancer_Poison_Breath_spr": [19, 43],
+    "Necromancer_Poison_Nova_spr": [13, 5],
+    "Necromancer_Nova_Dissolve_Effect_spr": [115, 115],
+    "Necromancer_Necrotic_Ward_spr": [11, 39],
+    "Necromancer_Corpse_Explosion_spr": [71, 69],
+    "Necromancer_Corpse_Explosion_Flames_spr": [58, 109],
+    "Necromancer_Meat_Bomb_spr": [21, 21],
+    "Necromancer_Meat_Bomb_Leftovers_spr": [11, 14],
+    "Necromancer_Bone_Spear_Nova_spr": [0, 0],
+    "Necromancer_Bone_Spirit_spr": [52, 24],
+    "Necromancer_Bone_Spirit_Shred_spr": [52, 23],
+    "Necromancer_Explosion_spr": [71, 69],
+    "Necromancer_Bone_Shred_spr": [7, 9],
+    "Necromancer_Meat_Bomb_Shred_spr": [21, 20],
+    "Marksman_Rampage_spr": [12, 16],
+    "Marksman_Drone_Down_spr": [10, 14],
+    "Marksman_Drone_Bullet_spr": [5, 3],
+    "Marksman_Drone_Chainlightning_spr": [208, 37],
+    "Marksman_Drone_Laser_spr": [12, 18],
+    "Marksman_Arrow_Turret_Down_spr": [27, 24],
+    "Marksman_Arrow_Turret_Attack_Down_spr": [32, 28],
+    "Marksman_Augment_Arrow_Turret_spr": [25, 26],
+    "Marksman_Turret_Explosive_Arrowhead_spr": [19, 19],
+    "Marksman_Fighter_Plane_spr": [132, 103],
+    "Marksman_Cannon_Turret_Down_spr": [20, 25],
+    "Marksman_Cannon_Turret_Attack_Down_spr": [28, 39],
+    "Marksman_Cannonball_spr": [14, 14],
+    "Marksman_Cannonball_Shrapnel_spr": [8, 9],
+    "Marksman_Grenade_spr": [8, 11],
+    "Marksman_Grenade_Shrapnel_spr": [8, 9],
+    "Marksman_Frag_Grenade_Flames_spr": [26, 49],
+    "Marksman_Turret_Base_spr": [13, 29],
+    "Marksman_Rocket_Turret_Down_spr": [17, 16],
+    "Marksman_Rocket_Turret_Attack_Down_spr": [17, 20],
+    "Marksman_Rocket_Turret_Blastwave_spr": [37, 124],
+    "Marksman_Homing_Missile_spr": [25, 7],
+    "Marksman_Volatile_Shot_spr": [53, 14],
+    "Marksman_Hit_Blood_spr": [32, 34],
+    "Marksman_Raining_Arrow_spr": [14, 4],
+    "Marauder_Bomb_Shred_spr": [13, 12],
+    "Marauder_Bomb_Small_spr": [10, 10],
+    "Marauder_Bomb_spr": [29, 29],
+    "Effect_Ground_Shred_spr": [12, 10],
+    "Marauder_Grapple_Ball_spr": [26, 25],
+    "Marauder_Crazy_Grapple_AOE_spr": [112, 112],
+    "Marauder_Trap_spr": [14, 10],
+    "Marauder_Trap_Activate_spr": [18, 17],
+    "Marauder_Hook_spr": [0, 9],
+    "Marauder_Chain_spr": [0, 4],
+    "Marauder_Retiarius_Net_spr": [57, 52],
+    "Marauder_Chain_Rip_spr": [0, 3],
+    "Marauder_Annihilation_Blood_Ripple_spr": [50, 49],
+    "Marauder_Spike_Ball_Bigger_spr": [32, 30],
+    "Marauder_Rawest_Damage_spr": [67, 67],
+    "Temporal_Viking_Stand_Down_spr": [22, 35],
+    "Temporal_Marksman_Stand_Down_spr": [23, 34],
+    "Temporal_Pyromancer_Stand_Down_spr": [19, 45],
+    "Viking_Ymirs_Axe_spr": [31, 25],
+    "Viking_Ymirs_Flying_Axe_spr": [21, 22],
+    "Viking_Ymirs_Axe_Shatter_spr": [9, 9],
+    "Viking_Nova_Dissolve_Effect_spr": [115, 115],
+    "Illusionist_Summon_Arrow_spr": [16, 3],
+    "Illusionist_Summon_Fire_Ball_spr": [60, 16],
+    "Illusionist_Age_Proliferation_spr": [12, 19],
+    "Illusionist_Age_Proliferation_Fire_Ball_spr": [60, 16],
+    "Illusionist_Link_of_Sand_spr": [0, 3],
+    "Sand_Guardian_Appear_spr": [28, 83],
+    "Sand_Guardian_Attack_Down_spr": [29, 71],
+    "Sand_Guardian_Stand_Down_spr": [28, 71],
+    "Sand_Guardian_Charge_Right_spr": [29, 51],
+    "Sand_Guardian_Charge_Up_spr": [16, 97],
+    "Sand_Guardian_Charge_Left_spr": [80, 51],
+    "Sand_Guardian_Charge_Down_spr": [27, 44],
+    "Sand_Guardian_Charge_Down_Left_spr": [55, 40],
+    "Sand_Guardian_Charge_Down_Right_spr": [33, 40],
+    "Sand_Guardian_Charge_Up_Left_spr": [60, 71],
+    "Sand_Guardian_Charge_Up_Right_spr": [9, 71],
+    "Illusionist_Split_Reality_spr": [37, 57],
+    "Illusionist_Age_Proliferation_Hitbox_spr": [75, 75],
+    "Illusionist_Time_Deceleration_spr": [48, 48],
+    "Bard_Pyro_Technician_Nova_spr": [1, 18],
+    "Bard_Pit_Fighter_01_Run_Down_spr": [15, 48],
+    "Bard_Pit_Fighter_01_Punch_Left_spr": [38, 44],
+    "Bard_Pit_Fighter_01_Idle_Left_spr": [9, 44],
+    "Bard_Pit_Fighter_Large_Punch_Left_spr": [42, 56],
+    "Bard_Pit_Fighter_Large_Idle_Left_spr": [17, 59],
+    "Bard_Progenies_Amplifier_spr": [48, 41],
+    "Bard_Riff_spr": [16, 18],
+    "Bard_Slaying_Riffs_Pulse_spr": [112, 112],
+    "Bard_Progenies_Amplifier_Large_spr": [68, 63],
+    "Bard_Progenies_Overheating_Amplifier_spr": [32, 49],
+    "Bard_Amplifier_Cord_spr": [0, 1],
+    "Bard_Fist_Small_spr": [22, 17],
+    "Death_Hand_Effect_spr": [8, 17],
+    "Bard_Pyro_Dissolve_Effect_spr": [115, 115],
+    "Bard_Traveling_Pyre_spr": [66, 91],
+    "Bard_Burning_Ground_Effect_spr": [65, 64],
+    "Bard_Headbang_spr": [26, 21],
+    "Bard_Headbang_AOE_spr": [90, 91],
+    "Bard_Headbang_Tornado_spr": [42, 14],
+    "Bard_Visceral_Growl_spr": [18, 104],
+    "Amazon_Astropes_Gift_Thunder_spr": [
+      43,
+      168
+    ],
+    "Amazon_Astropes_Gift_Circle_spr": [
+      0,
+      0
+    ],
+    "Amazon_Envenom_Nova_spr": [
+      13,
+      5
+    ],
+    "Amazon_Noxious_Strike_Pool_spr": [
+      35,
+      31
+    ],
+    "Amazon_Poison_Gas_spr": [
+      64,
+      62
+    ],
+    "Marksman_Arrow_spr": [
+      13,
+      3
+    ],
+    "Amazon_Thunder_Fury_spr": [
+      50,
+      18
+    ],
+    "Amazon_Chainlightning_spr": [
+      212,
+      39
+    ],
+    "Amazon_Storm_Dash_Chainlightning_spr": [
+      21,
+      39
+    ],
+    "Amazon_Nova_Dissolve_Effect_spr": [
+      115,
+      115
+    ],
+    "Amazon_Hit_Poison_spr": [
+      32,
+      34
+    ],
+    "Amazon_Explosion_spr": [
+      74,
+      67
+    ],
+    "Amazon_Death_From_Above_Device_spr": [
+      13,
+      29
+    ],
+    "Amazon_Leap_spr": [
+      106,
+      106
+    ],
+    "Amazon_Death_From_Above_Spear_spr": [
+      31,
+      5
+    ],
+    "Amazon_Envenom_Ground_spr": [
+      33,
+      33
+    ],
+    "Amazon_Envenom_Burst_spr": [
+      44,
+      164
+    ],
+    "Ability_Indicator_spr": [
+      45,
+      45
+    ],
     "Dummy_Hit_Right_spr": [
       32,
       56
@@ -74,6 +465,10 @@
       20,
       21
     ],
+    "Hit_Impact_Magic_spr": [
+      32,
+      34
+    ],
     "Exo_Explosion_spr": [
       74,
       67
@@ -106,6 +501,182 @@
       123,
       122
     ],
+    "Jotunn_Freezing_Leap_Shockwave_spr": [
+      35,
+      46
+    ],
+    "Jotunn_Frozen_Geysir_spr": [
+      44,
+      158
+    ],
+    "Jotunn_Icy_Ground_spr": [
+      100,
+      76
+    ],
+    "Jotunn_Frozen_Boulder_Right_spr": [
+      35,
+      35
+    ],
+    "Jotunn_Frozen_Boulder_Fragment_spr": [
+      35,
+      35
+    ],
+    "Jotunn_Nova_Dissolve_Effect_spr": [
+      115,
+      115
+    ],
+    "Jotunn_Hit_Impact_spr": [
+      32,
+      34
+    ],
+    "Jotunn_Avalanche_spr": [
+      98,
+      382
+    ],
+    "Jotunn_Avalanche_Nordic_Stigma_spr": [
+      19,
+      19
+    ],
+    "Jotunn_Avalanche_Snow_Flake_spr": [
+      4,
+      3
+    ],
+    "Jotunn_Avalanche_Tectonic_Energy_spr": [
+      96,
+      96
+    ],
+    "Aurgelmir_Jotunn_Attack_Down_spr": [
+      113,
+      118
+    ],
+    "Aurgelmir_Jotunn_Idle_Down_spr": [
+      65,
+      89
+    ],
+    "Jotunn_Orb_Of_Frost_spr": [
+      42,
+      42
+    ],
+    "Jotunn_Orb_Of_Frost_Shred_spr": [
+      38,
+      26
+    ],
+    "Jotunn_Blizzard_spr": [
+      10,
+      27
+    ],
+    "Jotunn_Flash_Freeze_Attack_spr": [
+      90,
+      130
+    ],
+    "Butcher_Furious_Strike_spr": [
+      59,
+      95
+    ],
+    "Butcher_Furious_Strike_Cinder_spr": [
+      13,
+      13
+    ],
+    "Butcher_Furious_Strike_Cinder_Flame_spr": [
+      26,
+      49
+    ],
+    "Butcher_Fly_spr": [
+      12,
+      12
+    ],
+    "Butcher_Brutalizing_Slash_spr": [
+      86,
+      94
+    ],
+    "Butcher_Brutalizing_Slash_Slashwave_spr": [
+      71,
+      81
+    ],
+    "Butcher_Slicing_Throw_Blood_Ripple_spr": [
+      50,
+      49
+    ],
+    "White_Mage_Blood_Ripple_spr": [
+      50,
+      49
+    ],
+    "Butcher_Slicing_Throw_Daisys_Regards_spr": [
+      64,
+      64
+    ],
+    "Butcher_Sword_spr": [
+      34,
+      68
+    ],
+    "Butcher_Hook_spr": [
+      26,
+      25
+    ],
+    "Butcher_Blender_spr": [
+      3,
+      152
+    ],
+    "Butcher_Meat_Hook_spr": [
+      12,
+      59
+    ],
+    "Butcher_Chain_spr": [
+      0,
+      6
+    ],
+    "Butcher_Chain_Warm_Welcome_spr": [
+      37,
+      124
+    ],
+    "Butcher_Knife_spr": [
+      13,
+      42
+    ],
+    "Butcher_Knife_Impale_spr": [
+      14,
+      42
+    ],
+    "Shadow_spr": [
+      12,
+      9
+    ],
+    "Demonspawn_Spinal_Tap_Burst_spr": [
+      23,
+      81
+    ],
+    "Enemy_Explosion_spr": [
+      71,
+      69
+    ],
+    "Demonspawn_Bone_Barrage_spr": [
+      7,
+      10
+    ],
+    "Demonspawn_Impale_spr": [
+      13,
+      42
+    ],
+    "Demonspawn_Impale_Flames_spr": [
+      26,
+      49
+    ],
+    "Demonspawn_Bone_Altar_spr": [
+      18,
+      42
+    ],
+    "Demonspawn_Bone_Fragment_Ripple_spr": [
+      50,
+      49
+    ],
+    "Demonspawn_Bone_Fragments_spr": [
+      16,
+      14
+    ],
+    "Demonspawn_Impale_Spear_spr": [
+      25,
+      25
+    ],
     "Marksman_Explosion_spr": [
       74,
       67
@@ -122,6 +693,8 @@
       95,
       95
     ],
+    "Paladin_Holy_Bolt_Illumination_spr": [11, 39],
+    "Paladin_Vengeance_Thunder_Bolt_spr": [55, 215],
     "Paladin_Holy_Bolt_spr": [
       52,
       24
@@ -131,6 +704,10 @@
       115
     ],
     "Pirate_Explosion_spr": [
+      74,
+      68
+    ],
+    "Pirate_Explosion_Ice_spr": [
       74,
       68
     ],
@@ -282,6 +859,15 @@
       1,
       4
     ],
+    "Shield_Lancer_Lance_Throw_spr": [
+      29,
+      4
+    ],
+    "Shield_Lancer_Fissure_Crack_spr": [23, 15],
+    "Fallen_Hero_Right_spr": [12, 54],
+    "Shield_Lancer_Shield_Slam_Captain_Tarethiel_spr": [39, 41],
+    "Shield_Lancer_Spiked_Shield_Wall_Down_spr": [13, 12],
+    "Shield_Lancer_Shield_Wall_Down_spr": [10, 10],
     "Stormweaver_Apocalyptic_Thunder_spr": [
       98,
       382
@@ -302,6 +888,10 @@
       45,
       45
     ],
+    "Teleport_In_spr": [
+      12,
+      57
+    ],
     "Viking_Odins_Fury_spr": [
       106,
       106
@@ -309,6 +899,122 @@
     "White_Mage_Holy_Fire_spr": [
       27,
       53
+    ],
+    "Demonspawn_Blood_Bolt_spr": [
+      26,
+      23
+    ],
+    "Demonspawn_Blood_Bolt_Mark_spr": [
+      35,
+      31
+    ],
+    "Demonspawn_Blood_Bolt_Wave_spr": [
+      140,
+      140
+    ],
+    "Demonspawn_Blood_Demon_spr": [
+      12,
+      13
+    ],
+    "Demonspawn_Blood_Surge_spr": [
+      6,
+      34
+    ],
+    "Demonspawn_Blood_Surge_Dark_spr": [
+      17,
+      34
+    ],
+    "Demonspawn_Blood_Surge_Unlimited_Power_spr": [
+      44,
+      36
+    ],
+    "Pistol_Projectile_spr": [
+      5,
+      3
+    ],
+    "Demon_Slayer_Trigger_Finger_Bullet_spr": [
+      5,
+      3
+    ],
+    "Demon_Slayer_Absolute_Mayhem_spr": [
+      28,
+      13
+    ],
+    "Demon_Slayer_Absolute_Mayhem_Vacuum_spr": [
+      19,
+      19
+    ],
+    "Demon_Slayer_Possessed_Bullet_spr": [
+      11,
+      8
+    ],
+    "Demon_Slayer_Possessed_Bullet_Ghost_spr": [
+      52,
+      24
+    ],
+    "Demon_Slayer_Possessed_Bullet_Ripple_spr": [
+      50,
+      49
+    ],
+    "Demon_Slayer_Bullet_Hell_spr": [
+      10,
+      4
+    ],
+    "Demon_Slayer_Demons_Calling_spr": [
+      64,
+      64
+    ],
+    "Demon_Slayer_Demons_Calling_Meteor_spr": [
+      17,
+      47
+    ],
+    "Demon_Slayer_Explosion_spr": [
+      74,
+      67
+    ],
+    "Explosion_New_spr": [
+      74,
+      67
+    ],
+    "Demon_Slayer_Shredder_spr": [
+      45,
+      45
+    ],
+    "Demon_Slayer_Slice_of_Shadows_spr": [
+      71,
+      81
+    ],
+    "Demon_Slayer_Slice_of_Shadows_Ball_spr": [
+      43,
+      36
+    ],
+    "Amazon_Rebound_spr": [
+      29,
+      13
+    ],
+    "Amazon_Rebound_Orbital_spr": [
+      69,
+      68
+    ],
+    "Enemy_Skill_Indicator_spr": [
+      45,
+      45
+    ],
+    "Amazon_Astropes_Gift_Cloud_spr": [
+      126,
+      94
+    ],
+    "Amazon_Storm_Dash_Pillar_spr": [
+      14,
+      34
+    ],
+    "Explosion_Lightning_spr": [
+      66,
+      67
+    ],
+    "Explosion_Pulse_spr": [
+      74,
+      74
     ]
   },
   "skills": {
@@ -642,21 +1348,18 @@
     },
     "storm_cloud": {
       "Stormweaver_Storm_Cloud_obj": [
-        {
-          "sprite": "Stormweaver_Storm_Cloud_Indicator_spr",
-          "scale": [
-            1.325,
-            1.325
-          ],
-          "tint": [
-            58,
-            224,
-            255
-          ],
-          "alpha": 0.75,
-          "add": true,
-          "fades": true
-        }
+        {"sprite": "Stormweaver_Storm_Cloud_Indicator_spr", "scale": [1.325, 1.325], "tint": [58, 224, 255], "alpha": 0.75, "add": true, "fades": true},
+        {"sprite": "Stormweaver_Storm_Cloud_spr", "scale": [0.825, 0.9], "fades": true}
+      ],
+      "Stormweaver_Apocalyptic_Thunder_obj": [
+        {"sprite": "Stormweaver_Apocalyptic_Thunder_spr", "speed": 0.2833, "add": true}
+      ],
+      "ProjectileCollision22StormWeaver": [],
+      "Stormweaver_Charged_Bolts_obj": [
+        {"sprite": "Stormweaver_Charged_Bolt_spr", "speed": 0.3333, "lift": 8, "add": true}
+      ],
+      "Stormweaver_Storm_Cloud_Flames_obj": [
+        {"sprite": "Stormweaver_Storm_Cloud_Flames_spr", "speed": 0.3, "add": true, "fades": true, "from": 2}
       ]
     },
     "sand_vortex": {
@@ -665,6 +1368,15 @@
           "sprite": "Nomad_Sand_Vortex_spr",
           "speed": 0.1667,
           "add": true,
+          "fades": true
+        }
+      ],
+      "Orbiting_Tornado_obj": [
+        {
+          "sprite": "Nomad_Orbiting_Tornado_spr",
+          "speed": 0.3667,
+          "first": 0.3667,
+          "from": 1,
           "fades": true
         }
       ]
@@ -979,17 +1691,74 @@
         }
       ]
     },
+    "frozen_boulder": {
+      "Jotunn_Frozen_Boulder_obj": [
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Right_spr",
+          "speed": 0.25,
+          "ground": true,
+          "heightScale": -0.01,
+          "heightAlpha": -0.01,
+          "tint": [0, 0, 0],
+          "alpha": 0.75,
+          "turns": true
+        },
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Right_spr",
+          "speed": 0.25,
+          "lift": 2,
+          "heightScale": 0.01,
+          "turns": true
+        }
+      ],
+      "Jotunn_Ice_Nova_obj": [
+        {
+          "sprite": "Jotunn_Nova_Dissolve_Effect_spr",
+          "tint": [30, 75, 255],
+          "alpha": 0.6,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Marksman_Frag_Grenade_Shrapnel_obj": [
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Fragment_spr",
+          "ground": true,
+          "tint": [0, 0, 0],
+          "alpha": 0.85,
+          "turns": true
+        },
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Fragment_spr",
+          "turns": true
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Jotunn_Hit_Impact_spr",
+          "speed": 0.5,
+          "lift": 8,
+          "add": true
+        }
+      ]
+    },
     "breath_of_ice": {
       "Jotunn_Breath_of_Ice_obj": [
         {
           "sprite": "Jotunn_Breath_of_Ice_spr",
           "speed": 0.25,
           "add": true,
-          "lift": 12
+          "lift": 12,
+          "turns": true
         }
-      ]
-    },
-    "avalanche": {
+      ],
+      "Jotunn_Breath_of_Ice_Skating_obj": [
+        {
+          "sprite": "Jotunn_Icy_Ground_spr",
+          "add": true,
+          "fades": true
+        }
+      ],
       "Jotunn_Avalanche_obj": [
         {
           "sprite": "Jotunn_Freezing_Leap_spr",
@@ -998,29 +1767,402 @@
         }
       ]
     },
-    "landmine": {
-      "Marksman_Landmine_obj": [
+    "orb_of_frost": {
+      "Jotunn_Orb_of_Frost_obj": [
         {
-          "sprite": "Marksman_Landmine_spr",
-          "speed": 0.1333
+          "sprite": "Jotunn_Orb_Of_Frost_spr",
+          "speed": 0.2,
+          "lift": 20,
+          "from": 2,
+          "add": true
+        }
+      ],
+      "Jotunn_Orb_Of_Frost_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "from": 2,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Jotunn_Chain_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 8,
+          "add": true
+        }
+      ]
+    },
+    "blizzard": {
+      "Jotunn_Blizzard_obj": [
+        {
+          "sprite": "Jotunn_Blizzard_spr",
+          "from": 2,
+          "scale": [0.75, 0.75],
+          "heightScale": 0.001333,
+          "alpha": 0.85
         }
       ],
       "Explosion_Item_obj": [
         {
-          "sprite": "Marksman_Explosion_spr",
-          "speed": 0.375,
-          "add": true,
-          "lift": 8
+          "sprite": "Jotunn_Hit_Impact_spr",
+          "speed": 0.5,
+          "lift": 8,
+          "add": true
         }
+      ],
+      "Jotunn_Ice_Nova_obj": [
+        {
+          "sprite": "Jotunn_Nova_Dissolve_Effect_spr",
+          "tint": [30, 75, 255],
+          "alpha": 0.6,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Blizzard_Snowmageddon_obj": [
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Right_spr",
+          "speed": 0.25,
+          "ground": true,
+          "heightScale": -0.001,
+          "heightAlpha": -0.001,
+          "tint": [0, 0, 0],
+          "alpha": 0.75
+        },
+        {
+          "sprite": "Jotunn_Frozen_Boulder_Right_spr",
+          "speed": 0.25,
+          "lift": 2,
+          "heightScale": 0.001
+        }
+      ]
+    },
+    "flash_freeze": {
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Jotunn_Flash_Freeze_Attack_spr",
+          "speed": 0.5,
+          "lift": 12,
+          "scale": [0.66, 0.66],
+          "alpha": 0.65,
+          "from": 1,
+          "add": true,
+          "turns": true,
+          "flips": true
+        }
+      ],
+      "Projectile_Player_obj": [],
+      "Jotunn_Flash_Freeze_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_spr",
+          "speed": 0.2,
+          "lift": 8,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Jotunn_Flash_Freeze_Swirling_Orb_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_spr",
+          "speed": 0.2,
+          "lift": 20,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Jotunn_Orb_Of_Frost_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "from": 1,
+          "add": true,
+          "turns": true
+        }
+      ]
+    },
+    "frost_sunder": {
+      "Projectile_Player_obj": [],
+      "Jotunn_Frost_Sunder_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "from": 2,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Jotunn_Frost_Sunder_Icicle_obj:Vortex": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Explosion_Item_obj:Pirate_Explosion_Ice_spr": [
+        {
+          "sprite": "Pirate_Explosion_Ice_spr",
+          "speed": 0.375,
+          "lift": 8,
+          "add": true
+        }
+      ]
+    },
+    "freezing_leap": {
+      "Player_obj": [
+        {
+          "sprite": "Aurgelmir_Jotunn_Idle_Down_spr",
+          "speed": 0.1667,
+          "scale": [0.66, 0.66]
+        }
+      ],
+      "Jotunn_Freezing_Leap_obj": [
+        {
+          "sprite": "Jotunn_Freezing_Leap_spr",
+          "speed": 0.5333,
+          "first": 1.0667,
+          "from": 2,
+          "until": 27,
+          "add": true
+        }
+      ],
+      "Jotunn_Freezing_Leap_obj:Echo": [
+        {
+          "sprite": "Jotunn_Freezing_Leap_spr",
+          "speed": 0.5333,
+          "first": 0.5333,
+          "from": 1,
+          "until": 27,
+          "add": true
+        }
+      ],
+      "Jotunn_Breath_of_Ice_Skating_obj": [
+        {
+          "sprite": "Jotunn_Icy_Ground_spr",
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Freezing_Leap_Shockwave_obj": [
+        {
+          "sprite": "Jotunn_Frozen_Geysir_spr",
+          "speed": 0.5,
+          "first": 0.5,
+          "from": 2,
+          "until": 19,
+          "lift": 2,
+          "scale": [0.7188, 0.5313],
+          "add": true
+        },
+        {
+          "sprite": "Jotunn_Freezing_Leap_Shockwave_spr",
+          "speed": 0.5,
+          "first": 0.5,
+          "from": 2,
+          "until": 19
+        }
+      ]
+    },
+    "portal_of_ice": {
+      "Player_obj": [
+        {
+          "sprite": "Aurgelmir_Jotunn_Idle_Down_spr",
+          "speed": 0.1667,
+          "scale": [0.66, 0.66]
+        }
+      ],
+      "Teleport_Effect_obj": [
+        {
+          "sprite": "Teleport_In_spr",
+          "speed": 0.25
+        }
+      ],
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Ice_Nova_obj": [
+        {
+          "sprite": "Jotunn_Nova_Dissolve_Effect_spr",
+          "tint": [30, 75, 255],
+          "alpha": 0.6,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Ice_Nova_obj:Pinnacle": [
+        {
+          "sprite": "Jotunn_Nova_Dissolve_Effect_spr",
+          "tint": [30, 75, 255],
+          "alpha": 0.6,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 24,
+          "alpha": 0.75,
+          "from": 3,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Jotunn_Orb_of_Frost_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_spr",
+          "speed": 0.2,
+          "lift": 20,
+          "from": 2,
+          "add": true
+        }
+      ],
+      "Jotunn_Orb_Of_Frost_Icicle_obj": [
+        {
+          "sprite": "Jotunn_Orb_Of_Frost_Shred_spr",
+          "speed": 0.3,
+          "lift": 22,
+          "from": 2,
+          "add": true,
+          "turns": true
+        }
+      ],
+      "Jotunn_Blizzard_obj": [
+        {
+          "sprite": "Jotunn_Blizzard_spr",
+          "from": 2,
+          "scale": [0.75, 0.75],
+          "heightScale": 0.001333,
+          "alpha": 0.85
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Jotunn_Hit_Impact_spr",
+          "speed": 0.5,
+          "lift": 8,
+          "add": true
+        }
+      ]
+    },
+    "avalanche": {
+      "Jotunn_Avalanche_obj": [
+        {
+          "sprite": "Jotunn_Freezing_Leap_spr",
+          "speed": 0.5333,
+          "first": 0.7333,
+          "from": 2,
+          "until": 27,
+          "add": true
+        },
+        {
+          "sprite": "Jotunn_Freezing_Leap_spr",
+          "speed": 0.5333,
+          "first": 0.5333,
+          "from": 28,
+          "until": 54,
+          "add": true
+        }
+      ],
+      "Jotunn_Avalanche_Tectonic_Energy_obj": [
+        {
+          "sprite": "Jotunn_Avalanche_Tectonic_Energy_spr",
+          "speed": 0.1667,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Jotunn_Avalanche_Snow_Flake_obj": [
+        {
+          "sprite": "Jotunn_Avalanche_Snow_Flake_spr",
+          "from": 2,
+          "tint": [0, 0, 0],
+          "alpha": 0.75
+        },
+        {
+          "sprite": "Jotunn_Avalanche_Snow_Flake_spr",
+          "from": 2,
+          "lift": 20
+        }
+      ],
+      "Jotunn_Avalanche_Snowshade_obj": [
+        {
+          "sprite": "Aurgelmir_Jotunn_Idle_Down_spr",
+          "speed": 0.1667,
+          "add": true
+        }
+      ],
+      "Jotunn_Avalanche_Snowshade_obj:Aurgelmir_Jotunn_Attack_Down_spr": [
+        {
+          "sprite": "Aurgelmir_Jotunn_Attack_Down_spr",
+          "speed": 0.1667,
+          "first": 5.03,
+          "add": true
+        }
+      ],
+      "Jotunn_Avalanche_Nordic_Stigma_obj": [
+        {
+          "sprite": "Jotunn_Avalanche_Nordic_Stigma_spr",
+          "speed": 0.15,
+          "lift": 16,
+          "from": 2,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj:Jotunn_Avalanche_spr": [
+        {
+          "sprite": "Jotunn_Avalanche_spr",
+          "speed": 0.15,
+          "lift": 8,
+          "add": true
+        }
+      ]
+    },
+    "landmine": {
+      "Marksman_Landmine_obj": [
+        {"sprite": "Marksman_Landmine_spr", "speed": 0.1333}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marksman_Landmine_Air_Raid_obj": [
+        {"sprite": "Marksman_Fighter_Plane_spr", "speed": 0.2, "lift": 320}
+      ],
+      "Marksman_Landmine_Air_Raid_Bomb_obj": [
+        {"sprite": "Marksman_Grenade_spr", "speed": 0.15}
       ]
     },
     "bone_spear": {
       "Necromancer_Bone_Spear_obj": [
-        {
-          "sprite": "Necromancer_Bone_Spear_spr",
-          "speed": 0.4,
-          "lift": 20
-        }
+        {"sprite": "Necromancer_Bone_Spear_spr", "speed": 0.4, "lift": 20, "turns": true, "from": 2}
+      ],
+      "Necromancer_Bone_Spear_obj:Splinter": [
+        {"sprite": "Necromancer_Bone_Spear_spr", "speed": 0.4, "lift": 20, "turns": true}
+      ],
+      "Necromancer_Bone_Spear_Nova_obj": [
+        {"sprite": "Necromancer_Bone_Spear_Nova_spr", "speed": 0.4, "fades": true, "circle": {"radius": 32, "width": 28, "fixedWidth": true}}
+      ],
+      "Necromancer_Bone_Spirit_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_spr", "speed": 0.3333, "turns": true, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
       ]
     },
     "holy_bolt": {
@@ -1032,14 +2174,29 @@
           "lift": 16,
           "fades": true
         }
+      ],
+      "Paladin_Holy_Bolt_obj:Stuck": [
+        {"sprite": "Paladin_Holy_Bolt_spr", "speed": 0.2, "add": true, "lift": 16}
+      ],
+      "Paladin_Holynova_obj": [
+        {"sprite": "Paladin_Nova_Dissolve_Effect_spr", "add": true}
+      ],
+      "Paladin_Holy_Bolt_Illumination_obj": [
+        {"sprite": "Paladin_Holy_Bolt_Illumination_spr", "speed": 0.2}
+      ],
+      "Paladin_Vengenace_Thunder_Bolt_obj": [
+        {"sprite": "Paladin_Vengeance_Thunder_Bolt_spr", "speed": 0.5, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
       ]
     },
     "holy_nova": {
       "Paladin_Holynova_obj": [
-        {
-          "sprite": "Paladin_Nova_Dissolve_Effect_spr",
-          "add": true
-        }
+        {"sprite": "Paladin_Nova_Dissolve_Effect_spr", "add": true}
+      ],
+      "Paladin_Fist_of_Heavens_Divine_Explosion_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_Divine_Explosion_spr", "speed": 0.5, "add": true}
       ]
     },
     "grenade_jump": {
@@ -1072,54 +2229,56 @@
           "add": true,
           "lift": 8
         }
+      ],
+      "Plague_Doctor_Toxic_Flask_Cloud_obj:Radiator": [
+        {"sprite": "Plague_Doctor_Miasma_spr", "speed": 0.1333, "add": true}
+      ],
+      "Plague_Doctor_Toxic_Flask_Glass_obj": [
+        {"sprite": "Plague_Doctor_Plague_of_Rats_Carriers_spr", "speed": 0}
       ]
     },
     "explosive_kunai": {
       "Samurai_Explosive_Kunai_obj": [
-        {
-          "sprite": "Samurai_Explosive_Kunai_spr"
-        }
+        {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true}
       ],
       "Explosion_Item_obj": [
-        {
-          "sprite": "Samurai_Explosion_spr",
-          "speed": 0.375,
-          "add": true,
-          "lift": 8
-        }
+        {"sprite": "Samurai_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Samurai_Explosive_Kunai_Chain_obj": [
+        {"sprite": "Samurai_Explosive_Kunai_spr", "spin": 40}
       ]
     },
     "empires_slash": {
       "Samurai_Empire_Slash_obj": [
-        {
-          "sprite": "Samurai_Empires_Slash_spr",
-          "speed": 0.5333,
-          "add": true
-        }
+        {"sprite": "Samurai_Empires_Slash_spr", "speed": 0.5333, "add": true, "from": 1}
       ]
     },
     "tornado": {
       "Shaman_Tornado_obj": [
-        {
-          "sprite": "Shaman_Tornado_spr",
-          "speed": 0.25,
-          "add": true
-        }
+        {"sprite": "Shaman_Tornado_spr", "speed": 0.25, "add": true}
+      ],
+      "Shaman_Tornado_Growth_obj": [
+        {"sprite": "Shaman_Tornado_spr", "speed": 0.25, "add": true}
+      ],
+      "Shaman_Tornado_Tempest_obj": [
+        {"sprite": "Shaman_Tornado_spr", "speed": 0.25, "add": true}
       ]
     },
     "crushing_lance": {
       "Shield_Lancer_Crushing_Lance_obj": [
-        {
-          "sprite": "Shield_Lancer_Crushing_Lance_spr",
-          "speed": 0.0167
-        }
+        {"sprite": "Shield_Lancer_Crushing_Lance_spr", "speed": 0.0167, "fades": true}
       ],
       "Shield_Lancer_Crushing_Lance_AOE_obj": [
-        {
-          "sprite": "Shield_Lancer_Crushing_Lance_AOE_spr",
-          "speed": 0.4,
-          "add": true
-        }
+        {"sprite": "Shield_Lancer_Crushing_Lance_AOE_spr", "speed": 0.4, "add": true}
+      ],
+      "Shield_Lancer_Crushing_Lance_Magnetized_obj": [
+        {"sprite": "Shield_Lancer_Crushing_Lance_Magnetize_spr", "speed": 0.2667, "add": true}
+      ],
+      "Shield_Lancer_Crushing_Lance_Seismic_obj": [
+        {"sprite": "Shield_Lancer_Crushing_Lance_Seismic_spr", "speed": 0.5}
+      ],
+      "Shield_Lancer_Lance_Throw_obj": [
+        {"sprite": "Shield_Lancer_Lance_Throw_spr", "speed": 0.1667, "from": 2, "turns": true}
       ]
     },
     "lance_thrust": {
@@ -1127,18 +2286,21 @@
         {
           "sprite": "Shield_Lancer_Lance_Thrust_spr",
           "speed": 0.0167,
-          "lift": 12
+          "lift": 12,
+          "turns": true
         }
       ]
     },
     "lightning_surge": {
       "Stormweaver_Lightning_Surge_obj": [
-        {
-          "sprite": "Stormweaver_Lightning_Surge_spr",
-          "speed": 0.3,
-          "add": true
-        }
-      ]
+        {"sprite": "Stormweaver_Lightning_Surge_spr", "speed": 0.3, "lift": 12, "add": true, "turns": true}
+      ],
+      "ProjectileCollision22StormWeaver": [],
+      "Stormweaver_Storm_Cloud_obj": [
+        {"sprite": "Stormweaver_Storm_Cloud_Indicator_spr", "scale": [1.325, 1.325], "tint": [58, 224, 255], "alpha": 0.75, "add": true, "fades": true},
+        {"sprite": "Stormweaver_Storm_Cloud_spr", "scale": [0.825, 0.9], "fades": true}
+      ],
+      "Stormweaver_Lightning_Surge_Tether_obj": []
     },
     "apocalyptic_thunder": {
       "Stormweaver_Apocalyptic_Thunder_obj": [
@@ -1147,6 +2309,9 @@
           "speed": 0.2833,
           "add": true
         }
+      ],
+      "Stormweaver_Thunder_Shockwave_New_obj": [
+        {"sprite": "Stormweaver_Lightning_Nova_spr", "speed": 0.3, "add": true, "circle": {"radius": 32, "width": 70, "fixedWidth": true}}
       ]
     },
     "storm_bolt": {
@@ -1165,20 +2330,28 @@
           "add": true,
           "lift": 8
         }
+      ],
+      "Stormweaver_Loaded_Pulse_obj": [
+        {"sprite": "Stormweaver_Pulsing_Charge_spr", "speed": 0.8333, "add": true, "from": 2}
+      ],
+      "Stormweaver_Apocalyptic_Thunder_obj": [
+        {"sprite": "Stormweaver_Apocalyptic_Thunder_spr", "speed": 0.2833, "add": true}
+      ],
+      "Stormweaver_Storm_Cloud_obj": [
+        {"sprite": "Stormweaver_Storm_Cloud_Indicator_spr", "scale": [1.325, 1.325], "tint": [58, 224, 255], "alpha": 0.75, "add": true, "fades": true},
+        {"sprite": "Stormweaver_Storm_Cloud_spr", "scale": [0.825, 0.9], "fades": true}
+      ],
+      "ProjectileCollision22StormWeaver": [],
+      "Stormweaver_Stormbolt_Surge_obj": [
+        {"sprite": "Stormweaver_Lightning_Surge_spr", "speed": 0.3, "lift": 12, "add": true, "turns": true, "from": 2}
+      ],
+      "Stormweaver_Storm_Bolt_Magnetize_obj": [
+        {"sprite": "Stormweaver_Charged_Bolt_spr", "speed": 0.3333, "lift": 8, "add": true, "from": 2}
       ]
     },
     "odins_fury": {
       "Viking_Odins_Fury_obj": [
-        {
-          "sprite": "Viking_Odins_Fury_spr",
-          "add": true,
-          "alpha": 0.85,
-          "tint": [
-            160,
-            48,
-            48
-          ]
-        }
+        {"sprite": "Viking_Odins_Fury_spr", "add": true, "alpha": 0.85, "tint": [160, 48, 48], "fades": true}
       ]
     },
     "heavenly_fire": {
@@ -1190,7 +2363,11 @@
           "alpha": 0.5,
           "fades": true
         }
-      ]
+      ],
+      "White_Mage_Heavenly_Fire_Orb_obj": [
+        {"sprite": "White_Mage_Heavenly_Orb_spr", "speed": 0.3333, "from": 2}
+      ],
+      "White_Mage_Heavenly_Fire_Chains_obj:Hit": []
     },
     "armageddon": {
       "Pyromancer_Armageddon_obj": [
@@ -1579,6 +2756,3799 @@
           "lift": 20,
           "turns": true
         }
+      ]
+    },
+    "furious_strike": {
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Butcher_Furious_Strike_spr",
+          "speed": 0.5,
+          "lift": 12,
+          "scale": [
+            0.66,
+            0.66
+          ],
+          "alpha": 0.65,
+          "from": 1,
+          "add": true,
+          "turns": true,
+          "flips": true
+        }
+      ],
+      "Projectile_Player_obj": [],
+      "Butcher_Furious_Strike_Cinder_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Furious_Strike_Cinder_spr",
+          "speed": 0.1333,
+          "from": 2,
+          "add": true
+        }
+      ],
+      "Butcher_Furious_Strike_Cinder_Flame_obj": [
+        {
+          "sprite": "Butcher_Furious_Strike_Cinder_Flame_spr",
+          "speed": 0.3,
+          "from": 1,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Butcher_Furious_Strike_Fly_obj": [
+        {
+          "sprite": "Butcher_Fly_spr",
+          "speed": 0.2,
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Butcher_Fly_spr",
+          "speed": 0.2,
+          "lift": 16,
+          "from": 1
+        }
+      ],
+      "Draw_Player_Buff_obj": []
+    },
+    "brutalizing_slash": {
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Butcher_Brutalizing_Slash_spr",
+          "speed": 0.5,
+          "lift": 12,
+          "scale": [
+            0.66,
+            0.66
+          ],
+          "alpha": 0.65,
+          "from": 1,
+          "add": true,
+          "turns": true,
+          "flips": true
+        }
+      ],
+      "Projectile_Player_obj": [],
+      "Butcher_Slicing_Throw_Blood_Ripple_obj": [
+        {
+          "sprite": "Butcher_Slicing_Throw_Blood_Ripple_spr",
+          "speed": 1.0,
+          "from": 1
+        }
+      ],
+      "Butcher_Brutalizing_Slash_Slashwave_obj": [
+        {
+          "sprite": "Butcher_Brutalizing_Slash_Slashwave_spr",
+          "speed": 0.2667,
+          "ground": true,
+          "alpha": 0.35,
+          "from": 2,
+          "turns": true
+        },
+        {
+          "sprite": "Butcher_Brutalizing_Slash_Slashwave_spr",
+          "speed": 0.2667,
+          "lift": 18,
+          "from": 2,
+          "turns": true
+        }
+      ],
+      "Butcher_Brutalizing_Slash_Daisy_obj": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 2,
+          "turns": true
+        },
+        {
+          "sprite": "Butcher_Sword_spr",
+          "lift": 25,
+          "from": 2,
+          "turns": true
+        }
+      ]
+    },
+    "chain_rip": {
+      "Butcher_Chain_Rip_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 142,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 142,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Rip_obj:Carcass": [
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 1,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 1,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Rip_Chainfueled_Chain_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Rip_Chainfueled_Chain_obj:Up": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "first": 1,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "first": 1,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Rip_Chainfueled_Chain_obj:Down": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "first": 7,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "first": 7,
+          "fixed": true
+        }
+      ],
+      "Draw_Player_Buff_obj": []
+    },
+    "chain_swing": {
+      "Player_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        }
+      ],
+      "Butcher_Chain_Swing_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 144,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "ground": true,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "heightScale": 0.01,
+          "from": 2
+        }
+      ],
+      "Butcher_Chain_Swing_Chain_obj": [],
+      "Butcher_Chain_Rip_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 142,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 142,
+          "lift": 6,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 2,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 2,
+          "fixed": true
+        }
+      ],
+      "Butcher_Chain_Swing_Warm_Welcome_obj": [
+        {
+          "sprite": "Butcher_Chain_Warm_Welcome_spr",
+          "speed": 0.4167,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Butcher_Chain_Swing_Hookstorm_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 144,
+          "lift": 12,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Meat_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "radial": true,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Meat_Hook_spr",
+          "lift": 12,
+          "radial": true,
+          "from": 2
+        }
+      ],
+      "Draw_Player_Buff_obj": []
+    },
+    "slicing_throw": {
+      "Butcher_Slicing_Throw_obj": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 2,
+          "spin": 20
+        },
+        {
+          "sprite": "Butcher_Sword_spr",
+          "lift": 25,
+          "from": 2,
+          "spin": 20
+        }
+      ],
+      "Butcher_Slicing_Throw_Bladesaw_obj": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 2,
+          "spin": 30
+        },
+        {
+          "sprite": "Butcher_Sword_spr",
+          "lift": 25,
+          "from": 2,
+          "spin": 30
+        }
+      ],
+      "Butcher_Slicing_Throw_Chain_obj": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "from": 1,
+          "spin": 40
+        }
+      ],
+      "Butcher_Slicing_Throw_Blood_Ripple_obj": [
+        {
+          "sprite": "Butcher_Slicing_Throw_Blood_Ripple_spr",
+          "speed": 1.0,
+          "from": 1
+        }
+      ],
+      "Butcher_Slicing_Throw_Daisys_Regard_obj": [
+        {
+          "sprite": "Butcher_Slicing_Throw_Daisys_Regards_spr",
+          "speed": 0.1667,
+          "from": 1,
+          "fades": true
+        }
+      ],
+      "Butcher_Slicing_Throw_obj:Copy": [
+        {
+          "sprite": "Butcher_Sword_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1,
+          "spin": 20
+        },
+        {
+          "sprite": "Butcher_Sword_spr",
+          "lift": 25,
+          "from": 1,
+          "spin": 20
+        }
+      ]
+    },
+    "butchers_hook": {
+      "Butcher_Butchers_Hook_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 144,
+          "lift": 12,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Meat_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "radial": true,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Meat_Hook_spr",
+          "lift": 12,
+          "radial": true,
+          "from": 2
+        }
+      ]
+    },
+    "blender": {
+      "Butcher_Blender_obj": [
+        {
+          "sprite": "Butcher_Blender_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "turns": true,
+          "from": 2
+        },
+        {
+          "sprite": "Butcher_Blender_spr",
+          "lift": 18,
+          "turns": true,
+          "from": 2
+        }
+      ],
+      "Butcher_Blender_Nanoblades_obj": []
+    },
+    "submerged_knives": {
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Butcher_Submerged_Knives_obj": [],
+      "Visual_Effect_Destroy_obj": [
+        {
+          "sprite": "Butcher_Knife_spr",
+          "speed": 0.25,
+          "lift": 3,
+          "from": 2,
+          "burst": {
+            "gap": 16,
+            "first": 4,
+            "more": 2,
+            "turn": 12,
+            "width": 112
+          }
+        }
+      ],
+      "Butcher_Impale_obj": [
+        {
+          "sprite": "Butcher_Knife_Impale_spr",
+          "from": 1
+        }
+      ],
+      "Butcher_Chain_Rip_Chainfueled_Chain_obj": [
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 1
+        },
+        {
+          "sprite": "Butcher_Chain_spr",
+          "tether": 140,
+          "lift": 6,
+          "from": 1
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "from": 1,
+          "fixed": true
+        },
+        {
+          "sprite": "Butcher_Hook_spr",
+          "lift": 6,
+          "from": 1,
+          "fixed": true
+        }
+      ],
+      "Butcher_Submerged_Knives_Knifehoarder_obj": []
+    },
+    "spinal_tap": {
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Demonspawn_Spinal_Tap_obj": [],
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Demonspawn_Spinal_Tap_Burst_spr",
+          "speed": 0.4,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Enemy_Explosion_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ],
+      "Demonspawn_Bone_Barrage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "lift": 12,
+          "turns": true,
+          "from": 1
+        }
+      ]
+    },
+    "bone_fragments": {
+      "Demonspawn_Bone_Fragment_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Fragment_obj:Pierce": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Fragment_obj:Smart": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "from": 1
+        }
+      ],
+      "Demonspawn_Impale_Hitbox_obj": [],
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Demonspawn_Impale_spr",
+          "speed": 0.25,
+          "from": 1,
+          "burst": {
+            "gap": 30,
+            "first": 6,
+            "more": 2,
+            "turn": 20,
+            "width": 16,
+            "ceil": true
+          }
+        }
+      ],
+      "Demonspawn_Bone_Fragment_Bloodshed_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Fragment_Ripple_spr",
+          "speed": 1
+        }
+      ],
+      "Demonspawn_Bone_Altar_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Altar_spr",
+          "speed": 0.2
+        }
+      ]
+    },
+    "bone_storm": {
+      "Demonspawn_Bone_Storm_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "spin": 10
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "lift": 25,
+          "spin": 10
+        }
+      ],
+      "Demonspawn_Bone_Storm_Controller_obj": [],
+      "Demonspawn_Bone_Fragment_obj:Pierce": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "from": 1
+        }
+      ]
+    },
+    "impale": {
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Demonspawn_Impale_Hitbox_obj": [],
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Demonspawn_Impale_spr",
+          "speed": 0.25,
+          "from": 1,
+          "burst": {
+            "gap": 30,
+            "first": 6,
+            "more": 2,
+            "turn": 20,
+            "width": 16,
+            "ceil": true
+          }
+        }
+      ],
+      "Demonspawn_Impale_Flames_obj": [
+        {
+          "sprite": "Demonspawn_Impale_Flames_spr",
+          "speed": 0.3,
+          "add": true,
+          "fades": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Impale_Spear_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Impale_Spear_spr",
+          "spin": 12,
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Enemy_Explosion_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ]
+    },
+    "bone_barrage": {
+      "Demonspawn_Bone_Barrage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "lift": 12,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Barrage_obj:Homing": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "lift": 12,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Barrage_Rain_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Barrage_Chain_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Enemy_Explosion_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ]
+    },
+    "blood_bolts": {
+      "Demonspawn_Blood_Bolt_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.6,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Bolt_spr",
+          "speed": 0.25,
+          "lift": 16,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Bolt_obj:Homing": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.6,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Bolt_spr",
+          "speed": 0.25,
+          "lift": 16,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Bolt_Mark_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Bolt_Mark_spr",
+          "speed": 0.25,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Bolt_Wave_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Bolt_Wave_spr",
+          "speed": 0.2333,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Bolt_Demon_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Demon_spr",
+          "speed": 0.1667,
+          "lift": 18
+        }
+      ]
+    },
+    "blood_surge": {
+      "Demonspawn_Blood_Surge_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Surge_Dark_spr",
+          "speed": 0.2,
+          "alpha": 0.6,
+          "turns": true,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Surge_spr",
+          "speed": 0.2,
+          "lift": 8,
+          "alpha": 0.85,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Surge_Orb_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Surge_Dark_spr",
+          "speed": 0.2,
+          "alpha": 0.6,
+          "turns": true,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Surge_spr",
+          "speed": 0.2,
+          "lift": 8,
+          "alpha": 0.85,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Surge_Unlimited_Power_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Surge_Unlimited_Power_spr",
+          "speed": 0.1667,
+          "lift": 20,
+          "turns": true,
+          "add": true
+        }
+      ]
+    },
+    "trigger_finger": {
+      "Projectile_Player_obj": [
+        {
+          "sprite": "Pistol_Projectile_spr",
+          "turns": true
+        }
+      ],
+      "Demon_Slayer_Bullet_Hell_obj": [
+        {
+          "sprite": "Pistol_Projectile_spr",
+          "turns": true
+        }
+      ],
+      "ProjectileCollision11DemonSlayer_607": [],
+      "Demon_Slayer_Trigger_Finger_Raining_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demon_Slayer_Trigger_Finger_Bullet_spr",
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj": []
+    },
+    "absolute_mayhem": {
+      "Demon_Slayer_Absolute_Mayhem_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "turns": true,
+          "from": 1
+        },
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_spr",
+          "lift": 18,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demon_Slayer_Bullet_Hell_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_spr",
+          "turns": true
+        }
+      ],
+      "ProjectileCollision11DemonSlayer_613": [],
+      "ProjectileCollision11DemonSlayer_625": [],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Explosion_New_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ],
+      "Demon_Slayer_Absolute_Mayhem_Vacuum_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_Vacuum_spr",
+          "speed": 0.4167,
+          "lift": 16,
+          "add": true,
+          "from": 1
+        }
+      ]
+    },
+    "possessed_bullet": {
+      "Demon_Slayer_Possessed_Bullet_obj": [
+        {
+          "sprite": "Demon_Slayer_Possessed_Bullet_spr",
+          "turns": true
+        }
+      ],
+      "Demon_Slayer_Possessed_Bullet_Ripple_obj": [
+        {
+          "sprite": "Demon_Slayer_Possessed_Bullet_Ripple_spr",
+          "speed": 1.0
+        }
+      ],
+      "Demon_Slayer_Demons_Heart_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_Vacuum_spr",
+          "speed": 0.4167,
+          "lift": 16,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Explosion_New_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ],
+      "Demon_Slayer_Possessed_Bullet_Ghost_obj": [
+        {
+          "sprite": "Demon_Slayer_Possessed_Bullet_Ghost_spr",
+          "speed": 0.3333,
+          "lift": 16,
+          "add": true,
+          "turns": true
+        }
+      ]
+    },
+    "bullet_hell": {
+      "Demon_Slayer_Bullet_Hell_obj": [
+        {
+          "sprite": "Demon_Slayer_Bullet_Hell_spr",
+          "turns": true,
+          "from": 1
+        }
+      ]
+    },
+    "demons_calling": {
+      "Demon_Slayer_Demons_Calling_obj": [
+        {
+          "sprite": "Demon_Slayer_Demons_Calling_spr"
+        }
+      ],
+      "Demon_Slayer_Demons_Calling_Meteor_obj": [
+        {
+          "sprite": "Demon_Slayer_Demons_Calling_Meteor_spr",
+          "speed": 0.3,
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Demon_Slayer_Explosion_spr",
+          "speed": 0.5,
+          "add": true,
+          "lift": 8
+        }
+      ]
+    },
+    "shredder_trap": {
+      "Demon_Slayer_Shredder_Trap_obj": [
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1,
+          "until": 29
+        },
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "lift": 8,
+          "from": 1,
+          "until": 29
+        },
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 29,
+          "spin": -20
+        },
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "lift": 8,
+          "from": 29,
+          "spin": -20
+        }
+      ],
+      "Demon_Slayer_Shredder_Trap_Orbit_obj": [
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "lift": 20,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demon_Slayer_Bullet_Hell_obj": [
+        {
+          "sprite": "Demon_Slayer_Bullet_Hell_spr",
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "ProjectileCollision11DemonSlayer_612": []
+    },
+    "soul_leech": {
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Demon_Slayer_Soul_Leech_obj": []
+    },
+    "slice_of_shadows": {
+      "Demon_Slayer_Slice_of_Shadows_obj": [
+        {
+          "sprite": "Demon_Slayer_Slice_of_Shadows_spr",
+          "speed": 0.2667,
+          "alpha": 0.35,
+          "turns": true,
+          "from": 1
+        },
+        {
+          "sprite": "Demon_Slayer_Slice_of_Shadows_spr",
+          "speed": 0.2667,
+          "lift": 18,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demon_Slayer_Slice_of_Shadows_Ball_obj": [
+        {
+          "sprite": "Demon_Slayer_Slice_of_Shadows_Ball_spr",
+          "speed": 0.3333,
+          "lift": 16,
+          "add": true,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "ProjectileCollision11DemonSlayer_632": []
+    },
+    "fast_slices": {
+      "Player_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        }
+      ],
+      "Projectile_Player_obj": [],
+      "Demon_Slayer_Fast_Slices_02_obj": [
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_02_spr",
+          "speed": 0.35,
+          "ground": true,
+          "tint": [0, 0, 0],
+          "alpha": 0.6,
+          "turns": true,
+          "from": 2
+        },
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_02_spr",
+          "speed": 0.35,
+          "lift": 8,
+          "add": true,
+          "turns": true,
+          "from": 2
+        }
+      ],
+      "Demon_Slayer_Fast_Slices_03_obj": [
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_03_spr",
+          "speed": 0.4,
+          "add": true,
+          "from": 2
+        }
+      ],
+      "Demon_Slayer_Fast_Slices_Wave_obj": [
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_Wave_spr",
+          "speed": 0.3333,
+          "lift": 16,
+          "add": true,
+          "turns": true,
+          "from": 2
+        }
+      ],
+      "Demon_Slayer_Fast_Slices_Shadow_Dagger_obj": [
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_Shadow_spr",
+          "speed": 0.25,
+          "ground": true,
+          "tint": [0, 0, 0],
+          "alpha": 0.75,
+          "turns": true,
+          "from": 2
+        },
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_Shadow_spr",
+          "speed": 0.25,
+          "lift": 16,
+          "turns": true,
+          "from": 2
+        }
+      ],
+      "Demon_Slayer_Demons_Heart_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_Vacuum_spr",
+          "speed": 0.4167,
+          "lift": 16,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Explosion_New_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ]
+    },
+    "leaping_ambush": {
+      "Player_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        }
+      ],
+      "Amazon_Leaping_Ambush_obj": [
+        {
+          "sprite": "Amazon_Leap_spr",
+          "fades": true
+        }
+      ],
+      "Amazon_Spearnage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Raining_Spear_obj": [
+        {
+          "sprite": "Amazon_Death_From_Above_Spear_spr",
+          "speed": 0.1667,
+          "angle": 270
+        }
+      ],
+      "Explosion_Item_obj:Mask_Fire_spr": [],
+      "Amazon_Envenom_obj": [
+        {
+          "sprite": "Amazon_Envenom_Ground_spr",
+          "speed": 0.5,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj:Amazon_Envenom_Burst_spr": [
+        {
+          "sprite": "Amazon_Envenom_Burst_spr",
+          "speed": 0.6667,
+          "add": true
+        }
+      ]
+    },
+    "storm_dash": {
+      "Player_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        }
+      ],
+      "Amazon_Storm_Dash_obj": [],
+      "Amazon_Storm_Dash_obj:Amazon_Chainlightning_spr": [
+        {
+          "sprite": "Amazon_Chainlightning_spr",
+          "speed": 0.25,
+          "turns": true,
+          "add": true
+        }
+      ],
+      "Amazon_Storm_Dash_Landing_Surge_obj": [
+        {
+          "sprite": "Amazon_Nova_Dissolve_Effect_spr",
+          "add": true,
+          "tint": [
+            0,
+            140,
+            255
+          ]
+        }
+      ],
+      "Amazon_Storm_Dash_Lightning_Strikes_obj": [],
+      "Amazon_Storm_Dash_Trail_obj": [
+        {
+          "sprite": "Amazon_Storm_Dash_Chainlightning_spr",
+          "speed": 0.25,
+          "turns": true,
+          "add": true
+        }
+      ],
+      "Amazon_Storm_Dash_Orbs_obj": [
+        {
+          "sprite": "Amazon_Rebound_Orbital_spr",
+          "speed": 0.3,
+          "add": true,
+          "lift": 20
+        }
+      ],
+      "Teleport_Effect_obj": [
+        {
+          "sprite": "Teleport_In_spr",
+          "speed": 0.25
+        }
+      ],
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Amazon_Storm_Dash_Storm_obj": [
+        {
+          "sprite": "Enemy_Skill_Indicator_spr",
+          "scale": [1.325, 1.325],
+          "alpha": 0.75,
+          "tint": [58, 225, 255],
+          "add": true,
+          "fades": true
+        },
+        {
+          "sprite": "Amazon_Astropes_Gift_Cloud_spr",
+          "lift": 224,
+          "scale": [0.75, 0.9],
+          "alpha": 0.825,
+          "fades": true
+        }
+      ],
+      "Amazon_Storm_Dash_Pillar_obj": [
+        {
+          "sprite": "Amazon_Storm_Dash_Pillar_spr",
+          "speed": 0.2,
+          "from": 1
+        }
+      ]
+    },
+    "astropes_gift": {
+      "Projectile_Player_obj": [],
+      "Amazon_Astropes_Gift_obj": [
+        {
+          "sprite": "Amazon_Astropes_Gift_Thunder_spr",
+          "speed": 0.3,
+          "add": true
+        }
+      ],
+      "Amazon_Astropes_Gift_Storm_obj": [
+        {
+          "sprite": "Enemy_Skill_Indicator_spr",
+          "scale": [
+            1.325,
+            1.325
+          ],
+          "alpha": 0.75,
+          "tint": [
+            58,
+            225,
+            255
+          ],
+          "add": true,
+          "fades": true
+        },
+        {
+          "sprite": "Amazon_Astropes_Gift_Cloud_spr",
+          "lift": 224,
+          "scale": [
+            0.75,
+            0.9
+          ],
+          "alpha": 0.825,
+          "fades": true
+        }
+      ],
+      "Amazon_Astropes_Gift_Pulse_obj": [
+        {
+          "sprite": "Amazon_Astropes_Gift_Circle_spr",
+          "speed": 0.3,
+          "add": true,
+          "fades": true,
+          "circle": {
+            "radius": 32,
+            "width": 70,
+            "fixedWidth": true
+          }
+        }
+      ],
+      "Amazon_Astropes_Gift_Eye_of_Storm_obj": [
+        {
+          "sprite": "Enemy_Skill_Indicator_spr",
+          "scale": [
+            1.325,
+            1.325
+          ],
+          "alpha": 0.75,
+          "tint": [
+            255,
+            160,
+            64
+          ],
+          "add": true,
+          "fades": true
+        },
+        {
+          "sprite": "Amazon_Astropes_Gift_Cloud_spr",
+          "lift": 224,
+          "scale": [
+            0.75,
+            0.9
+          ],
+          "alpha": 0.825,
+          "fades": true
+        }
+      ]
+    },
+    "rebound": {
+      "Projectile_Player_obj": [
+        {
+          "sprite": "Marksman_Arrow_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Amazon_Rebound_obj": [
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "ProjectileCollision10Amazon_215": [],
+      "Amazon_Rebound_Multi_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Rebound_Orbital_obj": [
+        {
+          "sprite": "Amazon_Rebound_Orbital_spr",
+          "speed": 0.3,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj:Amazon_Explosion_spr": [
+        {
+          "sprite": "Amazon_Explosion_spr",
+          "speed": 0.5,
+          "add": true
+        }
+      ],
+      "Amazon_Spearnage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Astropes_Gift_obj": [
+        {
+          "sprite": "Amazon_Astropes_Gift_Thunder_spr",
+          "speed": 0.3,
+          "add": true
+        }
+      ]
+    },
+    "thunder_fury": {
+      "Projectile_Player_obj": [
+        {
+          "sprite": "Marksman_Arrow_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Amazon_Thunder_Fury_obj": [
+        {
+          "sprite": "Amazon_Thunder_Fury_spr",
+          "speed": 0.2667,
+          "turns": true,
+          "add": true,
+          "fades": true,
+          "from": 1
+        }
+      ],
+      "Chain_Lightning_Parent_obj": []
+    },
+    "noxious_strike": {
+      "Projectile_Player_obj": [],
+      "Amazon_Noxious_Strike_obj": [
+        {
+          "sprite": "Amazon_Envenom_Nova_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Amazon_Noxious_Strike_Spinning_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Death_From_Above_Spear_spr",
+          "speed": 0.1667,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj:Amazon_Poison_Gas_spr": [
+        {
+          "sprite": "Amazon_Poison_Gas_spr",
+          "speed": 0.4375,
+          "add": true
+        }
+      ],
+      "Amazon_Noxious_Strike_Pool_obj": [
+        {
+          "sprite": "Amazon_Noxious_Strike_Pool_spr",
+          "speed": 0.25,
+          "add": true
+        }
+      ]
+    },
+    "caustic_spearhead": {
+      "Projectile_Player_obj": [
+        {
+          "sprite": "Marksman_Arrow_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Amazon_Caustic_Spearhead_Wound_obj": [
+        {
+          "sprite": "Marksman_Arrow_spr",
+          "speed": 0.25,
+          "turns": true
+        }
+      ],
+      "Explosion_Item_obj:Explosion_Pulse_spr": [
+        {
+          "sprite": "Explosion_Pulse_spr",
+          "add": true,
+          "fades": true
+        }
+      ],
+      "ProjectileCollision10Amazon_576": [],
+      "Amazon_Spearnage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Envenom_obj": [
+        {
+          "sprite": "Amazon_Envenom_Ground_spr",
+          "speed": 0.5,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj:Amazon_Envenom_Burst_spr": [
+        {
+          "sprite": "Amazon_Envenom_Burst_spr",
+          "speed": 0.6667,
+          "add": true
+        }
+      ]
+    },
+    "spearnage": {
+      "Amazon_Spearnage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Amazon_Rebound_spr",
+          "speed": 0.2,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Amazon_Spearnage_Lightning_Ball_obj": [
+        {
+          "sprite": "Amazon_Rebound_Orbital_spr",
+          "speed": 0.3,
+          "add": true,
+          "lift": 16
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Explosion_Lightning_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ],
+      "Explosion_Item_obj:Explosion_Pulse_spr": [
+        {
+          "sprite": "Explosion_Pulse_spr",
+          "add": true,
+          "fades": true
+        }
+      ]
+    },
+    "death_from_above": {
+      "Amazon_Death_From_Above_obj": [],
+      "Amazon_Death_From_Above_Damage_obj": [],
+      "Amazon_Raining_Spear_Dummy_obj": [
+        {
+          "sprite": "Amazon_Death_From_Above_Spear_spr",
+          "speed": 0.1667,
+          "from": 1,
+          "burst": {
+            "gap": 32,
+            "first": 4,
+            "more": 1,
+            "turn": 45,
+            "width": 75,
+            "ceil": true,
+            "accel": 1,
+            "angle": 270,
+            "size": [
+              0.75,
+              0.5
+            ]
+          }
+        }
+      ],
+      "Visual_Effect_Simple_obj:Amazon_Hit_Poison_spr": [
+        {
+          "sprite": "Amazon_Hit_Poison_spr",
+          "speed": 0.5,
+          "add": true,
+          "burst": {
+            "gap": 32,
+            "first": 4,
+            "more": 1,
+            "turn": 45,
+            "width": 75,
+            "ceil": true,
+            "accel": 1
+          }
+        }
+      ],
+      "Visual_Effect_Simple_obj:Amazon_Explosion_spr": [
+        {
+          "sprite": "Amazon_Explosion_spr",
+          "speed": 0.5,
+          "add": true,
+          "burst": {
+            "gap": 32,
+            "first": 4,
+            "more": 1,
+            "turn": 45,
+            "width": 75,
+            "ceil": true,
+            "accel": 1
+          }
+        }
+      ],
+      "Amazon_Death_From_Above_Delivery_obj": [
+        {
+          "sprite": "Amazon_Death_From_Above_Spear_spr",
+          "speed": 0.1667,
+          "turns": true
+        }
+      ],
+      "Amazon_Death_From_Above_Ancient_Device_obj": [
+        {
+          "sprite": "Amazon_Death_From_Above_Device_spr",
+          "from": 1
+        }
+      ]
+    },
+    "headbanger": {
+      "Visual_Effect_obj": [
+        {"sprite": "Bard_Headbang_spr", "speed": 0.3, "lift": 20, "turns": true}
+      ],
+      "Visual_Effect_obj:Bard_Headbang_AOE_spr": [
+        {"sprite": "Bard_Headbang_AOE_spr", "speed": 0.3, "lift": 20, "turns": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Projectile_Player_obj:Bard_Headbang_AOE_spr": [],
+      "Bard_Hair_Tornado_Controller_obj": [],
+      "Bard_Hair_Tornado_obj": [
+        {"sprite": "Bard_Headbang_Tornado_spr", "speed": 0.1667, "lift": 30}
+      ]
+    },
+    "visceral_growl": {
+      "Bard_Visceral_Growl_obj": [
+        {"sprite": "Bard_Visceral_Growl_spr", "speed": 0.2, "lift": 12, "alpha": 0.5, "turns": true, "add": true, "fades": true, "from": 1}
+      ],
+      "Bard_Visceral_Growl_obj:after_growl": [
+        {"sprite": "Bard_Visceral_Growl_spr", "speed": 0.2, "lift": 12, "alpha": 0.5, "turns": true, "add": true, "fades": true, "from": 13}
+      ],
+      "Chain_Lightning_Parent_obj": [],
+      "Bard_Slaying_Riffs_obj": []
+    },
+    "pyro_technician": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Teleport_Effect_obj": [
+        {"sprite": "Teleport_In_spr", "speed": 0.25}
+      ],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ],
+      "Bard_Pyrotechnician_Nova_obj": [
+        {"sprite": "Bard_Pyro_Dissolve_Effect_spr", "add": true, "tint": [255, 140, 0], "from": 1}
+      ],
+      "Bard_Pyro_Technician_Pyre_obj": [
+        {"sprite": "Bard_Traveling_Pyre_spr", "speed": 0.3, "add": true, "fades": true, "from": 1}
+      ],
+      "Bard_Pyro_Technician_Scorched_obj": [
+        {"sprite": "Bard_Burning_Ground_Effect_spr", "speed": 0.2, "add": true, "from": 1}
+      ]
+    },
+    "crowd_dive": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Bard_Crowd_Diver_obj": [
+        {"sprite": "Death_Hand_Effect_spr", "speed": 0.2, "add": true, "tint": [253, 75, 40], "fades": true, "from": 1, "circle": {"radius": 40, "width": 16}}
+      ],
+      "Bard_Crowd_Diver_Flying_Fist_obj": [
+        {"sprite": "Bard_Fist_Small_spr", "turns": true, "from": 1}
+      ],
+      "Hitbox_obj": []
+    },
+    "slaying_riffs": {
+      "Bard_Slaying_Riffs_Amplifier_obj": [
+        {"sprite": "Bard_Progenies_Amplifier_spr", "speed": 0.1667}
+      ],
+      "Bard_Slaying_Riffs_Pulse_obj": [
+        {"sprite": "Bard_Slaying_Riffs_Pulse_spr", "speed": 0.4, "add": true}
+      ],
+      "Bard_Slaying_Riffs_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ],
+      "Bard_Slaying_Riffs_Satanic_Note_obj": [
+        {"sprite": "Bard_Riff_spr", "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_Lightning_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "sacrilegious_symphony": {
+      "Bard_Sacrilegious_Symphony_Note_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ],
+      "Bard_Sacrilegious_Symphony_Note_Insanity_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ],
+      "Bard_Sacrilegious_Symphony_obj": [
+        {"sprite": "Bard_Slaying_Riffs_Pulse_spr", "speed": 0.4, "add": true}
+      ],
+      "Bard_Slaying_Riffs_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ]
+    },
+    "progenies_of_the_great_cataclysm": {
+      "Bard_Progenies_Amplifier_obj": [
+        {"sprite": "Bard_Progenies_Amplifier_Large_spr", "speed": 0.1667}
+      ],
+      "Bard_Progenies_Amplifier_Small_obj": [
+        {"sprite": "Bard_Progenies_Amplifier_spr", "speed": 0.1667}
+      ],
+      "Bard_Slaying_Riffs_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ],
+      "Bard_Sonar_Pulse_obj": [
+        {"sprite": "Bard_Slaying_Riffs_Pulse_spr", "speed": 0.4, "add": true}
+      ],
+      "Bard_Progenies_Shockwave_obj": [
+        {"sprite": "Bard_Slaying_Riffs_Pulse_spr", "speed": 0.4, "add": true}
+      ],
+      "Bard_Progenies_Overheated_obj": [
+        {"sprite": "Bard_Progenies_Overheating_Amplifier_spr", "speed": 0.3, "add": true}
+      ],
+      "Bard_Progenies_Tripping_Electric_Cord_obj": [
+        {"sprite": "Bard_Amplifier_Cord_spr", "turns": true}
+      ]
+    },
+    "moshpit_massacre": {
+      "Bard_Moshpit_Massacre_obj": [
+        {"sprite": "Bard_Pyro_Technician_Nova_spr", "alpha": 0.85, "tint": [255, 0, 0], "add": true, "circle": {"radius": 28, "width": 16, "fixedWidth": true}},
+        {"sprite": "Bard_Pyro_Technician_Nova_spr", "lift": 8, "alpha": 0.85, "tint": [255, 0, 0], "add": true, "circle": {"radius": 28, "width": 16, "fixedWidth": true}},
+        {"sprite": "Bard_Pyro_Technician_Nova_spr", "lift": 16, "alpha": 0.85, "tint": [255, 0, 0], "add": true, "circle": {"radius": 28, "width": 16, "fixedWidth": true}}
+      ],
+      "Bard_Moshpitter_obj": [
+        {"sprite": "Bard_Pit_Fighter_01_Run_Down_spr", "speed": 0.1667, "from": 1}
+      ],
+      "Pit_Fighter_Moshpit_obj": [
+        {"sprite": "Bard_Pit_Fighter_01_Punch_Left_spr", "speed": 0.1667, "from": 1, "until": 37},
+        {"sprite": "Bard_Pit_Fighter_01_Idle_Left_spr", "speed": 0.1667, "from": 37}
+      ],
+      "Pit_Fighter_Moshpit_obj:Large": [
+        {"sprite": "Bard_Pit_Fighter_Large_Punch_Left_spr", "speed": 0.1667, "from": 1, "until": 37},
+        {"sprite": "Bard_Pit_Fighter_Large_Idle_Left_spr", "speed": 0.1667, "from": 37}
+      ],
+      "Hitbox_Summon_obj": []
+    },
+    "time_deceleration": {
+      "Illusionist_Time_Deceleration_obj": [],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ],
+      "Illusionist_Time_Deceleration_Effect_obj": [
+        {"sprite": "Illusionist_Time_Deceleration_spr", "alpha": 0.5}
+      ]
+    },
+    "gravitation_slam": {
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ]
+    },
+    "split_reality": {
+      "Illusionist_Split_Reality_obj": [
+        {"sprite": "Illusionist_Split_Reality_spr", "speed": 0.16666667, "from": 1}
+      ],
+      "Illusionist_Age_Proliferation_Hitbox_obj": [
+        {"sprite": "Illusionist_Age_Proliferation_Hitbox_spr", "speed": 0.25, "from": 1, "first": 0.25, "add": true}
+      ]
+    },
+    "sand_guardians": {
+      "Illusionist_Sand_Guardian_obj": [
+        {"sprite": "Sand_Guardian_Appear_spr", "speed": 0.2, "until": 40},
+        {"sprite": "Sand_Guardian_Attack_Down_spr", "speed": 0.26666667, "from": 40, "until": 70},
+        {"sprite": "Sand_Guardian_Stand_Down_spr", "speed": 0.2, "from": 70, "fades": true}
+      ],
+      "Hitbox_obj": []
+    },
+    "link_of_sand": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Illusionist_Link_of_Sand_obj": [
+        {"sprite": "Illusionist_Link_of_Sand_spr", "speed": 0.13333334, "tether": 121, "from": 1, "add": true}
+      ],
+      "Illusionist_Sand_Guardian_obj": [
+        {"sprite": "Sand_Guardian_Appear_spr", "speed": 0.2, "until": 40},
+        {"sprite": "Sand_Guardian_Attack_Down_spr", "speed": 0.26666667, "from": 40, "until": 70},
+        {"sprite": "Sand_Guardian_Stand_Down_spr", "speed": 0.2, "from": 70, "fades": true}
+      ],
+      "Hitbox_obj": []
+    },
+    "circle_of_guardians": {
+      "Illusionist_Sand_Guardian_obj": [
+        {"sprite": "Sand_Guardian_Appear_spr", "speed": 0.2, "until": 40},
+        {"sprite": "Sand_Guardian_Attack_Down_spr", "speed": 0.26666667, "from": 40, "until": 70},
+        {"sprite": "Sand_Guardian_Stand_Down_spr", "speed": 0.2, "from": 70, "fades": true}
+      ],
+      "Illusionist_Sand_Guardian_obj:Idle": [
+        {"sprite": "Sand_Guardian_Appear_spr", "speed": 0.2, "until": 40},
+        {"sprite": "Sand_Guardian_Stand_Down_spr", "speed": 0.2, "from": 40, "fades": true}
+      ],
+      "Hitbox_obj": [],
+      "Illusionist_Circle_of_Guardians_Army_obj:Right": [
+        {"sprite": "Sand_Guardian_Charge_Right_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Up": [
+        {"sprite": "Sand_Guardian_Charge_Up_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Left": [
+        {"sprite": "Sand_Guardian_Charge_Left_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Down": [
+        {"sprite": "Sand_Guardian_Charge_Down_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Down_Left": [
+        {"sprite": "Sand_Guardian_Charge_Down_Left_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Down_Right": [
+        {"sprite": "Sand_Guardian_Charge_Down_Right_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Up_Left": [
+        {"sprite": "Sand_Guardian_Charge_Up_Left_spr", "speed": 0.2, "from": 2, "fades": true}
+      ],
+      "Illusionist_Circle_of_Guardians_Army_obj:Up_Right": [
+        {"sprite": "Sand_Guardian_Charge_Up_Right_spr", "speed": 0.2, "from": 2, "fades": true}
+      ]
+    },
+    "age_proliferation": {
+      "Illusionist_Age_Proliferation_obj": [
+        {"sprite": "Illusionist_Age_Proliferation_spr", "speed": 0.6666667, "tether": 87, "from": 1, "add": true}
+      ],
+      "Illusionist_Age_Proliferation_Hitbox_obj": [
+        {"sprite": "Illusionist_Age_Proliferation_Hitbox_spr", "speed": 0.25, "from": 1, "first": 0.25, "add": true}
+      ],
+      "Illusionist_Age_Proliferation_Arcane_Echo_obj": [
+        {"sprite": "Illusionist_Split_Reality_spr", "speed": 0.16666667}
+      ],
+      "Illusionist_Age_Proliferation_Fire_Ball_obj": [
+        {"sprite": "Illusionist_Age_Proliferation_Fire_Ball_spr", "speed": 0.16666667, "turns": true}
+      ],
+      "Illusionist_Age_Proliferation_Fire_Ball_obj:Burst": []
+    },
+    "temporal_heroes": {
+      "Temporal_Viking_obj": [
+        {"sprite": "Temporal_Viking_Stand_Down_spr", "speed": 0.2}
+      ],
+      "Temporal_Marksman_obj": [
+        {"sprite": "Temporal_Marksman_Stand_Down_spr", "speed": 0.2}
+      ],
+      "Temporal_Pyromancer_obj": [
+        {"sprite": "Temporal_Pyromancer_Stand_Down_spr", "speed": 0.2}
+      ],
+      "Viking_Ymirs_Champion_obj": [
+        {"sprite": "Viking_Ymirs_Axe_spr", "speed": 0.0, "spin": 16}
+      ],
+      "Illusionist_Summon_Arrow_obj": [
+        {"sprite": "Illusionist_Summon_Arrow_spr", "speed": 0.25, "turns": true}
+      ],
+      "Illusionist_Summon_Fire_Bolt_obj": [
+        {"sprite": "Illusionist_Summon_Fire_Ball_spr", "speed": 0.16666667, "turns": true}
+      ]
+    },
+    "serrated_chains": {
+      "Marauder_Serrated_Rawest_Damage_obj": [
+        {"sprite": "Marauder_Rawest_Damage_spr", "add": true, "spin": 8, "fades": true}
+      ],
+      "Projectile_Player_obj": []
+    },
+    "heavy_ball": {
+      "Projectile_Player_obj": [
+        {"sprite": "Marauder_Spike_Ball_Bigger_spr", "turns": true}
+      ]
+    },
+    "annihilation": {
+      "Marauder_Chains_obj": [
+        {"sprite": "Marauder_Chain_Rip_spr", "tether": 144, "lift": 18, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Enemy_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marauder_Annihilation_Blood_Ripple_obj": [
+        {"sprite": "Marauder_Annihilation_Blood_Ripple_spr", "speed": 1.0, "from": 1}
+      ]
+    },
+    "retiarius_net": {
+      "Marauder_Retiarius_Net_obj": [
+        {"sprite": "Marauder_Retiarius_Net_spr", "spin": 6, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marauder_Retiarius_Net_spr", "add": true, "lift": 8}
+      ]
+    },
+    "chain_trap": {
+      "Marauder_Chain_Trap_obj": [
+        {"sprite": "Marauder_Trap_spr", "from": 1}
+      ],
+      "Marauder_Chain_Trap_obj:Activate": [
+        {"sprite": "Marauder_Trap_Activate_spr", "speed": 0.3333, "until": 36},
+        {"sprite": "Marauder_Trap_Activate_spr", "first": 11, "from": 36}
+      ],
+      "Marauder_Hook_obj:Chain": [
+        {"sprite": "Marauder_Chain_spr", "turns": true}
+      ],
+      "Marauder_Hook_obj": [
+        {"sprite": "Marauder_Hook_spr", "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "crazy_grapple": {
+      "Marauder_Crazy_Grapple_obj": [
+        {"sprite": "Marauder_Grapple_Ball_spr", "from": 3}
+      ],
+      "Marauder_Crazy_Grapple_obj:Lying": [
+        {"sprite": "Marauder_Grapple_Ball_spr", "fades": true}
+      ],
+      "Marauder_Grazy_Grapple_AOE_obj": [
+        {"sprite": "Marauder_Crazy_Grapple_AOE_spr", "speed": 0.4, "add": true}
+      ],
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ]
+    },
+    "madness_control": {
+      "Marauder_Hook_obj": [
+        {"sprite": "Marauder_Hook_spr", "turns": true}
+      ],
+      "Marauder_The_Big_Boom_obj": [
+        {"sprite": "Marauder_Bomb_spr", "speed": 0.1667, "from": 2}
+      ],
+      "Player_Projectile_Shred_obj": [
+        {"sprite": "Effect_Ground_Shred_spr"}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "the_big_boom": {
+      "Marauder_The_Big_Boom_obj": [
+        {"sprite": "Marauder_Bomb_spr", "speed": 0.1667, "from": 2}
+      ],
+      "Player_Projectile_Shred_obj": [
+        {"sprite": "Effect_Ground_Shred_spr"}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "bombardment": {
+      "Marauder_Unstable_Bomb_obj": [
+        {"sprite": "Marauder_Bomb_Small_spr", "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "bouncing_grenade": {
+      "Marauder_Bouncing_Grenade_obj": [
+        {"sprite": "Marauder_Bomb_Small_spr", "spin": -10}
+      ],
+      "Marauder_Bouncing_Grenade_AOE_obj": [
+        {"sprite": "Marauder_Crazy_Grapple_AOE_spr", "speed": 0.4, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marauder_Bomb_Shrapnel_obj": [
+        {"sprite": "Marauder_Bomb_Shred_spr", "speed": 0, "turns": true}
+      ]
+    },
+    "multishot": {
+      "Projectile_Player_obj": [
+        {"sprite": "Marksman_Arrow_spr", "speed": 0.25, "turns": true}
+      ],
+      "Marksman_Cycloning_Projectile_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "add": true, "from": 2}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ]
+    },
+    "trickshot": {
+      "Projectile_Player_obj": [
+        {"sprite": "Marksman_Arrow_spr", "speed": 0.25, "turns": true}
+      ],
+      "Marksman_Trick_Shot_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 1}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ]
+    },
+    "volatile_shot": {
+      "Marksman_Volatile_Shot_obj": [
+        {"sprite": "Marksman_Volatile_Shot_spr", "speed": 0.25, "turns": true, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Explosion_Item_obj:Marksman_Hit_Blood_spr": [
+        {"sprite": "Marksman_Hit_Blood_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ],
+      "Marksman_Raining_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ]
+    },
+    "homing_missile": {
+      "Marksman_Homing_Missile_obj": [
+        {"sprite": "Marksman_Homing_Missile_spr", "speed": 0.35, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ]
+    },
+    "rocket_turret": {
+      "Marksman_Rocket_Turret_obj": [
+        {"sprite": "Marksman_Turret_Base_spr", "speed": 0},
+        {"sprite": "Marksman_Rocket_Turret_Down_spr", "speed": 0, "until": 1},
+        {"sprite": "Marksman_Rocket_Turret_Attack_Down_spr", "speed": 0.16666667, "from": 1, "until": 25},
+        {"sprite": "Marksman_Rocket_Turret_Down_spr", "speed": 0, "from": 25}
+      ],
+      "Marksman_Homing_Missile_obj": [
+        {"sprite": "Marksman_Homing_Missile_spr", "speed": 0.35, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Rocket_Turret_Blastwave_obj": [
+        {"sprite": "Marksman_Rocket_Turret_Blastwave_spr", "speed": 0.5, "add": true}
+      ]
+    },
+    "frag_grenade": {
+      "Marksman_Frag_Grenade_obj": [
+        {"sprite": "Marksman_Grenade_spr", "speed": 0.15, "spin": -4}
+      ],
+      "Marksman_Frag_Grenade_Cluster_obj": [
+        {"sprite": "Marksman_Grenade_spr", "speed": 0.15, "spin": -4}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Frag_Grenade_Shrapnel_obj": [
+        {"sprite": "Marksman_Grenade_Shrapnel_spr", "speed": 0}
+      ],
+      "Marksman_Frag_Grenade_Flames_obj": [
+        {"sprite": "Marksman_Frag_Grenade_Flames_spr", "speed": 0.3, "add": true, "fades": true}
+      ]
+    },
+    "cannon_turret": {
+      "Marksman_Cannon_Turret_obj": [
+        {"sprite": "Marksman_Turret_Base_spr", "speed": 0},
+        {"sprite": "Marksman_Cannon_Turret_Down_spr", "speed": 0, "until": 1},
+        {"sprite": "Marksman_Cannon_Turret_Attack_Down_spr", "speed": 0.16666667, "from": 1, "until": 25},
+        {"sprite": "Marksman_Cannon_Turret_Down_spr", "speed": 0, "from": 25}
+      ],
+      "Marksman_Turret_Cannonball_obj": [
+        {"sprite": "Marksman_Cannonball_spr", "speed": 0.23333333}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Frag_Grenade_Shrapnel_obj": [
+        {"sprite": "Marksman_Cannonball_Shrapnel_spr", "speed": 0}
+      ],
+      "Marksman_Cannon_Turret_obj_Step_0": []
+    },
+    "arrow_turret": {
+      "Marksman_Arrow_Turret_obj": [
+        {"sprite": "Marksman_Turret_Base_spr", "speed": 0},
+        {"sprite": "Marksman_Arrow_Turret_Down_spr", "speed": 0, "until": 1},
+        {"sprite": "Marksman_Arrow_Turret_Attack_Down_spr", "speed": 0.16666667, "from": 1, "until": 31},
+        {"sprite": "Marksman_Arrow_Turret_Down_spr", "speed": 0, "from": 31}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Arrow_spr", "speed": 0.25, "turns": true, "from": 2}
+      ],
+      "Marksman_Arrow_Turret_Explosive_Arrow_Head_obj": [
+        {"sprite": "Marksman_Turret_Explosive_Arrowhead_spr", "speed": 0.41666667, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Arrow_Turret_Augment_obj": [
+        {"sprite": "Marksman_Augment_Arrow_Turret_spr", "speed": 0, "until": 8},
+        {"sprite": "Marksman_Augment_Arrow_Turret_spr", "speed": 0, "from": 8, "spin": 20}
+      ],
+      "Marksman_Arrow_Turret_obj_Step_0": []
+    },
+    "gunner_drone": {
+      "Marksman_Gunner_Drone_Orbitting_obj": [
+        {"sprite": "Marksman_Drone_Down_spr", "speed": 0.2}
+      ],
+      "Marksman_Drone_Bullet_obj": [
+        {"sprite": "Marksman_Drone_Bullet_spr", "speed": 0, "turns": true, "from": 1}
+      ],
+      "Marksman_Drone_Shot_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "lift": 8}
+      ],
+      "Marksman_Drone_Chainlightning_obj": [],
+      "Marksman_Drone_Chainlightning_obj:Bolt": [
+        {"sprite": "Marksman_Drone_Chainlightning_spr", "speed": 0.2667, "turns": true, "add": true}
+      ],
+      "Marksman_Drone_Laser_obj": [],
+      "Marksman_Drone_Laser_obj:Beam": [
+        {"sprite": "Marksman_Drone_Laser_spr", "speed": 0.2667, "turns": true, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Pyromancer_Firenova_obj": [
+        {"sprite": "Pyromancer_Nova_Effect_spr", "speed": 0.3333, "add": true}
+      ],
+      "Marksman_Gunner_Drone_Orbitting_obj_Step_0": []
+    },
+    "arrow_rain": {
+      "Marksman_Raining_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marksman_Hit_Blood_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Turret_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ],
+      "Marksman_Raining_Arrow_obj_Destroy_0": []
+    },
+    "arrow_rampage": {
+      "Marksman_Arrow_Rampage_obj": [
+        {"sprite": "Marksman_Rampage_spr", "speed": 0.35, "turns": true, "from": 3}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marksman_Arrow_Rampage_Shrapnel_obj": [
+        {"sprite": "Marksman_Rampage_spr", "speed": 0.35, "spin": -18, "from": 2}
+      ],
+      "Explosion_Item_obj:Marksman_Explosion_spr": [
+        {"sprite": "Marksman_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Marksman_Turret_Arrow_obj:Marksman_Rampage_spr": [
+        {"sprite": "Marksman_Rampage_spr", "speed": 0.35, "turns": true, "from": 2}
+      ],
+      "Marksman_Trick_Shot_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 1}
+      ]
+    },
+    "vault": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Marksman_Vault_Arrow_obj": [
+        {"sprite": "Marksman_Arrow_spr", "speed": 0.25, "turns": true, "from": 2}
+      ],
+      "Marksman_Cycloning_Projectile_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "add": true, "from": 2}
+      ],
+      "Marksman_Vault_iArrow_obj": [
+        {"sprite": "Marksman_Volatile_Shot_spr", "speed": 0.25, "turns": true, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marksman_Raining_Arrow_obj": [
+        {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ]
+    },
+    "bone_spirit": {
+      "Necromancer_Bone_Spirit_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ],
+      "Necromancer_Bone_Spirit_Shred_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_Shred_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ],
+      "Necromancer_Bone_Spirit_Shred_obj:Ghoul": [
+        {"sprite": "Necromancer_Bone_Spirit_Shred_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ]
+    },
+    "bone_shred": {
+      "Necromancer_Bone_Shred_obj": [
+        {"sprite": "Necromancer_Bone_Shred_spr", "speed": 0, "spin": 10, "from": 1}
+      ],
+      "Necromancer_Bone_Shred_obj:Carcass": [
+        {"sprite": "Necromancer_Bone_Shred_spr", "speed": 0, "spin": 10}
+      ],
+      "Necromancer_Bone_Shred_obj:Split": [
+        {"sprite": "Necromancer_Bone_Shred_spr", "speed": 0, "spin": 10}
+      ],
+      "Necromancer_Bone_Shred_obj:Ring": [
+        {"sprite": "Necromancer_Bone_Shred_spr", "speed": 0, "spin": 10}
+      ],
+      "Necromancer_Bone_Shred_Bomb_obj": [
+        {"sprite": "Necromancer_Meat_Bomb_Shred_spr", "speed": 0, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "meat_bomb": {
+      "Necromancer_Meat_Bomb_obj": [
+        {"sprite": "Necromancer_Meat_Bomb_spr", "speed": 0, "spin": 8, "from": 1}
+      ],
+      "Necromancer_Meat_Bomb_Leftovers_obj": [
+        {"sprite": "Necromancer_Meat_Bomb_Leftovers_spr", "speed": 0, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ],
+      "Explosion_Item_obj:Leftovers": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "corpse_explosion": {
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Corpse_Explosion_spr", "speed": 0.375, "add": true}
+      ],
+      "Necromancer_Corpse_Explosion_Fire_obj": [
+        {"sprite": "Necromancer_Corpse_Explosion_Flames_spr", "speed": 0.26667, "from": 1, "add": true}
+      ]
+    },
+    "poison_breath": {
+      "Necromancer_Poison_Breath_obj": [
+        {"sprite": "Necromancer_Poison_Breath_spr", "speed": 0.25, "lift": 12, "add": true, "fades": true, "turns": true, "from": 1}
+      ],
+      "Necromancer_Poison_Breath_Acid_obj": [
+        {"sprite": "Necromancer_Poison_Nova_spr", "speed": 0.25, "lift": 20, "turns": true}
+      ],
+      "Necromancer_Poison_Nova_Cloud_obj": [
+        {"sprite": "Necromancer_Nova_Dissolve_Effect_spr", "speed": 0, "alpha": 0.6, "add": true, "fades": true}
+      ],
+      "Necromancer_Necrotic_Ward_obj": [
+        {"sprite": "Necromancer_Necrotic_Ward_spr", "speed": 0.2}
+      ]
+    },
+    "poison_nova": {
+      "Necromancer_Poison_Nova_obj": [
+        {"sprite": "Necromancer_Poison_Nova_spr", "speed": 0.25, "lift": 20, "turns": true, "from": 2}
+      ],
+      "Necromancer_Poison_Nova_Cloud_obj": [
+        {"sprite": "Necromancer_Nova_Dissolve_Effect_spr", "speed": 0, "alpha": 0.6, "add": true, "fades": true}
+      ]
+    },
+    "raise_skeleton": {
+      "Summon_Skeleton_Warrior_obj": [
+        {"sprite": "Necro_Skeleton_Warrior_Left_Attack_spr", "speed": 0.2, "from": 1, "until": 31},
+        {"sprite": "Necro_Skeleton_Warrior_Left_Idle_spr", "speed": 0.2, "from": 31}
+      ],
+      "Hitbox_Summon_obj": [],
+      "Hitbox_Summon_obj:Winds": [],
+      "Whirlwind_Effect_obj": [
+        {"sprite": "Necromancer_Whirlwind_Effect_spr", "speed": 0, "lift": 8, "spin": -20, "add": true, "fades": true}
+      ]
+    },
+    "raise_skeleton_mage": {
+      "Summon_Skeleton_Mage_obj": [
+        {"sprite": "Necro_Skeleton_Mage_Attack_Left_spr", "speed": 0.2, "from": 1, "until": 41},
+        {"sprite": "Necro_Skeleton_Mage_Left_Idle_spr", "speed": 0.2, "from": 41}
+      ],
+      "Necromancer_Summon_Skeleton_Mage_Projectile_obj": [
+        {"sprite": "Necromancer_Mage_Projectile_spr", "speed": 0.25, "lift": 14, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Hit_Impact_Magic_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Necromancer_Cursed_Blast_obj": [
+        {"sprite": "Necromancer_Bone_Spear_Nova_spr", "speed": 0.4, "fades": true, "circle": {"radius": 32, "width": 28, "fixedWidth": true}}
+      ],
+      "Necromancer_Chaining_Scorn_obj": [
+        {"sprite": "Necromancer_Mage_Projectile_spr", "speed": 0.25, "lift": 14, "add": true}
+      ],
+      "Necromancer_Unholy_Lightning_obj": [
+        {"sprite": "Necromancer_Unholy_Lightning_spr", "speed": 0.3, "lift": 14, "turns": true, "add": true}
+      ]
+    },
+    "summon_damned_legion": {
+      "Summon_Damned_Legion_obj": [
+        {"sprite": "Necro_Legion_Left_Attack_spr", "speed": 0.2, "from": 1, "until": 31},
+        {"sprite": "Necro_Legion_Left_Idle_spr", "speed": 0.2, "from": 31}
+      ],
+      "Summon_Damned_Legion_Abomination_obj": [],
+      "Hitbox_Summon_obj": [],
+      "Hitbox_Summon_obj:Abomination": [],
+      "Necromancer_Vile_Shock_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.5, "add": true, "from": 1}
+      ],
+      "Necromancer_Crimson_Aura_obj": [],
+      "Necromancer_Damned_Bolt_obj": [
+        {"sprite": "Necromancer_Damned_Legion_Bolt_spr", "speed": 0.25, "lift": 20, "turns": true, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Explosion_Item_obj:Abomination": [
+        {"sprite": "Enemy_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "summon_vengeful_spirit": {
+      "Summon_Vengeful_Spirit_obj": [
+        {"sprite": "Necro_Vengeful_Spirit_Attack_Left_spr", "speed": 0.2, "from": 1, "until": 41},
+        {"sprite": "Necro_Vengeful_Spirit_Left_spr", "speed": 0.2, "from": 41}
+      ],
+      "Summon_Chain_Lightning_obj:Necromancer_Chain_Lightning_spr": [
+        {"sprite": "Necromancer_Chain_Lightning_spr", "speed": 0.3, "lift": 26, "turns": true, "add": true, "from": 3}
+      ],
+      "Summon_Chain_Lightning_obj:Hit": [],
+      "Summon_Chain_Lightning_Green_obj:Chainlightning_Poison_spr": [
+        {"sprite": "Chainlightning_Poison_spr", "speed": 0.25, "lift": 26, "turns": true, "add": true, "from": 3}
+      ],
+      "Summon_Chain_Lightning_Green_obj:Hit": [],
+      "Summon_Chain_Lightning_obj:Fork": [],
+      "Universal_Damage_Return_obj": [],
+      "Necromancer_Vacuuming_Apparation_obj": [
+        {"sprite": "Necromancer_Vacuuming_Apparation_spr", "speed": 0.1667, "fades": true, "from": 1}
+      ],
+      "Necromancer_Poison_Nova_obj": [
+        {"sprite": "Necromancer_Poison_Nova_spr", "speed": 0.25, "lift": 20, "turns": true, "from": 2}
+      ],
+      "Necromancer_Bone_Spirit_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ],
+      "Necromancer_Bone_Spirit_Shred_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_Shred_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ],
+      "Necromancer_Poltergeist_Tornado_obj": [
+        {"sprite": "Necromancer_Poltergeist_Tornado_spr", "speed": 0.25, "lift": 24, "alpha": 0.5, "add": true, "from": 1}
+      ]
+    },
+    "rupture": {
+      "Projectile_Player_obj": []
+    },
+    "blade_strike": {
+      "Projectile_Player_obj": [],
+      "Augment_Weapon_Throw_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "turns": true}
+      ],
+      "Nomad_Blade_Strike_Skewering_Blades_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 2, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 8, "from": 2, "turns": true}
+      ],
+      "Explosion_Item_obj:Viking_Odins_Fury_spr": [
+        {"sprite": "Viking_Odins_Fury_spr", "lift": 8, "fades": true}
+      ],
+      "Nomad_Blade_Strike_Stacked_Blade_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
+      ]
+    },
+    "sand_tremors": {
+      "Projectile_Player_obj": [],
+      "Sand_Tremors_obj": [
+        {"sprite": "Nomad_Sand_Tremors_spr", "speed": 0.6667, "first": 0.6667, "from": 1, "turns": true, "add": true}
+      ],
+      "Orbiting_Tornado_obj": [
+        {"sprite": "Nomad_Orbiting_Tornado_spr", "speed": 0.3667, "first": 0.3667, "from": 1, "fades": true}
+      ],
+      "Nomad_Sand_Tremors_Shockwave_obj": [
+        {"sprite": "Nomad_Sand_Tremor_spr", "speed": 0.4167, "from": 1, "add": true}
+      ],
+      "Nomad_Sand_Tremors_Storm_obj": [
+        {"sprite": "Nomad_Aura_Oasis_spr", "scale": [3.2, 3.2], "alpha": 0.25, "from": 1, "add": true},
+        {"sprite": "Nomad_Dissipating_Tornado_spr", "scale": [0.8602, 0.8602], "lift": 20, "spin": 20, "from": 1, "add": true}
+      ]
+    },
+    "eye_of_ra": {
+      "Projectile_Player_obj": [],
+      "Projectile_Player_obj:Aura_Hitbox_spr": [],
+      "Eye_of_Ra_obj": [
+        {"sprite": "Nomad_Eye_of_Ra_spr", "speed": 0.35, "from": 1}
+      ],
+      "Nomad_Eye_of_Ra_Pillar_obj": [
+        {"sprite": "Nomad_Pillar_of_Light_spr", "speed": 0.4167, "from": 1, "add": true}
+      ],
+      "Nomad_Eye_of_Ra_Orbiting_obj": [
+        {"sprite": "Nomad_Eye_of_Ra_spr", "speed": 0.35, "from": 1}
+      ],
+      "Nomad_Eye_of_Ra_Lightbringer_obj": [
+        {"sprite": "Nomad_Sand_Tremor_spr", "speed": 0.4167, "from": 1, "add": true}
+      ]
+    },
+    "chainslice": {
+      "Projectile_Player_obj": [],
+      "Chainslice_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "turns": true}
+      ],
+      "Nomad_Chainslice_Bloodburn_obj": [
+        {"sprite": "Nomad_Chainslice_Soulburn_spr", "speed": 1.0}
+      ],
+      "Nomad_Chainslice_Ghostblade_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 8, "turns": true}
+      ],
+      "Phantom_Blade_obj": [
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333, "until": 16},
+        {"sprite": "Nomad_Phantom_Blade_Attack_Left_spr", "speed": 0.2333, "from": 16, "until": 51},
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333, "from": 51}
+      ],
+      "Hitbox_obj": [],
+      "Flying_Scimitar_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "spin": -40}
+      ]
+    },
+    "sand_carver": {
+      "Visual_Effect_obj": [
+        {"sprite": "Nomad_Sand_Carver_spr", "speed": 0.5, "lift": 12, "scale": [0.66, 0.66], "alpha": 0.65, "from": 1, "add": true, "turns": true, "flips": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Sand_obj": [
+        {"sprite": "Nomad_Flying_Sand_spr", "speed": 0.25, "from": 2, "turns": true}
+      ],
+      "Nomad_Sand_Parasite_obj": [
+        {"sprite": "Nomad_Sand_Parasite_spr", "speed": 0.4167, "lift": 16, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Sand_Vortex_obj": [
+        {"sprite": "Nomad_Sand_Vortex_spr", "speed": 0.1667, "add": true, "fades": true}
+      ],
+      "Nomad_Deserts_Blade_obj": [
+        {"sprite": "Nomad_Orbiting_Tornado_spr", "speed": 0.3667, "lift": 32, "from": 2, "fades": true}
+      ]
+    },
+    "sand_gush": {
+      "Sand_Gush_obj": [
+        {"sprite": "Nomad_Sand_Gush_Dissolve_Effect_spr", "tint": [143, 107, 46], "alpha": 0.85, "spin": 7, "from": 1},
+        {"sprite": "Nomad_Sand_Gush_Nova_spr", "speed": 0.2, "add": true, "from": 1, "circle": {"radius": 172, "width": 80, "fixedWidth": true}}
+      ],
+      "Orbiting_Tornado_obj": [
+        {"sprite": "Nomad_Orbiting_Tornado_spr", "speed": 0.3667, "first": 0.3667, "from": 1, "fades": true}
+      ]
+    },
+    "flying_scimitar": {
+      "Flying_Scimitar_obj:Hit": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
+      ]
+    },
+    "scimitar_charge": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Scimitar_Charge_obj": [
+        {"sprite": "Nomad_Scimitar_Charge_Dissolve_Effect_spr", "tint": [180, 45, 40], "alpha": 0.6, "add": true, "fades": true, "spin": 12}
+      ],
+      "Flying_Scimitar_obj:Hit": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
+      ],
+      "Nomad_Scimitar_Charge_Static_Blade_Vortex_obj": [
+        {"sprite": "Nomad_Dissipating_Tornado_spr", "scale": [0.5, 0.5], "alpha": 0.75, "spin": 10, "add": true, "from": 1},
+        {"sprite": "Nomad_Dissipating_Tornado_spr", "scale": [0.5, 0.5], "lift": 28, "spin": 20, "add": true, "from": 1}
+      ],
+      "Nomad_Scimitar_Charge_Static_Blade_Vortex_obj:Blade": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "scale": [0.75, 0.75], "tint": [0, 0, 0], "alpha": 0.5, "spin": 18, "from": 1},
+        {"sprite": "Nomad_Big_Scimitar_spr", "alpha": 0.75, "spin": 18, "from": 1}
+      ],
+      "Nomad_Scimitar_Charge_Phantom_Charge_obj": [
+        {"sprite": "Nomad_Phantom_Charge_spr", "speed": 0.2333, "ground": true, "tint": [0, 0, 0], "alpha": 0.85, "turns": true},
+        {"sprite": "Nomad_Phantom_Charge_spr", "speed": 0.2333, "lift": 16, "tint": [48, 48, 48], "turns": true}
+      ]
+    },
+    "cloud_of_sand": {
+      "Cloud_of_Sand_obj": [
+        {"sprite": "Nomad_Cloud_of_Sand_spr", "speed": 0.25, "turns": true}
+      ],
+      "Cloud_of_Sand_Aoe_obj": [],
+      "Nomad_Cloud_Trail_obj": [
+        {"sprite": "Nomad_Cloud_Trail_spr", "speed": 0.25, "alpha": 0.65, "from": 2, "fades": true}
+      ],
+      "Orbiting_Tornado_obj": [
+        {"sprite": "Nomad_Orbiting_Tornado_spr", "speed": 0.3667, "first": 0.3667, "from": 1, "fades": true}
+      ],
+      "Sand_Vortex_obj": [
+        {"sprite": "Nomad_Sand_Vortex_spr", "speed": 0.1667, "add": true, "fades": true}
+      ]
+    },
+    "phantom_blade": {
+      "Phantom_Blade_obj": [
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333, "until": 16},
+        {"sprite": "Nomad_Phantom_Blade_Attack_Down_spr", "speed": 0.2333, "from": 16, "until": 51},
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333, "from": 51}
+      ],
+      "Phantom_Blade_obj:Idle": [
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333}
+      ],
+      "Hitbox_obj:Hit": [],
+      "Flying_Scimitar_obj:Hit": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
+      ]
+    },
+    "fist_of_the_heavens": {
+      "Paladin_Fist_of_Heavens_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_spr", "add": true}
+      ],
+      "Paladin_Fist_of_Heavens_obj:Forceful": [
+        {"sprite": "Paladin_Fist_of_Heavens_spr", "add": true, "lift": 32}
+      ],
+      "Paladin_Fist_of_Heavens_obj_Step_0": [],
+      "Paladin_Fist_of_Heavens_Warrior_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_spr", "add": true, "turns": true}
+      ],
+      "Paladin_Fist_of_Heavens_Orbit_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_spr", "add": true, "lift": 32}
+      ],
+      "Paladin_Fist_of_Heavens_Orbit_obj:Ring": [],
+      "Paladin_Holy_Bolt_obj": [
+        {"sprite": "Paladin_Holy_Bolt_spr", "speed": 0.2, "add": true, "lift": 16, "fades": true, "turns": true}
+      ],
+      "Paladin_Holynova_obj": [
+        {"sprite": "Paladin_Nova_Dissolve_Effect_spr", "add": true}
+      ],
+      "Paladin_Fist_of_Heavens_Divine_Explosion_obj": [
+        {"sprite": "Paladin_Fist_of_Heavens_Divine_Explosion_spr", "speed": 0.5, "add": true}
+      ]
+    },
+    "holy_hammer": {
+      "Paladin_Holy_Hammer_obj": [
+        {"sprite": "Paladin_Magic_Hammer_spr", "turns": true}
+      ],
+      "Paladin_Holy_Hammer_Lightforge_obj": [
+        {"sprite": "Paladin_Magic_Hammer_spr", "turns": true}
+      ],
+      "Paladin_Holy_Hammer_Chaining_Mallet_obj": [
+        {"sprite": "Paladin_Magic_Hammer_spr", "spin": -8}
+      ],
+      "Paladin_Holy_Hammer_Chain_obj": [
+        {"sprite": "Paladin_Magic_Hammer_spr", "spin": 40}
+      ],
+      "Paladin_Holy_Hammer_Thors_Revenge_obj": [
+        {"sprite": "Paladin_Holy_Hammer_Thors_Revenge_spr", "speed": 0.3333}
+      ],
+      "Explosion_Item_obj:Paladin_Explosion_spr": [
+        {"sprite": "Paladin_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Paladin_Holynova_obj": [
+        {"sprite": "Paladin_Nova_Dissolve_Effect_spr", "add": true}
+      ],
+      "Paladin_Lightning_Fury_obj:Hit": []
+    },
+    "divine_storm": {
+      "Paladin_Divine_Storm_obj": [
+        {"sprite": "Paladin_Divine_Storm_Dissolve_Effect_spr", "add": true, "turns": true}
+      ],
+      "Chain_Lightning_Parent_obj": [],
+      "Paladin_Vengeance_Alternative_Current_obj": [
+        {"sprite": "Paladin_Holy_Shock_spr", "speed": 0.35}
+      ]
+    },
+    "ball_lightning": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1},
+        {"sprite": "Paladin_Ball_Lightning_spr", "speed": 0.1333, "lift": 8}
+      ],
+      "Paladin_Ball_Lightning_obj": [
+        {"sprite": "Paladin_Divine_Storm_Dissolve_Effect_spr", "add": true, "turns": true}
+      ],
+      "Paladin_Lightning_Fury_obj:Hit": [],
+      "Paladin_Lightning_Fury_obj:Paladin_Chainlightning_spr": [
+        {"sprite": "Paladin_Chainlightning_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Paladin_Ball_Lightning_Charged_Bolt_obj": [
+        {"sprite": "Paladin_Ball_Lightning_Charged_Bolt_spr", "speed": 0.3333, "add": true}
+      ],
+      "Paladin_Vengeance_Lightning_obj": [
+        {"sprite": "Paladin_Lightning_Fury_Augment_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Paladin_Ball_Lightning_Phantom_obj": [
+        {"sprite": "Paladin_Ball_Lightning_spr", "speed": 0.1333, "from": 3}
+      ]
+    },
+    "vengeance": {
+      "Visual_Effect_obj": [
+        {"sprite": "Paladin_Vengeance_Effect_spr", "speed": 0.4, "lift": 12, "scale": [0.85, 0.92], "alpha": 0.65, "from": 1, "add": true, "turns": true, "flips": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Paladin_Vengeance_Lightning_obj": [
+        {"sprite": "Paladin_Lightning_Fury_Augment_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Paladin_Vengeance_Alternative_Current_obj": [
+        {"sprite": "Paladin_Holy_Shock_spr", "speed": 0.35}
+      ],
+      "Paladin_Vengeance_Charge_release_obj": [
+        {"sprite": "Paladin_Vengeance_Charge_Release_spr", "speed": 0.8333, "add": true}
+      ],
+      "Paladin_Vengenace_Thunder_Bolt_obj": [
+        {"sprite": "Paladin_Vengeance_Thunder_Bolt_spr", "speed": 0.5, "add": true}
+      ],
+      "Paladin_Vengeance_Electric_Pillar_obj": [
+        {"sprite": "Paladin_Lightning_Pillar_spr", "speed": 0.2, "from": 3}
+      ]
+    },
+    "lightning_fury": {
+      "Projectile_Player_obj": [],
+      "Paladin_Lightning_Fury_obj:Hit": [],
+      "Paladin_Lightning_Fury_obj:Paladin_Chainlightning_spr": [
+        {"sprite": "Paladin_Chainlightning_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Paladin_Vengeance_Charge_release_obj": [
+        {"sprite": "Paladin_Vengeance_Charge_Release_spr", "speed": 0.8333, "add": true}
+      ],
+      "Paladin_Vengenace_Thunder_Bolt_obj": [
+        {"sprite": "Paladin_Vengeance_Thunder_Bolt_spr", "speed": 0.5, "add": true}
+      ],
+      "Paladin_Lightning_Fury_Augment_obj": [
+        {"sprite": "Paladin_Lightning_Fury_Augment_spr", "speed": 0.3, "lift": 12, "turns": true, "add": true}
+      ],
+      "Paladin_Lightning_Fury_Concentration_obj": [
+        {"sprite": "Paladin_Lightning_Fury_Concentration_spr", "speed": 0.3, "lift": 20, "add": true}
+      ]
+    },
+    "buckshot": {
+      "Pirate_Buckshot_obj": [
+        {"sprite": "Pirate_Buckshot_spr", "speed": 0.25, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Pirate_Buckshot_Chain_obj": [
+        {"sprite": "Pirate_Buckshot_spr", "speed": 0.25, "turns": true}
+      ]
+    },
+    "cannonball": {
+      "Pirate_Cannonball_obj": [
+        {"sprite": "Pirate_Cannonball_spr", "speed": 0.5}
+      ],
+      "Pirate_Bomb_Rain_obj": [
+        {"sprite": "Pirate_Cannonball_spr", "speed": 0.5}
+      ],
+      "Player_Projectile_Shred_obj": [
+        {"sprite": "Effect_Ground_Shred_spr", "speed": 0.5}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "explosive_bullets": {
+      "Projectile_Player_obj": [
+        {"sprite": "Pirate_Buckshot_spr", "speed": 0.25, "turns": true}
+      ],
+      "Pirate_Exploding_Shot_obj": [
+        {"sprite": "Pirate_Exploding_Shot_spr", "speed": 0.4167}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Pirate_Explosive_Bullet_Shotwave_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "powder_trail": {
+      "Pirate_Powder_Barrel_obj": [
+        {"sprite": "Pirate_Powder_Barrel_Horizontal_spr", "speed": 0.5}
+      ],
+      "Pirate_Powder_Trail_obj": [
+        {"sprite": "Pirate_Powder_Trail_spr", "speed": 0}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "bomb_barrage": {
+      "Pirate_Bomb_Rain_obj": [
+        {"sprite": "Pirate_Cannonball_spr", "speed": 0.5}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "torrent": {
+      "Pirate_Torrent_obj": [
+        {"sprite": "Pirate_Torrent_Ground_spr", "speed": 0.25, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_Ice_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "freezing_chain_shot": {
+      "Pirate_Freezing_Chain_Shot_obj": [
+        {"sprite": "Pirate_Freezing_Chainshot_Ball_spr", "speed": 0.5}
+      ]
+    },
+    "anchor_swing": {
+      "Pirate_Anchor_obj": [
+        {"sprite": "Pirate_Anchor_spr", "speed": 0}
+      ],
+      "Pirate_Anchor_Augment_obj": [
+        {"sprite": "Pirate_Anchor_spr", "speed": 0}
+      ],
+      "Pirate_Torrent_obj": [
+        {"sprite": "Pirate_Torrent_Ground_spr", "speed": 0.25, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_Ice_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "land_ahoy": {
+      "Pirate_Land_Ahoy_obj": [
+        {"sprite": "Pirate_Cannonball_spr", "speed": 0.5}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_Ice_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "plague_of_rats": {
+      "Plague_Doctor_Plague_of_Rats_obj": [
+        {"sprite": "Plague_Doctor_Rat_Right_spr", "speed": 0.1667}
+      ],
+      "Plague_Doctor_Plague_of_Rats_Carrier_obj": [
+        {"sprite": "Plague_Doctor_Plague_of_Rats_Carriers_spr", "speed": 0}
+      ],
+      "Plague_Doctor_Plague_of_Rats_Den_obj": [
+        {"sprite": "Plague_Doctor_Plague_of_Rats_Den_spr", "speed": 0}
+      ]
+    },
+    "miasma": {
+      "Plague_Doctor_Miasma_obj": [
+        {"sprite": "Plague_Doctor_Miasma_spr", "speed": 0.1333, "add": true}
+      ],
+      "Plague_Doctor_Miasma_Meteor_obj": [
+        {"sprite": "Plague_Doctor_Comet_spr", "speed": 0.25, "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Plague_Doctor_Comet_spr", "speed": 0.25}
+      ],
+      "Plague_Doctor_Miasma_Meteor_Fireball_obj": [
+        {"sprite": "Plague_Doctor_Miasma_Meteor_Fireball_spr", "speed": 0.1667}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "crematus": {
+      "Plague_Doctor_Crematus_obj": [
+        {"sprite": "Plague_Doctor_Crematus_spr", "speed": 0.2, "add": true}
+      ],
+      "Plague_Doctor_Crematus_obj:Contamination": [
+        {"sprite": "Plague_Doctor_Crematus_Contamination_spr", "speed": 0.3667, "add": true}
+      ],
+      "Plague_Doctor_Crematus_Pyre_obj": [
+        {"sprite": "Plague_Doctor_Crematus_Pyre_spr", "speed": 0.3}
+      ],
+      "Plague_Doctor_Crematus_Bursting_Pustules_obj": [
+        {"sprite": "Plague_Doctor_Bursting_Pustule_spr", "speed": 0.25, "lift": 20, "turns": true}
+      ],
+      "Plague_Doctor_Crematus_Container_obj": [
+        {"sprite": "Plague_Doctor_Container_spr", "speed": 0}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Plague_Doctor_Leech_Explosion_spr", "speed": 0.3, "add": true}
+      ]
+    },
+    "surgical_blood_letting": {
+      "Plague_Doctor_Surgical_Sanguine_Eruption_obj": [
+        {"sprite": "Plague_Doctor_Surgical_Sanguine_Eruption_spr", "speed": 1}
+      ],
+      "Plague_Doctor_Surgical_Bloodletting_obj": [
+        {"sprite": "Plague_Doctor_Surgical_Bloodletting_spr", "speed": 0}
+      ],
+      "Plague_Doctor_Surgical_Bloodletting_Chain_obj": [
+        {"sprite": "Plague_Doctor_Surgical_Bloodletting_spr", "speed": 0}
+      ]
+    },
+    "plague_master": {
+      "Plague_Doctor_Plague_Master_obj": [
+        {"sprite": "Plague_Doctor_Plague_Spread_spr", "speed": 0.2333, "add": true}
+      ],
+      "Plague_Doctor_Plague_Master_Pathogens_obj": [
+        {"sprite": "Plague_Doctor_Oops_spr", "speed": 0.25}
+      ],
+      "Plague_Doctor_Plague_Master_Bulbonic_obj": [
+        {"sprite": "Plague_Doctor_Bulbonic_Plague_spr", "speed": 0.2}
+      ]
+    },
+    "jar_of_leeches": {
+      "Plague_Doctor_Jar_Leech_obj": [
+        {"sprite": "Plague_Doctor_Jar_of_Leeches_spr", "speed": 0}
+      ],
+      "Plague_Doctor_Leech_obj": [
+        {"sprite": "Plague_Doctor_Leech_Right_spr", "speed": 0.2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Plague_Doctor_Leech_Explosion_spr", "speed": 0.3, "add": true}
+      ],
+      "Plague_Doctor_Leech_Sucker_obj": [
+        {"sprite": "Plague_Doctor_Leech_Down_spr", "speed": 0.2}
+      ],
+      "Plague_Doctor_Leech_Toxicophile_obj": [
+        {"sprite": "Plague_Doctor_Leech_Toxicophile_spr", "speed": 0.2667}
+      ]
+    },
+    "summon_raven": {
+      "Prophet_Raven_Orbit_obj": [{"sprite": "Prophet_Raven_Left_spr", "speed": 0.2667}],
+      "Prophet_Raven_Wasp_Projectile_obj": [{"sprite": "Prophet_Raven_Wasp_Projectile_spr", "speed": 0.1}],
+      "Prophet_Raven_Screech_obj": [{"sprite": "Prophet_Raven_Screech_spr", "speed": 0.6667}],
+      "Prophet_Raven_obj": [
+        {"sprite": "Prophet_Raven_Attack_Left_spr", "speed": 0.1667, "from": 1, "until": 55},
+        {"sprite": "Prophet_Raven_Left_spr", "speed": 0.2667, "from": 55}
+      ],
+      "Hitbox_Summon_obj": []
+    },
+    "summon_ent": {
+      "Prophet_Branch_obj": [{"sprite": "Prophet_Branch_spr", "speed": 0, "turns": true}],
+      "Prophet_Ent_Fiery_Pulse_obj": [{"sprite": "Prophet_Ent_Fiery_Pulse_spr", "speed": 1}],
+      "Prophet_Ent_obj": [
+        {"sprite": "Prophet_Ent_Attack_Left_spr", "speed": 0.1667, "from": 1, "until": 37},
+        {"sprite": "Prophet_Ent_Idle_Left_spr", "speed": 0.1667, "from": 37}
+      ],
+      "Hitbox_Summon_obj": []
+    },
+    "summon_ent_colossus": {
+      "Prophet_Ent_Colossus_obj": [
+        {"sprite": "Prophet_Ent_Colossus_Attack_Left_spr", "speed": 0.2167, "from": 1, "until": 38},
+        {"sprite": "Prophet_Ent_Colossus_Idle_Left_spr", "speed": 0.1667, "from": 38}
+      ],
+      "Hitbox_Summon_obj": [],
+      "Prophet_Ent_Colossus_Shockwave_obj": [{"sprite": "Prophet_Ent_Colossus_Shockwave_spr", "speed": 0.5, "from": 1}],
+      "Prophet_Roots_obj": [{"sprite": "Prophet_Roots_spr", "speed": 0.4333}],
+      "Prophet_Ent_Colossus_Branchsmash_obj": [{"sprite": "Prophet_Ent_Colossus_Branchsmash_spr", "speed": 0.5}],
+      "Prophet_Ent_Colossus_Branch_obj": [{"sprite": "Prophet_Branch_spr", "speed": 0, "turns": true}],
+      "Prophet_Ent_Colossus_Blood_Roots_obj": [{"sprite": "Prophet_Roots_spr", "speed": 0.4333, "from": 1}]
+    },
+    "carrion_worm": {
+      "Prophet_Worm_obj": [
+        {"sprite": "Prophet_Worm_Attack_spr", "speed": 0.2667}
+      ],
+      "Explosion_Item_obj": [],
+      "Prophet_Worm_Parasitic_Aura_obj": [],
+      "Prophet_Worm_Branch_obj:Orbit": [
+        {"sprite": "Prophet_Branch_spr", "speed": 0, "turns": true}
+      ],
+      "Prophet_Worm_Linked_obj:Hit": []
+    },
+    "summon_spirit_of_the_forest": {
+      "Prophet_Spirit_obj": [
+        {"sprite": "Prophet_Spirit_Attack_Left_spr", "speed": 0.1667, "from": 1, "until": 37},
+        {"sprite": "Prophet_Spirit_Idle_Left_spr", "speed": 0.1667, "from": 37}
+      ],
+      "Summon_Chain_Lightning_obj:Spirit": [
+        {"sprite": "Necromancer_Chain_Lightning_spr", "speed": 0.3, "add": true}
+      ]
+    },
+    "thorned_branch": {
+      "Prophet_Branch_obj": [
+        {"sprite": "Prophet_Branch_spr", "speed": 0, "turns": true}
+      ],
+      "Prophet_Branch_Splinter_obj": [
+        {"sprite": "Prophet_Branch_Splinters_spr", "speed": 0, "turns": true}
+      ],
+      "Prophet_Thorned_Branch_Falling_Branch_obj": [
+        {"sprite": "Prophet_Branch_Growth_Down_spr", "speed": 0}
+      ],
+      "Prophet_Thorned_Branch_Growth_obj": [
+        {"sprite": "Prophet_Branch_Growth_Down_spr", "speed": 0}
+      ],
+      "Hitbox_obj": []
+    },
+    "thorned_roots": {
+      "Prophet_Roots_obj": [
+        {"sprite": "Prophet_Roots_spr", "speed": 0.4333}
+      ],
+      "Prophet_Thorned_Roots_Gigathorn_obj:Thrown": [
+        {"sprite": "Prophet_Thorned_Roots_Gigathorn_spr", "speed": 0, "turns": true}
+      ],
+      "Explosion_Item_obj:Prophet_Worm_Hitbox_spr": [
+        {"sprite": "Prophet_Worm_Hitbox_spr", "speed": 0.4, "add": true}
+      ]
+    },
+    "wounding_paw": {
+      "Prophet_Wounding_Paw_Ripple_obj": [
+        {"sprite": "Prophet_Wounding_Paw_Ripple_spr", "speed": 1.0, "add": true}
+      ]
+    },
+    "maelstrom_of_frost": {
+      "Prophet_Maelstrom_obj": [
+        {"sprite": "Prophet_Maelstrom_Effect_spr", "speed": 0, "add": true}
+      ],
+      "Prophet_Maelstrom_Meteor_obj": [
+        {"sprite": "Prophet_Maelstrom_Comet_spr", "speed": 0.25, "from": 2}
+      ],
+      "Explosion_Item_obj:Prophet_Explosion_spr": [
+        {"sprite": "Prophet_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "leaping_charge": {
+      "Explosion_Item_obj": [
+        {"sprite": "Prophet_Leaping_Charge_Slices_spr", "speed": 0.5, "turns": true}
+      ],
+      "Prophet_Leaping_Charge_Claw_obj": [
+        {"sprite": "Prophet_Leaping_Charge_Claw_spr", "speed": 0, "spin": 18}
+      ],
+      "Prophet_Leaping_Charge_Shuriken_obj": [
+        {"sprite": "Prophet_Leaping_Charge_Shuriken_spr", "speed": 0, "spin": 22}
+      ],
+      "Prophet_Leaping_Charge_Trail_obj": [
+        {"sprite": "Prophet_Leaping_Charge_Trail_spr", "speed": 0.25, "add": true}
+      ]
+    },
+    "randy_the_rancid_rat": {
+      "Randy_The_Rancid_Rat_obj": [
+        {"sprite": "Plague_Doctor_Randy_Attack_Left_spr", "speed": 0.25, "from": 1, "until": 29},
+        {"sprite": "Plague_Doctor_Randy_Idle_Left_spr", "speed": 0.1667, "from": 29}
+      ],
+      "Hitbox_Summon_obj": [],
+      "Plague_Doctor_Plague_of_Rats_obj": [
+        {"sprite": "Plague_Doctor_Rat_Left_spr", "speed": 0.1667}
+      ],
+      "Plague_Doctor_Crematus_obj": [
+        {"sprite": "Plague_Doctor_Crematus_spr", "speed": 0.2, "add": true, "tint": [0, 128, 0]}
+      ]
+    },
+    "moonshine_molotov": {
+      "Redneck_Molotov_obj": [
+        {"sprite": "Redneck_Molotov_spr", "speed": 0.2, "spin": 8}
+      ],
+      "Redneck_Fire_obj": [
+        {"sprite": "Redneck_Oil_Flame_spr", "speed": 0.2667, "add": true}
+      ],
+      "Redneck_Fire_Small_obj": [
+        {"sprite": "Redneck_Oil_Flame_Small_spr", "speed": 0.2667, "add": true}
+      ],
+      "Redneck_Molotov_Spill_obj": [
+        {"sprite": "Redneck_Oil_Fly_spr", "speed": 1}
+      ],
+      "Redneck_Fire_obj:Redneck_Oil_Flame_Small_spr": [
+        {"sprite": "Redneck_Oil_Flame_Small_spr", "speed": 0.2667, "add": true}
+      ]
+    },
+    "pipe_bombs": {
+      "Redneck_Pipe_Bomb_obj": [
+        {"sprite": "Redneck_Pipe_Bomb_spr", "speed": 0.25, "spin": 15}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Redneck_Explosion_spr", "speed": 0.5, "add": true}
+      ],
+      "Redneck_Fire_obj:Redneck_Oil_Flame_Small_spr": [
+        {"sprite": "Redneck_Oil_Flame_Small_spr", "speed": 0.2667, "add": true}
+      ]
+    },
+    "tire_fire": {
+      "Redneck_Tire_obj": [
+        {"sprite": "Redneck_Tire_Left_spr", "speed": 0.3}
+      ],
+      "Explosion_Item_obj:Pulse": [
+        {"sprite": "Redneck_Tire_Pulse_spr", "speed": 0, "add": true}
+      ]
+    },
+    "oil_spill": {
+      "Redneck_Oil_Fly_obj": [
+        {"sprite": "Redneck_Oil_Fly_spr", "speed": 1}
+      ],
+      "Redneck_Oil_Ground_Big_obj": [
+        {"sprite": "Redneck_Oil_Ground_Big_spr", "speed": 0, "ground": true}
+      ]
+    },
+    "pickup_raid": {
+      "Redneck_Pickup_Truck_obj": [
+        {"sprite": "Redneck_Truck_Left_spr", "speed": 0.3333}
+      ],
+      "Redneck_Truck_Bullet_obj": [
+        {"sprite": "Redneck_Bullet_Truck_spr", "speed": 0.25, "turns": true}
+      ],
+      "Hitbox_obj": [],
+      "Redneck_Pickup_Motorcycle_obj": [
+        {"sprite": "Redneck_Motorcycle_spr", "speed": 0.2667}
+      ],
+      "Redneck_Pickup_Plane_obj": [
+        {"sprite": "Redneck_Airplane_spr", "speed": 0.3333}
+      ],
+      "Redneck_Buckshot_obj": [
+        {"sprite": "Redneck_Buckshot_spr", "speed": 0.25, "turns": true}
+      ],
+      "Redneck_Plane_Bomb_obj": [
+        {"sprite": "Redneck_Pipe_Bomb_spr", "speed": 0.25, "spin": 15}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Redneck_Explosion_spr", "speed": 0.5, "add": true}
+      ],
+      "Redneck_Fire_obj": [
+        {"sprite": "Redneck_Oil_Flame_spr", "speed": 0.2667, "add": true}
+      ],
+      "Redneck_Tire_obj": [
+        {"sprite": "Redneck_Tire_Left_spr", "speed": 0.3}
+      ]
+    },
+    "rogue_chainsaw": {
+      "Redneck_Rogue_Chainsaw_obj": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "speed": 0.25, "turns": true}
+      ],
+      "Redneck_Rogue_Chainsaw_obj:Saw": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "speed": 0.25, "turns": true}
+      ],
+      "Redneck_Rogue_Chainsaw_Chain_obj": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "from": 1, "spin": 40}
+      ]
+    },
+    "chainsaw_massacre": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Viking_Whirlwind_obj": [
+        {"sprite": "Viking_Whirlwind_Effect_spr", "scale": [1.1364, 1.1364], "add": true, "turns": true}
+      ],
+      "Redneck_Chainsaw_Massacre_Hit_obj": [],
+      "Redneck_Chainsaw_Massacre_Helper_obj": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "speed": 0.25, "turns": true}
+      ]
+    },
+    "chainsaw_slash": {
+      "Projectile_Player_obj": [],
+      "Redneck_Chainsaw_Slash_obj": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "speed": 0.25, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pyromancer_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Redneck_Chainsaw_Massacre_Hit_obj": []
+    },
+    "tree_trunk_triumph": {
+      "Redneck_Tree_Trunk_Triumph_obj": [
+        {"sprite": "Redneck_Tree_Fall_Right_spr", "speed": 0.2, "until": 90},
+        {"sprite": "Redneck_Tree_Fall_Right_spr", "speed": 0, "from": 90, "first": 17}
+      ],
+      "Hitbox_obj": [],
+      "Hitbox_obj:Redneck_Tree_Fall_Mask_spr": [],
+      "Redneck_Tree_Trunk_Triumph_Heavy_Fall_obj": [{"sprite": "Redneck_Explosion_spr", "speed": 0.5, "from": 1}]
+    },
+    "quickslash": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Viking_Charge_obj": [],
+      "Samurai_Quickslash_Spirit_Double_obj": [
+        {"sprite": "Samurai_Shadow_Clone_Right_spr", "speed": 0.2, "alpha": 0.65}
+      ],
+      "Samurai_Battle_Glance_Shadow_obj": [
+        {"sprite": "Samurai_Shadow_Clone_Right_spr", "speed": 0.2, "alpha": 0.4}
+      ],
+      "Samurai_Shadowstep_obj": [
+        {"sprite": "Samurai_Shadowstep_spr", "fades": true}
+      ],
+      "Samurai_Explosive_Kunai_obj": [
+        {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Samurai_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Samurai_Smoke_Bomb_obj": [
+        {"sprite": "Samurai_Smoke_Bomb_spr", "speed": 0.1333}
+      ]
+    },
+    "battle_glance": {
+      "Visual_Effect_obj": [
+        {"sprite": "Samurai_Battle_Glance_spr", "speed": 0.5, "lift": 12, "scale": [0.66, 0.66], "alpha": 0.65, "turns": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Samurai_Blade_Barrier_obj": [
+        {"sprite": "Samurai_Blade_Barrier_spr", "spin": -6, "from": 1}
+      ],
+      "Samurai_Battle_Glance_Shadow_Within_obj": [
+        {"sprite": "Samurai_Battle_Glance_Shadow_Within_spr", "speed": 0.25, "turns": true, "from": 2}
+      ]
+    },
+    "smoke_bomb": {
+      "Samurai_Smoke_Bomb_Projectile_obj": [
+        {"sprite": "Samurai_Smoke_Bomb_Projectile_spr"}
+      ],
+      "Samurai_Smoke_Bomb_obj:Cloud": [
+        {"sprite": "Samurai_Smoke_Bomb_spr", "speed": 0.1333}
+      ],
+      "Samurai_Smoke_Bomb_obj": [
+        {"sprite": "Samurai_Smoke_Bomb_spr", "speed": 0.1333}
+      ]
+    },
+    "shuriken_throw": {
+      "Samurai_Shuriken_obj": [
+        {"sprite": "Samurai_Shuriken_spr", "spin": 15}
+      ]
+    },
+    "blade_barrier": {
+      "Samurai_Blade_Barrier_obj": [
+        {"sprite": "Samurai_Blade_Barrier_spr", "spin": -6, "from": 1}
+      ],
+      "Samurai_Blade_Barrier_Cursed_Blade_obj": [
+        {"sprite": "Samurai_Blade_Barrier_spr", "spin": 20}
+      ]
+    },
+    "exploding_bolas": {
+      "Samurai_Explosive_Bolas_obj": [
+        {"sprite": "Samurai_Exploding_Bola_spr", "spin": 20, "from": 1}
+      ],
+      "Samurai_Explosive_Bola_Attach_obj": [
+        {"sprite": "Samurai_Exploding_Bola_Attached_spr", "speed": 0.1333}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Samurai_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Samurai_Exploding_Bolas_Cluster_Duck_obj": [
+        {"sprite": "Samurai_Cluster_Duck_spr"}
+      ]
+    },
+    "omnislash": {
+      "Samurai_Omnislash_obj": [
+        {"sprite": "Samurai_Omnislash_Trail_spr", "speed": 0.35}
+      ],
+      "Samurai_Empire_Slash_obj": [
+        {"sprite": "Samurai_Empires_Slash_spr", "speed": 0.5333, "add": true, "from": 1}
+      ],
+      "Samurai_Omnislash_Shadow_Meteor_obj": [
+        {"sprite": "Samurai_Omnislash_Shadow_Meteor_spr", "speed": 0.3333, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Samurai_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Samurai_Omnislash_Poison_Dagger_obj": [
+        {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true, "from": 1}
+      ],
+      "Chain_Lightning_Parent_obj": []
+    },
+    "shadow_step": {
+      "Samurai_Shadowstep_obj": [
+        {"sprite": "Samurai_Shadowstep_spr", "scale": [0.6, 0.6], "fades": true}
+      ],
+      "Samurai_Shadow_Step_Vortex_Shadow_obj": [
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 1},
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "lift": 25, "from": 1}
+      ],
+      "Samurai_Shadow_Step_Daggerstorm_obj": [
+        {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true, "from": 1}
+      ],
+      "Explosion_Item_obj": []
+    },
+    "tectonic_boulder": {
+      "Shaman_Boulder_obj": [
+        {"sprite": "Shaman_Boulder_Right_spr", "speed": 0.25}
+      ],
+      "Shaman_Boulder_Lava_Trail_obj": [
+        {"sprite": "Shaman_Molten_Ground_01_spr", "speed": 0.1, "add": true, "turns": true, "fades": true}
+      ]
+    },
+    "twisters": {
+      "Shaman_Twister_obj": [
+        {"sprite": "Shaman_Tornado_Small_spr", "speed": 0.2, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Shaman_Twisters_Windstruck_obj": [
+        {"sprite": "Shaman_Totem_Storm_Bolt_spr", "speed": 0.35}
+      ],
+      "Shaman_Twisters_Upward_Spiral_obj": [
+        {"sprite": "Shaman_Totem_Storm_Bolt_spr", "speed": 0.35}
+      ]
+    },
+    "rock_fragments": {
+      "Shaman_Rock_Fragments_obj": [
+        {"sprite": "Shaman_Rock_Fragments_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Shaman_Rock_Fragments_spr", "speed": 0.25, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Shaman_Rock_Fragments_Arcanastone_obj": [
+        {"sprite": "Shaman_Rock_Fragments_Arcanastone_spr", "speed": 0.8333, "add": true}
+      ],
+      "Pyromancer_Firenova_obj": [
+        {"sprite": "Pyromancer_Nova_Effect_spr", "speed": 0.3333, "add": true}
+      ],
+      "Shaman_Totem_Storm_Projectile_obj:Hit": []
+    },
+    "earth_bind": {
+      "Shaman_Earth_Bind_obj": [],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ],
+      "Shaman_Earth_Bind_Expanding_obj": [],
+      "Augment_Hellfire_Controller_obj": [],
+      "Augment_Hellfire_obj": [
+        {"sprite": "Redneck_Oil_Flame_Small_spr", "speed": 0.2667, "add": true}
+      ]
+    },
+    "meteor_storm": {
+      "Shaman_Meteor_Storm_obj": [
+        {"sprite": "Shaman_Meteor_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Shaman_Meteor_spr", "speed": 0.3}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ],
+      "Marksman_Frag_Grenade_Shrapnel_obj": [
+        {"sprite": "Shaman_Meteor_Shred_spr", "speed": 0, "ground": true, "tint": [0, 0, 0], "alpha": 0.85},
+        {"sprite": "Shaman_Meteor_Shred_spr", "speed": 0}
+      ]
+    },
+    "fissures": {
+      "Viking_Shattered_Earth_obj": [
+        {"sprite": "Viking_Shattered_Earth_spr", "speed": 0, "from": 2}
+      ],
+      "Shaman_Meteor_Storm_obj": [
+        {"sprite": "Shaman_Meteor_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Shaman_Meteor_spr", "speed": 0.3}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Shaman_Fissures_Electrocharged_obj": [
+        {"sprite": "Shaman_Totem_Storm_Rod_spr", "speed": 0.2833, "from": 2, "add": true}
+      ]
+    },
+    "earth_totem": {
+      "Shaman_Totem_Earth_obj": [
+        {"sprite": "Shaman_Earth_Totem_spr", "speed": 0.2, "fades": true}
+      ],
+      "Shaman_Totem_Earth_Projectile_obj": [
+        {"sprite": "Shaman_Rock_Fragments_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Shaman_Rock_Fragments_spr", "speed": 0.25, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Shaman_Totem_Earth_Rolling_Stone_obj": [
+        {"sprite": "Shaman_Boulder_Down_spr", "speed": 0.25}
+      ],
+      "Shaman_Tornado_obj": [
+        {"sprite": "Shaman_Tornado_spr", "speed": 0.25, "add": true}
+      ],
+      "Player_Projectile_Shred_obj": [
+        {"sprite": "Effect_Ground_Shred_spr"}
+      ],
+      "Shaman_Totem_Earth_Entangling_obj": [
+        {"sprite": "Shaman_Root_spr", "speed": 0.1667, "from": 2}
+      ]
+    },
+    "storm_totem": {
+      "Shaman_Totem_Storm_obj": [
+        {"sprite": "Shaman_Storm_Totem_spr", "speed": 0.2, "fades": true}
+      ],
+      "Shaman_Totem_Storm_Projectile_obj:Bolt": [
+        {"sprite": "Shaman_Storm_Totem_Projectile_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Storm_Projectile_obj:Hit": [],
+      "Shaman_Totem_Storm_Rod_obj": [
+        {"sprite": "Shaman_Totem_Storm_Rod_spr", "speed": 0.2833, "from": 3, "add": true}
+      ],
+      "Shaman_Totem_Storm_Surge_obj": [
+        {"sprite": "Shaman_Totem_Storm_Connected_spr", "speed": 0.3, "from": 2, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Storm_Charged_obj": [
+        {"sprite": "Shaman_Totem_Storm_Charged_spr", "speed": 0.3333, "from": 2, "add": true}
+      ],
+      "Shaman_Stormclaw_obj": [
+        {"sprite": "Shaman_Storm_Claw_spr", "speed": 0.2667, "from": 2, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Storm_Bolt_obj": [
+        {"sprite": "Shaman_Totem_Storm_Bolt_spr", "speed": 0.35, "from": 2}
+      ],
+      "Stormweaver_Thunder_Shockwave_New_obj": [
+        {"sprite": "Stormweaver_Lightning_Nova_spr", "speed": 0.3, "add": true, "circle": {"radius": 32, "width": 70, "fixedWidth": true}}
+      ]
+    },
+    "fire_totem": {
+      "Shaman_Totem_Fire_obj": [
+        {"sprite": "Shaman_Fire_Totem_spr", "speed": 0.2, "fades": true}
+      ],
+      "Shaman_Totem_Fire_Projectile_obj": [
+        {"sprite": "Shaman_Fire_Totem_Projectile_spr", "speed": 0.2667, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Fire_Projectile_obj:Homing": [
+        {"sprite": "Shaman_Fire_Totem_Projectile_spr", "speed": 0.2667, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Fire_Light_Soil_obj": [
+        {"sprite": "Shaman_Totem_Light_Soil_spr", "speed": 0.3, "from": 2, "add": true}
+      ],
+      "Shaman_Totem_Fire_Flame_Sentry_obj": [
+        {"sprite": "Explosion_Large_spr", "add": true, "circle": {"radius": 64, "width": 42, "fixedWidth": true}}
+      ]
+    },
+    "chaos_totem": {
+      "Shaman_Totem_Chaos_obj": [
+        {"sprite": "Shaman_Chaos_Totem_spr", "speed": 0.2, "fades": true}
+      ],
+      "Shaman_Totem_Chaos_Projectile_obj": [
+        {"sprite": "Shaman_Chaos_Totem_Projectile_spr", "speed": 0.3, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Shaman_Chaos_Totem_Explosion_spr", "speed": 0.5, "add": true, "until": 18}
+      ],
+      "Shaman_Totem_Chaos_Pulse_obj": [
+        {"sprite": "Shaman_Totem_Chaos_Pulse_spr", "speed": 0.2667}
+      ],
+      "Shaman_Totem_Chaos_Meteor_obj": [
+        {"sprite": "Shaman_Totem_Chaos_Meteor_spr", "speed": 0.3, "from": 2}
+      ],
+      "Shaman_Totem_Chaos_Meteors_obj": []
+    },
+    "spirit_wolves": {
+      "Spirit_Wolf_obj": [
+        {"sprite": "Wolf_Attack_Left_spr", "speed": 0.2, "from": 1, "until": 31},
+        {"sprite": "Wolf_Idle_Left_spr", "speed": 0.2, "from": 31}
+      ],
+      "Hitbox_Summon_obj": [],
+      "Chain_Lightning_Parent_obj": []
+    },
+    "glorious_strike": {
+      "Visual_Effect_obj": [
+        {"sprite": "Shield_Lancer_Glorious_Strike_spr", "speed": 0.5, "lift": 12, "scale": [0.66, 0.66], "alpha": 0.75, "turns": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Projectile_Player_obj:Hitbox_Lance_spr": [],
+      "Shield_Lancer_Glorious_Strike_Valiant_obj": [
+        {"sprite": "Demon_Slayer_Slice_of_Shadows_spr", "speed": 0.2667, "turns": true, "from": 1}
+      ],
+      "Shield_Lancer_Glorious_Strike_Impale_obj": [
+        {"sprite": "Shield_Lancer_Lance_Thrust_spr", "speed": 0.0167, "from": 2, "turns": true}
+      ],
+      "Shield_Lancer_Lance_Throw_obj": [
+        {"sprite": "Shield_Lancer_Lance_Throw_spr", "speed": 0.1667, "from": 2, "turns": true}
+      ]
+    },
+    "shield_slam": {
+      "Visual_Effect_obj": [
+        {"sprite": "Shield_Lancer_Shield_Slam_spr", "speed": 0.5, "lift": 12, "scale": [0.66, 0.66], "alpha": 0.75, "turns": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Shield_Lancer_Shield_Slam_Captain_Tarethiel_obj": [
+        {"sprite": "Shield_Lancer_Shield_Slam_Captain_Tarethiel_spr", "speed": 0, "from": 2}
+      ],
+      "Shield_Lancer_Shield_Slam_Knights_Templar_obj": [
+        {"sprite": "Shield_Lancer_Spiked_Shield_Wall_Down_spr", "speed": 0, "from": 2}
+      ],
+      "Shield_Lancer_Shield_Slam_Rogue_Shield_obj": [
+        {"sprite": "Shield_Lancer_Shield_Wall_Down_spr", "speed": 0, "lift": 8}
+      ]
+    },
+    "battle_charge": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Shield_Lancer_Battle_Charge_obj": [
+        {"sprite": "Viking_Charge_Pulse_spr", "speed": 0.25, "add": true, "fades": true, "from": 1, "circle": {"radius": 40, "width": 18}}
+      ],
+      "Shield_Lancer_Battle_Charge_Ground_Slammer_obj": [
+        {"sprite": "Shield_Lancer_Fissure_Crack_spr", "speed": 0, "ground": true}
+      ],
+      "Shield_Lancer_Battle_Charge_Heroes_obj": [
+        {"sprite": "Fallen_Hero_Right_spr", "speed": 0.2, "from": 2}
+      ],
+      "Shield_Lancer_Lance_Throw_obj": [
+        {"sprite": "Shield_Lancer_Lance_Throw_spr", "speed": 0.1667, "from": 2, "turns": true}
+      ],
+      "Explosion_Item_obj:Viking_Odins_Fury_spr": [
+        {"sprite": "Viking_Odins_Fury_spr", "add": true, "fades": true}
+      ],
+      "Universal_Damage_Return_obj": []
+    },
+    "charged_bolts": {
+      "Stormweaver_Charged_Bolts_obj": [
+        {"sprite": "Stormweaver_Charged_Bolt_spr", "speed": 0.3333, "lift": 8, "add": true}
+      ],
+      "Universal_Damage_Return_obj": [],
+      "Stormweaver_Symphony_Storm_obj": [
+        {"sprite": "Stormweaver_Storm_spr", "speed": 0.5, "add": true, "from": 2}
+      ],
+      "Stormweaver_Thunder_Shockwave_New_obj": [
+        {"sprite": "Stormweaver_Lightning_Nova_spr", "speed": 0.3, "add": true, "circle": {"radius": 32, "width": 70, "fixedWidth": true}}
+      ]
+    },
+    "whirlwind": {
+      "Viking_Whirlwind_obj": [
+        {"sprite": "Viking_Whirlwind_Effect_spr", "add": true, "turns": true}
+      ],
+      "Viking_Whirlwind_obj:Viking_Whirlwind_Edge_spr": [
+        {"sprite": "Viking_Whirlwind_Effect_Sharpened_spr", "scale": [1.1364, 1.1364], "add": true, "turns": true}
+      ],
+      "Viking_Demolishing_Winds_obj": [
+        {"sprite": "Viking_Demolishing_Winds_spr", "speed": 0.25}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.5, "add": true}
+      ]
+    },
+    "ymirs_champion": {
+      "Projectile_Player_obj": [],
+      "Viking_Ymirs_Champion_obj": [
+        {"sprite": "Viking_Ymirs_Axe_spr", "turns": true}
+      ],
+      "Viking_Ymirs_Champion_Spinning_obj": [
+        {"sprite": "Viking_Ymirs_Axe_spr", "from": 4}
+      ],
+      "Viking_Ymirs_Champion_Shrapnel_obj": [
+        {"sprite": "Viking_Ymirs_Axe_Shatter_spr", "from": 2}
+      ],
+      "Viking_Ymirs_Champion_Flying_Axe_obj": [
+        {"sprite": "Viking_Ymirs_Flying_Axe_spr", "from": 2}
+      ],
+      "Viking_Ymirs_Champion_Chaining_Axe_obj": [
+        {"sprite": "Viking_Ymirs_Axe_spr", "from": 2}
+      ],
+      "Viking_Frosted_Blow_obj": [
+        {"sprite": "Viking_Nova_Dissolve_Effect_spr", "tint": [30, 75, 255], "alpha": 0.6, "add": true, "fades": true, "from": 2}
+      ]
+    },
+    "throw": {
+      "Viking_Monster_Throw_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Explosion_Item_obj:Viking_Odins_Fury_spr": [
+        {"sprite": "Viking_Odins_Fury_spr", "lift": 8, "fades": true}
+      ],
+      "Universal_Damage_Return_obj": []
+    },
+    "charge": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Viking_Charge_obj": [
+        {"sprite": "Viking_Charge_Pulse_spr", "speed": 0.25, "add": true, "fades": true, "from": 1, "circle": {"radius": 40, "width": 18}}
+      ],
+      "Viking_Whirlwind_obj": [
+        {"sprite": "Viking_Whirlwind_Effect_spr", "scale": [1.1364, 1.1364], "add": true, "turns": true}
+      ],
+      "Viking_Charge_Crash_Quake_obj": [
+        {"sprite": "Viking_Shockwave_spr", "speed": 0.5, "from": 1}
+      ],
+      "Viking_Charge_Mountain_Fall_obj": [
+        {"sprite": "Viking_Comet_Fall_spr", "speed": 0.25, "from": 2}
+      ],
+      "Explosion_Item_obj": []
+    },
+    "zeal": {
+      "Projectile_Player_obj": [],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "White_Mage_Blood_Ripple_spr",
+          "speed": 1.0,
+          "from": 1
+        }
+      ]
+    },
+    "berserk": {
+      "Projectile_Player_obj": [],
+      "Viking_Ymirs_Champion_Flying_Axe_obj": [
+        {"sprite": "Viking_Ymirs_Flying_Axe_spr", "from": 2}
+      ]
+    },
+    "seismic_slam": {
+      "Viking_Seismic_Slam_obj": [
+        {"sprite": "Viking_Seismic_Slam_spr", "speed": 0.15, "add": true, "turns": true}
+      ],
+      "Viking_Shattered_Earth_obj": [
+        {"sprite": "Viking_Shattered_Earth_spr", "from": 1}
+      ],
+      "Viking_Younger_Dryas_Comet_obj": [
+        {"sprite": "Viking_Younger_Dryas_Comet_spr", "speed": 0.2, "from": 2}
+      ],
+      "Explosion_Item_obj": [],
+      "Viking_Younger_Dryas_Tsunami_obj": [
+        {"sprite": "Viking_Younger_Dryas_Tsunami_spr", "speed": 0.3, "turns": true, "from": 2}
+      ],
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ]
+    },
+    "shockwave": {
+      "Viking_Shockwave_obj": [
+        {"sprite": "Viking_Shockwave_spr", "speed": 0.5, "from": 1}
+      ],
+      "Viking_Meteorology_obj": [
+        {"sprite": "Viking_Meteorology_spr", "speed": 0.3333, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.5, "add": true}
+      ]
+    },
+    "shadow_bolt": {
+      "White_Mage_Shadow_Bolt_obj": [
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 1},
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "lift": 25, "from": 1}
+      ],
+      "White_Mage_Shadow_Bolt_obj:Hand": [
+        {"sprite": "Universal_Shadows_Grasp_spr", "speed": 0.25, "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 1},
+        {"sprite": "Universal_Shadows_Grasp_spr", "speed": 0.25, "turns": true, "lift": 25, "from": 1}
+      ],
+      "White_Mage_Shadow_Bolt_Flame_obj": [{"sprite": "White_Mage_Dark_Oath_spr", "speed": 0.2667, "from": 2}],
+      "White_Mage_Shadow_Bolt_Beam_obj": [{"sprite": "White_Mage_Shadow_Bolt_Beam_spr", "speed": 0.2667, "turns": true, "lift": 12, "from": 2}],
+      "Augment_Shadows_Grasp_obj": [{"sprite": "Universal_Shadows_Grasp_spr", "speed": 0.1667}]
+    },
+    "soul_spurn": {
+      "White_Mage_Soul_Spurn_AOE_obj": [],
+      "White_Mage_Soul_Spurn_Damaging_obj": [{"sprite": "White_Mage_Soul_Spurn_spr", "speed": 0.2, "from": 2}],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ]
+    },
+    "restless_spirits": {
+      "White_Mage_Restless_Spirit_obj": [
+        {"sprite": "White_Mage_Restless_Spirit_Left_spr", "speed": 0.25, "lift": 16, "from": 1}
+      ],
+      "Visual_Effect_Simple_obj:Explosion_Unholy_spr": [
+        {"sprite": "Explosion_Unholy_spr", "speed": 0.5, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_Fire_spr", "speed": 0.5, "add": true, "lift": 8}
+      ],
+      "White_Mage_Restless_Spirits_Master_obj": [
+        {"sprite": "White_Mage_Restless_Spirit_Down_spr", "speed": 0.25, "lift": 18, "from": 2}
+      ],
+      "White_Mage_Shadow_Bolt_obj": [
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 1},
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "lift": 25, "from": 1}
+      ]
+    },
+    "black_mass": {
+      "White_Mage_Black_Mass_Cultist_obj:Left": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Left_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Cultist_obj:Up_Left": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Up_Left_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Cultist_obj:Up": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Up_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Cultist_obj:Down_Left": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Down_Left_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Cultist_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Down_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Blood_Ripple_obj": [
+        {"sprite": "White_Mage_Blood_Ripple_spr", "speed": 1.0, "from": 2}
+      ]
+    },
+    "burst_of_light": {
+      "White_Mage_Burst_Of_Light_obj": [
+        {"sprite": "White_Mage_Burst_Of_Light_spr", "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "fades": true},
+        {"sprite": "White_Mage_Burst_Of_Light_spr", "turns": true, "lift": 8, "fades": true}
+      ],
+      "White_Mage_Burst_Of_Light_Orb_obj": [
+        {"sprite": "White_Mage_Burst_Of_Light_Orb_spr", "speed": 0.2, "turns": true, "lift": 16, "from": 2}
+      ],
+      "White_Mage_Burst_of_Light_Nova_obj": [
+        {"sprite": "White_Mage_Burst_of_Light_Nova_spr", "speed": 0.3, "add": true, "fades": true, "from": 2, "circle": {"radius": 32, "width": 70, "fixedWidth": true}}
+      ],
+      "White_Mage_Smite_obj": [
+        {"sprite": "White_Mage_Smite_spr", "speed": 0.2667, "from": 2}
+      ],
+      "Universal_Damage_Return_obj": [],
+      "White_Mage_Heavenly_Fire_obj": [
+        {"sprite": "White_Mage_Holy_Fire_spr", "speed": 0.3, "add": true, "alpha": 0.5, "fades": true}
+      ]
+    },
+    "chain_of_holy_lightning": {
+      "White_Mage_Chain_of_Holy_Light_obj": [
+        {"sprite": "White_Mage_Chain_of_Holy_Light_spr", "speed": 0.2667, "turns": true, "add": true, "from": 1}
+      ],
+      "White_Mage_Chain_of_Holy_Light_obj:Hit": [],
+      "White_Mage_Smite_obj": [
+        {"sprite": "White_Mage_Smite_spr", "speed": 0.2667, "from": 2}
+      ],
+      "White_Mage_Chain_of_Holy_Light_Bolt_obj": [
+        {"sprite": "White_Mage_Burst_Of_Light_Orb_spr", "speed": 0.2, "turns": true, "lift": 16, "from": 2}
+      ],
+      "White_Mage_Chain_of_Holy_Light_Grasp_obj": [
+        {"sprite": "White_Mage_Chain_Grasp_spr", "speed": 0.4167, "lift": 16, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "White_Mage_Chain_of_Holy_Light_Altar_obj": [
+        {"sprite": "White_Mage_Chain_Altar_spr", "speed": 0.2, "from": 2}
+      ]
+    },
+    "mana_orb": {
+      "White_Mage_Mana_Orb_obj": [
+        {"sprite": "White_Mage_Mana_Orb_spr", "speed": 0.2, "lift": 8, "add": true}
+      ],
+      "White_Mage_Mana_Pulse_obj": [
+        {"sprite": "White_Mage_Nova_Dissolve_Effect_spr", "add": true, "fades": true, "from": 1}
       ]
     }
   }

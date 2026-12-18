@@ -482,6 +482,61 @@ pub(crate) fn paint_mask(
     }
 }
 
+/// The quads a mask's runs cover once turned `angle` degrees about its origin, as the collision
+/// turns it, in game px from the object.
+pub(crate) fn turned_runs(
+    mask: &Mask,
+    at: [f32; 2],
+    origin: [f32; 2],
+    scale: [f32; 2],
+    angle: f32,
+) -> impl Iterator<Item = [[f32; 2]; 4]> + '_ {
+    let (sin, cos) = angle.to_radians().sin_cos();
+    let corner = move |x: f32, y: f32| {
+        let dx = (at[0] + x - origin[0]) * scale[0];
+        let dy = (at[1] + y - origin[1]) * scale[1];
+        [dx * cos + dy * sin, dy * cos - dx * sin]
+    };
+    mask.rows.iter().enumerate().flat_map(move |(row, runs)| {
+        let (top, bottom) = (row as f32, row as f32 + 1.);
+        runs.as_chunks::<2>().0.iter().map(move |&[left, right]| {
+            let (left, right) = (f32::from(left), f32::from(right));
+            [
+                corner(left, top),
+                corner(right, top),
+                corner(right, bottom),
+                corner(left, bottom),
+            ]
+        })
+    })
+}
+
+/// A turned mask's quads filled as one path.
+pub(crate) fn paint_turned_mask(
+    window: &mut Window,
+    view: &View,
+    quads: impl Iterator<Item = [[f32; 2]; 4]>,
+    color: Hsla,
+) {
+    let at = |[x, y]: [f32; 2]| {
+        point(
+            px(view.center[0] + x * view.zoom),
+            px(view.center[1] + y * view.zoom),
+        )
+    };
+    let mut path = PathBuilder::fill();
+    for [a, b, c, d] in quads {
+        path.move_to(at(a));
+        path.line_to(at(b));
+        path.line_to(at(c));
+        path.line_to(at(d));
+        path.close();
+    }
+    if let Ok(path) = path.build() {
+        window.paint_path(path, color);
+    }
+}
+
 /// The game's target ring: a band `band` px wide centred on its radius.
 fn paint_band(window: &mut Window, view: &View, ring: &Ring, color: Hsla) {
     let outer = (ring.radius + ring.band / 2.) * view.zoom;
@@ -510,4 +565,30 @@ fn paint_ring(window: &mut Window, view: &View, radius: f32, color: Hsla) {
         color,
         BorderStyle::Dashed,
     ));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Mask, turned_runs};
+
+    fn near(a: [[f32; 2]; 4], b: [[f32; 2]; 4]) -> bool {
+        a.iter()
+            .flatten()
+            .zip(b.iter().flatten())
+            .all(|(x, y)| (x - y).abs() < 1e-4)
+    }
+
+    #[test]
+    fn a_turned_mask_turns_its_runs_about_the_origin_like_the_collision() {
+        let mask = Mask {
+            rows: vec![vec![0, 2]],
+        };
+        let runs = |angle| turned_runs(&mask, [0.; 2], [0.; 2], [1.; 2], angle).collect::<Vec<_>>();
+        assert!(near(runs(0.)[0], [[0., 0.], [2., 0.], [2., 1.], [0., 1.]]));
+        // 90° points the run up the screen, as image_angle does.
+        assert!(near(
+            runs(90.)[0],
+            [[0., 0.], [0., -2.], [1., -2.], [1., 0.]]
+        ));
+    }
 }

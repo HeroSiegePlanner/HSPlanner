@@ -17,9 +17,9 @@ use super::skills::{
 };
 use super::stats::{
     augment_burst_key, compute_build_stats, AugmentUptimeScope, BuildStatsInput, ComputedStats,
-    CrushingBlowScope, CRUSHING_BLOW_KEY,
+    CrushingBlowScope, UseRateScope, CRUSHING_BLOW_KEY,
 };
-use super::subskill::subskill_key;
+use super::subskill::{is_use_trigger, rolls_timed_states, subskill_key};
 use super::types::{
     augment_toggle_key, AugmentCalc, CustomStat, Inventory, SkillActivationKind, SkillKind,
     SkillSpec, TreeSocketContent,
@@ -192,7 +192,7 @@ fn effective_projectile_count(
     let boosted = spell_extra.map_or(boosted, |stats| extra_spell_projectiles(boosted, stats));
     let cap = subtree_stat("single_target_hit_cap") as u32;
     let capped = if cap > 0 { boosted.min(cap) } else { boosted };
-    // ponytail: whole hits; go f64 if a 1-projectile skill ever takes a wave node
+    // Whole hits; go f64 if a 1-projectile skill ever takes a wave node
     (capped as f64 * (1.0 + subtree_stat("extra_volleys_pct") / 100.0)).round() as u32
 }
 
@@ -255,16 +255,20 @@ struct SubskillDummyAdjustment {
     steps: Vec<String>,
 }
 
+/// `extra`: the use's projectiles past the skill's base count, items and nodes included.
 fn subskill_dummy_adjustment(
     spec: &SkillSpec,
     subskill_ranks: &HashMap<String, u32>,
     weapon_kind: &str,
+    extra: f64,
 ) -> SubskillDummyAdjustment {
     let mut adj = SubskillDummyAdjustment {
         hits_mult: 1.0,
         ..Default::default()
     };
     let mut chains = Chains::default();
+    let mut cascade = false;
+    let mut apart = false;
     for node in spec.subskills.iter().flatten() {
         let Some(dummy) = node
             .dummy
@@ -298,7 +302,7 @@ fn subskill_dummy_adjustment(
             if !super::subskill::requires_hold(e.requires.as_deref(), rank_of) {
                 continue;
             }
-            let v = e.value_at(rank);
+            let v = e.value_with(rank, extra);
             let proc = |hits| ChainProc {
                 hits,
                 base_only: e.base_only,
@@ -310,6 +314,14 @@ fn subskill_dummy_adjustment(
                 "set_hits" => {
                     adj.set_hits = Some(v);
                     true
+                }
+                "cascade" => {
+                    cascade = true;
+                    false
+                }
+                "chain_apart" => {
+                    apart = true;
+                    false
                 }
                 "hits_mult" if e.chain => {
                     join(
@@ -325,9 +337,8 @@ fn subskill_dummy_adjustment(
                     true
                 }
                 "extra_hits" if e.per.as_deref() != Some("hit") && e.rolls.is_some() => {
-                    chains
-                        .sources
-                        .push((v, e.rolls.as_deref().unwrap_or_default()));
+                    let rolls = e.rolls.as_deref().unwrap_or_default();
+                    chains.sources.push((v, e.count_at(rank), rolls));
                     true
                 }
                 "hits_mult" => {
@@ -364,7 +375,13 @@ fn subskill_dummy_adjustment(
             }
         }
     }
-    chains.apply(&mut adj);
+    if let Some(hits) = super::rebound::hits(spec, subskill_ranks).filter(|_| cascade) {
+        adj.set_hits = Some(hits);
+        adj.steps
+            .push(format!("{} cascade: {}", spec.name, number(hits)));
+    }
+    let chain = spec.dummy_hits.as_ref().and_then(|d| d.chain);
+    chains.apply(&mut adj, chain, apart);
     adj
 }
 
@@ -384,24 +401,45 @@ struct ChainProc {
 type Entry<'a> = (&'a str, ChainProc, Option<&'a [String]>);
 
 /// The learned chain procs of a use: per base hit, as multipliers of every hit, and per-use
-/// objects that roll only some of the per-hit ones.
+/// objects (their hits, their count and the per-hit procs they roll).
 #[derive(Default)]
 struct Chains<'a> {
     per_hit: Vec<Entry<'a>>,
     every_hit: Vec<Entry<'a>>,
-    sources: Vec<(f64, &'a [String])>,
+    sources: Vec<(f64, Option<f64>, &'a [String])>,
 }
 
 impl Chains<'_> {
-    fn apply(&self, adj: &mut SubskillDummyAdjustment) {
+    /// `chain`: the base's chain share; `apart`, a node sets it rolling the procs on its own.
+    fn apply(&self, adj: &mut SubskillDummyAdjustment, chain: Option<f64>, apart: bool) {
         let all = |list: &[Entry]| (1u64 << list.len()) - 1;
         let per_hit = resolved(&self.per_hit);
-        adj.extra_per_hit += chain_hits(&per_hit, all(&self.per_hit));
+        let rolled = chain_hits(&per_hit, all(&self.per_hit));
+        // A base with a chain is one hit and its chain.
+        match chain {
+            None => adj.extra_per_hit += rolled,
+            Some(_) if apart => adj.extra_per_use += 2.0 * rolled,
+            Some(share) => adj.extra_per_use += riding(&per_hit, share) - share,
+        }
         adj.hits_mult *= 1.0 + chain_hits(&resolved(&self.every_hit), all(&self.every_hit));
-        for (hits, rolls) in &self.sources {
-            adj.extra_per_use += hits * (1.0 + chain_hits(&per_hit, bits(&self.per_hit, rolls)));
+        for &(hits, count, rolls) in &self.sources {
+            let (relative, absolute) = chain_parts(&per_hit, bits(&self.per_hit, rolls));
+            adj.extra_per_use += hits * (1.0 + relative) + count.unwrap_or(hits) * absolute;
         }
     }
+}
+
+/// Hits a base hit adds through `procs` with its chain of `share` rolled after them, so what each
+/// makes from the hit makes a chain too.
+fn riding(procs: &[ChainProc], share: f64) -> f64 {
+    let chain = ChainProc {
+        hits: share,
+        absolute: true,
+        count: Some(1.0),
+        ..ChainProc::default()
+    };
+    let all: Vec<ChainProc> = procs.iter().copied().chain([chain]).collect();
+    chain_hits(&all, (1u64 << all.len()) - 1)
 }
 
 /// The bits of the procs in `list` that `ids` names.
@@ -702,13 +740,15 @@ fn proc_trigger_assumption(trigger: &str) -> &'static str {
     }
 }
 
-/// Per-state chance (%) that the main skill's subtree inflicts a state; nodes that
+/// Per-state chance (%) a contact of the main skill inflicts a state with; nodes that
 /// apply a state without an amount count too. `ailment::AILMENTS` filters to damage.
+/// A roll made once a use counts as the chance each of its `contacts_per_use` would need.
 /// The second map holds the hit share a `conversion` state deals each second.
 fn subtree_apply_chances(
     spec: Option<&SkillSpec>,
     subskill_ranks: &HashMap<String, u32>,
     enemy_conditions: &HashMap<String, bool>,
+    contacts_per_use: f64,
 ) -> (HashMap<String, f64>, HashMap<String, f64>) {
     let mut chances: HashMap<String, f64> = HashMap::new();
     let mut shares: HashMap<String, f64> = HashMap::new();
@@ -723,7 +763,13 @@ fn subtree_apply_chances(
             *shares.entry(state.state.clone()).or_insert(0.0) +=
                 state.amount.unwrap_or(0.0) / 100.0;
         }
-        *chances.entry(state.state).or_insert(0.0) += state.chance;
+        let chance = if is_use_trigger(&state.trigger) && contacts_per_use > 0.0 {
+            let once = (state.chance / 100.0).clamp(0.0, 1.0);
+            (1.0 - (1.0 - once).powf(1.0 / contacts_per_use)) * 100.0
+        } else {
+            state.chance
+        };
+        *chances.entry(state.state).or_insert(0.0) += chance;
     }
     (chances, shares)
 }
@@ -1059,7 +1105,7 @@ pub(crate) fn performance_from_stats(
     let weapon_kind = super::stats::equipped_weapon_kind(deps.inventory);
     let dummy_replaced = |key: &str| -> f64 {
         active_skill
-            .filter(|s| s.dummy_hits.is_some() && s.id != "blender")
+            .filter(|s| s.dummy_hits.is_some())
             .map_or(0.0, |s| {
                 s.subskills
                     .iter()
@@ -1159,9 +1205,8 @@ pub(crate) fn performance_from_stats(
             }
         }
     }
-    // Static YYC analysis gives a 1.5s outer orbit. Contact coverage is an
-    // explicit estimate: average one/two contacting blades => 75% per blade.
-    // See engine/src/calc/blender-model.md for assumptions and binary evidence.
+    // Nanoblenders carry the case's blades in each of their 2 + rank groups; the dummy rows
+    // count their hits (crates/planner/src/skill_mods/blender.rs).
     let nano_rank = deps
         .subskill_ranks
         .get(&subskill_key("blender", "a_i_empowered_nanoblenders"))
@@ -1199,7 +1244,7 @@ pub(crate) fn performance_from_stats(
             // Remove that contribution before multiplying these separate axes.
             let blades = base + (subtree_stat("projectile_count") - groups as f64).max(0.0) as u32;
             let count = groups * blades.max(1);
-            calculation.push(CalculationStep::new("Nanoblender contact estimate", format!("Estimated: {} small blenders × {} blades; 75% contact per 1.5s orbit (position and target size vary); overlapping casts counted independently", groups, blades.max(1)), scalar(count as f64 * 0.75 / 1.5)));
+            calculation.push(CalculationStep::new("Nanoblender blades", format!("{} small blenders × {} blades; their hits on the dummy come from the dummy rows", groups, blades.max(1)), scalar(count as f64)));
             return count;
         }
         if circle_of_slugs {
@@ -1226,9 +1271,7 @@ pub(crate) fn performance_from_stats(
     });
     // dps_cards hit model: hits one use lands on the training dummy. The damage
     // breakdown keeps its whole volley; the hits factor rescales it.
-    let dummy_hits = active_skill
-        .and_then(|s| s.dummy_hits.as_ref())
-        .filter(|_| !is_blender);
+    let dummy_hits = active_skill.and_then(|s| s.dummy_hits.as_ref());
 
     let active_calc_skill: Option<&CalcSkill> =
         active_skill.and_then(|s| skills_by_name.get(&normalize_skill_name(&s.name)));
@@ -1584,15 +1627,6 @@ pub(crate) fn performance_from_stats(
         ),
     );
 
-    if let Some(spec) = active_skill.filter(|_| is_blender) {
-        (hits_min, hits_max) = super::blender::contacts(
-            spec,
-            deps.subskill_ranks,
-            &computed.stats,
-            main_scoped,
-            &mut calculation,
-        );
-    }
     // Subtree waves repeat the whole use; the dummy model keeps that factor.
     let mut wave_factor = 1.0;
     if circle_of_slugs {
@@ -1620,7 +1654,7 @@ pub(crate) fn performance_from_stats(
         let n = effective_projectiles.unwrap_or(1) as f64;
         // Extra projectiles count above the planner's own base count.
         let base_n = spec.base_projectiles.unwrap_or(1) as f64;
-        let sub = subskill_dummy_adjustment(spec, deps.subskill_ranks, &weapon_kind);
+        let sub = subskill_dummy_adjustment(spec, deps.subskill_ranks, &weapon_kind, n - base_n);
         let converted = (n - base_n - sub.covered_projectiles).max(0.0);
         let per_hit_base = match sub.set_hits {
             Some(set) => set,
@@ -1829,16 +1863,12 @@ pub(crate) fn performance_from_stats(
     if let Some(spec) = active_skill.filter(|_| is_blender && active_rank > 0) {
         let cadence = blender_cast_rate.unwrap_or((0.0, 0.0));
         let blades = effective_projectiles.unwrap_or(1).max(1) as f64;
-        (proc_dps_min, proc_dps_max) = super::blender::secondary(
+        super::blender::notes(
             spec,
             deps.subskill_ranks,
             (
                 cadence.0 * count_min * hits_min * blades,
                 cadence.1 * count_max * hits_max * blades,
-            ),
-            (
-                avg_hit_dps_min.unwrap_or(0.0),
-                avg_hit_dps_max.unwrap_or(0.0),
             ),
             deps.kills_per_sec,
             &mut calculation,
@@ -1865,6 +1895,14 @@ pub(crate) fn performance_from_stats(
         && proc_contacts.1 > 0.0
     {
         let _scope = CrushingBlowScope::enter(proc_contacts);
+        return performance_from_stats(deps, compute_stats_for_skill(deps, deps.main_skill_id));
+    }
+    // States the subtree rolls once a use hold at their uptime over these uses: rerun once.
+    if !UseRateScope::active()
+        && player_actions.1 > 0.0
+        && active_skill.is_some_and(|skill| rolls_timed_states(skill, deps.subskill_ranks))
+    {
+        let _scope = UseRateScope::enter(player_actions);
         return performance_from_stats(deps, compute_stats_for_skill(deps, deps.main_skill_id));
     }
     stat_inputs(
@@ -2051,7 +2089,7 @@ pub(crate) fn performance_from_stats(
     }
 
     {
-        // ponytail: no ignore_res / crit parity with class skills — add when a proc build cares.
+        // No ignore_res / crit parity with class skills — add when a proc build cares.
         // Granted effects share gear and global buffs, but never inherit the
         // selected class skill's subtree. Build this context only when needed.
         let mut granted_computed = None;
@@ -2245,8 +2283,17 @@ pub(crate) fn performance_from_stats(
             proc_dps_max += per_sec.1 * hit.1;
         }
     }
-    let (apply_chances, hit_shares) =
-        subtree_apply_chances(active_skill, deps.subskill_ranks, deps.enemy_conditions);
+    let contacts_per_use = if modeled_actions.1 > 0.0 {
+        modeled_contacts.1 / modeled_actions.1
+    } else {
+        1.0
+    };
+    let (apply_chances, hit_shares) = subtree_apply_chances(
+        active_skill,
+        deps.subskill_ranks,
+        deps.enemy_conditions,
+        contacts_per_use,
+    );
     // Volley averages include projectiles and repeated casts; ailments use
     // one contact's mean damage and the same individual-contact rate as procs.
     let ailment_contacts_per_action = projectiles * multicast;

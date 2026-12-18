@@ -1217,6 +1217,7 @@
   "planner.stat.skill_crit_chance": "스킬 치명타 확률",
   "planner.stat.skill_crit_damage": "스킬 치명타 피해",
   "planner.stat.skill_extra_damage_bleeding": "출혈 대상에 대한 스킬 피해",
+  "planner.stat.skill_extra_damage_stunned": "기절 대상에 대한 스킬 피해",
   "planner.stat.skill_crit_damage_multiplier_pct": "스킬 고유 치명타 피해 배율",
   "planner.stat.skill_crit_damage_multiplier_per_100_vitality": "활력 100당 스킬 고유 치명타 피해",
   "planner.stat.crit_damage": "치명타 피해",

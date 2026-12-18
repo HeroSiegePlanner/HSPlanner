@@ -6,7 +6,7 @@ use gpui_kit::component::{
     link::Link,
     menu::DropdownMenu,
 };
-use gpui_kit::{prelude::*, *};
+use gpui_kit::{IntoElement, prelude::*, *};
 use hsplanner_ui::components::{
     ModalSize, PlannerDialogExt, modal_body, modal_eyebrow, modal_header, modal_layout,
 };

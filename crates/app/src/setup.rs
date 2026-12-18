@@ -2,7 +2,7 @@
 //! its installation it installs itself, `--update` replaces the running program
 //! without a window, and `--uninstall` is what "Installed apps" runs.
 use gpui_kit::base::Disableable;
-use gpui_kit::component::{Root, checkbox::Checkbox};
+use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::{prelude::*, *};
 use hsplanner_installer::{Layout, Request};
 use hsplanner_ui::components::{
@@ -125,7 +125,7 @@ fn show(mode: Mode, layout: Result<Layout, String>, failure: Option<String>) {
             cx.set_menus([Menu::new("HSPlanner")
                 .items([MenuItem::action(tr("shell.quit"), crate::shell::Quit)])]);
             let bounds = Bounds::centered(None, size(px(WINDOW_WIDTH), px(WINDOW_HEIGHT)), cx);
-            cx.open_window(
+            let opening = gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     is_resizable: false,
@@ -135,17 +135,20 @@ fn show(mode: Mode, layout: Result<Layout, String>, failure: Option<String>) {
                     }),
                     ..Default::default()
                 },
+                cx,
                 move |window, cx| {
                     window.on_window_should_close(cx, |_, cx| {
                         cx.quit();
                         true
                     });
-                    let view = cx.new(|cx| SetupWindow::new(mode, layout, failure, window, cx));
-                    cx.new(|cx| Root::new(view, window, cx))
+                    cx.new(|cx| SetupWindow::new(mode, layout, failure, window, cx))
                 },
-            )
-            .expect("open setup window");
-            cx.activate(true);
+            );
+            cx.spawn(async move |cx| {
+                opening.await.expect("open setup window");
+                cx.update(|cx| cx.activate(true));
+            })
+            .detach();
         });
 }
 

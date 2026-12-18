@@ -2,7 +2,6 @@
 //! again with `--crash-report`, which shows the log in its own window: the
 //! crashed process cannot be trusted to draw anything.
 use gpui_kit::base::Disableable;
-use gpui_kit::component::Root;
 use gpui_kit::component::text::TextView;
 use gpui_kit::{prelude::*, *};
 use hsplanner_ui::components::{modal_body, modal_eyebrow, modal_footer, modal_header};
@@ -82,7 +81,7 @@ pub fn show(log: PathBuf, language: String) {
             cx.set_menus([Menu::new("HSPlanner")
                 .items([MenuItem::action(tr("shell.quit"), crate::shell::Quit)])]);
             let bounds = Bounds::centered(None, size(px(760.), px(560.)), cx);
-            cx.open_window(
+            let opening = gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     window_min_size: Some(size(px(480.), px(360.))),
@@ -92,21 +91,24 @@ pub fn show(log: PathBuf, language: String) {
                     }),
                     ..Default::default()
                 },
+                cx,
                 move |window, cx| {
                     window.on_window_should_close(cx, |_, cx| {
                         cx.quit();
                         true
                     });
-                    let view = cx.new(|_| CrashWindow {
+                    cx.new(|_| CrashWindow {
                         log,
                         text,
                         copied: false,
-                    });
-                    cx.new(|cx| Root::new(view, window, cx))
+                    })
                 },
-            )
-            .expect("open crash window");
-            cx.activate(true);
+            );
+            cx.spawn(async move |cx| {
+                opening.await.expect("open crash window");
+                cx.update(|cx| cx.activate(true));
+            })
+            .detach();
         });
 }
 

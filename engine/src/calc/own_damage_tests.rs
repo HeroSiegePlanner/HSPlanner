@@ -66,3 +66,22 @@ fn stacked_burn_still_raises_the_whole_slash() {
     let stacked = skill_pct("pyromancer", "inferno_slash", &[("stacked_burn", 5)]);
     assert!(stacked > plain, "{plain} -> {stacked}");
 }
+
+#[test]
+fn vengeances_nested_objects_leave_the_hits_lightning_skill_damage() {
+    let plain = skill_pct("paladin", "vengeance", &[]);
+    let nested = [
+        ("alternative_current", 5),
+        ("charge_release", 3),
+        ("thunderbolt", 3),
+        ("electric_pillars", 3),
+    ];
+    assert_eq!(skill_pct("paladin", "vengeance", &nested), plain);
+}
+
+#[test]
+fn concentrated_furys_more_lightning_stays_on_its_sphere() {
+    let plain = skill_pct("paladin", "lightning_fury", &[]);
+    let sphere = skill_pct("paladin", "lightning_fury", &[("concentrated_fury", 3)]);
+    assert_eq!(sphere, plain);
+}

@@ -1,5 +1,6 @@
-//! Objects turned toward a point before each move by at most a rate, as skillsCharge steers a
-//! charge with no distance toward the cursor (L0x29-L0x66).
+//! Objects turned before each move: toward a point by at most a rate, as skillsCharge steers a
+//! charge with no distance toward the cursor (L0x29-L0x66), or one way and back, as a cloud's
+//! trail snakes.
 use crate::skill_homing::{angle_difference, point_direction};
 use crate::skill_motion::Accel;
 use crate::skill_sim::Spawn;
@@ -7,14 +8,41 @@ use serde::Deserialize;
 
 const FULL_TURN: f32 = 360.;
 
-/// Turns toward the point `toward` px from where it starts by at most `rate` degrees a frame.
+/// What turns an object before each move.
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(untagged)]
+pub(crate) enum Turn {
+    Toward(Steer),
+    Weave(Weave),
+}
+
+/// Turns toward the point `toward` px from where it starts by at most `rate` degrees a frame,
+/// the rate easing off Step by Step when it `ease`s.
 #[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Steer {
     pub rate: f32,
     pub toward: [f32; 2],
+    #[serde(default)]
+    pub ease: Option<Ease>,
+}
+
+/// A steer's rate falling `step` degrees each Step, its first included, down to `floor`, as
+/// skillsCharge L0x2a-L0x3d eases Chainsaw Massacre's playerEffect[23].
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Ease {
+    pub step: f32,
+    pub floor: f32,
 }
 
 impl Steer {
+    /// The steer at its `step`-th Step, from 1, its rate eased by then.
+    fn at(self, step: u32) -> Self {
+        let rate = self.ease.map_or(self.rate, |ease| {
+            (self.rate - ease.step * step as f32).max(ease.floor)
+        });
+        Self { rate, ..self }
+    }
+
     /// L0x59-L0x63: the heading at `pos` of an object that started at `start`, turned by
     /// sign(d) × min(|d|, rate), d = angle_difference(direction to the point, heading), kept
     /// within a turn.
@@ -32,24 +60,60 @@ impl Steer {
     }
 }
 
-/// An instance's steering: its turn and where it started, taken at its first Step.
+/// Turns `rate` degrees a Step clockwise, the other way from its `first` Step on and back again
+/// every `every` Steps, as Nomad_Cloud_Trail_obj's dir flips each time its changeDirTimer runs
+/// out (Step_0).
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Weave {
+    pub rate: f32,
+    pub first: u32,
+    pub every: u32,
+}
+
+impl Weave {
+    /// The heading after the turn of its `step`-th Step, from 1.
+    pub(crate) fn turn(self, step: u32, heading: f32) -> f32 {
+        let flips = step
+            .checked_sub(self.first)
+            .map_or(0, |past| 1 + past / self.every.max(1));
+        if flips.is_multiple_of(2) {
+            heading - self.rate
+        } else {
+            heading + self.rate
+        }
+    }
+}
+
+/// An instance's steering: its turn, where it started, taken at its first Step, and its Steps.
 #[derive(Clone, Copy)]
 pub(crate) struct Steering {
-    steer: Steer,
+    turn: Turn,
     start: Option<[f32; 2]>,
+    steps: u32,
 }
 
 impl Steering {
-    /// The steering of an instance of `spawn`, when its ramp steers.
+    /// The steering of an instance of `spawn`, when its ramp turns it.
     pub(crate) fn of(spawn: &Spawn) -> Option<Self> {
-        let steer = spawn.accel?.steer?;
-        Some(Self { steer, start: None })
+        spawn.accel?.steer.map(Self::new)
+    }
+
+    fn new(turn: Turn) -> Self {
+        Self {
+            turn,
+            start: None,
+            steps: 0,
+        }
     }
 
     /// Its heading for the next move from `pos`.
     pub(crate) fn turn(&mut self, pos: [f32; 2], heading: f32) -> f32 {
         let start = *self.start.get_or_insert(pos);
-        self.steer.turn(start, pos, heading)
+        self.steps += 1;
+        match self.turn {
+            Turn::Toward(steer) => steer.at(self.steps).turn(start, pos, heading),
+            Turn::Weave(weave) => weave.turn(self.steps, heading),
+        }
     }
 }
 
@@ -60,12 +124,14 @@ pub(crate) fn travel(
     accel: Option<Accel>,
     angle: f32,
 ) -> impl Iterator<Item = ([f32; 2], f32)> {
-    let steer = accel.and_then(|accel| accel.steer);
+    let mut steering = accel.and_then(|accel| accel.steer).map(Steering::new);
+    let mut turn = move |pos: [f32; 2], heading: f32| {
+        (steering.as_mut()).map_or(heading, |steering| steering.turn(pos, heading))
+    };
     let start = [0., 0.];
-    let turn =
-        move |pos: [f32; 2], heading: f32| steer.map_or(heading, |s| s.turn(start, pos, heading));
+    let first = (start, turn(start, angle));
     let mut step = accel.map_or(speed, |accel| accel.from);
-    std::iter::successors(Some((start, turn(start, angle))), move |&(pos, heading)| {
+    std::iter::successors(Some(first), move |&(pos, heading)| {
         let (sin, cos) = heading.to_radians().sin_cos();
         let next = [pos[0] + cos * step, pos[1] - sin * step];
         if let Some(accel) = accel {
@@ -77,13 +143,14 @@ pub(crate) fn travel(
 
 #[cfg(test)]
 mod tests {
-    use super::{Steer, travel};
+    use super::{Steer, Turn, Weave, travel};
     use crate::skill_motion::Accel;
     use crate::skill_sim::{Placement, Spawn, replay_use};
 
     const CURSOR: Steer = Steer {
         rate: 15.,
         toward: [160., 0.],
+        ease: None,
     };
 
     fn near(a: f32, b: f32, within: f32) -> bool {
@@ -96,7 +163,7 @@ mod tests {
             from: 10.,
             step: -0.025,
             rate: 0.025,
-            steer: Some(CURSOR),
+            steer: Some(Turn::Toward(CURSOR)),
         }
     }
 
@@ -106,6 +173,25 @@ mod tests {
         assert!(near(CURSOR.turn(start, start, 90.), 75., 1e-4));
         assert!(near(CURSOR.turn(start, start, 10.), 0., 1e-4));
         assert!(near(CURSOR.turn(start, [0., 50.], 0.), 15., 1e-4));
+    }
+
+    #[test]
+    fn a_weave_turns_clockwise_until_its_first_flip_then_back_every_period() {
+        let weave = Weave {
+            rate: 3.,
+            first: 15,
+            every: 30,
+        };
+        let headings: Vec<f32> = (1..=45)
+            .scan(0., |heading, step| {
+                *heading = weave.turn(step, *heading);
+                Some(*heading)
+            })
+            .collect();
+        assert_eq!(headings[13], -42.);
+        assert_eq!(headings[14], -39.);
+        assert_eq!(headings[43], 48.);
+        assert_eq!(headings[44], 45.);
     }
 
     #[test]
@@ -178,6 +264,8 @@ mod tests {
         let ride = crate::skill_effects::Ride {
             speed: 13.,
             accel: Some(charge()),
+            after: 0,
+            until: None,
         };
         let carried = ride.carry([0., 0.], 26);
         let (want, _) = travel(13., Some(charge()), 0.).nth(26).expect("a move");

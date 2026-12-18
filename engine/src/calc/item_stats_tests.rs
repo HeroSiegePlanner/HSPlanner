@@ -97,6 +97,7 @@ const NOT_IN_CALCULATION: &[(&str, &[&str])] = &[
     (
         "read only by the planner's hit-area and flight diagrams",
         &[
+            "area_of_effect",
             "attack_radius",
             "explosion_aoe",
             "melee_range",
@@ -543,6 +544,22 @@ fn every_item_stat_is_defined_and_reaches_the_calculation() {
         "{} item stat problems:\n{}",
         failures.len(),
         failures.join("\n")
+    );
+}
+
+#[test]
+fn an_affix_the_data_no_longer_has_adds_nothing() {
+    let scenario = &scenarios()[0];
+    let mut item = equipped(CARRIER_ID);
+    item.affixes = vec![EquippedAffix {
+        affix_id: "1_3_increased_all_attributes_t5_ascendant".into(),
+        roll: 1.0,
+        ..Default::default()
+    }];
+    let plain = run(build(scenario, equipped(CARRIER_ID)));
+    assert_eq!(
+        observable(&run(build(scenario, item)), ""),
+        observable(&plain, "")
     );
 }
 

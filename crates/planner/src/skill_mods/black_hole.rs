@@ -179,6 +179,7 @@ fn add_rolls(hole: &mut Spawn, tree: &Tree) {
             chance,
             step: size / 100.,
             damage: damage / 100.,
+            on_hit: false,
         });
     }
     let share = hole.share.unwrap_or(1.);

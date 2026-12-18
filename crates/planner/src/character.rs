@@ -11,6 +11,7 @@ use hsplanner_ui::scroll::PageScroll;
 use hsplanner_ui::{
     assets::class_portrait,
     components::{corner_marks, panel_with_heading_style, section_heading},
+    numbers::compact_range,
     theme::{self, TooltipTheme},
     tooltip_text::TooltipText,
 };
@@ -420,7 +421,12 @@ impl CharacterView {
                         "character-total-dps",
                         result
                             .and_then(|r| r.combined_dps_min.zip(r.combined_dps_max))
-                            .map(integer_range)
+                            .map(|dps| {
+                                compact_range(
+                                    dps,
+                                    &self.session.read(cx).state().settings.number_scale,
+                                )
+                            })
                             .unwrap_or_else(|| "—".into()),
                         0.01,
                     )),

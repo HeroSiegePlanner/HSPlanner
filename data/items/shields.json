@@ -1124,6 +1124,13 @@
         "trigger": "on_block",
         "chance": 8,
         "description": "cast Last Stand Level [10-15]",
+        "grantedSkill": {
+          "name": "Last Stand",
+          "rank": [
+            10,
+            15
+          ]
+        },
         "details": "Restore yourself to full life and temporarily gain increased magic skill damage and physical damage reduction."
       }
     ]
@@ -2322,7 +2329,8 @@
       "summon_damage": [
         20,
         40
-      ]
+      ],
+      "summon_attack_speed": 20
     },
     "skillBonuses": {
       "Summon Heretic": 1

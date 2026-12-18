@@ -585,6 +585,52 @@ fn sim_period(ranks: &[(&str, u32)]) -> f64 {
 }
 
 #[test]
+fn swift_flight_shortens_every_charge_and_the_engines_period_follows() {
+    // Swift Flight speeds the charge x(1 + 0.12r) in every mode; Rise from the Ashes' leap after
+    // it stays 41 frames.
+    let mut modes: Vec<Ranks> = vec![
+        vec![],
+        vec![("burning_wings", 2)],
+        vec![("rise_from_the_ashes", 1)],
+        vec![("rise_from_the_ashes", 3), ("burning_wings", 1)],
+    ];
+    for node in super::THROUGH {
+        modes.push(vec![(node, 1)]);
+        modes.push(vec![(node, 1), ("burning_wings", 1)]);
+        modes.push(vec![(node, 1), ("rise_from_the_ashes", 2)]);
+        modes.push(vec![
+            (node, 1),
+            ("rise_from_the_ashes", 1),
+            ("burning_wings", 3),
+        ]);
+    }
+    let mut wrong = Vec::new();
+    for mode in &modes {
+        for swift in 1..=5 + parity::GRANTED {
+            let mut ranks = mode.clone();
+            ranks.push(("swift_flight", swift));
+            let (sim, (engine, _)) = (sim_period(&ranks), engine_period(&ranks));
+            if sim != engine {
+                wrong.push(format!("{ranks:?}: sim {sim}, engine {engine}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
+    let leap = engine_period(&[("swift_flight", 5), ("rise_from_the_ashes", 1)]);
+    assert_eq!(leap, (57., Some(true)));
+}
+
+#[test]
+fn every_node_alone_keeps_the_engines_period_on_the_sims() {
+    for node in parity::nodes(CLASS, SKILL) {
+        for rank in 0..=node.max_rank + parity::GRANTED {
+            let ranks = [(node.id.as_str(), rank)];
+            assert_eq!(sim_period(&ranks), engine_period(&ranks).0, "{ranks:?}");
+        }
+    }
+}
+
+#[test]
 fn the_engines_use_period_follows_the_sims_charge_and_leap() {
     // PlayerMovement L0x1ca reaches CheckTalentUse whenever playerEffect[142] <= 0, so the next
     // cast's trigger runs during a charge; only Rise from the Ashes' leap sets [142]

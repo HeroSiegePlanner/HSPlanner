@@ -1,5 +1,6 @@
 mod blender;
 pub mod commands;
+mod rebound;
 pub mod skills;
 
 pub mod affix;

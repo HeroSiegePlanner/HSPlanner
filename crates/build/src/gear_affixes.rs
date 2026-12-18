@@ -104,6 +104,24 @@ mod tests {
     use super::*;
     use crate::gear::{add_affix, add_affix_with_pool_override, make_item};
 
+    /// Superior's groups: any common base rolls them.
+    const SUPERIOR_GROUPS: &str = "enhanced_defense_damage_and_";
+
+    #[test]
+    fn only_superior_groups_are_offered_on_every_base() {
+        let pools = pools();
+        let mut loose: Vec<_> = data::data()
+            .affixes
+            .values()
+            .map(|affix| affix.group_id.as_str())
+            .filter(|group| !pools.groups.contains_key(*group) && !pools.random.contains(*group))
+            .filter(|group| !group.starts_with(SUPERIOR_GROUPS))
+            .collect();
+        loose.sort_unstable();
+        loose.dedup();
+        assert!(loose.is_empty(), "missing from the pools: {loose:?}");
+    }
+
     #[test]
     fn random_items_cannot_accept_normal_or_jewel_affixes_even_with_override() {
         let base = data::data()

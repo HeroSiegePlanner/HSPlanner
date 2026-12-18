@@ -321,16 +321,6 @@
           "origin": [12, 59],
           "scale": 1.0,
           "box": [-37, 43, 127, 73]
-        },
-        {
-          "name": "Butcher_Chain_Swing_obj",
-          "result": "partly",
-          "speed": 12.0,
-          "lifetime": 240.0,
-          "why": "The bonus applies at launch, but Step_0 later sets the speed to a fixed value (for example when it homes, returns or slows down).",
-          "origin": [26, 25],
-          "scale": 2.0,
-          "box": [3, 18, 51, 31]
         }
       ]
     },
@@ -368,6 +358,21 @@
     "chain_rip": {
       "objects": [],
       "note": "It does not move (no deltaSpeed), so speed has nothing to scale."
+    },
+    "chain_swing": {
+      "objects": [
+        {
+          "name": "Butcher_Chain_Swing_obj",
+          "result": "partly",
+          "speed": 12.0,
+          "lifetime": 41.0,
+          "subtree": "base",
+          "why": "TalentsButcher#376 L0x323/L0x35a: deltaSpeed 12 x (1 + The Huntsman), halved by Hookstorm and x 0.75 with Prey of the Day. The hook flies until it comes down: from yy 10 at zSpeed 6 under gravity 0.3 (Create_0 0x147421910, StepDamageParentGravity from Step 2) it lands after 41 moves, about 492 px (Alarm_0 L0x34 clears the 4 s destroyTimer); it stops sooner on the first enemy its point falls on (Step_0 L0x1a), and Step_0 L0x32 sets deltaSpeed 0 where it lands. Centrifugal Force sets its speed to reach the cursor (Alarm_0 L0x24).",
+          "origin": [26, 25],
+          "scale": 2.0,
+          "box": [3, 18, 51, 31]
+        }
+      ]
     },
     "chaos_totem": {
       "objects": [

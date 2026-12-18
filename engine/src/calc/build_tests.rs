@@ -1287,30 +1287,17 @@ fn incarnation_leap_nodes_reach_confirmed_skills_without_affecting_other_movemen
     }
 }
 
-// brutalizing_slash is an attack with no elemental breakdown, so its subtree
-// conversion_strength has nowhere to land — the swing must not stay flat.
+// Gutting Frenzy's Strength term is critical damage on its own ripple (PC21 case 837),
+// never damage on the swing.
 #[test]
-fn verify_conversion_feeds_attack_skill_without_elemental_formula() {
-    let plain = perf("butcher", "brutalizing_slash", 10, &[], &[]);
-    let conv = perf(
-        "butcher",
-        "brutalizing_slash",
-        10,
-        &[("gutting_frenzy", 3)],
-        &[],
-    );
-    let a = plain
-        .attack_damage
-        .expect("attack breakdown")
-        .combined_avg_max;
-    let b = conv
-        .attack_damage
-        .expect("attack breakdown")
-        .combined_avg_max;
-    assert!(
-        b > a,
-        "conversion_strength (30% proc x 45% of strength) must raise the swing: {a} vs {b}"
-    );
+fn gutting_frenzy_leaves_the_swing_alone() {
+    let swing = |subskills: &[(&str, u32)]| {
+        perf("butcher", "brutalizing_slash", 10, subskills, &[])
+            .attack_damage
+            .expect("attack breakdown")
+            .combined_avg_max
+    };
+    assert_eq!(swing(&[("gutting_frenzy", 3)]), swing(&[]));
 }
 
 #[test]
@@ -1549,9 +1536,9 @@ fn amplified_magic_speeds_mana_orb_pulses_not_cast_speed() {
         fcr(&base),
         "Amplified Magic is not cast speed"
     );
-    // Pulse every 1 s × (1 - 50%): 10 pulses per orb instead of 5.
+    // Pulse every 1 s × (1 - 50%), 31 Steps apart: 9 pulses per orb instead of 5.
     let hits = |p: &BuildPerformance| p.hits_per_cast.map(|h| h.1);
-    assert_eq!(hits(&amplified), hits(&base).map(|h| h * 2.0));
+    assert_eq!(hits(&amplified), hits(&base).map(|h| h * 9.0 / 5.0));
 }
 
 #[test]
@@ -2081,7 +2068,7 @@ fn blender_uses_game_weapon_coefficient_without_invented_flat_damage() {
 }
 
 #[test]
-fn nanoblenders_average_contacts_and_separate_blade_count() {
+fn nanoblenders_carry_the_blades_in_each_group_and_take_their_hits_from_the_dummy_rows() {
     let base = perf(
         "butcher",
         "blender",
@@ -2094,8 +2081,8 @@ fn nanoblenders_average_contacts_and_separate_blade_count() {
         attack.projectile_count, 6,
         "3 nanoblenders with 2 blades each"
     );
-    assert_eq!(base.hits_per_cast, Some((2.5, 2.5)));
-    assert!((base.avg_hit_dps_max.unwrap() / attack.combined_avg_max as f64 - 0.3125).abs() < 1e-9);
+    // Their blades circle 160 px out, over the dummy.
+    assert_eq!(base.hits_per_cast, Some((21.0, 21.0)));
     let extra = perf(
         "butcher",
         "blender",
@@ -2107,35 +2094,46 @@ fn nanoblenders_average_contacts_and_separate_blade_count() {
         &[],
     );
     assert_eq!(extra.attack_damage.as_ref().unwrap().projectile_count, 30);
+    // Extra Cleaver Addon's blades multiply every group's hits.
+    assert_eq!(extra.hits_per_cast, Some((99.0, 99.0)));
     assert!(base
         .calculation()
         .iter()
-        .any(|s| s.label() == "Nanoblender contact estimate"));
+        .any(|s| s.label() == "Nanoblender blades"));
 }
 
 #[test]
-fn nanoblenders_use_duration_and_haste_not_weapon_or_cast_speed() {
-    let nodes = [("a_i_empowered_nanoblenders", 1)];
-    let base = perf_with_stats("butcher", "blender", 20, &nodes, &[], 1.0);
-    for key in ["increased_attack_speed", "faster_cast_rate"] {
-        let faster = perf_with_stats("butcher", "blender", 20, &nodes, &[(key, "100")], 1.0);
-        assert_eq!(base.avg_hit_dps_max, faster.avg_hit_dps_max, "{key}");
-    }
+fn blender_uses_take_haste_and_skill_duration_but_not_weapon_cast_speed() {
+    let base = perf_with_stats("butcher", "blender", 20, &[], &[], 1.0);
     for key in [
-        "skill_duration",
-        "skill_haste",
+        "increased_attack_speed",
+        "faster_cast_rate",
         "orbital_skill_duration",
         "orbital_skill_speed",
     ] {
-        let boosted = perf_with_stats("butcher", "blender", 20, &nodes, &[(key, "100")], 1.0);
-        let expected = if key == "skill_haste" { 1.5 } else { 2.0 };
-        assert!(
-            (boosted.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap() - expected).abs()
-                < 1e-9,
-            "{key}"
-        );
+        let boosted = perf_with_stats("butcher", "blender", 20, &[], &[(key, "100")], 1.0);
+        assert_eq!(base.avg_hit_dps_max, boosted.avg_hit_dps_max, "{key}");
     }
-    let unlearned = perf("butcher", "blender", 0, &nodes, &[]);
+    // The hit model's tick ratio: 18 passes of 0.55 s in 10 s against 9 in 5 s.
+    let longer = perf_with_stats(
+        "butcher",
+        "blender",
+        20,
+        &[],
+        &[("skill_duration", "100")],
+        1.0,
+    );
+    assert!((longer.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap() - 2.0).abs() < 1e-9);
+    let hasted = perf_with_stats(
+        "butcher",
+        "blender",
+        20,
+        &[],
+        &[("skill_haste", "100")],
+        1.0,
+    );
+    assert!((hasted.avg_hit_dps_max.unwrap() / base.avg_hit_dps_max.unwrap() - 1.5).abs() < 1e-9);
+    let unlearned = perf("butcher", "blender", 0, &[], &[]);
     assert!(unlearned.avg_hit_dps_max.is_none());
 }
 
@@ -2172,18 +2170,18 @@ fn blender_every_node_has_an_explicit_calculation_effect() {
             changed.calculation()
         );
         match node {
-            "attachment_malfunction"
-            | "blood_thirsting_killing_machine"
+            "blood_thirsting_killing_machine"
             | "no_bits_nor_pieces"
-            | "it_will_blend" => {
+            | "it_will_blend"
+            | "industrial_sized"
+            | "attachment_malfunction" => {
                 assert_eq!(base.avg_hit_dps_max, changed.avg_hit_dps_max, "{node}")
             }
-            "attachable_microblades" => {
-                assert_eq!(base.avg_hit_dps_max, changed.avg_hit_dps_max);
-                assert!(changed.proc_dps_max > 0.0);
-            }
             "blenderang" | "obsidian_blades" => {}
-            _ => assert!(changed.avg_hit_dps_max > base.avg_hit_dps_max, "{node}"),
+            _ => {
+                assert!(changed.avg_hit_dps_max > base.avg_hit_dps_max, "{node}");
+                assert_eq!(changed.proc_dps_max, 0.0, "{node}");
+            }
         }
     }
     let accuracy = perf("butcher", "blender", 20, &[("no_bits_nor_pieces", 5)], &[]);
@@ -2245,63 +2243,51 @@ fn blender_conditional_critical_and_additive_damage_bonuses() {
     assert_eq!(mult, (3.9, 3.9)); // 40 + 25 + 225%, additive.
 }
 
-// Season 11: Blender keeps 40% of every other area bonus in its contact
-// coverage; its own nodes count fully.
+// Area reaches Blender's hits only through its dummy rows (Industrial Sized); the Season 11 share
+// of other area bonuses (40 %) sizes the blades in the planner's preview and hit area.
 #[test]
-fn blender_keeps_forty_percent_of_area_except_its_own_nodes() {
+fn blender_takes_area_only_through_its_dummy_rows() {
     let dps = |nodes: &[(&str, u32)], custom: &[(&str, &str)]| {
         perf_with_stats("butcher", "blender", 20, nodes, custom, 1.0)
             .avg_hit_dps_max
             .unwrap()
     };
     let base = dps(&[], &[]);
-    let sized = [("industrial_sized", 1)];
-    for (nodes, custom, area) in [
-        (&[][..], &[("area_of_effect", "30")][..], 0.4 * 30.0),
-        (&[][..], &[("area_of_effect_more", "50")][..], 0.4 * 50.0),
-        (&sized[..], &[][..], 17.5),
-        (
-            &sized[..],
-            &[("area_of_effect", "30")][..],
-            17.5 + 0.4 * 30.0,
-        ),
+    for custom in [
+        &[("area_of_effect", "30")][..],
+        &[("area_of_effect_more", "50")][..],
     ] {
-        let ratio = dps(nodes, custom) / base;
-        assert!(
-            (ratio - (1.0 + area / 100.0)).abs() < 1e-9,
-            "{nodes:?} {custom:?}: x{ratio}"
-        );
+        assert_eq!(dps(&[], custom), base, "{custom:?}");
     }
+    // Industrial Sized alone moves no pass at 160 px; with six blades it lands one more.
+    assert_eq!(dps(&[("industrial_sized", 8)], &[]), base);
+    let blades = dps(&[("extra_cleaver_addon", 2)], &[]);
+    let bigger = dps(&[("industrial_sized", 5), ("extra_cleaver_addon", 2)], &[]);
+    assert!(
+        (bigger / blades - 28.0 / 27.0).abs() < 1e-4,
+        "{}",
+        bigger / blades
+    );
 }
 
 #[test]
-fn blender_microblades_are_separate_non_recursive_and_scale_with_contacts() {
-    let nodes = [
-        ("a_i_empowered_nanoblenders", 1),
-        ("attachable_microblades", 3),
-    ];
-    let result = perf("butcher", "blender", 20, &nodes, &[]);
-    let expected = 0.09 * 1.75 * 3.0 * ((240.0 * 2.0 + 17.1 * 4.0) / 360.0) * 0.75;
-    assert!((result.proc_dps_max / result.avg_hit_dps_max.unwrap() - expected).abs() < 1e-9);
-    let extra = perf(
-        "butcher",
-        "blender",
-        20,
-        &[nodes[0], nodes[1], ("extra_cleaver_addon", 1)],
-        &[],
-    );
-    assert!((extra.proc_dps_max / result.proc_dps_max - 2.0).abs() < 0.03);
-    let unlearned = perf("butcher", "blender", 0, &nodes, &[]);
+fn blender_microblades_multiply_every_hit_and_add_no_proc_dps() {
+    let hits = |nodes: &[(&str, u32)]| {
+        perf("butcher", "blender", 20, nodes, &[])
+            .hits_per_cast
+            .unwrap()
+            .1
+    };
+    let micro = ("attachable_microblades", 3);
+    // Each blade hit makes a group of 3 blades (7 hits at 1 + 0.25r) at 3r %.
+    let factor = 1.0 + 0.09 * 1.75 * 7.0;
+    assert!((hits(&[micro]) - 9.0 * factor).abs() < 1e-6);
+    assert!((hits(&[micro, ("extra_cleaver_addon", 1)]) - 18.0 * factor).abs() < 1e-6);
+    assert!((hits(&[micro, ("a_i_empowered_nanoblenders", 1)]) - 21.0 * factor).abs() < 1e-6);
+    let result = perf("butcher", "blender", 20, &[micro], &[]);
+    assert_eq!(result.proc_dps_max, 0.0);
+    let unlearned = perf("butcher", "blender", 0, &[micro], &[]);
     assert_eq!(unlearned.proc_dps_max, 0.0);
-    let zero = perf_with_stats(
-        "butcher",
-        "blender",
-        20,
-        &nodes,
-        &[("skill_duration", "-100")],
-        1.0,
-    );
-    assert_eq!(zero.proc_dps_max, 0.0);
 }
 
 #[test]
@@ -2366,7 +2352,8 @@ fn nanoblender_tags_take_precedence_over_blenderang() {
 #[test]
 fn blenderang_haste_and_hybrid_orbit_are_accounted_for() {
     let returning = perf("butcher", "blender", 20, &[("blenderang", 3)], &[]);
-    assert_eq!(returning.hits_per_cast, Some((1.5, 1.5)));
+    // Out and back through the dummy on the aim: each blade hits it once each way.
+    assert_eq!(returning.hits_per_cast, Some((4.0, 4.0)));
     assert_eq!(
         returning
             .attack_damage
@@ -2382,7 +2369,8 @@ fn blenderang_haste_and_hybrid_orbit_are_accounted_for() {
         &[("blenderang", 3), ("a_i_empowered_nanoblenders", 1)],
         &[],
     );
-    assert_eq!(hybrid.hits_per_cast, Some((2.5, 2.5)));
+    // The nanoblenders keep their circle: their blades are not thrown.
+    assert_eq!(hybrid.hits_per_cast, Some((21.0, 21.0)));
     assert_eq!(hybrid.attack_damage.as_ref().unwrap().projectile_count, 6);
     let plain = perf("butcher", "blender", 20, &[], &[]);
     let fast = perf_with_stats(
@@ -2567,28 +2555,22 @@ fn blood_demons_proc_resolves_its_own_damage_skill() {
 
 #[test]
 fn noncritical_dps_counts_every_projectile_contact() {
-    let result = perf(
-        "butcher",
-        "blender",
-        20,
-        &[("a_i_empowered_nanoblenders", 1)],
-        &[],
-    );
+    let result = perf("butcher", "blender", 20, &[("extra_cleaver_addon", 1)], &[]);
     let attack = result.attack_damage.as_ref().unwrap();
-    let expected = attack.combined_hit_max as f64 * 6.0 * 2.5 / 8.0;
+    // 4 blades land 18 hits a use, one use every 8 s.
+    let expected = attack.combined_hit_max as f64 * 18.0 / 8.0;
     assert!((result.hit_dps_max.unwrap() - expected).abs() < 1e-9);
 }
 
 #[test]
 fn projectile_count_changes_ailment_application_rate_not_single_contact_damage() {
-    let nodes = [("a_i_empowered_nanoblenders", 1)];
     let stats = [("chance_inflict_bleeding", "100")];
-    let single = perf_with_stats("butcher", "blender", 20, &nodes, &stats, 1.0);
+    let single = perf_with_stats("butcher", "blender", 20, &[], &stats, 1.0);
     let double = perf_with_stats(
         "butcher",
         "blender",
         20,
-        &[nodes[0], ("extra_cleaver_addon", 1)],
+        &[("extra_cleaver_addon", 1)],
         &stats,
         1.0,
     );
@@ -2656,6 +2638,9 @@ fn fireball_critical_burn_is_independent_expected_double_damage() {
 
 #[path = "amazon_tests.rs"]
 mod amazon;
+
+#[path = "bard_tests.rs"]
+mod bard;
 
 #[test]
 fn cull_the_weak_requires_bleeding_and_never_executes_bosses() {

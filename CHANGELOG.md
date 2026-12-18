@@ -1,26 +1,46 @@
 ## Season 11
 
-- Class skills take the newer patch notes' damage, synergy and Intelligence scaling, cooldowns and subskill values.
-- Skills the notes tag [Hybrid], such as Inferno Slash, Homing Missile and Shield Wall, also take Spell nodes and Spell-only bonuses, and the listed Spell and Strike tags are added or removed.
-- Angelic augments use their new proc chances and values, and Lethal Tempo and Wizard's Wrath stack up to 3 times, counted at their average stacks.
-- Satanic and set weapons roll the new Enhanced Damage ranges, and the listed relics, charms, amulets and affixes take their new values.
-- Blender keeps 40% of other area bonuses, Slicing Throw takes half the size bonus, and Charged Bolts and Lightning Surge fly faster.
-- The Strange Encounters ether node gives 8%.
+- Skills and subskills such as Inferno Slash, Explosive Bullets, Multivault, Envenova, Divine Storm, Twisters, Amplified Storm and Sky Bulwark take the newer patch notes' damage, synergies, Intelligence scaling, maximum ranks and subskill values.
+- Voltaic Pressure and Restoring Surge swap places, Holy Shock Aura gains the Spell tag, and Prey on the Weak gives Chain Rip's hits its fixed 100% critical damage a rank.
+- Soulreplenish Pendant, Thor's Battle Sword, Jar of Parasites, Fury of Tarethiel, ten more items and the Justice and Lone Mystic runewords take their new stats.
+- Six Incarnation nodes, such as Trembling Headshot, Colossus of Staves and Sand Beam, take their new values, and physical and magic damage reduction use the 0.75 diminishing power.
 
 ## Interface
 
-- New build opens a dialog to pick the name, class and level, and files the build in the folder you are viewing.
-- Import opens a dialog that fills in a build code from the clipboard, previews its class, level and contents, and lets you name the build before it is saved to the folder you are viewing.
-- Share codes carry the build's name, so an imported build keeps it.
-- Share opens a window with two choices: copy the build code, with or without the stash, or store the build on hsplanner.app and copy its link.
-- Import accepts hsplanner.app links as well as build codes.
-- Scorching Aura's subskill tooltips use the game's stat names and explain how Flaming Fissure and Ground Blaze hit (#237, #239, #240).
-- A tagged tree node's tooltip lists your skills and ticks the ones it benefits, like the game.
+- Every class's skills show an animated preview with the game's hitboxes, sprites and subskill effects, except Holy Shock Aura, Parrot and the skills that never hit the dummy.
+- The skill preview draws objects that have a game sprite as the sprite alone, without the green hitbox over it.
+- Death from Above's hit area shows its rain at the game's full size instead of two thirds of it.
+- Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
+- The app runs on GPUI Kit 1.0.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
+- The skill details panel no longer shakes when a skill preview makes it a few pixels taller than the window (#247).
+- The Character tab's Total DPS is shortened to k, M or B like the sidebar, so billions of DPS fit (#252).
+
+## Items
+
+- Noxious Hunter's Reward and Thorn of Noxus are listed once; builds that hold the removed copy keep the item (#246).
+- The "+% Increased All Attributes" affix is gone, as the game has only the flat one (#245).
+- "Ailment Damage increased by" is offered only on the bases that roll it in the game: boots, chests, helmets, shields and weapons.
+- St. Hallgar's Bloodforged Aegis shows its own shield icon instead of the Soulforged Ring's (#250).
+- Emblem of the Daemon, The Hope Ender and the other gear whose procs cast a buff list that buff in Config's Item Blessings, off until you turn it on (#253).
 
 ## Calculations
 
-- Sub-skill ranks from Peg Leg, Overloaded Dice or Storm in a Vial keep raising Scorching Aura's subskills past their highest rank (#238).
-- Those granted ranks now also raise the dummy hits of the other skills' subskills (#238).
-- Burn Them All! burns for its Conversion share of Scorching Aura's damage each second; its Burning Damage line, which the game never reads, no longer counts (#239).
-- Avatar of Fire grants flat Fire Skill Damage, as in the game, instead of a percentage (#242).
-- Elixir of Death's Berserker's Rage raises Attack Damage and Magic Skill Damage, as in the game, instead of total damage (#243).
+- Every class's dummy hits and Butcher's use periods follow a replay of the skills' objects as the game makes them, so Hookstorm, Bone Storm, Bullet Storm, Death from Above, Hair Tornado, Marked for Destruction, Hollow Fangs, Phantom Charge, Lightning Fury, Land Ahoy, Shockwave and Chainsaw Massacre change the most.
+- Nodes that lengthen or shorten a leap, charge or dash now change its uses per second, so Ground Stomper, Pulsating Thunderball, Hovering Bolt, High Leap, High RPM Reel, Swift Flight and Solar Dash's speed nodes move the most.
+- Nodes that make their own objects, such as Dark Meteors, Shadow Flames, Bits and Pieces, iArrow, Bone Nova, Lightbringer and Concentrated Fury, keep their damage on those objects instead of raising every hit of their skill.
+- Fast Slices counts the weapon swing after its leap, and its Shadow Daggers land 5 to 8 times a combo instead of 9 to 11.
+- Blenderang deals the game's 50% damage per rank instead of 75%.
+- Butcher's Hook hits a monster once per turn, as in the game, instead of once per cast.
+- Lunar Orbit's moons forget whom they hit a frame later, as in the game, so Magnetic Pull and Crescent Moon builds land up to 14% fewer hits.
+- Break the Flesh, Physical Torture, Cuts and Wounds and Pierce the Torso roll their armor break once a use and count it at its 5 s uptime instead of always, for their own skill only.
+- They Never Know What Hit Them stuns on 35% a rank of casts, and its damage against stunned targets reaches only Chain Rip's own hits.
+- Torture the Skin, Burn the Corpses, Daisy's Regards, Warm Welcome and Knifehoarder size their own bleed or burn as a share of the hit instead of raising every bleed or burn.
+- The Huntsman and Pummeling Slashwave no longer raise other skills, and Critical Velocity's speed, Welcome to Hell's range and Gutting Frenzy's Strength damage are gone, as the game never applies them.
+- Demon's Mind adds its damage to the rest of Demon's Calling's subtree damage, as in the game, instead of to its arcane skill damage.
+- Woodshop's smaller traps deal 50% of the hit a rank, as in the game, instead of the full hit.
+- Slice of Shadows lands one hit on the dummy instead of two, Shadow Duality and Shadow Extraction multiply each of its hits, and Shadow Extraction adds its 1 s cooldown.
+- Glimmering Venom, Thundertips, Roaring Thunder, Arc Lightning and Leaping Thunder raise only their skill's poison or lightning part, by their listed percentage instead of twice it.
+- Rapidshot repeats Multivault's whole fan and Bigger is Better's extra hitting arrows carry Arrow Rampage's procs, so their combos multiply instead of adding up.
+- Spirit Festival no longer raises Bone Spirit's damage, as the game spends its value on the corpse search radius.
+- Engine Gone Wild raises only Rogue Chainsaw's flight after the saw's time runs out, not its spinning hits.
+- Veil of Sand raises damage against stunned monsters instead of Sand Vortex's duration, as in the game.

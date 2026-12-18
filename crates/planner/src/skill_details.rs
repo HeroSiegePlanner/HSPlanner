@@ -1322,9 +1322,7 @@ pub(crate) fn subtree_block(details: &DetailsContext, cx: &App) -> Option<Div> {
                         &[("0", (name.replace('_', " ")).to_string())],
                     ),
                     AppliedStateValue::Full { state, amount, .. } => {
-                        let amount = amount
-                            .map(|a| a.base.unwrap_or(0.) + a.per_rank.unwrap_or(0.) * rank as f64)
-                            .unwrap_or(0.);
+                        let amount = amount.as_ref().map_or(0., |a| a.at(rank));
                         if amount != 0. {
                             trf(
                                 "planner.skills.applies_chance",

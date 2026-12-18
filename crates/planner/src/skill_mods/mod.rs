@@ -10,31 +10,137 @@ use hsplanner_engine::calc::types::{AppliedStateValue, SubskillEffectSpec, Subsk
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 
+mod absolute_mayhem;
+mod age_proliferation;
+mod annihilation;
 mod armageddon;
 mod asteroid;
+mod astropes_gift;
+mod avalanche;
 mod black_hole;
 mod blazing_trail;
+mod blender;
+mod blizzard;
+mod blood_bolts;
+mod blood_surge;
+mod bombardment;
+mod bone_barrage;
+mod bone_fragments;
+mod bone_storm;
+mod bouncing_grenade;
 mod breath_of_fire;
+mod breath_of_ice;
+mod brutalizing_slash;
+mod bullet_hell;
+mod butcher;
+mod butchers_hook;
+mod caustic_spearhead;
+mod chain_rip;
+mod chain_swing;
+mod chain_trap;
 mod charge;
+mod circle_of_guardians;
 mod comet;
+#[cfg(test)]
+mod coverage_tests;
+mod crazy_grapple;
+mod crowd_dive;
+mod death_from_above;
+mod demon_slayer;
+mod demons_calling;
+mod demonspawn;
+mod fast_slices;
 mod fire_nova;
 mod fireball;
+mod flash_freeze;
+mod freezing_leap;
+mod frost_sunder;
+mod frozen_boulder;
+mod furious_strike;
+mod headbanger;
+mod heavy_ball;
 mod hydra;
+mod impale;
 mod inferno_slash;
+mod jotunn;
+mod leap;
+mod leaping_ambush;
 mod lunar_orbit;
+mod madness_control;
+mod marksman;
+mod melee;
+mod moshpit_massacre;
+mod necromancer;
+mod nomad;
+mod noxious_strike;
+mod orb_of_frost;
+mod paladin;
 #[cfg(test)]
 mod parity_tests;
 mod phoenix_flight;
+mod pirate;
+mod plague_doctor;
+mod portal_of_ice;
+mod possessed_bullet;
 #[cfg(test)]
 mod proc_odds;
+mod progenies_of_the_great_cataclysm;
+mod prophet;
 mod pyro;
+mod pyro_technician;
+mod rebound;
+mod redneck;
+mod retiarius_net;
+mod sacrilegious_symphony;
+mod samurai;
+mod sand_guardians;
 mod scorching_aura;
 mod scorching_whip;
+mod serrated_chains;
+mod shaman;
+mod shield_lancer;
+mod shredder_trap;
+mod slaying_riffs;
+mod slice_of_shadows;
+mod slicing_throw;
 mod solar_dash;
 mod solar_flare;
+mod spearnage;
+mod spinal_tap;
+mod storm_dash;
+mod stormweaver;
+mod submerged_knives;
 mod supernova;
+mod temporal_heroes;
+mod the_big_boom;
+mod thunder_fury;
+mod trigger_finger;
 mod tsunami;
+#[cfg(test)]
+mod use_frames_tests;
+mod viking;
+mod visceral_growl;
 mod volcano;
+mod white_mage;
+
+/// Every modelled skill, the older classes' table first and then one table per class module.
+const TABLES: [&[Modelled]; 15] = [
+    MODELLED,
+    marksman::MODELLED,
+    necromancer::MODELLED,
+    nomad::MODELLED,
+    paladin::MODELLED,
+    pirate::MODELLED,
+    plague_doctor::MODELLED,
+    prophet::MODELLED,
+    redneck::MODELLED,
+    samurai::MODELLED,
+    shaman::MODELLED,
+    shield_lancer::MODELLED,
+    stormweaver::MODELLED,
+    viking::MODELLED,
+    white_mage::MODELLED,
+];
 
 const MODELLED: &[Modelled] = &[
     ("black_hole", "exo", black_hole::apply, &[]),
@@ -61,6 +167,119 @@ const MODELLED: &[Modelled] = &[
     ("phoenix_flight", "pyromancer", phoenix_flight::apply, &[]),
     ("blazing_trail", "pyromancer", blazing_trail::apply, &[]),
     ("scorching_aura", "pyromancer", scorching_aura::apply, &[]),
+    ("breath_of_ice", "jotunn", breath_of_ice::apply, &[]),
+    ("avalanche", "jotunn", avalanche::apply, &[]),
+    (
+        "frozen_boulder",
+        "jotunn",
+        frozen_boulder::apply,
+        &["demolishing_frostone"],
+    ),
+    ("orb_of_frost", "jotunn", orb_of_frost::apply, &[]),
+    ("blizzard", "jotunn", blizzard::apply, &["crackling_ice"]),
+    ("flash_freeze", "jotunn", flash_freeze::apply, &[]),
+    ("frost_sunder", "jotunn", frost_sunder::apply, &[]),
+    ("freezing_leap", "jotunn", freezing_leap::apply, &[]),
+    ("portal_of_ice", "jotunn", portal_of_ice::apply, &[]),
+    ("furious_strike", "butcher", furious_strike::apply, &[]),
+    (
+        "brutalizing_slash",
+        "butcher",
+        brutalizing_slash::apply,
+        &[],
+    ),
+    ("chain_rip", "butcher", chain_rip::apply, &[]),
+    ("slicing_throw", "butcher", slicing_throw::apply, &[]),
+    ("butchers_hook", "butcher", butchers_hook::apply, &[]),
+    ("chain_swing", "butcher", chain_swing::apply, &[]),
+    ("submerged_knives", "butcher", submerged_knives::apply, &[]),
+    ("blender", "butcher", blender::apply, &[]),
+    ("spinal_tap", "demonspawn", spinal_tap::apply, &[]),
+    ("impale", "demonspawn", impale::apply, &[]),
+    ("bone_fragments", "demonspawn", bone_fragments::apply, &[]),
+    ("bone_barrage", "demonspawn", bone_barrage::apply, &[]),
+    ("blood_bolts", "demonspawn", blood_bolts::apply, &[]),
+    ("blood_surge", "demonspawn", blood_surge::apply, &[]),
+    ("bone_storm", "demonspawn", bone_storm::apply, &[]),
+    ("trigger_finger", "demon_slayer", trigger_finger::apply, &[]),
+    (
+        "absolute_mayhem",
+        "demon_slayer",
+        absolute_mayhem::apply,
+        &[],
+    ),
+    (
+        "possessed_bullet",
+        "demon_slayer",
+        possessed_bullet::apply,
+        &[],
+    ),
+    ("bullet_hell", "demon_slayer", bullet_hell::apply, &[]),
+    ("demons_calling", "demon_slayer", demons_calling::apply, &[]),
+    ("shredder_trap", "demon_slayer", shredder_trap::apply, &[]),
+    (
+        "slice_of_shadows",
+        "demon_slayer",
+        slice_of_shadows::apply,
+        &[],
+    ),
+    ("fast_slices", "demon_slayer", fast_slices::apply, &[]),
+    ("spearnage", "amazon", spearnage::apply, &[]),
+    ("leaping_ambush", "amazon", leaping_ambush::apply, &[]),
+    ("death_from_above", "amazon", death_from_above::apply, &[]),
+    ("storm_dash", "amazon", storm_dash::apply, &[]),
+    ("caustic_spearhead", "amazon", caustic_spearhead::apply, &[]),
+    ("noxious_strike", "amazon", noxious_strike::apply, &[]),
+    ("astropes_gift", "amazon", astropes_gift::apply, &[]),
+    ("rebound", "amazon", rebound::apply, &[]),
+    ("thunder_fury", "amazon", thunder_fury::apply, &[]),
+    ("headbanger", "bard", headbanger::apply, &[]),
+    ("visceral_growl", "bard", visceral_growl::apply, &[]),
+    ("pyro_technician", "bard", pyro_technician::apply, &[]),
+    ("crowd_dive", "bard", crowd_dive::apply, &[]),
+    ("slaying_riffs", "bard", slaying_riffs::apply, &[]),
+    (
+        "sacrilegious_symphony",
+        "bard",
+        sacrilegious_symphony::apply,
+        &[],
+    ),
+    (
+        "progenies_of_the_great_cataclysm",
+        "bard",
+        progenies_of_the_great_cataclysm::apply,
+        &[],
+    ),
+    ("moshpit_massacre", "bard", moshpit_massacre::apply, &[]),
+    ("sand_guardians", "illusionist", sand_guardians::apply, &[]),
+    (
+        "circle_of_guardians",
+        "illusionist",
+        circle_of_guardians::apply,
+        &[],
+    ),
+    (
+        "age_proliferation",
+        "illusionist",
+        age_proliferation::apply,
+        &[],
+    ),
+    (
+        "temporal_heroes",
+        "illusionist",
+        temporal_heroes::apply,
+        &[],
+    ),
+    ("serrated_chains", "marauder", serrated_chains::apply, &[]),
+    ("heavy_ball", "marauder", heavy_ball::apply, &[]),
+    ("annihilation", "marauder", annihilation::apply, &[]),
+    ("retiarius_net", "marauder", retiarius_net::apply, &[]),
+    ("chain_trap", "marauder", chain_trap::apply, &[]),
+    ("crazy_grapple", "marauder", crazy_grapple::apply, &[]),
+    ("madness_control", "marauder", madness_control::apply, &[]),
+    ("the_big_boom", "marauder", the_big_boom::apply, &[]),
+    ("bombardment", "marauder", bombardment::apply, &[]),
+    ("bouncing_grenade", "marauder", bouncing_grenade::apply, &[]),
 ];
 
 /// A modelled skill: its id, its class, how its modifiers rewrite one use's spawns, and the nodes
@@ -152,21 +371,28 @@ pub(crate) fn models(skill_id: &str) -> bool {
 }
 
 fn modelled(skill_id: &str) -> Option<&'static Modelled> {
-    MODELLED.iter().find(|(id, ..)| *id == skill_id)
+    TABLES
+        .into_iter()
+        .flatten()
+        .find(|(id, ..)| *id == skill_id)
 }
 
-/// Frames from one use to the next of a skill its own timer repeats: an aura's pulse.
+/// Frames from one use to the next of a skill its own timer repeats, an aura's pulse, or that
+/// a channel holds until it is cast again.
 pub(crate) fn pulse_frames(skill_id: &str, mods: &Mods) -> Option<usize> {
-    let pulse = match skill_id {
-        "scorching_aura" => scorching_aura::pulse_frames,
+    let frames = match skill_id {
+        "scorching_aura" => scorching_aura::pulse_frames(&tree(skill_id, mods, 0)),
+        "blood_surge" => blood_surge::held_frames(&tree(skill_id, mods, 0))?,
+        "bone_storm" => bone_storm::held_frames(&tree(skill_id, mods, 0))?,
+        "crematus" => plague_doctor::crematus_held_frames(&tree(skill_id, mods, 0))?,
         _ => return None,
     };
-    Some(pulse(&tree(skill_id, mods, 0)) as usize)
+    Some(frames as usize)
 }
 
 /// Uses to replay, raised to whole turns of a skill whose casts carry state from one to the next
 /// or roll on their own before their objects exist.
-pub(crate) fn casts(skill_id: &str, uses: u64) -> u64 {
+pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
     let turn = match skill_id {
         "lunar_orbit" => lunar_orbit::CASTS,
         "solar_flare" => solar_flare::CASTS,
@@ -182,7 +408,78 @@ pub(crate) fn casts(skill_id: &str, uses: u64) -> u64 {
         "phoenix_flight" => phoenix_flight::CASTS,
         "blazing_trail" => blazing_trail::CASTS,
         "scorching_aura" => scorching_aura::CASTS,
-        _ => 1,
+        "breath_of_ice" => breath_of_ice::CASTS,
+        "avalanche" => avalanche::CASTS,
+        "frozen_boulder" => frozen_boulder::CASTS,
+        "orb_of_frost" => orb_of_frost::CASTS,
+        "blizzard" => blizzard::CASTS,
+        "flash_freeze" => flash_freeze::CASTS,
+        "frost_sunder" => frost_sunder::CASTS,
+        "freezing_leap" => freezing_leap::CASTS,
+        "portal_of_ice" => portal_of_ice::CASTS,
+        "furious_strike" => furious_strike::CASTS,
+        "brutalizing_slash" => brutalizing_slash::CASTS,
+        "chain_rip" => chain_rip::CASTS,
+        "slicing_throw" => slicing_throw::CASTS,
+        "butchers_hook" => butchers_hook::CASTS,
+        "chain_swing" => chain_swing::CASTS,
+        "submerged_knives" => submerged_knives::CASTS,
+        "blender" => blender::CASTS,
+        "spinal_tap" => spinal_tap::CASTS,
+        "impale" => impale::CASTS,
+        "bone_fragments" => bone_fragments::CASTS,
+        "possessed_bullet" => possessed_bullet::CASTS,
+        "bullet_hell" => bullet_hell::CASTS,
+        "demons_calling" => demons_calling::CASTS,
+        "slice_of_shadows" => slice_of_shadows::CASTS,
+        "fast_slices" => fast_slices::CASTS,
+        "death_from_above" => death_from_above::CASTS,
+        "caustic_spearhead" => caustic_spearhead::CASTS,
+        "noxious_strike" => noxious_strike::casts(mods),
+        "headbanger" => headbanger::CASTS,
+        "slaying_riffs" => slaying_riffs::CASTS,
+        "temporal_heroes" => temporal_heroes::CASTS,
+        "circle_of_guardians" => circle_of_guardians::CASTS,
+        "arrow_rampage" => marksman::RAMPAGE_CASTS,
+        "bone_shred" => necromancer::BONE_SHRED_CASTS,
+        "meat_bomb" => necromancer::MEAT_BOMB_CASTS,
+        "corpse_explosion" => necromancer::CORPSE_EXPLOSION_CASTS,
+        "poison_breath" => necromancer::POISON_BREATH_CASTS,
+        "raise_skeleton" => necromancer::RAISE_SKELETON_CASTS,
+        "raise_skeleton_mage" => necromancer::RAISE_SKELETON_MAGE_CASTS,
+        "summon_damned_legion" => necromancer::SUMMON_DAMNED_LEGION_CASTS,
+        "summon_vengeful_spirit" => necromancer::SUMMON_VENGEFUL_SPIRIT_CASTS,
+        "blade_strike" => nomad::BLADE_STRIKE_CASTS,
+        "cloud_of_sand" => nomad::CLOUD_OF_SAND_CASTS,
+        "eye_of_ra" => nomad::EYE_OF_RA_CASTS,
+        "flying_scimitar" => nomad::FLYING_SCIMITAR_CASTS,
+        "phantom_blade" => nomad::PHANTOM_BLADE_CASTS,
+        "sand_carver" => nomad::SAND_CARVER_CASTS,
+        "sand_gush" => nomad::SAND_GUSH_CASTS,
+        "sand_tremors" => nomad::SAND_TREMORS_CASTS,
+        "scimitar_charge" => nomad::SCIMITAR_CHARGE_CASTS,
+        "holy_bolt" => paladin::HOLY_BOLT_CASTS,
+        "holy_hammer" => paladin::HOLY_HAMMER_CASTS,
+        "divine_storm" => paladin::DIVINE_STORM_CASTS,
+        "ball_lightning" => paladin::BALL_LIGHTNING_CASTS,
+        "vengeance" => paladin::VENGEANCE_CASTS,
+        "lightning_fury" => paladin::LIGHTNING_FURY_CASTS,
+        "crematus" => plague_doctor::CREMATUS_CASTS,
+        "carrion_worm" => prophet::CARRION_WORM_CASTS,
+        "chainsaw_slash" => redneck::CHAINSAW_SLASH_CASTS,
+        "moonshine_molotov" => redneck::MOONSHINE_MOLOTOV_CASTS,
+        "rogue_chainsaw" => redneck::ROGUE_CHAINSAW_CASTS,
+        "tree_trunk_triumph" => redneck::TREE_TRUNK_TRIUMPH_CASTS,
+        "thorned_branch" => prophet::THORNED_BRANCH_CASTS,
+        "shuriken_throw" => samurai::shuriken_throw_casts(mods),
+        "rock_fragments" => shaman::rock_fragments_casts(mods),
+        "lance_thrust" => shield_lancer::LANCE_THRUST_CASTS,
+        "crushing_lance" => shield_lancer::CRUSHING_LANCE_CASTS,
+        "apocalyptic_thunder" => stormweaver::APOCALYPTIC_THUNDER_CASTS,
+        "charged_bolts" => stormweaver::charged_bolts_casts(mods),
+        "storm_cloud" => stormweaver::storm_cloud_casts(mods),
+        "storm_bolt" => stormweaver::storm_bolt_casts(mods),
+        _ => pirate::casts(skill_id).unwrap_or(1),
     };
     uses.next_multiple_of(turn)
 }
@@ -279,7 +576,7 @@ impl Tree<'_> {
                     state: name,
                     amount: Some(amount),
                     ..
-                } if name == state => Some(at(amount.base, amount.per_rank, rank)),
+                } if name == state => Some(amount.at(rank) as f32),
                 _ => None,
             })
         });
@@ -381,7 +678,7 @@ impl Hit {
 /// Planner damage of `skill_id`'s learned nodes whose whole-cast roll the preview draws itself
 /// although the engine averages it into the hit.
 pub(crate) fn drawn_damage(skill_id: &str, mods: &Mods) -> Pools {
-    let Some((_, class, _, drawn)) = MODELLED.iter().find(|(id, ..)| *id == skill_id) else {
+    let Some((_, class, _, drawn)) = modelled(skill_id) else {
         return Pools::default();
     };
     let skills = data::get_skills_by_class(class);
@@ -409,112 +706,5 @@ pub(crate) fn drawn_damage(skill_id: &str, mods: &Mods) -> Pools {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{Hit, Mods, Pools, drawn_damage};
-    use hsplanner_engine::calc::skills::{AttackSkillDamageBreakdown, SkillDamageBreakdown};
-    use std::collections::HashMap;
-
-    fn drawn(skill: &str, node: &str, rank: u32) -> Pools {
-        let ranks = HashMap::from([(format!("{skill}:{node}"), rank)]);
-        drawn_damage(skill, &Mods::of(skill, &ranks))
-    }
-
-    #[test]
-    fn only_whole_cast_rolls_leave_the_hit_the_engine_gives_the_preview() {
-        // Molten Aftershock: 3r% of casts gain 35r% skill damage, averaged by the engine.
-        let aftershock = Pools {
-            skill: 26.25,
-            of_total: 0.,
-        };
-        assert_eq!(drawn("comet", "molten_aftershock", 5), aftershock);
-        // The engine already keeps Too Hot to Touch's damage off the hit.
-        assert_eq!(drawn("volcano", "too_hot_to_touch", 5), Pools::default());
-    }
-
-    #[test]
-    fn a_hit_loses_only_the_drawn_part_of_each_pool() {
-        let pools = Pools {
-            skill: 100.,
-            of_total: 50.,
-        };
-        let drawn = Pools {
-            skill: 50.,
-            of_total: 25.,
-        };
-        let [skill, of_total] = pools.left(drawn);
-        assert!((skill * of_total - 0.625).abs() < 1e-9);
-        assert_eq!(pools.left(Pools::default()), [1., 1.]);
-    }
-
-    fn elemental(hit: i64, skill_pct: f64) -> SkillDamageBreakdown {
-        let mut breakdown = SkillDamageBreakdown::default();
-        (breakdown.hit_min, breakdown.hit_max) = (hit, hit);
-        breakdown.skill_damage_min_pct = skill_pct;
-        breakdown.skill_damage_max_pct = skill_pct;
-        breakdown
-    }
-
-    fn attack(full: i64, multiplier: f64) -> AttackSkillDamageBreakdown {
-        let mut breakdown = AttackSkillDamageBreakdown::default();
-        (breakdown.combined_hit_min, breakdown.combined_hit_max) = (full, full);
-        breakdown.weapon_multiplier_min = multiplier;
-        breakdown.weapon_multiplier_max = multiplier;
-        breakdown
-    }
-
-    #[test]
-    fn a_spell_starts_from_its_hit_without_the_drawn_pools() {
-        let drawn = Pools {
-            skill: 50.,
-            of_total: 0.,
-        };
-        let hit = Hit::of(Some(&elemental(100, 100.)), None, drawn);
-        assert_eq!(
-            hit,
-            Some(Hit {
-                damage: 75.,
-                elemental: 1.,
-                weapon_bonus: 0.,
-            })
-        );
-        assert_eq!(Hit::of(None, None, drawn), None);
-    }
-
-    #[test]
-    fn an_attack_starts_from_its_full_hit_and_skill_damage_leaves_only_its_elemental_part() {
-        let drawn = Pools {
-            skill: 50.,
-            of_total: 0.,
-        };
-        // 300 weapon and 100 fire with a 100 % fire pool: half the pool leaves the fire alone.
-        let hit = Hit::of(Some(&elemental(100, 100.)), Some(&attack(400, 2.5)), drawn);
-        let hit = hit.expect("an attack's hit");
-        assert!((hit.damage - 375.).abs() < 1e-9);
-        assert!((hit.elemental - 0.2).abs() < 1e-6);
-        assert!((hit.weapon_bonus - 0.6).abs() < 1e-6);
-        let weapon_only = Hit::of(None, Some(&attack(300, 1.)), Pools::default());
-        assert_eq!(
-            weapon_only,
-            Some(Hit {
-                damage: 300.,
-                elemental: 0.,
-                weapon_bonus: 0.,
-            })
-        );
-    }
-
-    #[test]
-    fn of_total_damage_leaves_every_part_of_an_attack() {
-        let pools = Pools {
-            skill: 100.,
-            of_total: 50.,
-        };
-        let drawn = Pools {
-            skill: 0.,
-            of_total: 25.,
-        };
-        let hit = Hit::split(Some(400.), Some(100.), 1., pools, drawn);
-        assert!((hit.damage - 400. * 125. / 150.).abs() < 1e-9);
-        assert!((hit.elemental - 0.25).abs() < 1e-6);
-    }
-}
+#[path = "drawn_tests.rs"]
+mod tests;

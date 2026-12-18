@@ -1,6 +1,10 @@
 //! The game's sprites for the skill preview: data/skill-sprites.json and assets/skill-fx.
+#[path = "skill_burst.rs"]
+pub(crate) mod burst;
+
 use crate::scene::render_image;
-use gpui_kit::RenderImage;
+use burst::Burst;
+use gpui_kit::{RenderImage, Window};
 use image::{Rgba, RgbaImage};
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -23,7 +27,14 @@ static FRAMES: LazyLock<Mutex<HashMap<Look, Arc<Frames>>>> = LazyLock::new(Defau
 
 static RINGS: LazyLock<Mutex<HashMap<Bent, Arc<Frames>>>> = LazyLock::new(Default::default);
 
+static BURSTS: LazyLock<Mutex<HashMap<Scattered, Arc<Frames>>>> = LazyLock::new(Default::default);
+
 static SPUN: LazyLock<Mutex<HashMap<Spin, Arc<Frames>>>> = LazyLock::new(Default::default);
+
+/// Spun frames forgotten past `MAX_SPUN`, then those due for freeing: GPUI keeps a painted image
+/// in its atlas until it is dropped, and the scene being painted may still show what it forgot.
+static FORGOTTEN: Mutex<Vec<Arc<Frames>>> = Mutex::new(Vec::new());
+static RETIRED: Mutex<Vec<Arc<Frames>>> = Mutex::new(Vec::new());
 
 include!(concat!(env!("OUT_DIR"), "/skill-sprites.rs"));
 
@@ -87,6 +98,18 @@ pub(crate) struct Layer {
     /// Drawn turned with its object, as a flying flare points where it flies.
     #[serde(default)]
     pub turns: bool,
+    /// Drawn turned the way its object lies from the player, as a hook draws itself at its
+    /// orbitAngle while its mask stays unturned.
+    #[serde(default)]
+    pub radial: bool,
+    /// Degrees it turns on a frame of its object's age, as image_angle += spinForce spins a
+    /// thrown blade whatever way it flies.
+    #[serde(default)]
+    pub spin: f32,
+    /// Degrees it is drawn turned when it neither turns nor lies radially, as a falling spear's
+    /// image_angle 270 points it down.
+    #[serde(default)]
+    pub angle: f32,
     /// Mirrored top to bottom while its object points left, between 90° and 270°.
     #[serde(default)]
     pub flips: bool,
@@ -98,6 +121,11 @@ pub(crate) struct Layer {
     /// Keeps its own size whatever its object's scale.
     #[serde(default)]
     pub fixed: bool,
+    /// Stretched from the player to its object, as a hook draws its chain from its host:
+    /// draw_sprite_ext at the host, turned toward the object, xscale = distance / this many px.
+    pub tether: Option<f32>,
+    /// Copies laid out in rings round its object, as an Alarm lays out visual effects there.
+    pub burst: Option<Burst>,
 }
 
 impl Layer {
@@ -124,30 +152,56 @@ impl Layer {
         [x, if self.flips && left { -y } else { y }]
     }
 
-    /// The scale it draws an object of `scale` at; a bent or spun layer carries that scale in
-    /// its frames.
+    /// The scale it draws an object of `scale` at; a bent, tethered or spun layer carries that
+    /// scale in its frames.
     pub(crate) fn object_scale(&self, scale: [f32; 2]) -> [f32; 2] {
-        if self.fixed || self.circle.is_some() || self.spins(scale) {
+        let baked = self.circle.is_some() || self.tether.is_some() || self.burst.is_some();
+        if self.fixed || baked || self.spins(scale) {
             [1.; 2]
         } else {
             scale
         }
     }
+
+    /// The turn it is drawn at for an object turned `angle` at `pos`: with its object, the way
+    /// it lies from the player, or its own.
+    pub(crate) fn turn(&self, angle: f32, pos: [f32; 2]) -> f32 {
+        if self.turns {
+            angle
+        } else if self.radial {
+            (-pos[1]).atan2(pos[0]).to_degrees()
+        } else {
+            self.angle
+        }
+    }
+
+    /// A tethered layer's turn and xscale for its object at `pos`: toward it from the player, as
+    /// long as the distance between them.
+    pub(crate) fn tethered(&self, pos: [f32; 2]) -> Option<(f32, f32)> {
+        let width = self.tether?;
+        let turn = (-pos[1]).atan2(pos[0]).to_degrees();
+        Some((turn, pos[0].hypot(pos[1]) / width))
+    }
 }
 
 /// A sprite's width once round a circle and its height across the band.
 #[derive(Deserialize, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Circle {
     /// Game px from the object to the middle of the band.
     pub radius: f32,
     /// Game px across the band.
     pub width: f32,
+    /// The band keeps its width whatever the object's scale, as Astrope's Gift's pulse draws it.
+    #[serde(default)]
+    pub fixed_width: bool,
 }
 
 impl Circle {
     /// Radius and width round an object of `scale`, floored as LoadAuraTimer floors them.
     pub(crate) fn at(self, scale: f32) -> [f32; 2] {
-        [(self.radius * scale).floor(), (self.width * scale).floor()]
+        let width = if self.fixed_width { 1. } else { scale };
+        [(self.radius * scale).floor(), (self.width * width).floor()]
     }
 }
 
@@ -175,6 +229,9 @@ type Bent = (&'static str, Option<[u8; 3]>, bool, [u32; 2]);
 
 /// Sprite, tint, additive blend, half degrees, thousandths of scale and frame.
 type Spin = (&'static str, Option<[u8; 3]>, bool, i32, [i32; 2], usize);
+
+/// Sprite, tint, additive blend, the rings of copies and thousandths of each copy's turn and scale.
+type Scattered = (&'static str, Option<[u8; 3]>, bool, u32, [i32; 3]);
 
 /// How a skill's object is drawn, bottom layer first.
 pub(crate) fn layers(skill_id: &str, object: &str) -> Option<&'static [Layer]> {
@@ -270,6 +327,41 @@ fn bend(frame: &RgbaImage, [radius, width]: [f32; 2]) -> RgbaImage {
     })
 }
 
+/// The frames with a copy of the sprite on each spot of `rings` rings of `burst`, centred on their
+/// object.
+pub(crate) fn burst(
+    sprite: &'static str,
+    tint: Option<[u8; 3]>,
+    add: bool,
+    burst: Burst,
+    rings: u32,
+) -> Arc<Frames> {
+    let pose = [burst.angle, burst.size[0], burst.size[1]].map(|v| (v * 1000.).round() as i32);
+    let mut cache = BURSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    cache
+        .entry((sprite, tint, add, rings, pose))
+        .or_insert_with(|| {
+            let reach = burst.reach(rings);
+            let posed: Vec<_> = (bundled(sprite).iter())
+                .map(|png| {
+                    let frame = decode(png, tint, add);
+                    spin(&frame, FILE.origins[sprite], burst.angle, burst.size, 1.)
+                })
+                .collect();
+            let origin = posed[0].1;
+            let laid: Vec<_> = (posed.iter())
+                .map(|(frame, ..)| burst.lay(frame, rings))
+                .collect();
+            let size = [laid[0].width() as f32, laid[0].height() as f32];
+            Arc::new(Frames {
+                images: laid.into_iter().map(render_image).collect(),
+                size,
+                origin: [reach + origin[0], reach + origin[1]],
+            })
+        })
+        .clone()
+}
+
 /// One frame scaled by its object's `scale` along its own axes, then turned `degrees`, cut to
 /// what it shows and baked when first drawn.
 pub(crate) fn spun(
@@ -288,12 +380,31 @@ pub(crate) fn spun(
         return spun.clone();
     }
     if cache.len() >= MAX_SPUN {
-        cache.clear();
+        let mut forgotten = FORGOTTEN.lock().unwrap_or_else(PoisonError::into_inner);
+        forgotten.extend(cache.drain().map(|(_, spun)| spun));
     }
     let look = (tint, add);
     let spun = Arc::new(bake(sprite, look, steps as f32 * SPIN_STEP, scale, frame));
     cache.insert(key, spun.clone());
     spun
+}
+
+/// Frees the atlas tiles of the spun frames forgotten before the last paint.
+pub(crate) fn free_forgotten(window: &mut Window) {
+    for image in due().iter().flat_map(|frames| &frames.images) {
+        if let Err(error) = window.drop_image(image.clone()) {
+            log::warn!("Skill preview frame left in the sprite atlas: {error}");
+        }
+    }
+}
+
+/// The frames forgotten before the last call; those forgotten since wait for the next.
+fn due() -> Vec<Arc<Frames>> {
+    let fresh = std::mem::take(&mut *FORGOTTEN.lock().unwrap_or_else(PoisonError::into_inner));
+    std::mem::replace(
+        &mut *RETIRED.lock().unwrap_or_else(PoisonError::into_inner),
+        fresh,
+    )
 }
 
 /// One frame of `spun`, with its tint and blend.
@@ -412,6 +523,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn forgotten_spun_frames_are_freed_a_paint_later() {
+        let frames = Arc::new(Frames {
+            images: Vec::new(),
+            size: [1.; 2],
+            origin: [0.; 2],
+        });
+        FORGOTTEN
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(frames.clone());
+        // The scene being painted may still show them.
+        assert!(!due().iter().any(|due| Arc::ptr_eq(due, &frames)));
+        assert!(due().iter().any(|due| Arc::ptr_eq(due, &frames)));
+    }
+
+    #[test]
     fn every_layer_draws_a_bundled_sprite_of_a_simulated_skill() {
         for (skill, objects) in &FILE.skills {
             assert!(
@@ -477,10 +604,16 @@ mod tests {
         let circle = Circle {
             radius: 128.,
             width: 12.,
+            fixed_width: false,
         };
         assert_eq!(circle.at(1.), [128., 12.]);
         assert_eq!(circle.at(1.15), [147., 13.]);
         assert_eq!(circle.at(1.75), [224., 21.]);
+        let pulse = Circle {
+            fixed_width: true,
+            ..circle
+        };
+        assert_eq!(pulse.at(1.75), [224., 12.]);
     }
 
     #[test]
@@ -511,6 +644,28 @@ mod tests {
         let fixed = layer(r#"{"sprite": "s", "fixed": true}"#);
         assert_eq!(fixed.object_scale([1.75; 2]), [1.; 2]);
         assert_eq!(layer(ring).object_scale([1.75; 2]), [1.; 2]);
+    }
+
+    #[test]
+    fn a_tethered_layer_stretches_from_the_player_toward_its_object() {
+        let chain = layer(r#"{"sprite": "s", "tether": 142}"#);
+        let (turn, stretch) = chain.tethered([0., -71.]).expect("a tether");
+        assert!((turn - 90.).abs() < 1e-4 && (stretch - 0.5).abs() < 1e-6);
+        assert_eq!(chain.object_scale([1.75; 2]), [1.; 2]);
+        assert_eq!(layer(r#"{"sprite": "s"}"#).tethered([10., 0.]), None);
+    }
+
+    #[test]
+    fn a_radial_layer_turns_the_way_its_object_lies_from_the_player() {
+        let hook = layer(r#"{"sprite": "s", "radial": true}"#);
+        assert!((hook.turn(0., [0., -50.]) - 90.).abs() < 1e-4);
+        assert_eq!(
+            layer(r#"{"sprite": "s", "turns": true}"#).turn(30., [0., -50.]),
+            30.
+        );
+        assert_eq!(layer(r#"{"sprite": "s"}"#).turn(30., [0., -50.]), 0.);
+        let falling = layer(r#"{"sprite": "s", "angle": 270}"#);
+        assert_eq!(falling.turn(30., [0., -50.]), 270.);
     }
 
     #[test]
