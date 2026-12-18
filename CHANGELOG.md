@@ -11,7 +11,7 @@
 - The skill preview draws objects that have a game sprite as the sprite alone, without the green hitbox over it.
 - Death from Above's hit area shows its rain at the game's full size instead of two thirds of it.
 - Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
-- The app runs on GPUI Kit 0.10.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
+- The app runs on GPUI Kit 1.0.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
 - The skill details panel no longer shakes when a skill preview makes it a few pixels taller than the window (#247).
 - The Character tab's Total DPS is shortened to k, M or B like the sidebar, so billions of DPS fit (#252).
 

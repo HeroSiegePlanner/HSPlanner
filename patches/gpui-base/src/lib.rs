@@ -4,6 +4,10 @@
 //! colors, sizing, and motion belong to applications or the
 //! `gpui-component` façade.
 
+#[cfg(not(any(feature = "gpui-pre", feature = "gpui-fast")))]
+compile_error!(
+    "gpui-base needs a GPUI engine: enable the `gpui-pre` feature (the default) or `gpui-fast`"
+);
 #[cfg(feature = "gpui-fast")]
 extern crate gpui_fast as gpui;
 #[cfg(all(feature = "gpui-fast", test))]
@@ -18,6 +22,7 @@ pub mod animation;
 pub mod async_util;
 mod auto_scroll;
 mod avatar;
+mod beyond_window;
 mod button;
 mod calendar;
 mod checkbox;
@@ -61,6 +66,7 @@ mod radio;
 mod radio_group;
 mod reduce_motion;
 mod resizable;
+mod reveal_tab_focus;
 mod root;
 mod scroll_bounce;
 mod scrollable_mask;
@@ -88,6 +94,7 @@ mod tooltip;
 mod touch_selection;
 mod tree;
 mod undo_history;
+mod value_mapping;
 mod virtual_list;
 
 pub use accordion::{Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger};
@@ -116,6 +123,13 @@ pub use dialog::{
     DialogPopup, DialogTitle, DialogTrigger,
 };
 pub use element_ext::ElementExt;
+// Shared with `gpui-component`'s rows (menu items, command palette); not a
+// public API.
+#[doc(hidden)]
+pub use a11y_disabled::A11yDisabledExt;
+#[doc(hidden)]
+pub use beyond_window::popups_beyond_window;
+pub use beyond_window::set_popups_beyond_window;
 pub use event::{InteractiveElementExt, OngoingScrollExt};
 pub use focus_trap::FocusTrapElement;
 #[doc(hidden)]
@@ -178,7 +192,7 @@ pub use scrollable_mask::{
 };
 pub use scrollbar::{
     Scrollbar, ScrollbarAxis, ScrollbarEntrance, ScrollbarHandle, ScrollbarMode, ScrollbarMotion,
-    ScrollbarStyles, ScrollbarThumbStyle, ScrollbarTrackStyle,
+    ScrollbarPlacement, ScrollbarStyles, ScrollbarThumbStyle, ScrollbarTrackStyle,
 };
 pub use select::Select;
 pub use selectable_text::SelectableText;
@@ -194,10 +208,11 @@ pub use switch::{
 pub use table::{Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow};
 pub use tabs::{Tab, TabStyles, Tabs};
 pub use text::{
-    InlineElement, InlineRenderContext, MarkdownExtensions, MarkdownNode, MarkdownParseContext,
-    MarkdownPlugin, RangeHighlight, RangeHighlightError, RenderedText, SelectionFormat, TableData,
-    TaskToggleEvent, Text, TextView, TextViewDefaults, TextViewMotion, TextViewPlugin,
-    TextViewState, TextViewStyle, html, markdown, markdown_ast,
+    CaretAffinity, InlineElement, InlineRenderContext, MarkdownExtensions, MarkdownNode,
+    MarkdownParseContext, MarkdownPlugin, RangeHighlight, RangeHighlightError, RenderedText,
+    SelectionFormat, SourceHit, TableData, TaskToggleEvent, Text, TextView, TextViewDefaults,
+    TextViewMotion, TextViewPlugin, TextViewSelection, TextViewState, TextViewStyle, html,
+    markdown, markdown_ast,
 };
 pub use text_selection::{
     TextSelection, TextSelectionContentKey, TextSelectionCoverage, TextSelectionEndpoint,
@@ -229,6 +244,7 @@ pub use tree::{Tree, TreeEntry, TreeEntryState, TreeEvent, TreeItem, TreeState};
 #[doc(hidden)]
 pub use tree::{init as init_tree, key_context as tree_key_context};
 pub use undo_history::UndoHistory;
+pub use value_mapping::ValueMapping;
 #[doc(hidden)]
 pub use virtual_list::virtual_list;
 pub use virtual_list::{VirtualList, VirtualListScrollHandle, h_virtual_list, v_virtual_list};

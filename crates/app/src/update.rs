@@ -768,9 +768,8 @@ mod tests {
     #[test]
     #[ignore = "talks to api.github.com; run with --ignored"]
     fn live_release_json_parses_and_carries_digests() {
-        let http: std::sync::Arc<dyn super::HttpClient> = std::sync::Arc::new(
-            reqwest_client::ReqwestClient::user_agent(super::USER_AGENT).unwrap(),
-        );
+        let http: std::sync::Arc<dyn super::HttpClient> =
+            std::sync::Arc::new(crate::http::ReqwestClient::new(super::USER_AGENT).unwrap());
         let release = futures::executor::block_on(super::fetch_releases(http, false))
             .unwrap()
             .remove(0);

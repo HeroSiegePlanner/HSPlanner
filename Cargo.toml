@@ -17,12 +17,12 @@ hsplanner-build = { path = "crates/build" }
 hsplanner-planner = { path = "crates/planner" }
 hsplanner-ui = { path = "crates/ui" }
 hsplanner-installer = { path = "crates/installer" }
-gpui-kit = "=0.10.0"
+gpui-kit = "=1.0.0"
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-# gpui-base 0.10.0 with a dialog paint priority that stays below popups and tooltips
+# gpui-base 1.0.0 with a dialog paint priority that stays below popups and tooltips
 # (patches/gpui-base/src/dialog.rs); drop when gpui-kit ships the fix.
 [patch.crates-io]
 gpui-base = { path = "patches/gpui-base" }

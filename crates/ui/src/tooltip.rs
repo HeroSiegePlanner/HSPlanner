@@ -32,14 +32,6 @@ struct AnchorState {
     view: Option<AnyView>,
 }
 
-impl IntoElement for CursorTooltipAnchor {
-    type Element = Self;
-
-    fn into_element(self) -> Self {
-        self
-    }
-}
-
 impl Element for CursorTooltipAnchor {
     type RequestLayoutState = ();
     type PrepaintState = (Hitbox, bool);

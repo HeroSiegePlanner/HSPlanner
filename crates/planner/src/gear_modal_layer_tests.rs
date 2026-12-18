@@ -2,8 +2,8 @@ use gpui_kit::base::POPUP_PRIORITY;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
-    AnyWindowHandle, App, AppContext, Bounds, Context, IntoElement, ParentElement, Render, Styled,
-    TestAppContext, Window, WindowBounds, WindowOptions, canvas, deferred, div, px, size,
+    AnyWindowHandle, App, AppContext, Context, IntoElement, ParentElement, Render, Styled,
+    TestAppContext, Window, canvas, deferred, div, px, size,
 };
 use hsplanner_ui::components::PlannerDialogExt;
 use hsplanner_ui::tooltip::TOOLTIP_PRIORITY;
@@ -24,20 +24,12 @@ impl Render for Blank {
 }
 
 fn open_window(cx: &mut TestAppContext) -> AnyWindowHandle {
-    cx.update(|cx| {
-        gpui_kit::init(cx);
-        let bounds = Bounds::centered(None, size(px(800.), px(600.)), cx);
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            ..Default::default()
-        };
-        cx.open_window(options, |window, cx| {
-            let view = cx.new(|_| Blank);
-            cx.new(|cx| Root::new(view, window, cx))
-        })
-        .expect("open test window")
-        .into()
+    cx.update(gpui_kit::init);
+    cx.open_window(size(px(800.), px(600.)), |window, cx| {
+        let view = cx.new(|_| Blank);
+        Root::new(view, window, cx)
     })
+    .into()
 }
 
 fn marker(log: &PaintLog, name: &'static str) -> impl IntoElement {

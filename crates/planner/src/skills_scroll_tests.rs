@@ -1,9 +1,8 @@
 use super::{DETAILS_SCROLLBAR, details_has_scrollbar, units};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
-    AppContext, Bounds, Context, InteractiveElement, IntoElement, ParentElement, Render,
-    ScrollHandle, StatefulInteractiveElement, Styled, TestAppContext, Window, WindowBounds,
-    WindowOptions, div, px, size,
+    AppContext, Context, InteractiveElement, IntoElement, ParentElement, Render, ScrollHandle,
+    StatefulInteractiveElement, Styled, TestAppContext, Window, div, px, size,
 };
 
 /// The details panel's width and a height its content passes by 2.5 px without the scrollbar.
@@ -57,20 +56,10 @@ impl Render for Panel {
 
 #[gpui_kit::test]
 fn a_preview_that_barely_overflows_gets_its_scrollbar_once(cx: &mut TestAppContext) {
-    let window = cx.update(|cx| {
-        let bounds = Bounds::centered(None, size(px(800.), px(600.)), cx);
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            ..Default::default()
-        };
-        cx.open_window(options, |_, cx| {
-            cx.new(|_| Panel {
-                scroll: ScrollHandle::new(),
-                shown: false,
-                flips: 0,
-            })
-        })
-        .expect("open test window")
+    let window = cx.open_window(size(px(800.), px(600.)), |_, _| Panel {
+        scroll: ScrollHandle::new(),
+        shown: false,
+        flips: 0,
     });
 
     for _ in 0..FRAMES {

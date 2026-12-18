@@ -1,13 +1,13 @@
 use crate::TestSupportExt as _;
 use std::rc::Rc;
 
-use chrono::{NaiveTime, Timelike as _};
 use gpui::{
     AnyElement, App, Context, ElementId, Empty, Entity, EventEmitter, FocusHandle, Focusable,
     InteractiveElement, IntoElement, KeyBinding, KeyDownEvent, MouseButton, MouseDownEvent,
     ParentElement, Render, RenderOnce, Role, SharedString, StatefulInteractiveElement,
     StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _,
 };
+use jiff::civil::Time;
 
 use crate::{
     Decrement, Increment, StyledExt as _,
@@ -42,7 +42,7 @@ pub enum TimePrecision {
 }
 
 impl TimePrecision {
-    /// The `chrono` format that displays a time at this precision and cycle.
+    /// The `strftime` format that displays a time at this precision and cycle.
     pub fn format(self, hour_cycle: HourCycle) -> &'static str {
         match (self, hour_cycle) {
             (Self::Minute, HourCycle::H23) => "%H:%M",
@@ -53,12 +53,12 @@ impl TimePrecision {
     }
 
     /// Drop the components finer than this precision.
-    pub fn truncate(self, time: NaiveTime) -> NaiveTime {
+    pub fn truncate(self, time: Time) -> Time {
         let second = match self {
             Self::Minute => 0,
             Self::Second => time.second(),
         };
-        NaiveTime::from_hms_opt(time.hour(), time.minute(), second).unwrap_or(time)
+        Time::new(time.hour(), time.minute(), second, 0).unwrap_or(time)
     }
 }
 
@@ -99,14 +99,14 @@ impl TimeSegment {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TimeFieldEvent {
     /// Keyboard editing changed the time.
-    Change(NaiveTime),
+    Change(Time),
 }
 
 /// The pure editing rules of a [`TimeFieldState`], kept apart from focus so
 /// they can be tested without a window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct SegmentEditor {
-    time: NaiveTime,
+    time: Time,
     precision: TimePrecision,
     hour_cycle: HourCycle,
     segment: TimeSegment,
@@ -117,7 +117,7 @@ struct SegmentEditor {
 impl SegmentEditor {
     fn new() -> Self {
         Self {
-            time: NaiveTime::MIN,
+            time: Time::midnight(),
             precision: TimePrecision::default(),
             hour_cycle: HourCycle::default(),
             segment: TimeSegment::Hour,
@@ -149,12 +149,12 @@ impl SegmentEditor {
     /// The displayed value of a segment: the hour follows the cycle, and the
     /// period is `0` for AM and `1` for PM.
     fn value(&self, segment: TimeSegment) -> u32 {
-        let hour = self.time.hour();
+        let hour = self.time.hour() as u32;
         match (segment, self.hour_cycle) {
             (TimeSegment::Hour, HourCycle::H23) => hour,
             (TimeSegment::Hour, HourCycle::H12) => (hour + 11) % 12 + 1,
-            (TimeSegment::Minute, _) => self.time.minute(),
-            (TimeSegment::Second, _) => self.time.second(),
+            (TimeSegment::Minute, _) => self.time.minute() as u32,
+            (TimeSegment::Second, _) => self.time.second() as u32,
             (TimeSegment::Period, _) => hour / 12,
         }
     }
@@ -167,17 +167,27 @@ impl SegmentEditor {
         }
     }
 
-    fn with_value(&self, segment: TimeSegment, value: u32) -> NaiveTime {
+    fn with_value(&self, segment: TimeSegment, value: u32) -> Time {
         let time = self.time;
-        let pm_offset = time.hour() / 12 * 12;
-        match (segment, self.hour_cycle) {
-            (TimeSegment::Hour, HourCycle::H23) => time.with_hour(value),
+        let hour = time.hour() as u32;
+        let pm_offset = hour / 12 * 12;
+        let (field, value) = match (segment, self.hour_cycle) {
+            (TimeSegment::Hour, HourCycle::H23) => (TimeSegment::Hour, value),
             // 12 AM is midnight and 12 PM is noon.
-            (TimeSegment::Hour, HourCycle::H12) => time.with_hour(value % 12 + pm_offset),
-            (TimeSegment::Minute, _) => time.with_minute(value),
-            (TimeSegment::Second, _) => time.with_second(value),
-            (TimeSegment::Period, _) => time.with_hour(time.hour() % 12 + value * 12),
+            (TimeSegment::Hour, HourCycle::H12) => (TimeSegment::Hour, value % 12 + pm_offset),
+            (TimeSegment::Period, _) => (TimeSegment::Hour, hour % 12 + value * 12),
+            (field, _) => (field, value),
+        };
+        let Ok(value) = i8::try_from(value) else {
+            return time;
+        };
+        let with = time.with();
+        match field {
+            TimeSegment::Hour | TimeSegment::Period => with.hour(value),
+            TimeSegment::Minute => with.minute(value),
+            TimeSegment::Second => with.second(value),
         }
+        .build()
         .unwrap_or(time)
     }
 
@@ -199,7 +209,7 @@ impl SegmentEditor {
         self.pending_digit = None;
     }
 
-    fn set_time(&mut self, time: NaiveTime) -> bool {
+    fn set_time(&mut self, time: Time) -> bool {
         let time = self.precision.truncate(time);
         if self.time == time {
             // Keep a half-typed segment when the owner echoes the same value back.
@@ -236,8 +246,19 @@ impl SegmentEditor {
     }
 
     /// Step the selected segment by `delta`, wrapping within the segment.
+    ///
+    /// On a 12-hour clock the displayed hour wraps through 12 into the other
+    /// half of the day, so the hour of the day is stepped: 11 AM steps to
+    /// 12 PM, and 11 PM to 12 AM.
     fn step(&mut self, delta: i32) -> bool {
         self.pending_digit = None;
+        if self.segment == TimeSegment::Hour && self.hour_cycle == HourCycle::H12 {
+            let hour = (self.time.hour() as i32 + delta).rem_euclid(24) as i8;
+            let time = self.time.with().hour(hour).build().unwrap_or(self.time);
+            let changed = time != self.time;
+            self.time = time;
+            return changed;
+        }
         let (min, max) = self.bounds(self.segment);
         let span = (max - min + 1) as i32;
         let value = (self.value(self.segment) as i32 - min as i32 + delta).rem_euclid(span);
@@ -349,12 +370,12 @@ impl TimeFieldState {
         }
     }
 
-    pub fn time(&self) -> NaiveTime {
+    pub fn time(&self) -> Time {
         self.editor.time
     }
 
     /// Replace the time without emitting [`TimeFieldEvent::Change`].
-    pub fn set_time(&mut self, time: NaiveTime, _: &mut Window, cx: &mut Context<Self>) {
+    pub fn set_time(&mut self, time: Time, _: &mut Window, cx: &mut Context<Self>) {
         if self.editor.set_time(time) {
             cx.notify();
         }
@@ -596,7 +617,7 @@ impl RenderOnce for TimeField {
             .id(self.id.clone())
             .test_support()
             .role(Role::TimeInput)
-            .aria_value(SharedString::from(editor.time.format(format).to_string()))
+            .aria_value(SharedString::from(editor.time.strftime(format).to_string()))
             .track_focus(&focus_handle.clone().tab_stop(!disabled))
             .when(!disabled, |this| {
                 this.key_context(CONTEXT)
@@ -660,8 +681,8 @@ impl RenderOnce for TimeField {
 mod tests {
     use super::*;
 
-    fn hms(h: u32, m: u32, s: u32) -> NaiveTime {
-        NaiveTime::from_hms_opt(h, m, s).unwrap()
+    fn hms(h: i8, m: i8, s: i8) -> Time {
+        Time::new(h, m, s, 0).unwrap()
     }
 
     fn editor(precision: TimePrecision, hour_cycle: HourCycle) -> SegmentEditor {
@@ -785,16 +806,30 @@ mod tests {
     }
 
     #[test]
-    fn twelve_hour_stepping_wraps_within_the_period() {
+    fn twelve_hour_stepping_crosses_the_period_at_twelve() {
         let mut editor = editor(TimePrecision::Minute, HourCycle::H12);
         editor.set_time(hms(11, 0, 0));
         editor.step(1);
-        assert_eq!(editor.time, hms(0, 0, 0), "11 AM steps to 12 AM");
+        assert_eq!(editor.time, hms(12, 0, 0), "11 AM steps to 12 PM");
+        editor.step(1);
+        assert_eq!(editor.time, hms(13, 0, 0), "12 PM steps to 1 PM");
+        editor.step(-1);
+        assert_eq!(editor.time, hms(12, 0, 0));
+        editor.step(-1);
+        assert_eq!(editor.time, hms(11, 0, 0), "12 PM steps back to 11 AM");
+
+        editor.set_time(hms(23, 0, 0));
+        editor.step(1);
+        assert_eq!(editor.time, hms(0, 0, 0), "11 PM steps to 12 AM");
+        editor.step(-1);
+        assert_eq!(editor.time, hms(23, 0, 0), "12 AM steps back to 11 PM");
+
+        editor.set_time(hms(12, 0, 0));
         editor.select_segment(TimeSegment::Period);
         editor.step(1);
-        assert_eq!(editor.time, hms(12, 0, 0));
-        editor.step(1);
         assert_eq!(editor.time, hms(0, 0, 0));
+        editor.step(1);
+        assert_eq!(editor.time, hms(12, 0, 0));
         assert!(!editor.input_digit(1), "digits do not edit the period");
     }
 

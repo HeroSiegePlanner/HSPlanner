@@ -6,6 +6,7 @@ mod bug_report_transport;
 mod changelog;
 mod chrome;
 mod crash;
+mod http;
 mod loadouts;
 mod release_notes;
 mod settings;
