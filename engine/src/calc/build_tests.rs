@@ -2639,6 +2639,9 @@ fn fireball_critical_burn_is_independent_expected_double_damage() {
 #[path = "amazon_tests.rs"]
 mod amazon;
 
+#[path = "bard_tests.rs"]
+mod bard;
+
 #[test]
 fn cull_the_weak_requires_bleeding_and_never_executes_bosses() {
     for (bleeding, boss, expected) in [

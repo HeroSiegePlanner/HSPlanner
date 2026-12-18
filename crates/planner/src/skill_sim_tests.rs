@@ -19,13 +19,19 @@ const FLARE: &str = "Exo_Solar_Flare_obj";
 const SHARE_ROUNDING: f64 = 1e-3;
 
 /// Skills whose engine base is a mean over uses, which one replayed use cannot show (Noxious
-/// Strike's whole turn at the engine's own poison share, Fast Slices' three stages); their parity
-/// tests replay the uses.
-const TURN_MEANS: [&str; 2] = ["noxious_strike", "fast_slices"];
+/// Strike's whole turn at the engine's own poison share, Slaying Riffs' sweep places, Sacrilegious
+/// Symphony's notes in random directions, Fast Slices' three stages); their parity tests replay the
+/// uses.
+const TURN_MEANS: [&str; 4] = [
+    "noxious_strike",
+    "slaying_riffs",
+    "sacrilegious_symphony",
+    "fast_slices",
+];
 
-/// Skills whose replay also holds hits the engine doesn't count; their parity tests pin those as a
-/// GAP.
-const UNCOUNTED: [&str; 0] = [];
+/// Skills whose replay also holds hits the engine doesn't count (Moshpit Massacre's crowd, once a
+/// revolution); their parity tests pin those as a GAP.
+const UNCOUNTED: [&str; 1] = ["moshpit_massacre"];
 
 /// Skills that deal no damage, with no engine count.
 const HARMLESS: [&str; 0] = [];

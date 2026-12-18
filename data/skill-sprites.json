@@ -10,6 +10,27 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Bard_Pyro_Technician_Nova_spr": [1, 18],
+    "Bard_Pit_Fighter_01_Run_Down_spr": [15, 48],
+    "Bard_Pit_Fighter_01_Punch_Left_spr": [38, 44],
+    "Bard_Pit_Fighter_01_Idle_Left_spr": [9, 44],
+    "Bard_Pit_Fighter_Large_Punch_Left_spr": [42, 56],
+    "Bard_Pit_Fighter_Large_Idle_Left_spr": [17, 59],
+    "Bard_Progenies_Amplifier_spr": [48, 41],
+    "Bard_Riff_spr": [16, 18],
+    "Bard_Slaying_Riffs_Pulse_spr": [112, 112],
+    "Bard_Progenies_Amplifier_Large_spr": [68, 63],
+    "Bard_Progenies_Overheating_Amplifier_spr": [32, 49],
+    "Bard_Amplifier_Cord_spr": [0, 1],
+    "Bard_Fist_Small_spr": [22, 17],
+    "Death_Hand_Effect_spr": [8, 17],
+    "Bard_Pyro_Dissolve_Effect_spr": [115, 115],
+    "Bard_Traveling_Pyre_spr": [66, 91],
+    "Bard_Burning_Ground_Effect_spr": [65, 64],
+    "Bard_Headbang_spr": [26, 21],
+    "Bard_Headbang_AOE_spr": [90, 91],
+    "Bard_Headbang_Tornado_spr": [42, 14],
+    "Bard_Visceral_Growl_spr": [18, 104],
     "Amazon_Astropes_Gift_Thunder_spr": [
       43,
       168
@@ -4193,6 +4214,135 @@
           "from": 1
         }
       ]
+    },
+    "headbanger": {
+      "Visual_Effect_obj": [
+        {"sprite": "Bard_Headbang_spr", "speed": 0.3, "lift": 20, "turns": true}
+      ],
+      "Visual_Effect_obj:Bard_Headbang_AOE_spr": [
+        {"sprite": "Bard_Headbang_AOE_spr", "speed": 0.3, "lift": 20, "turns": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Projectile_Player_obj:Bard_Headbang_AOE_spr": [],
+      "Bard_Hair_Tornado_Controller_obj": [],
+      "Bard_Hair_Tornado_obj": [
+        {"sprite": "Bard_Headbang_Tornado_spr", "speed": 0.1667, "lift": 30}
+      ]
+    },
+    "visceral_growl": {
+      "Bard_Visceral_Growl_obj": [
+        {"sprite": "Bard_Visceral_Growl_spr", "speed": 0.2, "lift": 12, "alpha": 0.5, "turns": true, "add": true, "fades": true, "from": 1}
+      ],
+      "Bard_Visceral_Growl_obj:after_growl": [
+        {"sprite": "Bard_Visceral_Growl_spr", "speed": 0.2, "lift": 12, "alpha": 0.5, "turns": true, "add": true, "fades": true, "from": 13}
+      ],
+      "Chain_Lightning_Parent_obj": [],
+      "Bard_Slaying_Riffs_obj": []
+    },
+    "pyro_technician": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Teleport_Effect_obj": [
+        {"sprite": "Teleport_In_spr", "speed": 0.25}
+      ],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ],
+      "Bard_Pyrotechnician_Nova_obj": [
+        {"sprite": "Bard_Pyro_Dissolve_Effect_spr", "add": true, "tint": [255, 140, 0], "from": 1}
+      ],
+      "Bard_Pyro_Technician_Pyre_obj": [
+        {"sprite": "Bard_Traveling_Pyre_spr", "speed": 0.3, "add": true, "fades": true, "from": 1}
+      ],
+      "Bard_Pyro_Technician_Scorched_obj": [
+        {"sprite": "Bard_Burning_Ground_Effect_spr", "speed": 0.2, "add": true, "from": 1}
+      ]
+    },
+    "crowd_dive": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Bard_Crowd_Diver_obj": [
+        {"sprite": "Death_Hand_Effect_spr", "speed": 0.2, "add": true, "tint": [253, 75, 40], "fades": true, "from": 1, "circle": {"radius": 40, "width": 16}}
+      ],
+      "Bard_Crowd_Diver_Flying_Fist_obj": [
+        {"sprite": "Bard_Fist_Small_spr", "turns": true, "from": 1}
+      ],
+      "Hitbox_obj": []
+    },
+    "slaying_riffs": {
+      "Bard_Slaying_Riffs_Amplifier_obj": [
+        {"sprite": "Bard_Progenies_Amplifier_spr", "speed": 0.1667}
+      ],
+      "Bard_Slaying_Riffs_Pulse_obj": [
+        {"sprite": "Bard_Slaying_Riffs_Pulse_spr", "speed": 0.4, "add": true}
+      ],
+      "Bard_Slaying_Riffs_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ],
+      "Bard_Slaying_Riffs_Satanic_Note_obj": [
+        {"sprite": "Bard_Riff_spr", "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_Lightning_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "sacrilegious_symphony": {
+      "Bard_Sacrilegious_Symphony_Note_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ],
+      "Bard_Sacrilegious_Symphony_Note_Insanity_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ],
+      "Bard_Sacrilegious_Symphony_obj": [
+        {"sprite": "Bard_Slaying_Riffs_Pulse_spr", "speed": 0.4, "add": true}
+      ],
+      "Bard_Slaying_Riffs_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ]
+    },
+    "progenies_of_the_great_cataclysm": {
+      "Bard_Progenies_Amplifier_obj": [
+        {"sprite": "Bard_Progenies_Amplifier_Large_spr", "speed": 0.1667}
+      ],
+      "Bard_Progenies_Amplifier_Small_obj": [
+        {"sprite": "Bard_Progenies_Amplifier_spr", "speed": 0.1667}
+      ],
+      "Bard_Slaying_Riffs_obj": [
+        {"sprite": "Bard_Riff_spr"}
+      ],
+      "Bard_Sonar_Pulse_obj": [
+        {"sprite": "Bard_Slaying_Riffs_Pulse_spr", "speed": 0.4, "add": true}
+      ],
+      "Bard_Progenies_Shockwave_obj": [
+        {"sprite": "Bard_Slaying_Riffs_Pulse_spr", "speed": 0.4, "add": true}
+      ],
+      "Bard_Progenies_Overheated_obj": [
+        {"sprite": "Bard_Progenies_Overheating_Amplifier_spr", "speed": 0.3, "add": true}
+      ],
+      "Bard_Progenies_Tripping_Electric_Cord_obj": [
+        {"sprite": "Bard_Amplifier_Cord_spr", "turns": true}
+      ]
+    },
+    "moshpit_massacre": {
+      "Bard_Moshpit_Massacre_obj": [
+        {"sprite": "Bard_Pyro_Technician_Nova_spr", "alpha": 0.85, "tint": [255, 0, 0], "add": true, "circle": {"radius": 28, "width": 16, "fixedWidth": true}},
+        {"sprite": "Bard_Pyro_Technician_Nova_spr", "lift": 8, "alpha": 0.85, "tint": [255, 0, 0], "add": true, "circle": {"radius": 28, "width": 16, "fixedWidth": true}},
+        {"sprite": "Bard_Pyro_Technician_Nova_spr", "lift": 16, "alpha": 0.85, "tint": [255, 0, 0], "add": true, "circle": {"radius": 28, "width": 16, "fixedWidth": true}}
+      ],
+      "Bard_Moshpitter_obj": [
+        {"sprite": "Bard_Pit_Fighter_01_Run_Down_spr", "speed": 0.1667, "from": 1}
+      ],
+      "Pit_Fighter_Moshpit_obj": [
+        {"sprite": "Bard_Pit_Fighter_01_Punch_Left_spr", "speed": 0.1667, "from": 1, "until": 37},
+        {"sprite": "Bard_Pit_Fighter_01_Idle_Left_spr", "speed": 0.1667, "from": 37}
+      ],
+      "Pit_Fighter_Moshpit_obj:Large": [
+        {"sprite": "Bard_Pit_Fighter_Large_Punch_Left_spr", "speed": 0.1667, "from": 1, "until": 37},
+        {"sprite": "Bard_Pit_Fighter_Large_Idle_Left_spr", "speed": 0.1667, "from": 37}
+      ],
+      "Hitbox_Summon_obj": []
     }
   }
 }

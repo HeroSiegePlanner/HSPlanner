@@ -45,3 +45,4 @@
 - Storm Dash's dummy hits follow a replay of its leap, so Agile Zapper's top ranks add 3 chains, Lightning Trail's trail falls short of the dummy, each Storm Orbs orb adds 3 chains, Storm Gates' storm hits 10 and 13 times at ranks 2 and 4 and ends the use a frame in, and a dash lasts the game's 24 frames instead of 20.
 - The dummy hits of Caustic Spearhead, Noxious Strike, Astrope's Gift, Rebound and Thunder Fury follow a replay of their objects, so the nodes that add bolts, spears, chains and pools change the most.
 - Glimmering Venom, Thundertips, Roaring Thunder, Arc Lightning and Leaping Thunder raise only their skill's poison or lightning part, by their listed percentage instead of twice it.
+- Bard's dummy hits follow a replay of each skill's objects as the game makes them, so Hair Tornado, Echo in the Darkness, Burning Surface, Flying Fists, Spiraling to Insanity, Black Metals Reach, Crushing Sound Levels and Orbital Soundwaves builds change the most.

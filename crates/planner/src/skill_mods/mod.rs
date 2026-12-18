@@ -37,6 +37,7 @@ mod charge;
 mod comet;
 #[cfg(test)]
 mod coverage_tests;
+mod crowd_dive;
 mod death_from_above;
 mod demon_slayer;
 mod demons_calling;
@@ -49,6 +50,7 @@ mod freezing_leap;
 mod frost_sunder;
 mod frozen_boulder;
 mod furious_strike;
+mod headbanger;
 mod hydra;
 mod impale;
 mod inferno_slash;
@@ -57,6 +59,7 @@ mod leap;
 mod leaping_ambush;
 mod lunar_orbit;
 mod melee;
+mod moshpit_massacre;
 mod noxious_strike;
 mod orb_of_frost;
 #[cfg(test)]
@@ -66,11 +69,15 @@ mod portal_of_ice;
 mod possessed_bullet;
 #[cfg(test)]
 mod proc_odds;
+mod progenies_of_the_great_cataclysm;
 mod pyro;
+mod pyro_technician;
 mod rebound;
+mod sacrilegious_symphony;
 mod scorching_aura;
 mod scorching_whip;
 mod shredder_trap;
+mod slaying_riffs;
 mod slice_of_shadows;
 mod slicing_throw;
 mod solar_dash;
@@ -85,6 +92,7 @@ mod trigger_finger;
 mod tsunami;
 #[cfg(test)]
 mod use_frames_tests;
+mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
@@ -181,6 +189,24 @@ const MODELLED: &[Modelled] = &[
     ("astropes_gift", "amazon", astropes_gift::apply, &[]),
     ("rebound", "amazon", rebound::apply, &[]),
     ("thunder_fury", "amazon", thunder_fury::apply, &[]),
+    ("headbanger", "bard", headbanger::apply, &[]),
+    ("visceral_growl", "bard", visceral_growl::apply, &[]),
+    ("pyro_technician", "bard", pyro_technician::apply, &[]),
+    ("crowd_dive", "bard", crowd_dive::apply, &[]),
+    ("slaying_riffs", "bard", slaying_riffs::apply, &[]),
+    (
+        "sacrilegious_symphony",
+        "bard",
+        sacrilegious_symphony::apply,
+        &[],
+    ),
+    (
+        "progenies_of_the_great_cataclysm",
+        "bard",
+        progenies_of_the_great_cataclysm::apply,
+        &[],
+    ),
+    ("moshpit_massacre", "bard", moshpit_massacre::apply, &[]),
 ];
 
 /// A modelled skill: its id, its class, how its modifiers rewrite one use's spawns, and the nodes
@@ -336,6 +362,8 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "death_from_above" => death_from_above::CASTS,
         "caustic_spearhead" => caustic_spearhead::CASTS,
         "noxious_strike" => noxious_strike::casts(mods),
+        "headbanger" => headbanger::CASTS,
+        "slaying_riffs" => slaying_riffs::CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)

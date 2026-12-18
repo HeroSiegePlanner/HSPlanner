@@ -3733,6 +3733,75 @@
         }
       ],
       "src": "TalentsAmazon#167 (Sep 16 exe 0x14649aaf1) L0x184-L0x1ee: one Amazon_Death_From_Above_obj on the cursor, scale 1 + Safeheaven's 15r % + Storm of Spears' 35r % (L0x19c, L0x1b3), waves 0 over Create's 1 (L0x187). Its Alarm_0 (0x146ee9300) at age 1 rains rings of Amazon_Raining_Spear_Dummy_obj (32 px apart within sprite_width / 2, 4, 5, 7 spears turned 45 degrees a ring, yy 360 + 10j under gravityPower 0.75) and an Amazon_Death_From_Above_Damage_obj as big as itself (mask Amazon_Death_From_Above_spr, a 150 px disc): deadly from age 2 (PDP Alarm_11), tick_frequency 0.25 s, damageTimer 0.4 s then destroyTimer 0.51 s, 4 hits = dummyHits.base. skill_mods/death_from_above.rs adds Dual Spearshower's second controller (once a cast, 9 Steps later), Spear Delivery's arrows and Ancient Device's towers (their controllers keep Create's waves 1: two rains), Storm of Spears' waves 12 Steps apart and Detonation Shower (once a rain)."
+    },
+    "headbanger": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Visual_Effect_obj", "ability": true, "life": 20},
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3, "scale": [1.2, 1.5]}
+      ],
+      "src": "TalentUseSetSpeed#407 (Sep 16 exe) L0x1f0-L0x1f7 counts the attacks in playerEffect[282], Hair Whipper holding it at 3, and locks the third into the headbang; TalentsBard#407 (0x146867ef5) L0x2a4-L0x2c6 makes a Visual_Effect_obj on the player (yy 20, image_angle the aim, (1 + area %) big, area = Hair Length's + Hair Whipper's + Hair Tornado's, local 0x638) with Bard_Headbang_AOE_spr (sprite 2387) on a headbang, else Bard_Headbang_spr (2388); L0x302-L0x305 puts the same sprite in projEffect[122], which LoadProjectileSettings L0x6b-L0x73 makes the swing's sprite and mask, 1.2 wide and 1.5 tall on a melee swing: the 118x33 whip box (sepMasks 0) or the 180x183 disc. attackClasses swings it a frame into the attack (skill_mods/melee.rs): 1 hit on the dummy. L0x2ed-L0x2ff: with Hair Tornado (p12) learned, local 0x2bd8, every attack also makes a Bard_Hair_Tornado_Controller_obj flying the aim at deltaSpeed 3 for destroyTimer 2 s, projType 0 (it flies on), damage[0] the swing's; its Alarm_0 a Step later makes 20 notDeadly Bard_Hair_Tornado_obj strands circling it (orbitRadius 4 + 0.75 a Step to 36, orbit_speed 5)."
+    },
+    "visceral_growl": {
+      "dummy": 160,
+      "fan": 20,
+      "spawn": [
+        {"object": "Bard_Visceral_Growl_obj", "offset": 16, "scale": [0.25, 1.25], "grow": {"step": 0.07, "yStep": 0.025}, "life": 11, "fade": 20, "tick": 15}
+      ],
+      "src": "TalentsBard#400 (Sep 16 exe) L0xa2-L0x10b sizes the growl: ec8 = e58 = 0.5, ec8 x 0.33 with Echo in the Darkness, then ec8 x (1 + range %) and e58 x (1 + area %); rangeMult = ec8 - 1 + e58, sizeMult = e58, sizeMultScale 0.2 with Vocal Concentration, else 1. L0x10f-L0x124 make one Bard_Visceral_Growl_obj on the player, three at the aim -20, 0 and +20 deg with Unleash the Metal (echoes -2), else echoes = Echo in the Darkness's rank. Growl Create_0: 0.25 wide, 1.25 tall, fadeTimer 0.2 s, tick_frequency 0.25 s, echoes -1, shown at alarm[2] = 1; its Alarm_11 is the parent's, deadly from age 2. Step_0 L0x6-L0x34: echoes -1 sits 16 px in front of the player, others stay where made; while fadeTimer runs it widens 0.14 x (sizeMult + rangeMult) and heightens 0.05 x sizeMult x sizeMultScale a Step, and the Step that ends it first makes an echo floor(xscale x 72) px further along its angle with echoes - 1 (its own Create's height and tick); then alpha drops 0.05 a Step. L0x12d-L0x13d: After Growl's roll makes a second growl 96 px out with ec8 x 2, e58 x 1.25, sizeMultScale + 0.2, tick 0 and fadeTimer 1, shown at alarm[2] = 13. Every growl carries projEffect 882 and 883: ProjectileCollision23Bard puts Acoustic Piercing's Chain_Lightning_Parent_obj and Trembling Growl's Bard_Slaying_Riffs_obj note (deltaSpeed 6, holding 882) on the enemy, each dealing floor(D x (1 + the node's %))."
+    },
+    "pyro_technician": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Player_obj", "ability": true, "layout": [{"frame": 1, "offset": [152, 0]}], "life": 40},
+        {"object": "Teleport_Effect_obj", "ability": true, "layout": [{"frame": 1, "offset": [0, 0]}], "life": 28},
+        {"object": "Skill_Ground_Effect_obj", "ability": true, "layout": [{"frame": 1, "offset": [152, 6]}], "scale": [0.5, 0.5], "life": 8, "fade": 20},
+        {"object": "Teleport_Effect_obj", "ability": true, "layout": [{"frame": 1, "offset": [152, 0]}], "life": 28},
+        {"object": "Bard_Pyrotechnician_Nova_obj", "layout": [{"frame": 1, "offset": [152, 0]}], "scale": [0.1, 0.1], "grow": {"lerp": 0.075, "max": 1.25}, "life": 40}
+      ],
+      "src": "TalentsBard#412 (Sep 16 exe, Talents_23_Bard) finds the enemy nearest a point of the aim within 160 px (collision_circle_list, instance_nearest) no further than abilityLength 440 px and blinks the player lengthdir(8, random(360)) from it ([129], [130]); [71] = 0.25 + Covering the Stage's area %. skillsBlink case 412, run by Player_obj Step_0 a frame later, makes Bard_Pyrotechnician_Nova_obj where the player lands with maxScale 1 + [71] (Create_0: 0.1 big, lerped 0.075 a Step toward it, singleHit, gone 40 Steps in) = dummyHits.base, after the generic Teleport_Effect_obj where it stood and Skill_Ground_Effect_obj under the landing. skill_mods/pyro_technician.rs adds Circle of Burning's [894] novas on the nearest enemies (one roll, instance_nth_nearest clamps to the lone dummy), Traveling Pyre's [893] pyres 12 px out round the landing on one singleHitPackId and Burning Surface's [895] Bard_Pyro_Technician_Scorched_obj there, destroyTimer 1 s x (1 + [895][1]), tick 0.33 s."
+    },
+    "crowd_dive": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Player_obj", "ability": true, "speed": 21, "accel": {"from": 16, "step": -0.025, "rate": 0.025}, "life": 11, "onEnd": [{"object": "Bard_Crowd_Diver_obj", "life": 10, "fade": 10}, {"object": "Player_obj", "ability": true, "life": 22}]}
+      ],
+      "src": "TalentsBard#409 (Sep 16 exe): playerEffect[13] = 20 px a frame x (1 + Quick Dive's %), [12] = 0.75 of it, [22] = the cursor's distance, at least 128 px, through Charge_Controller_obj; skillsCharge L0x6d-L0x73 (each move is [12] + 1, then [12] grows 2.5 % up to [13]), L208 (only iFist stops the charge on an enemy), L0x286-L0x28a (it ends after the move past [22]); its end makes Bard_Crowd_Diver_obj where the player stops (Universal_Charge_Mask_spr, singleHit) = dummyHits.base. skill_mods/crowd_dive.rs adds Uppercuts' Hitbox_obj roll and [139] knock-up on the landing's hit and Flying Fists' fists: Bard_Flying_Fists_Controller_obj Step_0 follows the player's (x, y + 6) for 2 s and every 4th Step makes two Bard_Crowd_Diver_Flying_Fist_obj 128 px behind it (fistDir -48 to 48 by 8 a throw, the second irandom(60) - 30 off it), flying irandom(60) - 30 off the aim at 10 px a frame for 0.8 s, image_angle irandom(360) (fist Create_0)."
+    },
+    "slaying_riffs": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Bard_Slaying_Riffs_Amplifier_obj", "ability": true, "layout": [{"frame": 0, "offset": [0, 0]}], "heading": 10.6197, "speed": 10.5639, "fall": {"height": 12.0, "zSpeed": 5.0, "gravity": 0.75}, "onEnd": [{"object": "Bard_Slaying_Riffs_Pulse_obj", "share": 0.5, "life": 35}, {"object": "Bard_Slaying_Riffs_Amplifier_obj", "ability": true, "life": 43, "onEnd": [{"object": "Explosion_Item_obj", "share": 0.5, "scale": [1.25, 1.25], "activeFrom": 4, "life": 24}]}]}
+      ],
+      "src": "TalentsBard#398 (Sep 16 exe) lobs Bard_Slaying_Riffs_Amplifier_obj from the player at the cursor (yy 12, zSpeed 5, gravity 0.75; Alarm_0 speed = the distance / ((5 + sqrt 43) / 0.75)). Amplifier Step_0 L0x10-L0x5c: its landing makes Bard_Slaying_Riffs_Pulse_obj (0.5 D, singleHit, 14 frames at 24 fps), then a salvo 5 frames on and every 6 (slayingRiffsTimer = game_get_speed x 0.1) of Bard_Slaying_Riffs_obj notes from host + lengthdir(8, dir), dir = point_direction(host.x, host.y + 6, amp.x, amp.y) + slayingRiffsDir (0, +10, -10 a note, kept across casts) + fan + irandom(+-3), 6.5 x 1.25 px a frame for 0.8 s; the next cast's amplifier, 43 frames on at the parity build's rate, lands on it (instance_place) and its Destroy_0 Explosion_Item_obj deals 0.5 D. skill_mods/slaying_riffs.rs adds the notes, Splitting Sound (ProjectileCollision23Bard case 880, moving notes only) and Satanic Notes (case 881, once per object: Bard_Slaying_Riffs_Satanic_Note_obj on the enemy for 2 s, then an Explosion_Item_obj 1 + 50 % a rank big with the hit's damage). S11: Multipicking's and Symphony's volleys leave the amplifier, Echoing fires every cast."
+    },
+    "sacrilegious_symphony": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Bard_Sacrilegious_Symphony_Note_obj", "ability": true, "frame": 1, "life": 89, "orbit": {"radius": 8, "speed": 8, "count": 3, "below": 6, "spiral": {"high": 220, "low": -120, "out": 3, "back": 20}}},
+        {"object": "Bard_Sacrilegious_Symphony_obj", "frame": 108, "scale": [3, 3], "life": 35}
+      ],
+      "src": "TalentsBard#402 (Sep 16 exe) makes Bard_Sacrilegious_Symphony_Loader_obj at the player, scale 3 x (1 + AoE) (L0x154/L0x195), activationTime 1 + Symphony of Anxiety's % (L0x196), echoes -1 or Encore's 2 a rank (L0x160/L0x181), waves 5 with Symphony of Destruction (L0x185). Loader Alarm_0 (frame 1) makes three Bard_Sacrilegious_Symphony_Note_obj circling 6 px below the player (orbitAngle 120 i, radius 8, 8 deg a frame); Note_obj Step_0 widens 3a px a frame past 220, then, its turn held, narrows 20a past -120 and lobs home in 18 frames to set the loader's activate (frame 107). Until then Loader Step_0 throws 5 Bard_Slaying_Riffs_obj notes every riffTimer (0.33 s, frames 19 + 20 k) from host + lengthdir(8, irandom(360)), 6 px a frame for 0.8 s; once active it makes Bard_Sacrilegious_Symphony_obj (singleHit, the loader's scale) at once, or Encore's every echoTimer (0.1 s), each sending waves 112 x scale px on along the aim every 0.5 s. Spiraling to Insanity (Alarm_0) destroys the loader for 10 + 5 a rank Bard_Sacrilegious_Symphony_Note_Insanity_obj notes, radius 8 + 16 i at 360 i / n deg: widening 3a px a frame while turning 8 deg past 160, narrowing 20a with the turn held and growing 0.05 a frame past -160, for 3 s, forgetting each 360 px widened (orbitReset); S11: each note hits on its own. skill_mods/sacrilegious_symphony.rs adds the notes, the echoes, the waves and the spiral."
+    },
+    "progenies_of_the_great_cataclysm": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Bard_Progenies_Amplifier_obj", "ability": true, "target": true, "layout": [{"frame": 0, "offset": [0, 0]}], "life": 1200},
+        {"object": "Bard_Slaying_Riffs_obj", "speed": 6, "life": 48, "endsOnContact": true}
+      ],
+      "src": "TalentsBard#406 (Sep 16 exe) makes Bard_Progenies_Amplifier_obj on the cursor and sets, after its Create, amplifierRange 400 x (1 + Longer Cord's %), amplifierFrequency 1 s (Orbital: x (1 - 20 % a rank), 0.1 s at least), amplifierProjectiles 5 + Black Metal's one a rank and destroyTimer 20 s. Amplifier Step_0 (L0x55-L0xaf): while an enemy is within range, amplifierTimer (0.1 s from Create, then the frequency) runs out on its 6th Step and every frequency after; each salvo loops amplifierProjectiles times (Crushing: floor(n / 2)): Overheated rolls 4 % a rank for a Bard_Progenies_Overheated_obj 48 px out at irandom(360), then instance_nth_nearest finds the dummy and a Bard_Slaying_Riffs_obj note leaves the amplifier toward it, 6 px a frame for 0.8 s, ending on contact; Crushing makes a Bard_Progenies_Shockwave_obj (0.75, singleHit) 112 px toward it instead, its 5 waves 84 px and 9 frames on. Overheated_obj grows 0.1 a Step from 0.1 to 1, hits every 0.5 s for 2.5 s and leaves 10 more 48 px and 6 frames on. Once the amplifier lands (yy 200 falling 0.5 a Step: Step 28) Increasing's r Bard_Progenies_Amplifier_Small_obj stand range x 0.33 out at 360 i / r deg, each pulsing a Bard_Sonar_Pulse_obj of its own scale 1 (singleHit) on its 6th Step and every frequency after, while the amplifier lives. Alarm_1 (frame 1) ties Tripping Cord's Bard_Progenies_Tripping_Electric_Cord_obj (39 x 3 box, sepMasks 0) from the amplifier to 6 px above the player, tick_frequency 0.5 s x (1 - 25 % a rank). Orbital circles the amplifier round the player floor(range / 2) px out from 0 deg, 4 x (1 + 15 % a rank) deg a Step. skill_mods/progenies_of_the_great_cataclysm.rs adds the salvos, the shockwaves, the burning rows, the small amplifiers, the cord and the orbit."
+    },
+    "moshpit_massacre": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Bard_Moshpit_Massacre_obj", "ability": true, "life": 126},
+        {"object": "Bard_Moshpitter_obj", "frame": 1, "orbit": {"radius": 133.33, "speed": 1.67, "count": 3, "below": 0, "clears": true}, "life": 125},
+        {"object": "Bard_Moshpitter_obj", "frame": 1, "orbit": {"radius": 186.67, "speed": -1.34, "count": 3, "below": 0, "clears": true}, "life": 125},
+        {"object": "Bard_Moshpitter_obj", "frame": 1, "orbit": {"radius": 240, "speed": 1.01, "count": 3, "below": 0, "clears": true}, "life": 125},
+        {"object": "Pit_Fighter_Moshpit_obj", "ability": true, "target": true, "layout": [{"frame": 6, "offset": [40, 30]}], "life": 120},
+        {"object": "Hitbox_Summon_obj", "target": true, "layout": [{"frame": 37, "offset": [32, 30]}], "heading": 180, "activeFrom": 2, "life": 5}
+      ],
+      "src": "Talents_23_Bard#415 (Sep 16 exe) toggles a Bard_Moshpit_Massacre_obj on the player that follows it, moshpitRadius R = 280 x (1 + MAKE IT BIGGER!!'s 15 % a rank - Brutal Intimacy's 15 %), image_xscale R / 56 x 2; its Draw_0 lays three bm_add red rings of Bard_Pyro_Technician_Nova_spr (16 px, alpha 0.85) at R, 0, 8 and 16 px up, over a red disc (alpha 0.1). Its Alarm_0 (frame 1) makes three rings of ReturnSummonAmount(415) = 3 + Pit Crowd's 2 a rank Bard_Moshpitter_obj (Mask_Circle_32x_spr, damage copied from the zone) from one irandom(360), ring k at 80 + k (R - 120) / 3 px turning (2 - 0.33 k) deg a Step, the middle one clockwise, each forgetting its hits after 360 deg of its own travel. Its Step_0 sends 3 Pit_Fighter_Moshpit_obj (1 with Pitfighting Colossus) at 0.1 s and every 2 s after, irandom(R - 64) px out, for destroyTimer 2 s; a fighter chases the nearest enemy at 1.25 x its speed and attacks within distance_to_object 24 (attackRangeMin): SummonAttackScript makes a Hitbox_Summon_obj 8 px toward it, sprite_index = hitBoxSprite Hitbox_Damned_Legion_spr (80 x 68 rotated box, origin 1, 34), attack_frame 5 of the 10 fps punch (30 frames) into the attack; the hitbox is singleHit, deadly from frame 2, destroyTimer 0.075 s = dummyHits.base (1 hit per fighter action). The preview's fighter stands at its standoff right of the dummy and punches once; skill_mods/moshpit_massacre.rs sizes the pit and its crowd, drops them with Total Anarchy and draws the colossus."
     }
   }
 }
