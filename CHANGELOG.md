@@ -58,6 +58,7 @@
 - Nomad nodes that make their own objects, such as Lightbringer's rays, Parasitical Sand's parasites, Desert Cyclones' tornadoes and Ghost Blade's phantoms, keep their damage on them instead of also raising every hit of their skill.
 - Paladin's dummy hits follow a replay of each skill's objects as the game makes them, so Vengeance's and Lightning Fury's nested procs, Charged Bolts, Charged Hurricane and Faith's Winds change the most.
 - Pirate's dummy hits follow a replay of each skill's objects as the game makes them, so Bomb Barrage's Crossed Spot, Torrent's Ocean Storm and Land Ahoy's Armada, which now multiplies every ring's hits, change the most.
+- Plague Doctor's dummy hits follow a replay of each skill's objects as the game makes them, so Miasma's Hasty Vapors and Dense Haze change the most.
 - Paladin nodes that make their own objects, such as Concentrated Fury's sphere, Mark of Judgement's blast, Bad Omens' chains and Thor's Revenge's bolt, keep their damage on them instead of also raising every hit.
 - Veil of Sand raises damage against stunned monsters instead of Sand Vortex's duration, as in the game.
 - Divine Storm's damage, Intelligence scaling and Vengeance synergy, Holy Hammer's synergies and Holy Shock Aura's Spell tag follow the newer Season 11 patch notes.

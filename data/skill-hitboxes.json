@@ -2187,16 +2187,12 @@
     },
     "crematus": {
       "objects": [
-        {
-          "name": "Plague_Doctor_Crematus_obj",
-          "origin": [36, 36],
-          "scale": [0.75, 0.75],
-          "mask": "16711",
-          "at": [18, 19],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 21.5
-        }
+        {"name": "Plague_Doctor_Crematus_obj", "origin": [36, 36], "scale": [0.75, 0.75], "mask": "16711", "at": [18, 19], "bonus": 1.0, "growth": "add", "reach": 21.5},
+        {"name": "Plague_Doctor_Crematus_obj:Contamination", "origin": [68, 64], "scale": [0.75, 0.75], "box": [25, 25, 109, 104], "bonus": 1.0, "growth": "add", "reach": 59.4, "subskill": "unstable_contamination"},
+        {"name": "Plague_Doctor_Crematus_Pyre_obj", "origin": [26, 49], "scale": [1.0, 1.0], "box": [5, 34, 45, 67], "bonus": 1.0, "growth": "max", "reach": 28.3, "subskill": "engulfing_pyre"},
+        {"name": "Plague_Doctor_Crematus_Bursting_Pustules_obj", "origin": [13, 5], "scale": [1.2, 1.2], "box": [1, 1, 25, 9], "bonus": 1.0, "growth": "add", "reach": 13.9, "subskill": "bursting_pustules"},
+        {"name": "Plague_Doctor_Crematus_Container_obj", "origin": [10, 21], "scale": [0.75, 0.75], "box": [0, 0, 19, 26], "bonus": 1.0, "growth": "add", "reach": 23.3, "subskill": "toxin_container"},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.3125, 1.3125], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1, "subskill": "toxin_container"}
       ]
     },
     "crowd_dive": {
@@ -3585,36 +3581,11 @@
     },
     "jar_of_leeches": {
       "objects": [
-        {
-          "name": "Plague_Doctor_Jar_Leech_obj",
-          "origin": [0, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 15, 15],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 17.9,
-          "spins": true
-        },
-        {
-          "name": "Plague_Doctor_Leech_obj",
-          "origin": [4, 8],
-          "scale": [1.5, 1.5],
-          "box": [0, 0, 8, 15],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 9.4
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [2.25, 2.25],
-          "mask": "12813",
-          "at": [0, 0],
-          "bonus": 3.0,
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        }
+        {"name": "Plague_Doctor_Jar_Leech_obj", "origin": [0, 8], "scale": [1.0, 1.0], "box": [0, 0, 15, 15], "bonus": 1.0, "growth": "add", "reach": 17.9, "spins": true},
+        {"name": "Plague_Doctor_Leech_obj", "origin": [4, 8], "scale": [1.5, 1.5], "box": [0, 0, 8, 15], "bonus": 2.0, "growth": "add", "reach": 9.4},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [2.25, 2.25], "mask": "12813", "at": [0, 0], "bonus": 3.0, "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Plague_Doctor_Leech_Sucker_obj", "origin": [4, 8], "scale": [1.5, 1.5], "box": [0, 0, 8, 15], "growth": "add", "reach": 9.4, "subskill": "toxicophile_bloodsucker"},
+        {"name": "Plague_Doctor_Leech_Toxicophile_obj", "origin": [73, 72], "scale": [2.0, 2.0], "mask": "16726", "at": [0, 0], "growth": "add", "reach": 73.9, "subskill": "toxicophile_bloodsucker"}
       ]
     },
     "lance_throw": {
@@ -3967,15 +3938,12 @@
     },
     "miasma": {
       "objects": [
-        {
-          "name": "Plague_Doctor_Miasma_obj",
-          "origin": [22, 20],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 44, 40],
-          "bonus": 1.0,
-          "growth": "max",
-          "reach": 31.1
-        }
+        {"name": "Plague_Doctor_Miasma_obj", "origin": [22, 20], "scale": [1.0, 1.0], "box": [0, 0, 44, 40], "bonus": 1.0, "growth": "max", "reach": 31.1},
+        {"name": "Projectile_Player_obj", "origin": [0, 21], "scale": [1.0, 1.0], "box": [0, 0, 79, 41], "bonus": 1.0, "growth": "add", "reach": 82.7},
+        {"name": "Draw_Player_Buff_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0, "subskill": "hemoglobin_nova"},
+        {"name": "Plague_Doctor_Miasma_Meteor_obj", "origin": [33, 33], "scale": [0.75, 0.75], "box": [0, 0, 65, 66], "reach": 46.7, "subskill": "meteoric_haze"},
+        {"name": "Plague_Doctor_Miasma_Meteor_Fireball_obj", "origin": [60, 16], "scale": [1.0, 1.0], "box": [0, 0, 71, 31], "reach": 62.1, "subskill": "meteoric_haze"},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.875, 1.875], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1, "subskill": "meteoric_haze"}
       ]
     },
     "moonshine_molotov": {
@@ -4444,91 +4412,24 @@
     },
     "plague_master": {
       "objects": [
-        {
-          "name": "Plague_Doctor_Plague_Spread_obj",
-          "origin": [64, 64],
-          "scale": [1.0, 1.0],
-          "mask": "16751",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 64.1
-        },
-        {
-          "name": "Plague_Doctor_Plague_Master_obj",
-          "origin": [67, 13],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 134, 26],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 69.4
-        }
+        {"name": "Plague_Doctor_Plague_Spread_obj", "origin": [64, 64], "scale": [1.0, 1.0], "mask": "16751", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 64.1},
+        {"name": "Plague_Doctor_Plague_Master_obj", "origin": [67, 13], "scale": [1.0, 1.0], "box": [0, 0, 134, 26], "bonus": 1.0, "growth": "add", "reach": 69.4},
+        {"name": "Plague_Doctor_Plague_Master_Pathogens_obj", "origin": [35, 31], "scale": [1.0, 1.0], "mask": "16746", "at": [0, 0], "growth": "add", "reach": 35.9, "subskill": "pathogens"},
+        {"name": "Plague_Doctor_Plague_Master_Bulbonic_obj", "origin": [64, 64], "scale": [1.5, 1.5], "mask": "16703", "at": [0, 0], "growth": "add", "reach": 64.1, "subskill": "bulbonic_plague"}
       ],
       "rings": [
-        {
-          "radius": 64.71,
-          "band": 22
-        }
+        {"radius": 64.71, "band": 22}
       ]
     },
     "plague_of_rats": {
       "objects": [
-        {
-          "name": "Plague_Doctor_Plague_of_Rats_obj",
-          "origin": [12, 12],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 23, 23],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 17.0
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [0.85, 0.85],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Plague_Doctor_Plague_of_Rats_Carrier_obj",
-          "origin": [0, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 15, 15],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 17.9
-        },
-        {
-          "name": "Plague_Doctor_Toxic_Flask_obj",
-          "origin": [10, 10],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 20, 20],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 15.6
-        },
-        {
-          "name": "Plague_Doctor_Oops_obj",
-          "origin": [35, 31],
-          "scale": [2.0, 2.0],
-          "mask": "16746",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 35.9
-        },
-        {
-          "name": "Plague_Doctor_Toxic_Flask_Cloud_obj",
-          "origin": [22, 20],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 44, 40],
-          "bonus": 1.0,
-          "growth": "max",
-          "reach": 31.1
-        }
+        {"name": "Plague_Doctor_Plague_of_Rats_obj", "origin": [12, 12], "scale": [1.0, 1.0], "box": [0, 0, 23, 23], "bonus": 1.0, "growth": "add", "reach": 17.0},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [0.85, 0.85], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Plague_Doctor_Plague_of_Rats_Carrier_obj", "origin": [0, 8], "scale": [1.0, 1.0], "box": [0, 0, 15, 15], "bonus": 2.0, "growth": "add", "reach": 17.9},
+        {"name": "Plague_Doctor_Plague_of_Rats_Den_obj", "origin": [152, 223], "scale": [0.5, 0.5], "box": [0, 0, 298, 272], "reach": 269.9, "subskill": "rat_den"},
+        {"name": "Plague_Doctor_Toxic_Flask_obj", "origin": [10, 10], "scale": [1.0, 1.0], "box": [0, 0, 20, 20], "bonus": 1.0, "growth": "add", "reach": 15.6},
+        {"name": "Plague_Doctor_Oops_obj", "origin": [35, 31], "scale": [2.0, 2.0], "mask": "16746", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 35.9},
+        {"name": "Plague_Doctor_Toxic_Flask_Cloud_obj", "origin": [22, 20], "scale": [1.0, 1.0], "box": [0, 0, 44, 40], "bonus": 1.0, "growth": "max", "reach": 31.1}
       ]
     },
     "poison_breath": {
@@ -4798,28 +4699,13 @@
     },
     "randy_the_rancid_rat": {
       "objects": [
-        {
-          "name": "Plague_Doctor_Randy_Dummy_obj",
-          "origin": [16, 72],
-          "scale": [1.0, 1.0],
-          "box": [0, 1, 32, 93],
-          "reach": 73.0
-        },
-        {
-          "name": "Plague_Doctor_Plague_Aura_obj",
-          "origin": [64, 64],
-          "scale": [1.5, 1.5],
-          "mask": "1319",
-          "at": [0, 0],
-          "reach": 64.1
-        },
-        {
-          "name": "Illusionist_Summon_Arrow_obj",
-          "origin": [0, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 15, 15],
-          "reach": 17.9
-        }
+        {"name": "Plague_Doctor_Randy_Dummy_obj", "origin": [16, 72], "scale": [1.0, 1.0], "box": [0, 1, 32, 93], "reach": 73.0},
+        {"name": "Plague_Doctor_Plague_Aura_obj", "origin": [64, 64], "scale": [1.5, 1.5], "mask": "1319", "at": [0, 0], "reach": 64.1},
+        {"name": "Illusionist_Summon_Arrow_obj", "origin": [0, 8], "scale": [1.0, 1.0], "box": [0, 0, 15, 15], "reach": 17.9},
+        {"name": "Randy_The_Rancid_Rat_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Hitbox_Summon_obj", "origin": [0, 21], "scale": [1.0, 1.0], "box": [0, 0, 79, 41], "reach": 82.7},
+        {"name": "Plague_Doctor_Plague_of_Rats_obj", "origin": [12, 12], "scale": [1.25, 1.25], "box": [0, 0, 23, 23], "growth": "add", "reach": 17.0, "subskill": "rat_invoker"},
+        {"name": "Plague_Doctor_Crematus_obj", "origin": [36, 36], "scale": [0.85, 0.85], "mask": "16711", "at": [18, 19], "growth": "add", "reach": 21.5, "subskill": "dragorat"}
       ]
     },
     "rend_flesh": {
@@ -7060,17 +6946,10 @@
     },
     "surgical_blood_letting": {
       "objects": [
-        {
-          "name": "Plague_Doctor_Surgical_Bloodletting_obj",
-          "origin": [16, 16],
-          "scale": [0.75, 0.75],
-          "mask": "27743",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 16.0,
-          "spins": true
-        }
+        {"name": "Plague_Doctor_Surgical_Bloodletting_obj", "origin": [16, 16], "scale": [0.75, 0.75], "mask": "27743", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 16.0, "spins": true},
+        {"name": "Plague_Doctor_Surgical_Bloodletting_Chain_obj", "origin": [16, 16], "scale": [1.0, 1.0], "bonus": 1.0, "growth": "add", "reach": 16.0, "box": [0, 0, 31, 31]},
+        {"name": "Plague_Doctor_Surgical_Sanguine_Eruption_obj", "origin": [50, 49], "scale": [1.0, 1.0], "box": [0, 0, 99, 98], "reach": 70.0, "subskill": "sanguine_eruption"},
+        {"name": "Draw_Player_Buff_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0, "subskill": "fracturing_knifestack"}
       ]
     },
     "tectonic_boulder": {
@@ -7343,6 +7222,26 @@
           "bonus": 1.0,
           "growth": "max",
           "reach": 31.1
+        },
+        {
+          "name": "Plague_Doctor_Toxic_Flask_Cloud_obj:Radiator",
+          "origin": [22, 20],
+          "scale": [1.0, 1.0],
+          "box": [0, 0, 44, 40],
+          "bonus": 1.0,
+          "growth": "max",
+          "reach": 31.1,
+          "subskill": "plague_radiator"
+        },
+        {
+          "name": "Plague_Doctor_Toxic_Flask_Glass_obj",
+          "origin": [0, 8],
+          "scale": [1.0, 1.0],
+          "box": [0, 0, 15, 15],
+          "bonus": 1.0,
+          "growth": "add",
+          "reach": 17.9,
+          "subskill": "glassblowing_technician"
         }
       ]
     },
@@ -7995,6 +7894,8 @@
     }
   },
   "masks": {
+    "16726": {"w": 146, "h": 145, "rows": [[64, 81],[58, 87],[54, 91],[50, 95],[47, 98],[45, 100],[42, 103],[40, 105],[38, 107],[37, 108],[35, 110],[33, 112],[32, 113],[30, 115],[29, 116],[28, 117],[26, 119],[25, 120],[24, 121],[23, 122],[22, 123],[21, 124],[20, 125],[19, 126],[18, 127],[17, 128],[16, 129],[16, 129],[15, 130],[14, 131],[13, 132],[13, 132],[12, 133],[11, 134],[11, 134],[10, 135],[10, 135],[9, 136],[8, 137],[8, 137],[7, 138],[7, 138],[6, 139],[6, 139],[6, 139],[5, 140],[5, 140],[4, 141],[4, 141],[4, 141],[3, 142],[3, 142],[3, 142],[3, 142],[2, 143],[2, 143],[2, 143],[2, 143],[1, 144],[1, 144],[1, 144],[1, 144],[1, 144],[1, 144],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[1, 144],[1, 144],[1, 144],[1, 144],[1, 144],[1, 144],[2, 143],[2, 143],[2, 143],[2, 143],[3, 142],[3, 142],[3, 142],[3, 142],[4, 141],[4, 141],[4, 141],[5, 140],[5, 140],[6, 139],[6, 139],[6, 139],[7, 138],[7, 138],[8, 137],[8, 137],[9, 136],[10, 135],[10, 135],[11, 134],[11, 134],[12, 133],[13, 132],[13, 132],[14, 131],[15, 130],[16, 129],[16, 129],[17, 128],[18, 127],[19, 126],[20, 125],[21, 124],[22, 123],[23, 122],[24, 121],[25, 120],[26, 119],[28, 117],[29, 116],[30, 115],[32, 113],[33, 112],[35, 110],[37, 108],[38, 107],[40, 105],[42, 103],[45, 100],[47, 98],[50, 95],[54, 91],[58, 87],[64, 81]]},
+    "16703": {"w": 128, "h": 128, "rows": [[56, 71],[50, 77],[46, 81],[43, 84],[40, 87],[38, 89],[36, 91],[34, 93],[32, 95],[30, 97],[29, 98],[27, 100],[26, 101],[24, 103],[23, 104],[22, 105],[21, 106],[20, 107],[19, 108],[18, 109],[17, 110],[16, 111],[15, 112],[14, 113],[13, 114],[13, 114],[12, 115],[11, 116],[11, 116],[10, 117],[9, 118],[9, 118],[8, 119],[8, 119],[7, 120],[7, 120],[6, 121],[6, 121],[5, 122],[5, 122],[4, 123],[4, 123],[4, 123],[3, 124],[3, 124],[3, 124],[2, 125],[2, 125],[2, 125],[2, 125],[1, 126],[1, 126],[1, 126],[1, 126],[1, 126],[1, 126],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[0, 127],[1, 126],[1, 126],[1, 126],[1, 126],[1, 126],[1, 126],[2, 125],[2, 125],[2, 125],[2, 125],[3, 124],[3, 124],[3, 124],[4, 123],[4, 123],[4, 123],[5, 122],[5, 122],[6, 121],[6, 121],[7, 120],[7, 120],[8, 119],[8, 119],[9, 118],[9, 118],[10, 117],[11, 116],[11, 116],[12, 115],[13, 114],[13, 114],[14, 113],[15, 112],[16, 111],[17, 110],[18, 109],[19, 108],[20, 107],[21, 106],[22, 105],[23, 104],[24, 103],[26, 101],[27, 100],[29, 98],[30, 97],[32, 95],[34, 93],[36, 91],[38, 89],[40, 87],[43, 84],[46, 81],[50, 77],[56, 71],[]]},
     "456": {"w": 59, "h": 56, "rows": [[24, 35, 37, 40],[17, 40],[16, 42, 45, 47],[12, 13, 15, 44, 45, 48],[10, 48],[9, 48],[8, 49, 53, 54],[8, 50, 53, 55],[8, 51, 53, 56],[4, 5, 7, 52, 53, 56],[3, 5, 6, 56],[3, 5, 6, 56],[2, 56],[1, 56],[1, 56],[0, 56],[0, 57],[0, 57],[0, 57],[0, 58],[0, 58],[0, 58],[0, 59],[0, 59],[0, 59],[0, 59],[0, 59],[0, 59],[0, 59],[0, 59],[0, 59],[0, 59],[0, 59],[0, 58],[0, 58],[0, 58],[0, 57],[0, 57],[0, 57],[0, 56],[1, 56],[1, 56],[2, 56],[3, 5, 6, 56],[3, 5, 6, 56],[4, 5, 7, 52, 53, 56],[8, 51, 53, 56],[8, 50, 53, 55],[8, 49, 53, 54],[9, 48],[10, 48],[12, 13, 15, 44, 45, 48],[16, 42, 45, 47],[17, 40],[24, 35, 37, 40],[]]},
     "490": {"w": 39, "h": 39, "rows": [[8, 9, 15, 24],[8, 9, 12, 28],[8, 9, 10, 30],[8, 32],[0, 1, 7, 32],[0, 1, 6, 34],[0, 1, 5, 35],[0, 1, 4, 36],[0, 1, 3, 37],[0, 1, 3, 37],[0, 1, 2, 38],[0, 1, 2, 38],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 39],[0, 1, 2, 38],[0, 1, 2, 38],[0, 1, 3, 37],[0, 1, 3, 37],[0, 1, 4, 36],[0, 1, 5, 35],[0, 1, 6, 34],[0, 1, 7, 32],[8, 32],[8, 9, 10, 30],[8, 9, 12, 28],[8, 9, 15, 24]]},
     "482": {"w": 71, "h": 62, "rows": [[29, 42],[25, 46],[21, 50],[19, 52],[17, 54],[15, 56],[14, 57],[12, 59],[11, 60],[10, 61],[9, 62],[8, 63],[7, 64],[6, 65],[5, 66],[5, 66],[4, 67],[3, 68],[3, 68],[2, 69],[2, 69],[2, 69],[1, 70],[1, 70],[1, 70],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[1, 70],[1, 70],[1, 70],[2, 69],[2, 69],[2, 69],[3, 68],[3, 68],[4, 67],[5, 66],[5, 66],[6, 65],[7, 64],[8, 63],[9, 62],[10, 61],[11, 60],[12, 59],[14, 57],[15, 56],[17, 54],[19, 52],[21, 50],[25, 46],[29, 42],[]]},

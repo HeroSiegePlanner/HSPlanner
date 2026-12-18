@@ -10,6 +10,30 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Plague_Doctor_Surgical_Sanguine_Eruption_spr": [50, 49],
+    "Plague_Doctor_Comet_spr": [33, 33],
+    "Plague_Doctor_Miasma_Meteor_Fireball_spr": [60, 16],
+    "Plague_Doctor_Randy_Attack_Left_spr": [47, 33],
+    "Plague_Doctor_Randy_Idle_Left_spr": [40, 31],
+    "Plague_Doctor_Jar_of_Leeches_spr": [15, 26],
+    "Plague_Doctor_Leech_Right_spr": [9, 4],
+    "Plague_Doctor_Leech_Explosion_spr": [74, 68],
+    "Plague_Doctor_Leech_Down_spr": [4, 8],
+    "Plague_Doctor_Leech_Toxicophile_spr": [73, 72],
+    "Plague_Doctor_Plague_Spread_spr": [67, 13],
+    "Plague_Doctor_Surgical_Bloodletting_spr": [11, 6],
+    "Plague_Doctor_Crematus_spr": [36, 36],
+    "Plague_Doctor_Crematus_Contamination_spr": [68, 64],
+    "Plague_Doctor_Crematus_Pyre_spr": [26, 49],
+    "Plague_Doctor_Bursting_Pustule_spr": [13, 5],
+    "Plague_Doctor_Container_spr": [10, 21],
+    "Plague_Doctor_Miasma_spr": [22, 20],
+    "Plague_Doctor_Plague_of_Rats_Carriers_spr": [8, 9],
+    "Plague_Doctor_Plague_of_Rats_Den_spr": [152, 223],
+    "Plague_Doctor_Oops_spr": [35, 31],
+    "Plague_Doctor_Bulbonic_Plague_spr": [64, 64],
+    "Plague_Doctor_Rat_Left_spr": [9, 8],
+    "Plague_Doctor_Rat_Right_spr": [13, 8],
     "Pirate_Anchor_spr": [6, 32],
     "Pirate_Freezing_Chainshot_Ball_spr": [10, 11],
     "Pirate_Torrent_Ground_spr": [33, 33],
@@ -2062,6 +2086,12 @@
           "add": true,
           "lift": 8
         }
+      ],
+      "Plague_Doctor_Toxic_Flask_Cloud_obj:Radiator": [
+        {"sprite": "Plague_Doctor_Miasma_spr", "speed": 0.1333, "add": true}
+      ],
+      "Plague_Doctor_Toxic_Flask_Glass_obj": [
+        {"sprite": "Plague_Doctor_Plague_of_Rats_Carriers_spr", "speed": 0}
       ]
     },
     "explosive_kunai": {
@@ -5480,6 +5510,104 @@
       ],
       "Explosion_Item_obj": [
         {"sprite": "Pirate_Explosion_Ice_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "plague_of_rats": {
+      "Plague_Doctor_Plague_of_Rats_obj": [
+        {"sprite": "Plague_Doctor_Rat_Right_spr", "speed": 0.1667}
+      ],
+      "Plague_Doctor_Plague_of_Rats_Carrier_obj": [
+        {"sprite": "Plague_Doctor_Plague_of_Rats_Carriers_spr", "speed": 0}
+      ],
+      "Plague_Doctor_Plague_of_Rats_Den_obj": [
+        {"sprite": "Plague_Doctor_Plague_of_Rats_Den_spr", "speed": 0}
+      ]
+    },
+    "miasma": {
+      "Plague_Doctor_Miasma_obj": [
+        {"sprite": "Plague_Doctor_Miasma_spr", "speed": 0.1333, "add": true}
+      ],
+      "Plague_Doctor_Miasma_Meteor_obj": [
+        {"sprite": "Plague_Doctor_Comet_spr", "speed": 0.25, "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Plague_Doctor_Comet_spr", "speed": 0.25}
+      ],
+      "Plague_Doctor_Miasma_Meteor_Fireball_obj": [
+        {"sprite": "Plague_Doctor_Miasma_Meteor_Fireball_spr", "speed": 0.1667}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "crematus": {
+      "Plague_Doctor_Crematus_obj": [
+        {"sprite": "Plague_Doctor_Crematus_spr", "speed": 0.2, "add": true}
+      ],
+      "Plague_Doctor_Crematus_obj:Contamination": [
+        {"sprite": "Plague_Doctor_Crematus_Contamination_spr", "speed": 0.3667, "add": true}
+      ],
+      "Plague_Doctor_Crematus_Pyre_obj": [
+        {"sprite": "Plague_Doctor_Crematus_Pyre_spr", "speed": 0.3}
+      ],
+      "Plague_Doctor_Crematus_Bursting_Pustules_obj": [
+        {"sprite": "Plague_Doctor_Bursting_Pustule_spr", "speed": 0.25, "lift": 20, "turns": true}
+      ],
+      "Plague_Doctor_Crematus_Container_obj": [
+        {"sprite": "Plague_Doctor_Container_spr", "speed": 0}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Plague_Doctor_Leech_Explosion_spr", "speed": 0.3, "add": true}
+      ]
+    },
+    "surgical_blood_letting": {
+      "Plague_Doctor_Surgical_Sanguine_Eruption_obj": [
+        {"sprite": "Plague_Doctor_Surgical_Sanguine_Eruption_spr", "speed": 1}
+      ],
+      "Plague_Doctor_Surgical_Bloodletting_obj": [
+        {"sprite": "Plague_Doctor_Surgical_Bloodletting_spr", "speed": 0}
+      ],
+      "Plague_Doctor_Surgical_Bloodletting_Chain_obj": [
+        {"sprite": "Plague_Doctor_Surgical_Bloodletting_spr", "speed": 0}
+      ]
+    },
+    "plague_master": {
+      "Plague_Doctor_Plague_Master_obj": [
+        {"sprite": "Plague_Doctor_Plague_Spread_spr", "speed": 0.2333, "add": true}
+      ],
+      "Plague_Doctor_Plague_Master_Pathogens_obj": [
+        {"sprite": "Plague_Doctor_Oops_spr", "speed": 0.25}
+      ],
+      "Plague_Doctor_Plague_Master_Bulbonic_obj": [
+        {"sprite": "Plague_Doctor_Bulbonic_Plague_spr", "speed": 0.2}
+      ]
+    },
+    "jar_of_leeches": {
+      "Plague_Doctor_Jar_Leech_obj": [
+        {"sprite": "Plague_Doctor_Jar_of_Leeches_spr", "speed": 0}
+      ],
+      "Plague_Doctor_Leech_obj": [
+        {"sprite": "Plague_Doctor_Leech_Right_spr", "speed": 0.2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Plague_Doctor_Leech_Explosion_spr", "speed": 0.3, "add": true}
+      ],
+      "Plague_Doctor_Leech_Sucker_obj": [
+        {"sprite": "Plague_Doctor_Leech_Down_spr", "speed": 0.2}
+      ],
+      "Plague_Doctor_Leech_Toxicophile_obj": [
+        {"sprite": "Plague_Doctor_Leech_Toxicophile_spr", "speed": 0.2667}
+      ]
+    },
+    "randy_the_rancid_rat": {
+      "Randy_The_Rancid_Rat_obj": [
+        {"sprite": "Plague_Doctor_Randy_Attack_Left_spr", "speed": 0.25, "from": 1, "until": 29},
+        {"sprite": "Plague_Doctor_Randy_Idle_Left_spr", "speed": 0.1667, "from": 29}
+      ],
+      "Hitbox_Summon_obj": [],
+      "Plague_Doctor_Plague_of_Rats_obj": [
+        {"sprite": "Plague_Doctor_Rat_Left_spr", "speed": 0.1667}
+      ],
+      "Plague_Doctor_Crematus_obj": [
+        {"sprite": "Plague_Doctor_Crematus_spr", "speed": 0.2, "add": true, "tint": [0, 128, 0]}
       ]
     }
   }

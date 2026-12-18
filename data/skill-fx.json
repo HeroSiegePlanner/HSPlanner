@@ -4549,6 +4549,204 @@
         }
       ],
       "src": "TalentsPirate#73 (Sep 16 exe, L0x686-L0x6c6) drops 15 rings of Pirate_Land_Ahoy_obj round the target point (6 px above the cursor): ring r has 3 + r mod 5 balls 32 + 40 (r mod 5) px out at random angles, falling from 750 (r + 1) + irandom(100) with gravity 0.5 + random(0.25), so the rings land one after another; each explodes where it lands. The nodes are modelled in skill_mods/pirate/land_ahoy.rs."
+    },
+    "plague_of_rats": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Plague_Doctor_Plague_of_Rats_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [0, 6]
+            }
+          ],
+          "faces": 0,
+          "speed": 5,
+          "activeFrom": 1,
+          "life": 180,
+          "hops": {
+            "recoil": 3
+          }
+        }
+      ],
+      "src": "TalentsPlagueDoctor#281 (Sep 16 exe, L0x168-L0x23d) sends 3 + Horde of Rats' 3r Plague_Doctor_Plague_of_Rats_obj from the player (Alarm_0 puts them at y + 6) at 5 px a frame, the j-th aimed D + o_j with o cycling 0, +10, +20, -20, -10 and woken by alarm[0] 1 + 3j (L0x233); no event sets image_angle, so their masks stay unturned; projType 1 stops each where its centre meets the first enemy (StepDamageParentCheckCollisions L0x62-L0x70) and ends it 3 frames later. The nodes are modelled in skill_mods/plague_doctor/plague_of_rats.rs."
+    },
+    "miasma": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3,
+          "procs": [
+            {
+              "chance": 1,
+              "once": true,
+              "spawn": {
+                "object": "Plague_Doctor_Miasma_obj",
+                "atEnemy": true,
+                "speed": 1.3,
+                "activeFrom": 1,
+                "life": 76,
+                "tick": 30,
+                "scale": [0.1, 0.1],
+                "grow": {
+                  "step": 0.05,
+                  "max": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPlagueDoctor#276 (Sep 16 exe) arms the player's strike (projEffect[203]-[206]); attackClasses swings the weapon (a Projectile_Player_obj a frame into the attack) and ProjectileCollision00Skills (L0x905-L0x919) puts a Plague_Doctor_Miasma_obj on the first enemy it hits, drifting 1.3 px a frame along the strike, scale 0.1 growing 0.05 a frame to 1, re-hitting every 31 frames (tick 30 + the clearing frame) for 1.25 s. The nodes are modelled in skill_mods/plague_doctor/miasma.rs."
+    },
+    "crematus": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Plague_Doctor_Crematus_obj",
+          "life": 34,
+          "fade": 14,
+          "activeFrom": 1,
+          "scale": [0.75, 0.75],
+          "grow": {
+            "step": 0.025
+          },
+          "orbit": {
+            "radius": 16,
+            "speed": 0,
+            "count": 1,
+            "below": 6,
+            "at": 0,
+            "turns": true,
+            "spread": 4.5
+          }
+        }
+      ],
+      "src": "TalentsPlagueDoctor#283 (Sep 16 exe, L0x2de-L0x36d) leaves a Plague_Doctor_Crematus_Controller_obj that makes floor(12 (1 + Gas Cylinder's 25r %)) Plague_Doctor_Crematus_obj 7 frames apart; each is glued to the player 6 px below its origin, 16 px out along the facing and 4.5 px further each frame, growing 0.025 a frame from 0.75, hitting once and fading after 0.55 s. The nodes are modelled in skill_mods/plague_doctor/crematus.rs."
+    },
+    "surgical_blood_letting": {
+      "dummy": 160,
+      "fan": 10,
+      "spawn": [
+        {
+          "object": "Plague_Doctor_Surgical_Bloodletting_obj",
+          "offset": 8,
+          "speed": 15,
+          "activeFrom": 1,
+          "scale": [0.75, 0.75],
+          "endsOnContact": true,
+          "fall": {
+            "height": 12,
+            "zSpeed": 2,
+            "gravity": 0.225
+          },
+          "chain": {
+            "bounces": 0,
+            "spawn": {
+              "object": "Plague_Doctor_Surgical_Bloodletting_Chain_obj",
+              "atEnemy": true
+            }
+          }
+        }
+      ],
+      "src": "TalentsPlagueDoctor#272 (Sep 16 exe) throws 1 + RSS391 Plague_Doctor_Surgical_Bloodletting_obj 10 degrees apart from 8 px in front at 15 px a frame, falling from yy 12 (zSpeed 2, gravity 0.225); projType 1 stops it on the first enemy, whose hit (ProjectileCollision00Skills case 163) makes a Plague_Doctor_Surgical_Bloodletting_Chain_obj; its chainType -1 lists only other enemies (Chain_Lightning_Parent_obj Alarm_0, no padding), so on a lone dummy it hits once and ends on frame 4. The nodes are modelled in skill_mods/plague_doctor/surgical_blood_letting.rs."
+    },
+    "plague_master": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Plague_Doctor_Plague_Spread_obj",
+          "target": true,
+          "activeFrom": 1,
+          "life": 7,
+          "procs": [
+            {
+              "chance": 1,
+              "once": true,
+              "spawn": {
+                "object": "Plague_Doctor_Plague_Master_obj",
+                "atEnemy": true,
+                "activeFrom": 1,
+                "life": 4
+              }
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPlagueDoctor#288 (Sep 16 exe, L0x44b-L0x45d) puts one invisible Plague_Doctor_Plague_Spread_obj (128 px Plague_Doctor_Plague_Hitbox_spr) at the cursor for 0.1 s; its first contact with a poisoned enemy (Collision_Enemy_Parent_obj L0x3-L0xc) makes a Plague_Doctor_Plague_Master_obj there, which hits once. The sim takes the dummy poisoned, as it is under spam. The nodes are modelled in skill_mods/plague_doctor/plague_master.rs."
+    },
+    "jar_of_leeches": {
+      "dummy": 160,
+      "fan": 10,
+      "spawn": [
+        {
+          "object": "Plague_Doctor_Jar_Leech_obj",
+          "ability": true,
+          "offset": 8,
+          "heading": 10.6197,
+          "speed": 4.0841,
+          "fall": {
+            "height": 12,
+            "zSpeed": 3,
+            "gravity": 0.175
+          },
+          "onEnd": [
+            {
+              "object": "Plague_Doctor_Leech_obj",
+              "aim": true,
+              "speed": 3,
+              "activeFrom": 1,
+              "life": 100,
+              "scale": [1, 1],
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 1,
+                  "life": 38,
+                  "scale": [1.5, 1.5]
+                }
+              ],
+              "endsOnContact": true
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPlagueDoctor#287 (Sep 16 exe, L0x3d2-L0x402) lobs XSP(1) Plague_Doctor_Jar_Leech_obj 10 degrees apart from 8 px in front onto the cursor (yy 12, zSpeed 3, gravity 0.175, landing ~38 frames after Alarm_0); the landed jar (Step_0 L0x3b-L0x46) rings 1 + Leech Swarm's r Plague_Doctor_Leech_obj 16 px out, 360/n degrees apart (Step_0 L0x3b-L0x3d), to crawl to the dummy at 3 px a frame, each bursting into an Explosion_Item_obj 1.5 big when it reaches it. The nodes are modelled in skill_mods/plague_doctor/jar_of_leeches.rs."
+    },
+    "randy_the_rancid_rat": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Randy_The_Rancid_Rat_obj",
+          "ability": true,
+          "target": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [32, 30]
+            }
+          ],
+          "life": 76
+        },
+        {
+          "object": "Hitbox_Summon_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 21,
+              "offset": [24, 30]
+            }
+          ],
+          "heading": 180,
+          "activeFrom": 2,
+          "life": 5
+        }
+      ],
+      "src": "TalentsPlagueDoctor case 289 (Aug 25 exe) summons Randy_The_Rancid_Rat_obj (Necro_Summon_Parent_obj, attackRangeMin 24), attacking every 1.25 s + 1 frame (76); 20 frames into its attack Alarm_0 makes a Hitbox_Summon_obj (80 x 42 melee box) 8 px toward the target, singleHit. One attack is replayed, as the engine counts per entity action. The nodes are modelled in skill_mods/plague_doctor/randy_the_rancid_rat.rs."
     }
   }
 }

@@ -79,6 +79,7 @@ mod paladin;
 mod parity_tests;
 mod phoenix_flight;
 mod pirate;
+mod plague_doctor;
 mod portal_of_ice;
 mod possessed_bullet;
 #[cfg(test)]
@@ -115,13 +116,14 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 6] = [
+const TABLES: [&[Modelled]; 7] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
     nomad::MODELLED,
     paladin::MODELLED,
     pirate::MODELLED,
+    plague_doctor::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[
@@ -366,6 +368,7 @@ pub(crate) fn pulse_frames(skill_id: &str, mods: &Mods) -> Option<usize> {
         "scorching_aura" => scorching_aura::pulse_frames(&tree(skill_id, mods, 0)),
         "blood_surge" => blood_surge::held_frames(&tree(skill_id, mods, 0))?,
         "bone_storm" => bone_storm::held_frames(&tree(skill_id, mods, 0))?,
+        "crematus" => plague_doctor::crematus_held_frames(&tree(skill_id, mods, 0))?,
         _ => return None,
     };
     Some(frames as usize)
@@ -445,6 +448,7 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "ball_lightning" => paladin::BALL_LIGHTNING_CASTS,
         "vengeance" => paladin::VENGEANCE_CASTS,
         "lightning_fury" => paladin::LIGHTNING_FURY_CASTS,
+        "crematus" => plague_doctor::CREMATUS_CASTS,
         _ => pirate::casts(skill_id).unwrap_or(1),
     };
     uses.next_multiple_of(turn)
