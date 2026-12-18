@@ -61,11 +61,16 @@ const HARMLESS: [&str; 1] = ["oil_spill"];
 /// part, none of a weapon's hit; Cannonball's 5 counts three shards falling on the dummy, where
 /// they fly 61-102 px out; Powder Trail's 3 counts puddles from 0 px, where the first lies 10 px
 /// out; Surgical Blood Letting's 5 counts four chain hits, where chainType -1 gives a lone dummy
-/// one; Chainsaw Slash's 4 has its fading saw hit at age 130, back within reach, and again after
-/// the clear its spin sets then, where the sim's dummy, a 12 px pixel disc, misses the blade's edge
-/// 11.9 px out at 20° at that age, so the saw first touches it after the clear and hits once, the
-/// low end of the 3 to 4 R4 gives for that edge); their parity tests pin the gap.
-const BASE_GAPS: [(&str, f64); 12] = [
+/// one; Blade Barrier's 35 is for a dummy away from 0°, where its blades forget whom they hit;
+/// Shadow Step's 1 counts its ring regrowing over the dummy, where its precise mask stays hollow
+/// round the landing point; Chainsaw Slash's 4 has its fading saw hit at age 130, back within
+/// reach, and again after the clear its spin sets then, where the sim's dummy, a 12 px pixel disc,
+/// misses the blade's edge 11.9 px out at 20° at that age, so the saw first touches it after the
+/// clear and hits once, the low end of the 3 to 4 R4 gives for that edge); their parity tests pin
+/// the gap.
+const BASE_GAPS: [(&str, f64); 14] = [
+    ("shadow_step", 0.),
+    ("blade_barrier", 39.),
     ("frag_grenade", 2.),
     ("cannon_turret", 2.),
     ("gunner_drone", 3.),

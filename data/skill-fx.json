@@ -2234,14 +2234,191 @@
               "activeFrom": 4,
               "life": 24,
               "scale": [1.5, 1.5]
+            },
+            {
+              "object": "Samurai_Explosive_Kunai_obj",
+              "heading": 0,
+              "offset": 16,
+              "cosY": true,
+              "speed": 10,
+              "scale": [0.5, 0.5],
+              "fall": {
+                "height": 12,
+                "zSpeed": 2,
+                "gravity": 0.15
+              },
+              "keepsHits": true,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24,
+                  "scale": [0.75, 0.75]
+                }
+              ]
+            },
+            {
+              "object": "Samurai_Explosive_Kunai_obj",
+              "heading": 45,
+              "offset": 16,
+              "cosY": true,
+              "speed": 10,
+              "scale": [0.5, 0.5],
+              "fall": {
+                "height": 12,
+                "zSpeed": 2,
+                "gravity": 0.15
+              },
+              "keepsHits": true,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24,
+                  "scale": [0.75, 0.75]
+                }
+              ]
+            },
+            {
+              "object": "Samurai_Explosive_Kunai_obj",
+              "heading": 90,
+              "offset": 16,
+              "cosY": true,
+              "speed": 10,
+              "scale": [0.5, 0.5],
+              "fall": {
+                "height": 12,
+                "zSpeed": 2,
+                "gravity": 0.15
+              },
+              "keepsHits": true,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24,
+                  "scale": [0.75, 0.75]
+                }
+              ]
+            },
+            {
+              "object": "Samurai_Explosive_Kunai_obj",
+              "heading": 135,
+              "offset": 16,
+              "cosY": true,
+              "speed": 10,
+              "scale": [0.5, 0.5],
+              "fall": {
+                "height": 12,
+                "zSpeed": 2,
+                "gravity": 0.15
+              },
+              "keepsHits": true,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24,
+                  "scale": [0.75, 0.75]
+                }
+              ]
+            },
+            {
+              "object": "Samurai_Explosive_Kunai_obj",
+              "heading": 180,
+              "offset": 16,
+              "cosY": true,
+              "speed": 10,
+              "scale": [0.5, 0.5],
+              "fall": {
+                "height": 12,
+                "zSpeed": 2,
+                "gravity": 0.15
+              },
+              "keepsHits": true,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24,
+                  "scale": [0.75, 0.75]
+                }
+              ]
+            },
+            {
+              "object": "Samurai_Explosive_Kunai_obj",
+              "heading": 225,
+              "offset": 16,
+              "cosY": true,
+              "speed": 10,
+              "scale": [0.5, 0.5],
+              "fall": {
+                "height": 12,
+                "zSpeed": 2,
+                "gravity": 0.15
+              },
+              "keepsHits": true,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24,
+                  "scale": [0.75, 0.75]
+                }
+              ]
+            },
+            {
+              "object": "Samurai_Explosive_Kunai_obj",
+              "heading": 270,
+              "offset": 16,
+              "cosY": true,
+              "speed": 10,
+              "scale": [0.5, 0.5],
+              "fall": {
+                "height": 12,
+                "zSpeed": 2,
+                "gravity": 0.15
+              },
+              "keepsHits": true,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24,
+                  "scale": [0.75, 0.75]
+                }
+              ]
+            },
+            {
+              "object": "Samurai_Explosive_Kunai_obj",
+              "heading": 315,
+              "offset": 16,
+              "cosY": true,
+              "speed": 10,
+              "scale": [0.5, 0.5],
+              "fall": {
+                "height": 12,
+                "zSpeed": 2,
+                "gravity": 0.15
+              },
+              "keepsHits": true,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24,
+                  "scale": [0.75, 0.75]
+                }
+              ]
             }
           ]
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsSamurai case 135 (Aug 25 exe) throws RESP(1) Samurai_Explosive_Kunai_obj 8 px out along the aim (8 deg apart when more), at 10 px a frame from yy 12 with zSpeed 2 and gravity 0.15 (Create_0), singleHit, destroyed on contact (Alarm_1 destroyCollision) or where it lands ~33 frames on. Its Destroy_0 makes an Explosion_Item_obj 1.5 big (Samurai_Explosion_spr, deadly from alarm[0] 4) and 8 shrapnel kunai 0.5 big, 45 deg apart, 16 px out (its y offset by lengthdir_x too, L0x25-L0x28), each sharing the kunai's hit map and exploding 0.75 big where it lands: the kunai and its explosion hit the dummy = dummyHits.base 2. The shrapnel's gravity is random in the game (L0x23, undecoded); the preview uses 0.15. The nodes are modelled in skill_mods/samurai/explosive_kunai.rs."
     },
     "empires_slash": {
       "dummy": 160,
+      "fan": 22,
       "spawn": [
         {
           "object": "Samurai_Empire_Slash_obj",
@@ -2251,7 +2428,7 @@
           "activeFrom": 2
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsSamurai case 145 (Aug 25 exe) makes 1 + Cone of Death's r Samurai_Empire_Slash_obj along the aim, 12 px out (64 px and 0.8 as big, 22 deg apart, when more; L0x5e3-L0x5ff), 0.85 big (Samurai_Empires_Slash_spr, its box 83 px behind to 340 px ahead), and blinks the player (playerEffect[128]-[131], L0x614-L0x61a). Create_0 hides it, singleHit, alarm[0] = 1; Alarm_0 shows it and plays its 8 frames at 32 fps, Other_7 ends it ~16 frames in, or, with Muda Muda, plays it 12 more times at image_speed 3 (5 frames each) forgetting whom it hit each time: the slash covers the dummy 160 px out = dummyHits.base 1. Unbridled Rage adds 2r cuts on the nth-nearest enemies, 0.5 big, 0.05 s apart (L0x61c-L0x63c): the lone dummy each time. The preview keeps Muda Muda's cuts on the aim, where the game turns each within 30 deg, and the sprite's pace, and does not draw the blink. The nodes are modelled in skill_mods/samurai/empires_slash.rs."
     },
     "earth_bind": {
       "dummy": 160,
@@ -5428,6 +5605,192 @@
         }
       ],
       "src": "TalentsRedneck case 109 (Sep 16 exe) plants a Redneck_Tree_Trunk_Triumph_obj 32 px ahead that falls along the aim (18 frames at 12 fps); once it is down and on image 9, 45 frames in, its Step_0 makes one Hitbox_obj with Redneck_Tree_Fall_Mask_spr (290 x 82, from 3 to 293 px out and 41 px either side; sepMasks 0, so a turned tree collides the box round its turned bounds), deadly from its second frame for 3 frames. skill_mods/redneck/tree_trunk_triumph.rs plays the nodes."
+    },
+    "quickslash": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "speed": 21,
+          "life": 8,
+          "onEnd": [
+            {
+              "object": "Viking_Charge_obj",
+              "activeFrom": 2,
+              "life": 17,
+              "fade": 10
+            }
+          ]
+        }
+      ],
+      "src": "TalentsSamurai case 128 (Aug 25 exe) charges the player through Charge_Controller_obj the cursor's distance at 21 px a frame (20 x gDP[50] + 1, start = max), passing through enemies (charge type 128 keeps going on contact): ceil(160 / 21) = 8 frames. skillsCharge's case-128 end makes [100] = 1 Viking_Charge_obj where the player stops (invisible, Universal_Charge_Mask_spr 80 x 80, singleHit), deadly from its second frame and gone 17 frames later = dummyHits.base. The nodes are modelled in skill_mods/samurai/quickslash.rs."
+    },
+    "battle_glance": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Visual_Effect_obj",
+          "ability": true,
+          "life": 14
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        }
+      ],
+      "src": "TalentsSamurai case 129 (Aug 25 exe) arms the player's attack (projEffect[975] the damage, [117] = 1 + Quick Strike's r, L0x105-L0x114) and makes a Visual_Effect_obj on the player (Samurai_Battle_Glance_spr, 7 frames at 30 fps, (1 + area) x 0.66 big, alpha 0.65, yy 12, stickHost, L0x116-L0x129). attackClasses loops j <= [117], so it swings the katana (Projectile_Player_obj with Hitbox_Katana_spr, 84 x 20, origin 0, 10) twice, each swing its own hit pack: 2 hits on the dummy in reach = dummyHits.base. The nodes are modelled in skill_mods/samurai/battle_glance.rs."
+    },
+    "smoke_bomb": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Samurai_Smoke_Bomb_Projectile_obj",
+          "ability": true,
+          "fall": {
+            "height": 12,
+            "zSpeed": 4,
+            "gravity": 0.25
+          },
+          "onEnd": [
+            {
+              "object": "Samurai_Smoke_Bomb_obj:Cloud",
+              "scale": [1.35, 1.35],
+              "activeFrom": 2,
+              "life": 210,
+              "tick": 60
+            }
+          ]
+        }
+      ],
+      "src": "TalentsSamurai case 131 (Aug 25 exe) throws one Samurai_Smoke_Bomb_Projectile_obj from the player onto the cursor (Alarm_0 gives it the one speed that lands it there: zSpeed 4, yy 12, gravity 0.25, ~35 frames). Where it lands it makes a Samurai_Smoke_Bomb_obj (invisible), sets its sprite_index to Samurai_Smoke_Bomb_spr (70 x 61, origin 35, 36, sepMasks 0) and its scale to explosionAOE = 1.35 (L0x1a6); the cloud hits from its second frame, clears its hit map every 60 frames (tick_frequency 1 s) and lives 3.5 s: 4 hits = dummyHits.base. The nodes are modelled in skill_mods/samurai/smoke_bomb.rs."
+    },
+    "shuriken_throw": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Samurai_Shuriken_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [8, 6]
+            }
+          ],
+          "heading": 0,
+          "speed": 8,
+          "fall": {
+            "height": 18,
+            "zSpeed": 1,
+            "gravity": 0.04
+          },
+          "life": 64
+        }
+      ],
+      "src": "TalentsSamurai case 132 (Aug 25 exe) makes a Samurai_Shuriken_Creator_obj that follows the player's (x, y + 6) and every 0.1 s (Step_0 L0x30) throws `shurikens` Samurai_Shuriken_obj along the aim, 8 px out of it, then throws one fewer (L0x31): 3 + 2 + 1 with shurikens = 3 + Twin Shurikens' r. A shuriken (1.25 big, image_angle += 15 a Step, singleHit) flies 8 px a frame from yy 18 with zSpeed 1 and gravity 0.04 and is destroyed at yy <= 2, ~64 frames on; each hits the dummy once: 6 hits = dummyHits.base. The nodes are modelled in skill_mods/samurai/shuriken_throw.rs."
+    },
+    "blade_barrier": {
+      "dummy": 84,
+      "spawn": [
+        {
+          "object": "Samurai_Blade_Barrier_obj",
+          "orbit": {
+            "radius": 64,
+            "speed": 7,
+            "count": 5,
+            "below": 0,
+            "wraps": true,
+            "spin": -6,
+            "sway": {
+              "low": 64,
+              "high": 104,
+              "step": 1
+            }
+          },
+          "activeFrom": 2,
+          "life": 360
+        }
+      ],
+      "src": "TalentsSamurai case 137 (Aug 25 exe) makes n = 5 + Infinite Potential's r Samurai_Blade_Barrier_obj round the player, the i-th at 360/n x i deg (L0x3ef-L0x3fa), turning 7 deg a frame (x (1 + Rotational Force's %)), 64 px out; Step_0 widens the circle 1 px a frame past 104 px and narrows it past 64 px and back (L0xb-L0x17) and turns the blade's mask 6 deg a frame (L0x9). A blade is singleHit and Orbit_Parent_obj forgets whom it hit each time its turn passes 360 deg; it lives 6 s (GTI(137, 25) x (1 + Barrier Extension's %)). Dummy 84 px out, the middle of the 64-104 px band: dummyHits.base 35. Orbit_Parent_obj Alarm_0 would destroy every other blade of the cast on frame 1 (skill-motion survivors); the preview keeps all n, as the engine does. The nodes are modelled in skill_mods/samurai/blade_barrier.rs."
+    },
+    "exploding_bolas": {
+      "dummy": 160,
+      "fan": 8,
+      "spawn": [
+        {
+          "object": "Samurai_Explosive_Bolas_obj",
+          "offset": 16,
+          "speed": 8,
+          "fall": {
+            "height": 8,
+            "zSpeed": 2,
+            "gravity": 0.075
+          },
+          "bounce": {
+            "zSpeed": 1.2,
+            "speedMult": 0.5,
+            "gravity": 0.25
+          },
+          "procs": [
+            {
+              "chance": 1,
+              "spawn": {
+                "object": "Samurai_Explosive_Bola_Attach_obj",
+                "atEnemy": true,
+                "ability": true,
+                "life": 45,
+                "onEnd": [
+                  {
+                    "object": "Explosion_Item_obj",
+                    "activeFrom": 4,
+                    "life": 24,
+                    "scale": [1.5, 1.5]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "src": "TalentsSamurai case 140 (Aug 25 exe) throws 1 + Multibolas' r Samurai_Explosive_Bolas_obj 16 px out along the aim, 8 deg apart round it (L0x500-L0x510), at 8 px a frame x (1 + Fastbol's %); Create_0 yy 8, zSpeed 2, gravity 0.075, scale 80/72 (a 40 px circle), singleHit. On its first touch of an enemy Step_0 halves its speed and drops it with gravity 0.25 (L0x8-L0xb). Its hit runs ProjectileCollision00Skills L0x7fd-L0x803 ([226] = 1): a Samurai_Explosive_Bola_Attach_obj on the enemy, whose Destroy_0, 0.75 s on (x5 with Loaded Charge), makes an Explosion_Item_obj 1.5 big (deadly from alarm[0] 4) dealing the bolas' damage: the bolas and its explosion hit the dummy = dummyHits.base 2. The drop keeps its zSpeed in the game; the preview sets the 1.2 it has on reaching a dummy 160 px out. The nodes are modelled in skill_mods/samurai/exploding_bolas.rs."
+    },
+    "omnislash": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Samurai_Omnislash_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [160, 0]
+            }
+          ],
+          "activeFrom": 2,
+          "tick": 11,
+          "life": 48
+        }
+      ],
+      "src": "TalentsSamurai case 139 (Aug 25 exe) hides the player and makes one Samurai_Omnislash_obj on the nearest enemy within 320 px (L0x44b-L0x44f, L0x497): a non-travelling Chain_Lightning_Parent_obj (chainType 139, singleHit, deadly from age 2) with max_bounces 3 + Extra Cut's 2 + r, halved by Lucky Strikes (L0x453, L0x49a). StepChainLightningNonTravelingNew jumps every ceil(0.175 s x 60) + 1 = 12 frames to instance_nearest, the lone dummy again, clearing its hit map (L0x2d-L0x30), and ends on the jump after the last: 1 + max_bounces hits = dummyHits.base 4. The preview holds the slash on the dummy, where each jump puts it back (StepChainLightningNonTravelingNew L0x79-L0x7c); the player, whom the game moves 48 px off at 45 + irandom(7) deg each jump (L0x37-L0x48), is not drawn. Alarm_0's LoadClassSkillSprite skin is unread: the object's Samurai_Omnislash_Trail_spr is drawn. The nodes are modelled in skill_mods/samurai/omnislash.rs."
+    },
+    "shadow_step": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Samurai_Shadowstep_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [160, -24]
+            }
+          ],
+          "tick": 4,
+          "deadly": 3,
+          "life": 5,
+          "fade": 5
+        }
+      ],
+      "src": "Shadow Step (talent 143) blinks the player to the cursor, 24 px above the dummy, where skillsBlink makes a Samurai_Shadowstep_obj with Pulsating Shadows' r pulses (engine dummyHits note). Its Create_0 (Sep 16 exe 0x149c3e640) L7-L0xd: maxSize 0.75, pulses 0, singleHit, scale 0, image_x/yscale 1.25; Step_0 (0x149c42bd0) L4-L0x10 grows the drawn scale 0.175 a frame and, past maxSize, either pulses (singleHitListClear, scale 0, pulses - 1: a pulse every 5 frames) or takes 0.2 alpha a frame, gone at 0; the sim's deadly ends its hits 4 frames past the last pulse, before the check after the next 5-frame tick. Its mask is Samurai_Shadowstep_spr's precise ring (sepMasks 1) at the fixed 1.25, hollow out to 57 px: the dummy, 12-36 px from its centre, is never touched, where the engine's dummyHits.base 1 reads the ring regrowing over it. The preview draws the ring at a fixed 0.6 where the game grows it from 0 each pulse, and does not draw the player's blink. The nodes are modelled in skill_mods/samurai/shadow_step.rs."
     }
   }
 }

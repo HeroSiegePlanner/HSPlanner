@@ -92,6 +92,7 @@ mod rebound;
 mod redneck;
 mod retiarius_net;
 mod sacrilegious_symphony;
+mod samurai;
 mod sand_guardians;
 mod scorching_aura;
 mod scorching_whip;
@@ -118,7 +119,7 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 9] = [
+const TABLES: [&[Modelled]; 10] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
@@ -128,6 +129,7 @@ const TABLES: [&[Modelled]; 9] = [
     plague_doctor::MODELLED,
     prophet::MODELLED,
     redneck::MODELLED,
+    samurai::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[
@@ -459,6 +461,7 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "rogue_chainsaw" => redneck::ROGUE_CHAINSAW_CASTS,
         "tree_trunk_triumph" => redneck::TREE_TRUNK_TRIUMPH_CASTS,
         "thorned_branch" => prophet::THORNED_BRANCH_CASTS,
+        "shuriken_throw" => samurai::shuriken_throw_casts(mods),
         _ => pirate::casts(skill_id).unwrap_or(1),
     };
     uses.next_multiple_of(turn)

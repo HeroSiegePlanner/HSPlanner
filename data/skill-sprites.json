@@ -10,6 +10,8 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Samurai_Battle_Glance_Shadow_Within_spr": [41, 17],
+    "Samurai_Shadow_Clone_Right_spr": [12, 54],
     "Redneck_Motorcycle_spr": [51, 34],
     "Redneck_Airplane_spr": [50, 62],
     "Redneck_Buckshot_spr": [32, 11],
@@ -21,7 +23,19 @@
     "Plague_Doctor_Surgical_Sanguine_Eruption_spr": [50, 49],
     "Plague_Doctor_Comet_spr": [33, 33],
     "Plague_Doctor_Miasma_Meteor_Fireball_spr": [60, 16],
+    "White_Mage_Shadow_Bolt_spr": [41, 17],
     "Viking_Whirlwind_Effect_spr": [67, 67],
+    "Samurai_Shadowstep_spr": [106, 106],
+    "Samurai_Omnislash_Trail_spr": [125, 32],
+    "Samurai_Omnislash_Shadow_Meteor_spr": [17, 47],
+    "Samurai_Exploding_Bola_spr": [8, 8],
+    "Samurai_Cluster_Duck_spr": [22, 16],
+    "Samurai_Exploding_Bola_Attached_spr": [13, 13],
+    "Samurai_Blade_Barrier_spr": [16, 10],
+    "Samurai_Shuriken_spr": [9, 6],
+    "Samurai_Smoke_Bomb_spr": [35, 36],
+    "Samurai_Smoke_Bomb_Projectile_spr": [10, 15],
+    "Samurai_Battle_Glance_spr": [122, 60],
     "Redneck_Tree_Fall_Right_spr": [31, 206],
     "Redneck_Rogue_Chainsaw_spr": [20, 33],
     "Redneck_Truck_Left_spr": [100, 100],
@@ -2141,26 +2155,18 @@
     },
     "explosive_kunai": {
       "Samurai_Explosive_Kunai_obj": [
-        {
-          "sprite": "Samurai_Explosive_Kunai_spr"
-        }
+        {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true}
       ],
       "Explosion_Item_obj": [
-        {
-          "sprite": "Samurai_Explosion_spr",
-          "speed": 0.375,
-          "add": true,
-          "lift": 8
-        }
+        {"sprite": "Samurai_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Samurai_Explosive_Kunai_Chain_obj": [
+        {"sprite": "Samurai_Explosive_Kunai_spr", "spin": 40}
       ]
     },
     "empires_slash": {
       "Samurai_Empire_Slash_obj": [
-        {
-          "sprite": "Samurai_Empires_Slash_spr",
-          "speed": 0.5333,
-          "add": true
-        }
+        {"sprite": "Samurai_Empires_Slash_spr", "speed": 0.5333, "add": true, "from": 1}
       ]
     },
     "tornado": {
@@ -5877,6 +5883,111 @@
       "Hitbox_obj": [],
       "Hitbox_obj:Redneck_Tree_Fall_Mask_spr": [],
       "Redneck_Tree_Trunk_Triumph_Heavy_Fall_obj": [{"sprite": "Redneck_Explosion_spr", "speed": 0.5, "from": 1}]
+    },
+    "quickslash": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Viking_Charge_obj": [],
+      "Samurai_Quickslash_Spirit_Double_obj": [
+        {"sprite": "Samurai_Shadow_Clone_Right_spr", "speed": 0.2, "alpha": 0.65}
+      ],
+      "Samurai_Battle_Glance_Shadow_obj": [
+        {"sprite": "Samurai_Shadow_Clone_Right_spr", "speed": 0.2, "alpha": 0.4}
+      ],
+      "Samurai_Shadowstep_obj": [
+        {"sprite": "Samurai_Shadowstep_spr", "fades": true}
+      ],
+      "Samurai_Explosive_Kunai_obj": [
+        {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Samurai_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Samurai_Smoke_Bomb_obj": [
+        {"sprite": "Samurai_Smoke_Bomb_spr", "speed": 0.1333}
+      ]
+    },
+    "battle_glance": {
+      "Visual_Effect_obj": [
+        {"sprite": "Samurai_Battle_Glance_spr", "speed": 0.5, "lift": 12, "scale": [0.66, 0.66], "alpha": 0.65, "turns": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Samurai_Blade_Barrier_obj": [
+        {"sprite": "Samurai_Blade_Barrier_spr", "spin": -6, "from": 1}
+      ],
+      "Samurai_Battle_Glance_Shadow_Within_obj": [
+        {"sprite": "Samurai_Battle_Glance_Shadow_Within_spr", "speed": 0.25, "turns": true, "from": 2}
+      ]
+    },
+    "smoke_bomb": {
+      "Samurai_Smoke_Bomb_Projectile_obj": [
+        {"sprite": "Samurai_Smoke_Bomb_Projectile_spr"}
+      ],
+      "Samurai_Smoke_Bomb_obj:Cloud": [
+        {"sprite": "Samurai_Smoke_Bomb_spr", "speed": 0.1333}
+      ],
+      "Samurai_Smoke_Bomb_obj": [
+        {"sprite": "Samurai_Smoke_Bomb_spr", "speed": 0.1333}
+      ]
+    },
+    "shuriken_throw": {
+      "Samurai_Shuriken_obj": [
+        {"sprite": "Samurai_Shuriken_spr", "spin": 15}
+      ]
+    },
+    "blade_barrier": {
+      "Samurai_Blade_Barrier_obj": [
+        {"sprite": "Samurai_Blade_Barrier_spr", "spin": -6, "from": 1}
+      ],
+      "Samurai_Blade_Barrier_Cursed_Blade_obj": [
+        {"sprite": "Samurai_Blade_Barrier_spr", "spin": 20}
+      ]
+    },
+    "exploding_bolas": {
+      "Samurai_Explosive_Bolas_obj": [
+        {"sprite": "Samurai_Exploding_Bola_spr", "spin": 20, "from": 1}
+      ],
+      "Samurai_Explosive_Bola_Attach_obj": [
+        {"sprite": "Samurai_Exploding_Bola_Attached_spr", "speed": 0.1333}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Samurai_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Samurai_Exploding_Bolas_Cluster_Duck_obj": [
+        {"sprite": "Samurai_Cluster_Duck_spr"}
+      ]
+    },
+    "omnislash": {
+      "Samurai_Omnislash_obj": [
+        {"sprite": "Samurai_Omnislash_Trail_spr", "speed": 0.35}
+      ],
+      "Samurai_Empire_Slash_obj": [
+        {"sprite": "Samurai_Empires_Slash_spr", "speed": 0.5333, "add": true, "from": 1}
+      ],
+      "Samurai_Omnislash_Shadow_Meteor_obj": [
+        {"sprite": "Samurai_Omnislash_Shadow_Meteor_spr", "speed": 0.3333, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Samurai_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Samurai_Omnislash_Poison_Dagger_obj": [
+        {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true, "from": 1}
+      ],
+      "Chain_Lightning_Parent_obj": []
+    },
+    "shadow_step": {
+      "Samurai_Shadowstep_obj": [
+        {"sprite": "Samurai_Shadowstep_spr", "scale": [0.6, 0.6], "fades": true}
+      ],
+      "Samurai_Shadow_Step_Vortex_Shadow_obj": [
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 1},
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "lift": 25, "from": 1}
+      ],
+      "Samurai_Shadow_Step_Daggerstorm_obj": [
+        {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true, "from": 1}
+      ],
+      "Explosion_Item_obj": []
     }
   }
 }
