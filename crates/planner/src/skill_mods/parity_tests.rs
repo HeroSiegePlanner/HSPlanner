@@ -15,6 +15,8 @@ const SKILL_RANK: u32 = 20;
 
 /// Ranks Peg Leg, Overloaded Dice and Storm in a Vial can add above a node's highest (#238).
 pub(crate) const GRANTED: u32 = 3;
+/// Objects a parity replay may hold at once, well under the 256 past which the sim drops some.
+pub(crate) const UNCUT: usize = 192;
 
 /// The preview's modifiers of `skill` with only `ranks` learned.
 pub(crate) fn mods(skill: &str, ranks: &[(&str, u32)]) -> Mods {
@@ -95,6 +97,18 @@ pub(crate) fn play(skill: &str, spawns: &[Spawn], projectiles: u32) -> Timeline 
 /// Damage-weighted hits of one use: the shares of its hits.
 pub(crate) fn weighted(timeline: &Timeline) -> f32 {
     timeline.effects.damage.iter().map(|d| d.share).sum()
+}
+
+/// Damage-weighted hits of `spawns` that never meet, each replayed on its own so that procs laid
+/// out at their odds stay under UNCUT objects at once.
+pub(crate) fn weighted_apart(skill: &str, spawns: &[Spawn]) -> f32 {
+    let alone = |spawn: &Spawn| {
+        let timeline = play(skill, std::slice::from_ref(spawn), 1);
+        let peak = timeline.frames.iter().map(Vec::len).max().unwrap_or(0);
+        assert!(peak < UNCUT, "{peak} objects at once");
+        weighted(&timeline)
+    };
+    spawns.iter().map(alone).sum()
 }
 
 /// `trail` and the trails after it with their spawns rolled as `rolled` rolls them.

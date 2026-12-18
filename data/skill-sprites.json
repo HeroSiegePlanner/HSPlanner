@@ -246,6 +246,42 @@
       12,
       9
     ],
+    "Demonspawn_Spinal_Tap_Burst_spr": [
+      23,
+      81
+    ],
+    "Enemy_Explosion_spr": [
+      71,
+      69
+    ],
+    "Demonspawn_Bone_Barrage_spr": [
+      7,
+      10
+    ],
+    "Demonspawn_Impale_spr": [
+      13,
+      42
+    ],
+    "Demonspawn_Impale_Flames_spr": [
+      26,
+      49
+    ],
+    "Demonspawn_Bone_Altar_spr": [
+      18,
+      42
+    ],
+    "Demonspawn_Bone_Fragment_Ripple_spr": [
+      50,
+      49
+    ],
+    "Demonspawn_Bone_Fragments_spr": [
+      16,
+      14
+    ],
+    "Demonspawn_Impale_Spear_spr": [
+      25,
+      25
+    ],
     "Marksman_Explosion_spr": [
       74,
       67
@@ -457,6 +493,34 @@
     "White_Mage_Holy_Fire_spr": [
       27,
       53
+    ],
+    "Demonspawn_Blood_Bolt_spr": [
+      26,
+      23
+    ],
+    "Demonspawn_Blood_Bolt_Mark_spr": [
+      35,
+      31
+    ],
+    "Demonspawn_Blood_Bolt_Wave_spr": [
+      140,
+      140
+    ],
+    "Demonspawn_Blood_Demon_spr": [
+      12,
+      13
+    ],
+    "Demonspawn_Blood_Surge_spr": [
+      6,
+      34
+    ],
+    "Demonspawn_Blood_Surge_Dark_spr": [
+      17,
+      34
+    ],
+    "Demonspawn_Blood_Surge_Unlimited_Power_spr": [
+      44,
+      36
     ]
   },
   "skills": {
@@ -2755,6 +2819,392 @@
         }
       ],
       "Butcher_Submerged_Knives_Knifehoarder_obj": []
+    },
+    "spinal_tap": {
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Demonspawn_Spinal_Tap_obj": [],
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Demonspawn_Spinal_Tap_Burst_spr",
+          "speed": 0.4,
+          "from": 1,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Enemy_Explosion_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ],
+      "Demonspawn_Bone_Barrage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "lift": 12,
+          "turns": true,
+          "from": 1
+        }
+      ]
+    },
+    "bone_fragments": {
+      "Demonspawn_Bone_Fragment_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Fragment_obj:Pierce": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Fragment_obj:Smart": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "from": 1
+        }
+      ],
+      "Demonspawn_Impale_Hitbox_obj": [],
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Demonspawn_Impale_spr",
+          "speed": 0.25,
+          "from": 1,
+          "burst": {
+            "gap": 30,
+            "first": 6,
+            "more": 2,
+            "turn": 20,
+            "width": 16,
+            "ceil": true
+          }
+        }
+      ],
+      "Demonspawn_Bone_Fragment_Bloodshed_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Fragment_Ripple_spr",
+          "speed": 1
+        }
+      ],
+      "Demonspawn_Bone_Altar_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Altar_spr",
+          "speed": 0.2
+        }
+      ]
+    },
+    "bone_storm": {
+      "Demonspawn_Bone_Storm_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "spin": 10
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "lift": 25,
+          "spin": 10
+        }
+      ],
+      "Demonspawn_Bone_Storm_Controller_obj": [],
+      "Demonspawn_Bone_Fragment_obj:Pierce": [
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Fragments_spr",
+          "from": 1
+        }
+      ]
+    },
+    "impale": {
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Demonspawn_Impale_Hitbox_obj": [],
+      "Visual_Effect_obj": [
+        {
+          "sprite": "Demonspawn_Impale_spr",
+          "speed": 0.25,
+          "from": 1,
+          "burst": {
+            "gap": 30,
+            "first": 6,
+            "more": 2,
+            "turn": 20,
+            "width": 16,
+            "ceil": true
+          }
+        }
+      ],
+      "Demonspawn_Impale_Flames_obj": [
+        {
+          "sprite": "Demonspawn_Impale_Flames_spr",
+          "speed": 0.3,
+          "add": true,
+          "fades": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Impale_Spear_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Impale_Spear_spr",
+          "spin": 12,
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Enemy_Explosion_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ]
+    },
+    "bone_barrage": {
+      "Demonspawn_Bone_Barrage_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "lift": 12,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Barrage_obj:Homing": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "lift": 12,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Barrage_Rain_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Bone_Barrage_Chain_obj": [
+        {
+          "sprite": "Demonspawn_Bone_Barrage_spr",
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Enemy_Explosion_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ]
+    },
+    "blood_bolts": {
+      "Demonspawn_Blood_Bolt_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.6,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Bolt_spr",
+          "speed": 0.25,
+          "lift": 16,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Bolt_obj:Homing": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.6,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Bolt_spr",
+          "speed": 0.25,
+          "lift": 16,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Bolt_Mark_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Bolt_Mark_spr",
+          "speed": 0.25,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Bolt_Wave_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Bolt_Wave_spr",
+          "speed": 0.2333,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Bolt_Demon_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Demon_spr",
+          "speed": 0.1667,
+          "lift": 18
+        }
+      ]
+    },
+    "blood_surge": {
+      "Demonspawn_Blood_Surge_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Surge_Dark_spr",
+          "speed": 0.2,
+          "alpha": 0.6,
+          "turns": true,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Surge_spr",
+          "speed": 0.2,
+          "lift": 8,
+          "alpha": 0.85,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Surge_Orb_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Surge_Dark_spr",
+          "speed": 0.2,
+          "alpha": 0.6,
+          "turns": true,
+          "from": 1
+        },
+        {
+          "sprite": "Demonspawn_Blood_Surge_spr",
+          "speed": 0.2,
+          "lift": 8,
+          "alpha": 0.85,
+          "turns": true,
+          "add": true,
+          "from": 1
+        }
+      ],
+      "Demonspawn_Blood_Surge_Unlimited_Power_obj": [
+        {
+          "sprite": "Demonspawn_Blood_Surge_Unlimited_Power_spr",
+          "speed": 0.1667,
+          "lift": 20,
+          "turns": true,
+          "add": true
+        }
+      ]
     }
   }
 }

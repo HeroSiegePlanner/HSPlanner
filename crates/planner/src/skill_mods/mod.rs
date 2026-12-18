@@ -17,6 +17,11 @@ mod black_hole;
 mod blazing_trail;
 mod blender;
 mod blizzard;
+mod blood_bolts;
+mod blood_surge;
+mod bone_barrage;
+mod bone_fragments;
+mod bone_storm;
 mod breath_of_fire;
 mod breath_of_ice;
 mod brutalizing_slash;
@@ -28,6 +33,7 @@ mod charge;
 mod comet;
 #[cfg(test)]
 mod coverage_tests;
+mod demonspawn;
 mod fire_nova;
 mod fireball;
 mod flash_freeze;
@@ -36,6 +42,7 @@ mod frost_sunder;
 mod frozen_boulder;
 mod furious_strike;
 mod hydra;
+mod impale;
 mod inferno_slash;
 mod jotunn;
 mod leap;
@@ -54,6 +61,7 @@ mod scorching_whip;
 mod slicing_throw;
 mod solar_dash;
 mod solar_flare;
+mod spinal_tap;
 mod submerged_knives;
 mod supernova;
 mod tsunami;
@@ -116,6 +124,13 @@ const MODELLED: &[Modelled] = &[
     ("chain_swing", "butcher", chain_swing::apply, &[]),
     ("submerged_knives", "butcher", submerged_knives::apply, &[]),
     ("blender", "butcher", blender::apply, &[]),
+    ("spinal_tap", "demonspawn", spinal_tap::apply, &[]),
+    ("impale", "demonspawn", impale::apply, &[]),
+    ("bone_fragments", "demonspawn", bone_fragments::apply, &[]),
+    ("bone_barrage", "demonspawn", bone_barrage::apply, &[]),
+    ("blood_bolts", "demonspawn", blood_bolts::apply, &[]),
+    ("blood_surge", "demonspawn", blood_surge::apply, &[]),
+    ("bone_storm", "demonspawn", bone_storm::apply, &[]),
 ];
 
 /// A modelled skill: its id, its class, how its modifiers rewrite one use's spawns, and the nodes
@@ -218,6 +233,8 @@ fn modelled(skill_id: &str) -> Option<&'static Modelled> {
 pub(crate) fn pulse_frames(skill_id: &str, mods: &Mods) -> Option<usize> {
     let frames = match skill_id {
         "scorching_aura" => scorching_aura::pulse_frames(&tree(skill_id, mods, 0)),
+        "blood_surge" => blood_surge::held_frames(&tree(skill_id, mods, 0))?,
+        "bone_storm" => bone_storm::held_frames(&tree(skill_id, mods, 0))?,
         _ => return None,
     };
     Some(frames as usize)
@@ -258,6 +275,9 @@ pub(crate) fn casts(skill_id: &str, _mods: &Mods, uses: u64) -> u64 {
         "chain_swing" => chain_swing::CASTS,
         "submerged_knives" => submerged_knives::CASTS,
         "blender" => blender::CASTS,
+        "spinal_tap" => spinal_tap::CASTS,
+        "impale" => impale::CASTS,
+        "bone_fragments" => bone_fragments::CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)

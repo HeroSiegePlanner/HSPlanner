@@ -19,6 +19,7 @@
 
 - Jotunn's dummy hits follow its skill preview, which replays each skill's objects as the game makes them.
 - Butcher's dummy hits and use periods follow its skill preview, so Hookstorm, Splitting Blade, Nanoblenders and the proc builds change the most.
+- Demonspawn's dummy hits follow its skill preview, so Bone Storm, Blood Surge and Demon Sentry builds change the most.
 - Blenderang deals the game's 50% damage per rank instead of 75%.
 - Butcher's Hook hits a monster once per turn, as in the game, instead of once per cast.
 - Lunar Orbit's moons forget whom they hit a frame later, as the game reads the clear only after its next hit check, so Magnetic Pull and Crescent Moon builds land up to 14% fewer hits.

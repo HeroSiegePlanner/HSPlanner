@@ -618,10 +618,10 @@ fn skill_duration_stretches_the_four_second_shredder_trap() {
 }
 
 #[test]
-fn bone_barrage_bones_hit_with_the_symmetric_mask() {
-    // Offsets -12, -6, then 0/+6; the +-19 px mask misses only the first bone (33 px off).
+fn bone_barrage_bones_all_cross_the_dummy_on_the_aim_line() {
+    // Offsets -12, -6, then 0/+6 px off the aim line: every bone's box crosses the dummy.
     let hits = dummy_hits_with("demonspawn", "bone_barrage", &[]);
-    assert!((hits - 19.0).abs() < 1e-9, "{hits}");
+    assert!((hits - 20.0).abs() < 1e-9, "{hits}");
 }
 
 #[test]

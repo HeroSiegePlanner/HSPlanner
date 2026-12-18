@@ -207,27 +207,987 @@
       "dummy": 160,
       "spawn": [
         {
+          "object": "Skill_Ground_Effect_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [160, -30]
+            }
+          ],
+          "ability": true,
+          "scale": [1.0549451, 1.0549451],
+          "life": 0,
+          "fade": 20
+        },
+        {
           "object": "Demonspawn_Impale_Hitbox_obj",
-          "target": true,
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [160, -30]
+            }
+          ],
           "scale": [3, 3],
-          "life": 16,
-          "activeFrom": 2
+          "life": 16
+        },
+        {
+          "object": "Visual_Effect_obj",
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [160, -30]
+            }
+          ],
+          "ability": true,
+          "scale": [3, 3],
+          "life": 44
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "Talent case 201 (Sep 16 exe 0x1465079a7, Aug 25 0x146c8e450) L0x9c-L0xd8: scale = 3 x (1 + area), area = 0.25r Demonic Effect + 0.2r Spiked Fields when its irandom(99) < 4r comes up once a cast (L0xc1-L0xc2, after Sharpened Bones' and Shattering Impale's rolls); L0xde-L0xdf CreateAoeIndicator at the cursor, floor(32 x scale) px across, fade true (Skill_Ground_Effect_obj takes 0.05 alpha a frame: 20 frames); L0xe2-L0xea PushToCollisionList 22, 26, 18, 1004, 1003, 643, 644, 177, 979; L0xec-L0xfe n = 1 + r Hunger of the Demon Demonspawn_Impale_Hitbox_obj (1201) at player + lengthdir(dist, dir + atan(96 x (i - (n - 1) / 2) / dist)), dist = the cursor's (8 with Via Dolorosa); L0x116-L0x117 image_x/yscale = scale. Hitbox Create_0: destroyTimer 15, singleHit; deadly from age 2 (Alarm_11), gone at 16; Alarm_0 (age 1) rings it with Visual_Effect_obj spikes, ceil(sprite_width / 2 / 30) rings of 6 + 2j at 30j px (Demonspawn_Impale_spr, 11 frames at 15 fps). Base: 1 hit on the dummy at 160 px, the cursor 30 px above it. skill_mods/impale.rs builds the fan, Via Dolorosa's steps, the spear and the nodes' objects."
+    },
+    "bone_barrage": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -12,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.6504, 9.3266],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 7,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 7.6725],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 13,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 19,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 25,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 31,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 37,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 43,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 49,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 55,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 61,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 67,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 73,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 79,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 85,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 91,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 97,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 103,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 109,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        },
+        {
+          "object": "Demonspawn_Bone_Barrage_obj",
+          "frame": 115,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 6,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 6
+            },
+            "drift": {
+              "from": [15.9124, 4.3275],
+              "step": [0, 0]
+            }
+          },
+          "life": 61
+        }
+      ],
+      "src": "Talent case 208 (Sep 16 exe 0x146524ee6, Aug 25 0x146cb5f2b) L0x280: n = XSP(20 + 3r Skeletal Stock + 3r Barraging Boneswirl); L0x2a6-L0x2b8: Demonspawn_Bone_Barrage_Controller_obj (1192) at the player, skillSpeed 6 x (1 + 0.15r Swift Bone + 0.1r Nova of Bones) (6 x (1 + 0.4r) with Barraging Boneswirl), skillSize 1 + 0.15r Bone Growth, PushToCollisionList 637, 638, 179. Controller Step_0: from its first Step one Demonspawn_Bone_Barrage_obj (1193) every 0.075 s (6 frames), at the player + lengthdir(16, dir) and 6 px down, dir = cursor + extraDir, extraDir -12, -6, then 0 / +6 by turns (Create_0 L5, Step_0 L0x39-L0x3c); Nova of Bones throws all n in the first Step round 360 / n (L8-L0x11); isHoming = skillHoming unless skillSwirl, homingRate 8 (L0x1f-L0x21); isSwirling (L0x22). Bone Create_0: destroyTimer 1 s, singleHit, flies on; the parent moves it from age 2 and makes it deadly at age 2; mask 6868 Demonspawn_Bone_Barrage_Mask_spr (sepMasks 0: the upright box round the turned bounds). Hell on Earth (L0x286-L0x2a0) drops a Demonspawn_Bone_Barrage_Rain_obj on each enemy within 280 px instead: yy 320 + irandom(80), gravity 0.4, landing in r bones 12 px round it (Rain Step_0). PC12 637: Explosive Density's irandom(99) < 3r explosion on the enemy, the carrier's size, floor(damage x 0.25r); PC12 638 (bones only): Bone Pong's irandom(99) < 3r Demonspawn_Bone_Barrage_Chain_obj there, max_bounces 2r, floor(damage x (1 + 0.15r)), holding 637. Base: all 20 bones hit the dummy at 160 px on the aim. skill_mods/bone_barrage.rs builds the bones, the nova, the homing and swirling bones, the rain and the procs."
+    },
+    "blood_bolts": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -90,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [0, 22],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        },
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        },
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 90,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [0, -10],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        },
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 5,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -90,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [0, 22],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        },
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 5,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        },
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 5,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 90,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [0, -10],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        },
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 9,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -90,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [0, 22],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        },
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 9,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [16, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        },
+        {
+          "object": "Demonspawn_Blood_Bolt_obj",
+          "frame": 9,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 90,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 5
+            },
+            "drift": {
+              "from": [0, -10],
+              "step": [0, 0]
+            }
+          },
+          "life": 181,
+          "endsOnContact": true
+        }
+      ],
+      "src": "TalentsDemonSpawn case 209 (Sep 16 exe 0x14652baba): with none of Mark of the Demon, Wave of Blood, Demon Sentry and Bloodshed, Demonspawn_Blood_Bolts_Controller_obj (L0x384) throws skillAmount = XSP(3 + 2r) volleys, the first in its first Step, then one every 0.05 s (Step_0 L0x35-L0x38: 4 frames); each volley is three Demonspawn_Blood_Bolt_obj at -90/0/+90 deg off the cursor, made 16 px along their direction from 6 px under the player (L0x18), 5 px a frame from age 2, destroyTimer 3 s, projType 1, Mask_Circle_24x_spr. At 160 px on the aim only the 0 deg bolt of each volley reaches the dummy: 3 hits. skill_mods/blood_bolts.rs builds the volleys, Advanced Metabolism's homing, Bloodshed's bolt, the mark and its bolts (PC12 636), the wave and the demons."
+    },
+    "blood_surge": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Demonspawn_Blood_Surge_obj",
+          "orbit": {
+            "radius": 8,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "from": 1,
+            "turns": true
+          },
+          "scale": [1.875, 0.275],
+          "grow": {
+            "step": 0.125,
+            "yStep": 0.075,
+            "max": 3.4375,
+            "fadeY": true
+          },
+          "life": 42,
+          "fade": 24,
+          "shrink": 0.05,
+          "tick": 45
+        }
+      ],
+      "src": "TalentsDemonSpawn case 215 (Sep 16 exe 0x146538c27): one Demonspawn_Blood_Surge_obj (1186) made at the player; its Step_0 keeps it 8 px out along its turn (L0x10-L0x11), which follows the cursor at 3 deg a Step (L8-L0xe), and after its hit check grows it from Create_0's 2 x 0.35 by 0.125 x 0.075 maxScale a Step while narrower than 3.5 maxScale (12 Steps), then counts durationTimer 0.5 s down, then thins it 0.05 maxScale a Step (25 Steps): 67 frames, a hit every 0.75 s from age 2, mask 6864 a turned box x 10-189, y -14-12 from its origin. The sim grows it before its hit check, so it starts a Step back. At 160 px on the aim it hits at 2 and 50: 2 hits. skill_mods/blood_surge.rs builds Wide Veins' and White Blood Cells' beams, Hematopoiesis' tick, Blood Line's two beams turning apart, the channelled beam and Unlimited Power's orb with the beams it makes (1188, 1187)."
+    },
+    "bone_fragments": {
+      "dummy": 160,
+      "fan": 8,
+      "spawn": [
+        {
+          "object": "Demonspawn_Bone_Fragment_obj",
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -8,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 9
+            },
+            "drift": {
+              "from": [7.9221, 1.1134],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 12,
+            "zSpeed": 1.5,
+            "gravity": 0.1
+          }
+        },
+        {
+          "object": "Demonspawn_Bone_Fragment_obj",
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 9
+            },
+            "drift": {
+              "from": [8, 0],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 12,
+            "zSpeed": 1.5,
+            "gravity": 0.1
+          }
+        },
+        {
+          "object": "Demonspawn_Bone_Fragment_obj",
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 8,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 9
+            },
+            "drift": {
+              "from": [7.9221, -1.1134],
+              "step": [0, 0]
+            }
+          },
+          "fall": {
+            "height": 12,
+            "zSpeed": 1.5,
+            "gravity": 0.1
+          }
+        }
+      ],
+      "src": "Talent case 200 (Sep 16 exe 0x1464ffbc6, Aug 25 0x146c86d60) L0x28: n = 3 + 2r Heterotopic Ossification (+ 2r when Bone Frenzy's irandom(99) < 4r comes up once a cast, L0x2c-L0x2d); L0x2a, L0x76: deltaSpeed 9 x (1 + 0.1r Demon's Fury); L0x34-L0x35: Bone Cannonade's irandom(99) < 3r throws the volley twice in the same frame (alarm[0] = 1 + 9v has no event); L0x6d-L0x86: fragment j of n at player + lengthdir(8, dir_j), dir_j = aim + 8 x (j - (n - 1) / 2), projType 1 (0 with Sharp Bonerangs or Demon's Grip, L0x43, L0x47), isHoming with Smart Bone (L0x4e, homingRate 8). Demonspawn_Bone_Fragment_obj (1196) Create_0: yy 12, zSpeed 1.5, gravityPower 0.1, singleHit; Alarm_1 (age 1) picks a random frame and angle; the parent's Begin Step moves it from age 2, Alarm_11 (age 2) makes it deadly and pushes the gravity and homing steps; Step_0 ends it once yy is spent (~age 37, ~323 px). StepDamageParentCheckCollisions L0x62-L0x70: a projType 1 fragment whose centre meets the enemy stops there. Base: the 0 deg fragment hits and stops in the dummy at 160 px, the +-8 deg ones (22.3 px aside) graze it and fly on: 3 hits. skill_mods/bone_fragments.rs builds the volleys, Smart Bone's homing ones, Demon's Grip's orbit, Bone Altar's shots and PC12 cases 639 (Exoskeletal) and 640 (Bloodshed)."
+    },
+    "bone_storm": {
+      "dummy": 56,
+      "spawn": [
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": -4,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 48
+          },
+          "activeFrom": 12,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 93,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 48
+          },
+          "activeFrom": 12,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 190,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 48
+          },
+          "activeFrom": 12,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 287,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 48
+          },
+          "activeFrom": 12,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 384,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 48
+          },
+          "activeFrom": 12,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 481,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 48
+          },
+          "activeFrom": 12,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 578,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 64
+          },
+          "activeFrom": 16,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 675,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 64
+          },
+          "activeFrom": 16,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 772,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 64
+          },
+          "activeFrom": 16,
+          "life": 481
+        },
+        {
+          "object": "Demonspawn_Bone_Storm_obj",
+          "orbit": {
+            "radius": -3,
+            "speed": 4,
+            "count": 1,
+            "below": 6,
+            "at": 869,
+            "wraps": true,
+            "late": true,
+            "spread": 4,
+            "widest": 64
+          },
+          "activeFrom": 16,
+          "life": 481
+        }
+      ],
+      "src": "TalentsDemonSpawn case 204 (Sep 16 exe 0x1465130e4) L0x12c-L0x1bb: n = 10 Demonspawn_Bone_Storm_obj (1198) made at the player; bone i circles orbit_radius_max = 2 R0 + R0 floor(c) px out (R0 = floor(16 x (1 + Forming Storm's size)) = 16, c from 1 rising 0.2 a bone in doubles, 1 + 5 x 0.2 falling short of 2: six bones at 48 px, four at 64), starts 72 i + 25 i deg round, turns orbit_speed 4 deg a Step and keeps destroyTimer 480 frames (gone at 481). Create_0: orbitRadius 1 widening orbit_speed a Step to orbit_radius_max, where Step_0 makes it deadly (age 12 at 48 px, 16 at 64). Orbit_Parent_obj Step_0: the hit check, then the turn round a point 6 px below the player and singleHitListClear as the angle passes 360 deg, read a Step late; the sim turns and widens before its hit check, so it starts a Step back. The dummy stands on the circles, 56 px out on the aim. skill_mods/bone_storm.rs builds Forming Storm's and Demonic Winds' bones, Everlasting Storm's held storm, Bone Tornado's and Bone Devils' controller rings (1197) and PC12 cases 645 (Spontanious Dislocation) and 648 (Cycloning Bones)."
     },
     "spinal_tap": {
       "dummy": 160,
       "spawn": [
         {
+          "object": "Skill_Ground_Effect_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [160, -30]
+            }
+          ],
+          "ability": true,
+          "scale": [1.7582418, 1.7582418],
+          "life": 0,
+          "fade": 20
+        },
+        {
           "object": "Demonspawn_Spinal_Tap_obj",
-          "target": true,
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [160, -30]
+            }
+          ],
           "scale": [5, 5],
           "life": 8,
-          "activeFrom": 2
+          "procs": [
+            {
+              "chance": 1,
+              "spawn": {
+                "object": "Visual_Effect_obj",
+                "atEnemy": true,
+                "ability": true,
+                "life": 23
+              }
+            }
+          ]
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "Talent case 207 (Sep 16 exe 0x146519fd9, Aug 25 0x146ca7254) L0x204: scale = 5 x (1 + area); L0x206 CreateAoeIndicator at the cursor, floor(32 x scale) px across, 1.7 s, fade true (Skill_Ground_Effect_obj takes 0.05 alpha a frame: 20 frames); L0x208-L0x214 PushToCollisionList 221, 222, 177, 967, 979, 22, 140, 646, 23, 647, 966, 219, 220; L0x216-L0x21d n Demonspawn_Spinal_Tap_obj (1203) at the cursor, alarm[0] = 1 + 9i, n = 2 when Bringer of Pain's irandom(99) < 5r comes up once a cast (L0x1de-L0x1df). Tap Create_0: singleHit, Step gated by activated; Alarm_0 sets destroyTimer 0.1 s and activated: deadly from age 2 (Alarm_11), gone at 8. Each hit of an object holding 221 runs PC00 case 221: a Visual_Effect_obj on the enemy with Demonspawn_Spinal_Tap_Burst_spr (9 frames at 24 fps), a Gore_Meat_obj, and Spinal Explosion's irandom(99) < 5r: an Explosion_Item_obj (1492) on the enemy, 1.75 big, floor(damage x 0.25r), InheritModifiers skipping 221. Each hit of one holding 647 runs PC12 case 647 (0x14521472a): Eternal Suffering's Demonspawn_Bone_Barrage_obj (1193) at the player turned to the enemy, floor(damage x (1 + 0.55r)), skipping 647. Base: 1 hit on the dummy at 160 px, the cursor 30 px above it. skill_mods/spinal_tap.rs builds the taps, the bursts and the nodes' objects."
     },
     "scorching_whip": {
       "dummy": 160,
