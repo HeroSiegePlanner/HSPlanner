@@ -105,7 +105,7 @@
       {
         "id": "stack_of_slugs",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5, 6, 7, 8]}, {"kind": "extra_hits", "byRank": [1, 1, 2, 1, 0, 1, 0, 1], "per": "use", "replacesProjectileHits": true}], "confidence": "I", "note": "card Buckshot p2 + Planer; n0 = 1+r; hit if |theta| <= 5.92 deg (theta_i = (s/2)(i+1-n/2), s = 6+n0); computed from the card formula; r5 card says 1-3 hits (phase-dependent)", "plannerFix": "trail_count is right, but the planner converts it with the generic 0.75 per extra projectile; the card's wedge gives hits 1,1,2,1,0 for n0=1+r (I)"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5, 6, 7, 8]}, {"kind": "extra_hits", "byRank": [1, 1, 0, 0, 0, 0, 0, 0], "per": "use", "replacesProjectileHits": true, "requires": "!one_slug_to_end_them_all"}], "confidence": "I", "note": "card Buckshot p2 + Planer; n0 = 1+r; fan theta_j = (s/2)(j+1-n/2), s = 6+n0, and pellet j set s((n-1)/2-j) px across the aim (TalentsPirate#56 L0x7a-L0x84), so the fan opens away from the aim: the preview sim lands 2, 2, 1, 1, ... pellets for n0 = 2, 3, 4, 5, ...", "plannerFix": "trail_count is right, but the planner converts it with the generic 0.75 per extra projectile; the card's wedge gives hits 1,1,2,1,0 for n0=1+r (I)"},
         "name": "Stack of Slugs",
         "description": "Increases the amount of buckshot trails.",
         "maxRank": 5,
@@ -245,7 +245,7 @@
       {
         "id": "circle_of_slugs",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [0.59, 1.8, 3.67, 6.2, 9.37, 13.21]}, {"kind": "cooldown_s", "byRank": [5, 5, 5]}, {"kind": "damage_pct", "byRank": [15, 30, 45]}], "confidence": "I", "note": "card p13: set_hits = average of (1+2r)*n*11.8/360 with n=6,11,16 (p2=0, XPR=0); card exact values r1 0, r2 1 (phase-dependent); cooldown 5 s; LSSD +15%/r", "plannerFix": "transformation into a full ring of pellets plus waves, not a projectile count; the 5 s cooldown is right"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [0, 1, 4, 6, 9, 13]}, {"kind": "cooldown_s", "byRank": [5, 5, 5]}, {"kind": "damage_pct", "byRank": [15, 30, 45]}], "confidence": "I", "note": "card p13: the ring is laid out from the aim (pellet j of wave i heads D + 90 + 360j/n + 8i, TalentsPirate#56 L0x7e), so its phase is fixed: set_hits = the preview sim's hits for n = 1 + 5r pellets in 1 + 2r waves (p2=0, XPR=0), matching the card's exact r1 0, r2 1; cooldown 5 s; LSSD +15%/r", "plannerFix": "transformation into a full ring of pellets plus waves, not a projectile count; the 5 s cooldown is right"},
         "name": "Circle of Slugs",
         "description": "Fire multiple waves of slugs in every direction. Buckshot now has a cooldown.",
         "maxRank": 3,
@@ -689,7 +689,7 @@
       {
         "id": "shrapnel_count",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2, 4, 6, 8, 10, 12, 14, 16], "per": "hit"}], "confidence": "I", "note": "card p2: shrapnel 3+2r, each hits the dummy at full (d0+d3) (f=1 without gear); planner counts 2/r extra projectiles, equal here at 1 hit each"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0], "per": "use", "note": "Destroy_0 throws the shards at [1050] = 3 px a frame round the ball (TalentsPirate#59 L0x149); falling from yy 32 (zSpeed choose(2, 3, 4, 5), gravity 0.35) they explode 61-102 px from the dummy (skill_mods/pirate/cannonball.rs)"}], "confidence": "I", "note": "card p2: shrapnel 3+2r, each hits the dummy at full (d0+d3) (f=1 without gear); planner counts 2/r extra projectiles, equal here at 1 hit each"},
         "name": "Shrapnel Count",
         "description": "Increases the amount of shrapnel from cannonball explosion.",
         "maxRank": 5,
@@ -725,7 +725,7 @@
       {
         "id": "slowmode",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4], "per": "hit"}], "confidence": "C", "note": "card p5: [1049] = 1+10%/r on shrapnel only; 3 shrapnel x 0.1r = 0.3r units per hit", "plannerFix": "only the shrapnel explosions are multiplied (3 base shrapnel x 0.1r); planner applies fire_skill_damage 10/r to the whole skill"},
+        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "[1049] = 1 + 0.1r grows the shards, which land 61-102 px from the dummy"}], "confidence": "C", "note": "card p5: [1049] = 1+10%/r on shrapnel only; 3 shrapnel x 0.1r = 0.3r units per hit", "plannerFix": "only the shrapnel explosions are multiplied (3 base shrapnel x 0.1r); planner applies fire_skill_damage 10/r to the whole skill"},
         "name": "Slowmode",
         "description": "Increases the damage dealt by cannonball shrapnel.",
         "maxRank": 5,
@@ -785,7 +785,7 @@
       {
         "id": "blasting_balls",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [6, 12, 18, 24, 30]}, {"kind": "extra_hits", "byRank": [-3, -3, -3, -3, -3], "per": "hit"}], "confidence": "C", "note": "card p10: [1048] = 0 removes shrapnel; LSSD += 2%/r*(3+p2) = 6%/r with p2=0", "plannerFix": "planner gives of_total_damage 2/r; in game LSSD gets +2%/r*(3+p2) and the 3 shrapnel are removed (-3 units per hit)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [6, 12, 18, 24, 30]}, {"kind": "extra_hits", "byRank": [-3, -3, -3, -3, -3], "per": "use", "requires": "!bomb_trail|rolling_balls", "note": "no shards: takes the 3 the base counts; Bomb Trail and Rolling Balls already drop them"}], "confidence": "C", "note": "card p10: [1048] = 0 removes shrapnel; LSSD += 2%/r*(3+p2) = 6%/r with p2=0", "plannerFix": "planner gives of_total_damage 2/r; in game LSSD gets +2%/r*(3+p2) and the 3 shrapnel are removed (-3 units per hit)"},
         "name": "Blasting Balls",
         "description": "Cannonball no longer explodes on hit but instead knocks monsters back with increased damage according to the amount of shrapnel.",
         "maxRank": 5,
@@ -797,7 +797,7 @@
       {
         "id": "bomb_trail",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [40, 80, 120]}, {"kind": "extra_hits", "byRank": [-3, -3, -3], "per": "hit", "note": "ball 1 (pierces) + bomb 1 (+ d0 more damage than a main hit) = 2 instead of 5: chain -1, shrapnel -3, bomb +1"}], "confidence": "I", "note": "card p11 row + R4 59#1: [138] = 0 (no chain), projType 0 (ball pierces, 1 hit), [384] = 1: PC04Pirate creates the bomb at the dummy (self = hit enemy), zSpeed 12, vertical fall ~63 frames, Destroy_0 (C) makes Explosion_Item_obj at the ball's scale with damage[3] = d3 + d0, damage[0] = d0 (physical d0 PLUS fire d3 + d0), no shrapnel (createShred only sets handler/controller; Destroy_0 reads only shrapnelAmount/bombSharpScatter = 0 with p11). The bomb hit is worth main hit + d0 (ratio 1 + d0/(d0+d3), between 1 and 2) - counted as +1 main-hit unit (I); the ball's own shrapnel landing ~400 px away stays I (earlier open item 'bomb shrapnel unread' is closed: none).", "plannerFix": "planner has fire 40/r only; card: ball chain lost (-1) and its shrapnel land ~400 px away (-3); a Pirate_Bomb_Rain_obj falls on the dummy and explodes once (+1, no shrapnel); net -3"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [40, 80, 120]}, {"kind": "extra_hits", "byRank": [-3, -3, -3], "per": "use", "requires": "!rolling_balls", "note": "ball 1 (pierces) + the bomb PC04 case 384 drops on the dummy 1 = 2 instead of 5: chain bomb -1, shrapnel -3, trail bomb +1"}], "confidence": "I", "note": "card p11 row + R4 59#1: [138] = 0 (no chain), projType 0 (ball pierces, 1 hit), [384] = 1: PC04Pirate creates the bomb at the dummy (self = hit enemy), zSpeed 12, vertical fall ~63 frames, Destroy_0 (C) makes Explosion_Item_obj at the ball's scale with damage[3] = d3 + d0, damage[0] = d0 (physical d0 PLUS fire d3 + d0), no shrapnel (createShred only sets handler/controller; Destroy_0 reads only shrapnelAmount/bombSharpScatter = 0 with p11). The bomb hit is worth main hit + d0 (ratio 1 + d0/(d0+d3), between 1 and 2) - counted as +1 main-hit unit (I); the ball's own shrapnel landing ~400 px away stays I (earlier open item 'bomb shrapnel unread' is closed: none).", "plannerFix": "planner has fire 40/r only; card: ball chain lost (-1) and its shrapnel land ~400 px away (-3); a Pirate_Bomb_Rain_obj falls on the dummy and explodes once (+1, no shrapnel); net -3"},
         "name": "Bomb Trail",
         "description": "Cannonball no longer chains but is now piercing and unleashes bombs on every monster hit.",
         "maxRank": 3,
@@ -809,7 +809,7 @@
       {
         "id": "blast_the_horizon",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18]}, {"kind": "extra_hits", "byRank": [5, 0, 5], "per": "use", "replacesProjectileHits": true}, {"kind": "damage_pct", "byRank": [35, 70, 105]}], "confidence": "I", "note": "card p12: hitting balls 2,1,2 (r1..3, threshold 9.35 deg); per ball 1 + 3 shrapnel + 1 chain (n_l = ceil((1+p1)/2) = 1 at p1=0) = 5 units; 'V x35%/r' read as LSSD-like +35%/r (I)", "plannerFix": "planner splash 35/r and projectile count 3/r; card: n=1+3r balls at 12 deg hit 2,1,2 times (r1..3), each hitting ball = 5 units"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18]}, {"kind": "extra_hits", "byRank": [5, 0, 5, 0, 5, 0], "per": "use", "replacesProjectileHits": true, "requires": "!blasting_balls|bomb_trail|rolling_balls", "note": "1 + 3r balls 12 deg apart: an even volley lands its two middle balls, an odd one its middle ball (skill_mods/pirate/cannonball.rs)"}, {"kind": "extra_hits", "byRank": [2, 0, 2, 0, 2, 0], "per": "use", "replacesProjectileHits": true, "requires": "blasting_balls|bomb_trail&!rolling_balls", "note": "the second middle ball without shards: ball and bomb"}, {"kind": "extra_hits", "byRank": [1, 0, 1, 0, 1, 0], "per": "use", "replacesProjectileHits": true, "requires": "rolling_balls&!bomb_trail", "note": "the second middle rolling ball"}, {"kind": "extra_hits", "byRank": [2, 0, 2, 0, 2, 0], "per": "use", "replacesProjectileHits": true, "requires": "rolling_balls&bomb_trail", "note": "the second middle rolling ball and its trail bomb"}, {"kind": "damage_pct", "byRank": [35, 70, 105]}], "confidence": "I", "note": "card p12: hitting balls 2,1,2 (r1..3, threshold 9.35 deg); per ball 1 + 3 shrapnel + 1 chain (n_l = ceil((1+p1)/2) = 1 at p1=0) = 5 units; 'V x35%/r' read as LSSD-like +35%/r (I)", "plannerFix": "planner splash 35/r and projectile count 3/r; card: n=1+3r balls at 12 deg hit 2,1,2 times (r1..3), each hitting ball = 5 units"},
         "name": "Blast the Horizon",
         "description": "Fire multiple cannonballs in an arc with decreased damage and bounces.",
         "maxRank": 3,
@@ -821,7 +821,7 @@
       {
         "id": "mega_shot",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [50, 75, 100]}, {"kind": "extra_hits", "byRank": [1.3, 2.8, 4.4], "per": "hit", "note": "0.53 * 4r mega balls hit (2.3 / 4.3 / 6.4) minus the lost chain hit (-1)"}], "confidence": "I", "note": "card p13 row + R4 59#2: [1051] = 4r mega balls (same object_index, absolute directions 360/N*i, position = hitting ball + lengthdir(8, dir), deltaSpeed max(0, 0.5*deltaSpeed, 0.5*baseSpeed), projType 0, not copied -> no recursion) are deadly from f0+2 and do not return, so they hit only if still overlapping the dummy in that step: pixel simulation over aim angle and phase gives 0.53*N hits (N = 4r: 2.3 / 4.3 / 6.4 / 8.5 / 10.6 for r = 1..5 at scale 1.0, p6 = 0; p6 r5: 0.40*N; scale 1.75 (p8 r5): 0.87*N; +-1 frame of event order: 0.65*N / 0.45*N), I. Old model: 4r (too high ~2x). The mega balls' own shrapnel lands ~200 px away (0); the original ball's shrapnel is kept; [1051] > 0 replaces the chain (-1). S11: N = 4, 7, 10 mega balls (4 + 3 per extra point); hits interpolated on the N table (I).", "plannerFix": "planner projectile_count 4/r is wedge balls; card: 4r mega balls start 8 px from the hitting ball, absolute directions 360/(4r)*i, ~0.53 of them reach the dummy, each a full hit; they replace the chain (-1)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [50, 75, 100]}, {"kind": "extra_hits", "byRank": [4, 7, 10, 13, 16, 19], "per": "use", "requires": "!bomb_trail|rolling_balls", "note": "piercing balls have no chain, so no mega balls; ProjectileCollision00Skills: while [138] > 0 the ball's hit sends [1051] = 1 + 3r balls out 360/n apart from the dummy, each hitting it once; the chain's bomb stays (skill_mods/pirate/cannonball.rs)"}], "confidence": "I", "note": "card p13 row + R4 59#2: [1051] = 4r mega balls (same object_index, absolute directions 360/N*i, position = hitting ball + lengthdir(8, dir), deltaSpeed max(0, 0.5*deltaSpeed, 0.5*baseSpeed), projType 0, not copied -> no recursion) are deadly from f0+2 and do not return, so they hit only if still overlapping the dummy in that step: pixel simulation over aim angle and phase gives 0.53*N hits (N = 4r: 2.3 / 4.3 / 6.4 / 8.5 / 10.6 for r = 1..5 at scale 1.0, p6 = 0; p6 r5: 0.40*N; scale 1.75 (p8 r5): 0.87*N; +-1 frame of event order: 0.65*N / 0.45*N), I. Old model: 4r (too high ~2x). The mega balls' own shrapnel lands ~200 px away (0); the original ball's shrapnel is kept; [1051] > 0 replaces the chain (-1). S11: N = 4, 7, 10 mega balls (4 + 3 per extra point); hits interpolated on the N table (I).", "plannerFix": "planner projectile_count 4/r is wedge balls; card: 4r mega balls start 8 px from the hitting ball, absolute directions 360/(4r)*i, ~0.53 of them reach the dummy, each a full hit; they replace the chain (-1)"},
         "name": "Mega Shot",
         "description": "Fire a mega cannon ball with increased damage unleashing additional cannonballs around the impact location.",
         "maxRank": 3,
@@ -833,7 +833,7 @@
       {
         "id": "rolling_balls",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1, 1, 1]}, {"kind": "damage_pct", "byRank": [75, 150, 225]}, {"kind": "dot", "byRank": [100, 200, 300]}], "confidence": "I", "note": "card p14: Pirate_Cannonball_Rolling_obj: 1 hit, end explosion 0 at 270 px; burn [18] = V1'*100%/r per hit", "plannerFix": "transformation into one rolling ball (1 hit, no chain, no shrapnel) with burn; planner treats it as a normal ball plus DoT"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1, 1, 1]}, {"kind": "extra_hits", "byRank": [1], "per": "use", "requires": "bomb_trail", "note": "Bomb Trail's bomb on the dummy (PC04 case 384)"}, {"kind": "damage_pct", "byRank": [75, 150, 225]}, {"kind": "dot", "byRank": [100, 200, 300]}], "confidence": "I", "note": "card p14: Pirate_Cannonball_Rolling_obj: 1 hit, end explosion 0 at 270 px; burn [18] = V1'*100%/r per hit", "plannerFix": "transformation into one rolling ball (1 hit, no chain, no shrapnel) with burn; planner treats it as a normal ball plus DoT"},
         "name": "Rolling Balls",
         "description": "Fire rolling cannon balls traveling forward on the ground exploding with increased radius and inflicting burning on hit.",
         "maxRank": 3,
@@ -1232,7 +1232,7 @@
       {
         "id": "spinning_barrel",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "C", "note": "card p2: barrel speed +10%/r; track longer, same puddles near the dummy"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, -1, -1, 0, -1, -1, 0, -1], "per": "use"}], "confidence": "C", "note": "card p2: barrel speed +10%/r. Preview sim (skill_mods/pirate/powder_trail.rs, the 160 px dummy meets the puddles at 130, 160 and 190 px): the faster barrel lays its puddles further apart, so 3 or 2 explode round the dummy. Awaits approval together with the base 4."},
         "name": "Spinning Barrel",
         "description": "Increases the projectile speed of powder trail.",
         "maxRank": 5,
@@ -1244,7 +1244,7 @@
       {
         "id": "blowing_up",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6], "per": "use"}], "confidence": "I", "note": "card p3: explosionDamage x(1 + 0.1r) on the puddle explosions only; 2 puddles x 0.1r (PoR4 / Resztki A spacing 29-36 px; was 4.5 x 0.1r)", "plannerFix": "card: only puddle explosions (~2 of 3.0 units) are multiplied; planner applies fire_skill_damage 10/r to the whole skill"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4], "per": "use"}], "confidence": "C", "note": "card p3: explosionDamage x(1 + 0.1r) on the puddle explosions only. Preview sim (skill_mods/pirate/powder_trail.rs, the 160 px dummy meets the puddles at 130, 160 and 190 px): 3 puddle explosions x 0.1r. Awaits approval together with the base 4.", "plannerFix": "card: only puddle explosions (~2 of 3.0 units) are multiplied; planner applies fire_skill_damage 10/r to the whole skill"},
         "name": "Blowing Up",
         "description": "Increases the damage dealt by barrel explosions.",
         "maxRank": 5,
@@ -1256,7 +1256,7 @@
       {
         "id": "colliding_barrel",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96], "per": "use"}], "confidence": "C", "note": "card p4: d3 x(1+0.12r) on the barrel hit", "plannerFix": "card: only the barrel contact hit (1 unit) is multiplied; end explosion is 0 on dummy; planner applies to the whole skill"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96], "per": "use"}], "confidence": "C", "note": "card p4: d3 x(1+0.12r) on the barrel hit", "plannerFix": "card: only the barrel contact hit (1 unit) is multiplied; end explosion is 0 on dummy; planner applies to the whole skill"},
         "name": "Colliding Barrel",
         "description": "Increases the damage dealt by powder trail barrels.",
         "maxRank": 5,
@@ -1292,7 +1292,7 @@
       {
         "id": "powder_detonation",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.012, 0.048, 0.108, 0.192, 0.3, 0.432, 0.588, 0.768], "per": "use"}], "confidence": "I", "note": "card p7: per puddle 3%/r chance of a Pirate_Powder_Trail_Detonation_obj with floor(d*0.2r); 2 puddles x 0.03r x 0.2r = 0.012 r^2 units per use (PoR4: 2 puddles in the 72 px window; was 4.5 -> 0.027 r^2); AOE +10%/r ignored (I)", "plannerFix": "separate detonation object with 0.2r of explosion damage on 3%/r chance per puddle; planner has flat fire 20/r and chance 3/r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.018, 0.072, 0.162, 0.288, 0.45, 0.648, 0.882, 1.152], "per": "use"}], "confidence": "C", "note": "card p7: per puddle explosion hit 3%/r chance of a Pirate_Powder_Trail_Detonation_obj on the enemy with floor(explosionDamage*0.2r), singleHit. Preview sim (skill_mods/pirate/powder_trail.rs, the 160 px dummy meets the puddles at 130, 160 and 190 px): 3 puddles x 0.03r x 0.2r = 0.018r^2. Awaits approval together with the base 4.", "plannerFix": "separate detonation object with 0.2r of explosion damage on 3%/r chance per puddle; planner has flat fire 20/r and chance 3/r"},
         "name": "Powder Detonation",
         "description": "Chance to unleash a fiery pulse dealing additional damage on hit.",
         "maxRank": 5,
@@ -1308,7 +1308,7 @@
       {
         "id": "dual_barrel",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.04, 1.08, 1.12, 1.16, 1.2, 1.24, 1.28, 1.32]}], "confidence": "I", "note": "card p8 + R4 61#1: local counter [rbp+0xf88] = 1 (0x1462ee38d), p8: if irandom(99) < SUB(p8 s9) (4r) then +1 (0x1462eee44); the outer loop 0 < [rbp+0xf88] (0x1462f02f1) repeats the whole block L654-L690 incl. Pirate_Powder_Barrel_obj; the second set is created at the same place, so barrel, puddles and explosions are all doubled in separate objects/maps: x(1 + 0.04r) on everything from the barrels (r5: +20 %). C structure, I identical position of both sets. Old entry: one extra barrel hit (1 unit) per 4%/r, its puddles not counted.", "plannerFix": "planner of_total_damage 100 on chance 4/r = a full extra copy; card: 4r% chance per cast of one extra complete pass of the barrel-creation block (all barrel-derived objects doubled)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "hits_mult", "byRank": [1.04, 1.08, 1.12, 1.16, 1.2, 1.24, 1.28, 1.32]}], "confidence": "I", "note": "card p8 + R4 61#1: local counter [rbp+0xf88] = 1 (0x1462ee38d), p8: if irandom(99) < SUB(p8 s9) (4r) then +1 (0x1462eee44); the outer loop 0 < [rbp+0xf88] (0x1462f02f1) repeats the whole block L654-L690 incl. Pirate_Powder_Barrel_obj; the second set is created at the same place, so barrel, puddles and explosions are all doubled in separate objects/maps: x(1 + 0.04r) on everything from the barrels (r5: +20 %). C structure, I identical position of both sets. Old entry: one extra barrel hit (1 unit) per 4%/r, its puddles not counted.", "plannerFix": "planner of_total_damage 100 on chance 4/r = a full extra copy; card: 4r% chance per cast of one extra complete pass of the barrel-creation block (all barrel-derived objects doubled)"},
         "name": "Dual Barrel",
         "description": "Chance on cast to unleash an additional barrel.",
         "maxRank": 5,
@@ -1336,7 +1336,7 @@
       {
         "id": "shortened_fuse",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 0.5, 0.5, 0.5, 0.5], "per": "use"}], "confidence": "I", "note": "card p10 row: destroyTimer x0.55 (148 px), explosionAOE +20%/r: barrel contact lost (-1), end explosion r = 32*(1 + 0.2r) reaches the dummy (+1), puddles near the dummy '~2-3' (midpoint 2.5). Re-based to the new puddle count of the base (2): -1 + 1 + (2.5 - 2) = +0.5. The row's '~2-3 puddles' was written for the 16 px spacing - with 29-36 px spacing and a 148 px track the real count is likely lower (see rea_questions/cardIssues). Old entry: -2 (relative to base 5.5: 4.5 -> 2.5 puddles).", "plannerFix": "barrel stops ~148 px (before dummy at 160): -1 barrel hit, end explosion reaches it (+1), ~2.5 puddles near the dummy (card row) instead of the new base 2: net +0.5; the row predates the 29-36 px puddle spacing"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1, -1, -1, -1, -1, 0, 0, 0], "per": "use"}], "confidence": "C", "note": "card p10: destroyTimer x0.55 (the barrel stops at the dummy), explosionAOE +20%/r. Preview sim (skill_mods/pirate/powder_trail.rs, the 160 px dummy meets the puddles at 130, 160 and 190 px): the barrel and its end explosion hit, the puddles at 160 and 190 px are never laid and 100 px joins from rank 6. Awaits approval together with the base 4.", "plannerFix": "barrel stops ~148 px (before dummy at 160): -1 barrel hit, end explosion reaches it (+1), ~2.5 puddles near the dummy (card row) instead of the new base 2: net +0.5; the row predates the 29-36 px puddle spacing"},
         "name": "Shortened Fuse",
         "description": "Increases explosion area of effect but decreases traveling time.",
         "maxRank": 5,
@@ -1348,7 +1348,7 @@
       {
         "id": "barrel_of_barrels",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [5, 10, 15, 20, 25, 30]}, {"kind": "extra_hits", "byRank": [6, 11, 16, 21, 26, 31], "per": "use", "replacesProjectileHits": true}], "confidence": "I", "note": "card p11: projType 1 (stops on dummy), barrelOfBarrels = 5r small barrels from the dummy point; explosionAOE 0 (I)", "plannerFix": "barrel stops on dummy: end explosion +1 and 5r small barrels start on the dummy; planner projectile_count 5/r converts to 0"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [5, 10, 15, 20, 25, 30]}, {"kind": "extra_hits", "byRank": [6, 12, 18, 24, 28, 34], "per": "use", "replacesProjectileHits": true}], "confidence": "C", "note": "card p11: projType 1 (stops on the dummy), Destroy_0 rolls barrelOfBarrels = 5r Pirate_Powder_Barrel_obj 360/n deg apart from the dummy point at 5 px a frame for 1.5 s, explosionAOE 0, each with its own puddles. Preview sim (skill_mods/pirate/powder_trail.rs, the 160 px dummy meets the puddles at 130, 160 and 190 px): the big barrel's contact, end explosion and puddle at 130 px plus each small barrel's hit and first puddles. Awaits approval together with the base 4.", "plannerFix": "barrel stops on dummy: end explosion +1 and 5r small barrels start on the dummy; planner projectile_count 5/r converts to 0"},
         "name": "Barrel of Barrels",
         "description": "Send forward a big barrel exploding on hit dealing damage and sending smaller barrels to all directions.",
         "maxRank": 3,
@@ -1360,7 +1360,7 @@
       {
         "id": "fragmenting_barrel",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [80, 160, 240]}, {"kind": "projectiles", "byRank": [6, 12, 18, 24, 30, 36]}, {"kind": "extra_hits", "byRank": [1, 1, 1], "per": "use", "replacesProjectileHits": true}], "confidence": "I", "note": "card p12: projType 1, fragmentingBarrel = 6r Bomb_Rain objects toward 64+24i px ahead; LSSD +80%/r", "plannerFix": "barrel stops on dummy (+1 end explosion); 6r bombs land 64+ px beyond it (0 on dummy, I); planner projectile_count 6/r converts to 0"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [80, 160, 240]}, {"kind": "projectiles", "byRank": [6, 12, 18, 24, 30, 36]}, {"kind": "extra_hits", "byRank": [0, 0, 0, 0, 0, 0], "per": "use", "replacesProjectileHits": true}], "confidence": "C", "note": "card p12: projType 1 (stops on the dummy), fragmentingBarrel = 6r Pirate_Bomb_Rain_obj landing 64 + 24i px out at direction + 10i deg. Preview sim (skill_mods/pirate/powder_trail.rs, the 160 px dummy meets the puddles at 130, 160 and 190 px): the end explosion and the first bomb (40 px from the dummy) hit where the puddles at 160 and 190 px are never laid: net 0. Awaits approval together with the base 4.", "plannerFix": "barrel stops on dummy (+1 end explosion); 6r bombs land 64+ px beyond it (0 on dummy, I); planner projectile_count 6/r converts to 0"},
         "name": "Fragmenting Barrel",
         "description": "The barrel stops into terrain or on monster hit releasing flying bombs in an arc forward after exploding.",
         "maxRank": 3,
@@ -1372,7 +1372,7 @@
       {
         "id": "heavy_barrel",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [150, 300, 450]}, {"kind": "extra_hits", "byRank": [0.0, 0.0, 0.0], "per": "use"}], "confidence": "I", "note": "card p13 row: speed x0.25, time x2 (travel 135 px), explosionAOE +40%/r, LSSD +150%/r: contact lost (-1), end explosion r = 32*(1 + 0.4r) hits (+1); old entry assumed 4.5 -> 2 puddles remain (-2.5 relative to 5.5, absolute total 3.0); re-based to the new base 3.0: absolute total unchanged -> 0 (the card row gives no puddle count for p13, I). Old: -2.5.", "plannerFix": "barrel ends ~25 px short of the dummy (contact hit lost, -1), end explosion reaches it (+1), puddles near it ~2 as in the base: net 0 (relative to base 3.0)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [150, 300, 450]}, {"kind": "extra_hits", "byRank": [-2, -1, -1, -1, -1, 0], "per": "use"}], "confidence": "C", "note": "card p13: speed x0.25, time x2 (the barrel stops at 145 px), barrel and explosions 1 + 0.4r big, puddles 16 + 13(1 + 0.4r) px apart. Preview sim (skill_mods/pirate/powder_trail.rs, the 160 px dummy meets the puddles at 130, 160 and 190 px): the barrel and its end explosion hit, the puddles reach the dummy again as they grow. Awaits approval together with the base 4.", "plannerFix": "barrel ends ~25 px short of the dummy (contact hit lost, -1), end explosion reaches it (+1), puddles near it ~2 as in the base: net 0 (relative to base 3.0)"},
         "name": "Heavy Barrel",
         "description": "Send forward a slowly rolling barrel that knocks monsters back dealing increased damage and stunning them.",
         "maxRank": 3,
@@ -1384,7 +1384,7 @@
       {
         "id": "flaming_barrels",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [2, 4, 6]}, {"kind": "extra_hits", "byRank": [7.2, 14.4, 21.6, 28.8, 36.0, 43.2], "per": "use", "note": "Blaze: 6 ticks per puddle explosion that hits the dummy x ~2 puddles x floor(explosionDamage*0.6r)"}], "confidence": "I", "note": "card p14 + R4 61#2 + PoR4: explosionFlames 60%/r -> pe[393] on the puddle explosion -> AddCollisionList -> Pirate_Barrel_Blaze_obj created at the dummy (PC04Pirate L72, 0x145189c31/0x145189c72), damage[3] = floor(explosionDamage*0.6r), full class minus trigger, destroyTimer 150 frames + ~20 fade, tick 30 frames, singleHit 0 -> 6 hits per Blaze (I +-1), different hits share no pack: ~2 puddles per cast (PoR4) -> ~12 hits of 0.6r*explosionDamage per cast (r5: ~36*explosionDamage; R4 had ~27 / ~81); successive Blazes overlap in time. n = 1 + 2r barrels (scatter unread, I). Old entry: 4.5 puddles x 1 hit x 0.6r = 2.7r.", "plannerFix": "planner of_total_damage 60/r as one copy; card: every puddle explosion that hits the dummy creates a Pirate_Barrel_Blaze_obj with 6 ticks of floor(explosionDamage*0.6r); extra barrels scatter unread"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "projectiles", "byRank": [2, 4, 6]}, {"kind": "extra_hits", "byRank": [22, 40, 58, 76, 94, 112], "per": "use", "note": "Blaze: 6 ticks per puddle explosion that hits the dummy x ~2 puddles x floor(explosionDamage*0.6r)"}], "confidence": "C", "note": "card p14 + PC04Pirate L72: 1 + 2r barrels 8 deg apart (TalentsPirate#61 L0x291-L0x292); each puddle explosion hit leaves a Pirate_Barrel_Blaze_obj (floor(explosionDamage*0.6r), tick 30 for 2.5 s and a 20-frame fade: 6 hits). Preview sim (skill_mods/pirate/powder_trail.rs, the 160 px dummy meets the puddles at 130, 160 and 190 px): 3 puddles x 6 x 0.6r for the middle barrel, and the two 8 deg barrels hit with 1 puddle each: 4 + 18r. Awaits approval together with the base 4.", "plannerFix": "planner of_total_damage 60/r as one copy; card: every puddle explosion that hits the dummy creates a Pirate_Barrel_Blaze_obj with 6 ticks of floor(explosionDamage*0.6r); extra barrels scatter unread"},
         "name": "Flaming Barrels",
         "description": "Send forward multiple barrels. Explosions now sets the ground on fire slowing and dealing damage.",
         "maxRank": 3,
@@ -1549,7 +1549,7 @@
       {
         "id": "molten_heat_bombs",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0315, 0.066, 0.1035, 0.144, 0.1875, 0.234, 0.2835, 0.336], "per": "hit"}], "confidence": "I", "note": "card p7: extra per bomb hit = 0.03r*(1+0.05r) units (object hit assumed, I)", "plannerFix": "planner: proc chance 3/r with fire 5/r as a flat bonus; card: per bomb hit a separate object of d*(1+5%/r) with chance 3%/r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.045, 0.18, 0.405, 0.72, 1.125, 1.62, 2.205, 2.88], "per": "use"}], "confidence": "C", "note": "card p7. Preview sim (skill_mods/pirate/bomb_barrage.rs, the cursor on the dummy 308 px out): a bomb that rolls 3r % leaves a Pirate_Barrel_Blaze_obj where it lands (Pirate_Bomb_Rain_obj Destroy_0 L0x42-L0x49), dealing 5r % of its damage every 30 frames for 150 frames; the blazes of the 6 bombs on the dummy give 0.045r^2. Awaits approval.", "plannerFix": "a separate blaze object with 5r % of the bomb damage on 3r % per bomb; planner has the proc chance 3/r with fire 5/r, kept off the skill pools by ownDamage"},
         "name": "Molten Heat Bombs",
         "description": "Bombs have a chance to scorch the ground dealing additional damage.",
         "maxRank": 5,
@@ -1565,7 +1565,7 @@
       {
         "id": "sharp_scatter",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [25, 50, 75, 100, 125]}], "confidence": "I", "note": "card p8: bleed 25%/r with chance 4%/r per bomb; 6 shrapnel hits not counted (I)"},
+        "dummy": {"effects": [{"kind": "dot", "byRank": [25, 50, 75, 100, 125]}, {"kind": "extra_hits", "byRank": [0.81, 1.62, 2.43, 3.24, 4.05, 4.86, 5.67, 6.48], "per": "use"}], "confidence": "C", "note": "card p8: bleed 25%/r with chance 4%/r per bomb. Preview sim (skill_mods/pirate/bomb_barrage.rs, the cursor on the dummy 308 px out): a bomb that rolls 4r % throws 6 Player_Projectile_Shred_obj 72 deg apart (Destroy_0 L0x21-L0x3d), lobbed from yy 32 (zSpeed 2-5, gravity 0.35) at 1-2 px a frame, each exploding 0.65 times the bomb size where it lands at the bomb damage; 0.81r hits a use. Awaits approval."},
         "name": "Sharp Scatter",
         "description": "Chance for bombs to shatter into fragments inflicting bleeding when exploding.",
         "maxRank": 5,
@@ -1608,7 +1608,7 @@
       {
         "id": "crossed_spot",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "C", "note": "card p11: xTarget = bombX (player pos)", "plannerFix": "bombs land on the player position (bombX/bombY): 0 on dummy 160 px away; planner of_total_damage 60/r"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [8.9, 23.9, 38.9, 53.9, 68.9, 83.9], "per": "use"}], "confidence": "C", "note": "card p11 read bombX as the player position. Preview sim (skill_mods/pirate/bomb_barrage.rs, the cursor on the dummy 308 px out): TalentsPirate case 63 L0x307-L0x30a sets bombX/bombY to the cursor (tupm[6] px along tupm[7]) and multiplies the bomb damage by 0.6r; the controller sends every bomb there (Step_0 L0x12-L0x1b), so all 25 land on the dummy: 25 x 0.6r - 6.1. Awaits approval.", "plannerFix": "every bomb lands on the cursor at 60r % damage; the planner of_total_damage 60/r stand-in is dropped as the row counts it"},
         "name": "Crossed Spot",
         "description": "Mark a location where to fire all bombs.",
         "maxRank": 3,
@@ -1620,7 +1620,7 @@
       {
         "id": "bomb_shower",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [4, 8, 12, 16, 20, 24]}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true}], "confidence": "I", "note": "card p12: bombMultiShot n=1+4r rings around the player; dummy only hit by ring bombs on its side", "plannerFix": "card: r1-3 no change at dummy (6.3); planner projectile_count 4/r converts to 0; card r4/r5 values (14.3, 16.3) are beyond planner max rank 3"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [4, 8, 12, 16, 20, 24]}, {"kind": "extra_hits", "byRank": [44, 4, 6, 14, 28, 44], "per": "use", "replacesProjectileHits": true}], "confidence": "C", "note": "card p12 read rings around the player. Preview sim (skill_mods/pirate/bomb_barrage.rs, the cursor on the dummy 308 px out): a throw is n = 1 + 4r bombs, the i-th turning 360/n x i further than the one before (Controller Step_0 L0xd-L0xf), so the first and the last fly along the aim; bombLen and bombDir step once a bomb (L0x3e-L0x45), so at n = 5 every throw aims straight at the cursor and both bombs of all 25 throws land on the dummy. Awaits approval.", "plannerFix": "planner projectile_count 4/r converts to these hits"},
         "name": "Bomb Shower",
         "description": "Fire multiple bombs in all directions from you.",
         "maxRank": 3,
@@ -1820,7 +1820,7 @@
       {
         "id": "watery_fissure",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.012, 0.048, 0.108, 0.192, 0.3, 0.432, 0.588, 0.768], "per": "use"}], "confidence": "I", "note": "card p2 (reguly 22/27): 1 landing per cast; B47 = floor(sum damage*[139]*0.01); extra = 0.04r*0.30r units per use", "plannerFix": "landing explosion damage 0.3r*d2 (buff 47 via [139]=30r) on a 4%/r cast chance: quadratic 0.012r^2 units, not 30%/r of total"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.024, 0.096, 0.216, 0.384, 0.6, 0.864, 1.176, 1.536], "per": "use"}], "confidence": "I", "note": "Sim (skill_mods/pirate/torrent.rs, skill_knock.rs): a cast that rolls 4r % gives its explosions [139] 30r, so each of the 2 writes buff 47 and throws the dummy (lift 20, 25 frames); each landing deals 0.3r of the hit: 0.04r x 2 x 0.3r = 0.024r^2 per use (the card counted 1 landing per cast). Awaits approval.", "plannerFix": "landing explosion damage 0.3r*d2 (buff 47 via [139]=30r) on a 4%/r cast chance: quadratic 0.024r^2 units, not 30%/r of total; ownDamage keeps the 30r % to the landings"},
         "name": "Watery Fissure",
         "description": "Chance on hit to knock enemies into the air dealing area of effect damage upon landing.",
         "maxRank": 5,
@@ -1879,7 +1879,7 @@
       {
         "id": "collateral_splash",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.16, 0.32, 0.48, 0.64, 0.8, 0.96, 1.12, 1.28], "per": "hit"}], "confidence": "I", "note": "card p6 + reguly 23: chain 1+floor(9/3) = 4 hits d2 per explosion; per base hit (2 explosions) = 0.16r", "plannerFix": "planner proc chance 4/r without effect; card: each explosion that hits the dummy spawns a 4-hit cold chain (T0, max_bounces 8), 0.16r per explosion"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.28, 0.56, 0.84, 1.12, 1.4, 1.68, 1.96, 2.24], "per": "hit"}], "confidence": "I", "note": "Sim (skill_mods/pirate/torrent.rs): a cast that rolls 4r % gives each explosion's hit a Pirate_Torrent_Chain_obj (4 hits, 3 frames apart), whose Destroy_0 drops a Pirate_Bomb_Rain_obj on the dummy: its blast and 2 of its 6 shreds' blasts (4 of the 12 lobs land within reach) make 7 hits per explosion, 0.28r per base hit (the card counted the chain only). Awaits approval.", "plannerFix": "planner proc chance 4/r without effect; in game each explosion that hits the dummy spawns a 4-hit cold chain (max_bounces 8) and the bomb it drops, 0.28r per explosion"},
         "name": "Collateral Splash",
         "description": "Torrents have a chance on hit to chain their damage dealt to multiple nearby monsters.",
         "maxRank": 5,
@@ -1900,7 +1900,7 @@
       {
         "id": "pillar_of_water",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [8, 16, 24, 32, 40]}, {"kind": "extra_hits", "byRank": [0.18, 0.42, 0.72, 1.08, 1.5, 1.98, 2.52, 3.12], "per": "use"}], "confidence": "I", "note": "card p8: Pirate_Torrent_Tornado 0.5 s tick, destroyTimer 3 s*(1+15%/r); net 6,7,8,9,10 units x 0.03r; LSSD +8%/r; freeze 5 s", "plannerFix": "tornado replaces the torrent with chance 3r%: 1+floor(180(1+0.15r)/30) ticks + 1 end explosion minus the 2 replaced hits; planner has only the stats"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [8, 16, 24, 32, 40]}, {"kind": "extra_hits", "byRank": [0.18, 0.42, 0.72, 1.08, 1.5, 1.8, 2.31, 2.88], "per": "use"}], "confidence": "I", "note": "card p8: Pirate_Torrent_Tornado 0.5 s tick, destroyTimer 3 s*(1+15%/r); net 6,7,8,9,10 units x 0.03r; LSSD +8%/r; freeze 5 s. Granted ranks 6-8 from the sim (skill_mods/pirate/torrent.rs): the tick lands on the 3-frame contact grid (2, 35, 65, 95, ...), so a 342+ frame tornado ticks once fewer than 1 + floor(life/30). Awaits approval.", "plannerFix": "tornado replaces the torrent with chance 3r%: 1+floor(180(1+0.15r)/30) ticks + 1 end explosion minus the 2 replaced hits; planner has only the stats"},
         "effects": {
           "base": {"subtree_damage": 0},
           "perRank": {"subtree_damage": 8}
@@ -1944,7 +1944,7 @@
       {
         "id": "ocean_storm",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [0, 0, 0], "note": "N = 1 + 3r > 1 puts ALL torrents (also the first) on a 70 px ring: 0 hits on a dummy at the target point, the base explosions are lost too"}], "confidence": "I", "note": "card p11 row + R4 65#2: ring r = floor(40*(1 + X)) = 70 px (X = 0.75 = torrent scale, [rbp+0x1808], asm 0x146307bc8-0x146307bf7, floor 0x1506f0608), torrents every 360/N with N = ReturnExtraSpellProjectiles(.., 1 + 3r), all of them shifted to the ring when N > 1 (L1127); explosion radius 31.5*X + 12 = 35.6 px (Torrent_obj Destroy_0 copies image_xscale to the Explosion_Item_obj, asm 0x149022ca9-0x149022d27); hit condition 70 - c <= 31.5X + 12 never holds for c = 24 or 0 (Resztki E: c = 30 -> 40 > 35.6): 0 hits and the base explosion is lost. Dummy ON the ring (c = 70): 16 % per torrent (rises with p9/p12/p13), ring hits of the p4/p6 variants not recomputed (I). C: code; I: semantics of X as the torrent scale. Old: projectiles 3r with the engine default of 2 hits per extra marker.", "plannerFix": "planner projectile_count 3/r adds markers; in game N > 1 moves every torrent onto a ring r = floor(40*(1 + X)) = 70 px around the target point, out of reach (blast 35.6 px) of a dummy at the cursor"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [3, 5, 7, 9, 11, 13], "note": "N = 1 + 3r > 1 puts all torrents (also the first) on a 70 px ring: their 0.75 explosions miss the dummy at the target point, the repeats at scale 2.5 reach it, the first and last on one spot (skill_mods/pirate/torrent.rs)"}], "confidence": "I", "note": "card p11 row + R4 65#2: ring r = floor(40*(1 + X)) = 70 px (X = 0.75 = torrent scale, [rbp+0x1808], asm 0x146307bc8-0x146307bf7, floor 0x1506f0608), torrents every 360/N with N = ReturnExtraSpellProjectiles(.., 1 + 3r), all of them shifted to the ring when N > 1 (L1127); explosion radius 31.5*X + 12 = 35.6 px (Torrent_obj Destroy_0 copies image_xscale to the Explosion_Item_obj, asm 0x149022ca9-0x149022d27); hit condition 70 - c <= 31.5X + 12 never holds for c = 24 or 0 (Resztki E: c = 30 -> 40 > 35.6): 0 hits and the base explosion is lost. Dummy ON the ring (c = 70): 16 % per torrent (rises with p9/p12/p13), ring hits of the p4/p6 variants not recomputed (I). C: code; I: semantics of X as the torrent scale. Old: projectiles 3r with the engine default of 2 hits per extra marker.", "plannerFix": "planner projectile_count 3/r adds markers; in game N > 1 moves every torrent onto a ring r = floor(40*(1 + X)) = 70 px around the target point, out of reach (blast 35.6 px) of a dummy at the cursor"},
         "name": "Ocean Storm",
         "description": "Unleash multiple torrents around target location.",
         "maxRank": 3,
@@ -1968,7 +1968,7 @@
       {
         "id": "whirlpool",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [16, 16, 16]}, {"kind": "damage_pct", "byRank": [80, 160, 240]}, {"kind": "cooldown_s", "byRank": [5, 5, 5]}], "confidence": "I", "note": "card p13: 1+floor((180+20-2)/15) = 14 vortex hits + 2 explosions = 16 per use; cooldown 5 s; LSSD +80%/r", "plannerFix": "transformation into a vortex (tick 0.25 s, 3 s) + 2 explosions, 5 s cooldown; planner uses this vortex as the base hit model"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [14, 14, 14]}, {"kind": "damage_pct", "byRank": [80, 160, 240]}, {"kind": "cooldown_s", "byRank": [5, 5, 5]}], "confidence": "I", "note": "card p13: cooldown 5 s; LSSD +80%/r. Sim (skill_mods/pirate/torrent.rs): the vortex grows from 0.1 by 0.05 a frame and hits every 15 frames on the 3-frame contact grid, 13 times in its 180 + 20 frames, and its Destroy_0 marker (torrents 0) explodes once on the dummy: 14 per use (the card counted 14 vortex hits and 2 explosions). Awaits approval.", "plannerFix": "transformation into a vortex (tick 0.25 s, 3 s) + 2 explosions, 5 s cooldown; planner uses this vortex as the base hit model"},
         "name": "Whirlpool",
         "description": "Create a whirlpool sucking in monsters on a large radius eventually collapsing into torrents. Torrent now has a cooldown.",
         "maxRank": 3,
@@ -1980,7 +1980,7 @@
       {
         "id": "storm_pillar",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.875, 1.75, 2.625, 3.5, 4.375, 5.25], "per": "use"}], "confidence": "I", "note": "card p14: [139] = 175r, [110] = 60 (flight ~62 frames > 30 frame gap): 0.5 landing per cast -> 0.875r units per use", "plannerFix": "planner cold 175/r as cold skill damage; in game a jump landing (B47 = 1.75r*d2) per 0.5 landing per cast"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.75, 3.5, 5.25, 7.0, 8.75, 10.5], "per": "use"}], "confidence": "I", "note": "Sim (skill_mods/pirate/torrent.rs, skill_knock.rs): [139] = 175r, [110] = 60; the first explosion throws the dummy for 62 frames and the repeat's, 31 frames later, finds it high, so a lone use lands once: 1.75r per use (the card assumed 0.5 landing per cast). Awaits approval.", "plannerFix": "planner cold 175/r as cold skill damage; in game a jump landing (B47 = 1.75r*d2) per use; ownDamage keeps the 175r % to the landing"},
         "name": "Storm Pillar",
         "description": "Unleash a big torrent knocking monsters back and airborne with force causing them to take increased damage when hitting the ground.",
         "maxRank": 3,
@@ -2720,7 +2720,7 @@
       {
         "id": "spin_to_win",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0.5, 0.5, 1, 1], "per": "use"}], "confidence": "I", "note": "card p3 (simulation R3): extra units = 0.5 x extra chain hits -> 0,0.5,0.5,1,1; anchor 1.65 unchanged", "plannerFix": "duration matches planner; card: longer spiral gives chain hits 2,2,3,3,4,4 (r0..5) at 0.5 d2 each; planner has no hit model"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.23, 0.5, 0.79, 1, 1.29, 1.5, 1.77, 1.98], "per": "use", "requires": "!anchoring_the_anchor&!trembling_smash"}], "confidence": "I", "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the longer swing keeps the anchor and its chain out at the dummy for more passes; a thrown anchor's landing anchor keeps its 4 s", "plannerFix": "duration matches planner; card: longer spiral gives chain hits 2,2,3,3,4,4 (r0..5) at 0.5 d2 each; planner has no hit model"},
         "name": "Spin to Win",
         "description": "Increases the duration of anchor swing.",
         "maxRank": 5,
@@ -2744,7 +2744,7 @@
       {
         "id": "baby_anchor",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0156, 0.0312, 0.0468, 0.0624, 0.078, 0.0936, 0.1092, 0.1248], "per": "use"}], "confidence": "I", "note": "card p5: 4%/r x 0.39 anchor hits = 0.0156r units per use", "plannerFix": "planner on_cast chance 4/r with no effect; card: small anchor 0.39 hits per proc"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0], "per": "use"}], "confidence": "I", "note": "TalentsPirate case 71 L0x580-L0x593 (Sep 16 exe): the baby anchor widens 0.75 px a frame to 113.5 px at 0.35 size, reaching 135 px, so it never meets the dummy 160 px out; with Spin to Win or Colossal Anchor it does (pinned pairs)", "plannerFix": "planner on_cast chance 4/r with no effect; card: small anchor 0.39 hits per proc"},
         "name": "Baby Anchor",
         "description": "Chance on cast to summon a small anchor spinning close to the pirate.",
         "maxRank": 5,
@@ -2753,7 +2753,7 @@
       {
         "id": "ianchor",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0852, 0.1704, 0.2556, 0.3408, 0.426, 0.5112, 0.5964, 0.6816], "per": "use"}], "confidence": "I", "note": "card p6 (simulation R3): 3%/r x 2.84 units = 0.0852r per use", "plannerFix": "planner +100% of total per proc; card: second anchor 1.84 hits + 2 chains at 0.5 = 2.84 units per 3%/r"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0744, 0.1487, 0.2231, 0.2975, 0.3719, 0.4462, 0.5206, 0.595], "per": "use", "requires": "!anchoring_the_anchor&!trembling_smash"}], "confidence": "I", "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the second anchor starts at the aim - 135 deg and lands what the first does over the aims, 2.48 units a roll x 3r %", "plannerFix": "planner +100% of total per proc; card: second anchor 1.84 hits + 2 chains at 0.5 = 2.84 units per 3%/r"},
         "name": "iAnchor",
         "description": "Chance on cast to unleash an additional anchor.",
         "maxRank": 5,
@@ -2793,7 +2793,7 @@
       {
         "id": "man_of_war",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.15, 0.23, 0.28, 0.41, 0.52], "per": "use"}], "confidence": "I", "note": "card p9 (simulation R3): extra anchor hits over 1.65 = 0.15/0.23/0.28/0.41/0.52", "plannerFix": "planner projectile_size 15/r has no hit model; card: anchor hits 1.80/1.88/1.93/2.06/2.17 (scale x(1+0.15r))"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.17, 0.42, 0.67, 0.96, 1.23, 1.48, 1.73, 1.94], "per": "use", "requires": "!anchoring_the_anchor&!trembling_smash"}], "confidence": "I", "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the bigger anchor and wider chain meet the dummy on more passes", "plannerFix": "planner projectile_size 15/r has no hit model; card: anchor hits 1.80/1.88/1.93/2.06/2.17 (scale x(1+0.15r))"},
         "name": "Man of War",
         "description": "Increases anchor size and area of effect radius.",
         "maxRank": 5,
@@ -2805,7 +2805,7 @@
       {
         "id": "aerodynamic_chain",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.09, 0.36, 0.94, 2.39, 1.7], "per": "use"}], "confidence": "I", "note": "card p10 (simulation R3): anchor 2.74/2.01/2.59/3.54/3.35 and chain 2/2/2/3/2 hits; extra units over base 2.65 = 1.09/0.36/0.94/2.39/1.70", "plannerFix": "planner projectile_speed 20/r; card: angular speed changes anchor and chain hit counts (phase-dependent)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.4, 0.88, 1.23, 1.77, 2.06, 2.42, 2.85, 3.06], "per": "use", "requires": "!anchoring_the_anchor&!trembling_smash"}], "confidence": "I", "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the faster turn passes the dummy more often while the anchor is out at it", "plannerFix": "planner projectile_speed 20/r; card: angular speed changes anchor and chain hit counts (phase-dependent)"},
         "name": "Aerodynamic Chain",
         "description": "Increases the spinning speed.",
         "maxRank": 5,
@@ -2817,7 +2817,7 @@
       {
         "id": "anchoring_the_anchor",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [5.5, 5.5, 5.5]}, {"kind": "damage_pct", "byRank": [50, 100, 150]}], "confidence": "I", "note": "card p11: ~5.5 units per use (landing 1 + anchor ~2 + chain ~1-2 at 50%) (I); LSSD +50%/r", "plannerFix": "transformation: augment lands at the cursor and anchor orbits the landing point for 4 s; planner has cold 50/r and range 35/r without the orbit"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [6.1, 6.56, 6.29, 6.46, 7.02, 6.81]}, {"kind": "damage_pct", "byRank": [50, 100, 150]}], "confidence": "I", "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the augment hits once on its way to the cursor (deadly in flight), then the anchor its landing leaves circles there 4 s at 8 deg a frame, widening 1.5(1 + 0.35r) px a frame: it hits as it starts and on its way back, its chain once a turn after the first clear; LSSD +50%/r", "plannerFix": "transformation: augment lands at the cursor and anchor orbits the landing point for 4 s; planner has cold 50/r and range 35/r without the orbit"},
         "name": "Anchoring the Anchor",
         "description": "Throw the anchor on target location unleashing another anchor swinging around that one with increased radius.",
         "maxRank": 3,
@@ -2829,7 +2829,7 @@
       {
         "id": "extended_weight",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [30, 60, 90]}, {"kind": "extra_hits", "byRank": [1.33, 2.32, 3.46], "per": "use", "note": "satellites 0.83 / 1.32 / 1.96 anchor hits (d2) + r satellite chains of 0.5*d2 (r*0.5); units = base anchor hit d2"}], "confidence": "I", "note": "card p12 + R4 71#1: Alarm_1 of the anchor (0x148f79a70 L24-L35): extendedWeight = r satellites that are normal Pirate_Anchor_obj (0xd6d) orbiting the anchor in the opposite direction (-16 deg/frame, radius +1.5 px/frame), damage[2] = d2 of the anchor, the hit map is never cleared (resetAngle grows by a negative orbit_speed) -> ONE hit per satellite, and each satellite makes its own chain (floor(d2*0.5), 1 hit). Frame-by-frame simulation averaged over the aim direction: satellites 0.83 / 1.32 / 1.96 / 2.58 / 3.26 d2 hits (r = 1..5) + r chains of 0.5*d2 (r5: +3.26 + 2.5 = +5.8*d2 vs base 2.65*d2). I: rectangle/segment collision +-1 px; C: structure and parameters. Old entry: other, hit count unread.", "plannerFix": "satellite hit count was unread; card: r satellites = ordinary Pirate_Anchor_obj orbiting the anchor (+0.83 / 1.32 / 1.96 d2 hits) each with its own chain (0.5*d2); planner projectile_count 1/r converts to 0"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [30, 60, 90]}, {"kind": "extra_hits", "byRank": [1.27, 2.6, 3.77, 5.19, 6.31, 7.6], "per": "use", "requires": "!anchoring_the_anchor&!trembling_smash", "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: each satellite and its chain hit once; a thrown anchor's landing anchor gets no satellites"}], "confidence": "I", "note": "Alarm_1 of the anchor (0x148f79a70 L24-L35): r satellites (Pirate_Anchor_obj) circle the anchor twice as fast the other way, widening as it does, each with its own chain; their hit lists never clear; LSSD +30%/r", "plannerFix": "satellite hit count was unread; card: r satellites = ordinary Pirate_Anchor_obj orbiting the anchor (+0.83 / 1.32 / 1.96 d2 hits) each with its own chain (0.5*d2); planner projectile_count 1/r converts to 0"},
         "name": "Extended Weight",
         "description": "Anchor now has an additional spinning anchor attached to it.",
         "maxRank": 3,
@@ -2841,7 +2841,7 @@
       {
         "id": "colossal_anchor",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [135, 270, 405]}, {"kind": "cooldown_s", "byRank": [5, 5, 5]}], "confidence": "I", "note": "card p13: LSSD +135%/r; cooldown +5 s", "plannerFix": "cooldown +5 s (2 to 7 s) missing in planner; card: orbit radius x(1+0.2r) (hit change unread)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [135, 270, 405]}, {"kind": "cooldown_s", "byRank": [5, 5, 5]}, {"kind": "extra_hits", "byRank": [0.06, 0.02, 0.17, 0.08, 0.15, 0.25], "per": "use", "requires": "!anchoring_the_anchor&!trembling_smash", "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the anchor widens 1.5(1 + 0.2r) px a frame"}], "confidence": "I", "note": "card p13: LSSD +135%/r; cooldown +5 s; the wider swing from the preview sim", "plannerFix": "cooldown +5 s (2 to 7 s) missing in planner; card: orbit radius x(1+0.2r) (hit change unread)"},
         "name": "Colossal Anchor",
         "description": "Unleash a massive anchor covering a wide radius with increased damage. Anchor swing now has a cooldown.",
         "maxRank": 3,
@@ -2853,7 +2853,7 @@
       {
         "id": "trembling_smash",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [6.87, 13.74, 20.61, 27.48, 34.35, 41.22], "note": "5r torrent rays: dummy at the cursor (x, y-24) = 29.6 px from the landing point: ray k = 0 always (5r) + k = 1 (98 px) with P = 0.374 -> 6.87r; the cursor exactly on the dummy (x, y) gives 6.14r (P = 0.227)"}, {"kind": "damage_pct", "byRank": [35, 70, 105]}, {"kind": "cooldown_s", "byRank": [2, 2, 2]}], "confidence": "I", "note": "card p14 + R4 71#2 + PoR4 (rule 40) + Resztki E (rule 22): Pirate_Anchor_Augment_obj lands (zSpeed 4, yy 12, g 0.3, deltaSpeed 5, alarm[1] = 1) 154.6 / 152.1 px from the player (cursor 6 px higher than the dummy centre: target = tupm[1] + lengthdir(tupm[6], tupm[7])), then 5r Pirate_Torrent_obj (torrents 8, torrentsLength 50, torrentTimerMax 0.2 s) at landing point + lengthdir(48, dir_i), dir_i = Augment direction + 360/(5r)*i, each making the next every 12 frames +50 px along the same direction (rays at 48 + 50k px); the torrents keep scale 2.5 (blast r = 31.5*2.5 + 12 = 90.8 px), InheritModifiers; each explosion a separate object (no shared pack). Dummy 29.6 px from the landing point: k = 0 always hits (48 < 90.8), k = 1 (98 px) only at angles <= ~67 deg from the dummy direction (P = 0.374) -> 6.87r; cursor on (x, y): dummy 9.8 px from landing -> 6.14r (P = 0.227); R4 had 6.83r / 5.7r, PoR4 first 6.83r / 5.7r then Resztki E 6.87r / 6.14r. Unit of the torrent explosion damage (Augment's damage vs d2) not stated - taken as the anchor hit d2 (I); cooldown 4 s. Replaces the whole anchor pattern (set_hits). Old entry: other (torrent rays, 9 explosions each, spread, I).", "plannerFix": "transformation into torrent rays on landing (5r rays of Pirate_Torrent_obj, 8 torrents each, 12 frames apart, 50 px steps); cooldown +2 s missing in planner"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [7.92, 14.83, 21.75, 28.67, 35.54, 42.5], "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the augment once, then ray markers k = 0 always and k = 1 on about 0.38 of the rays"}, {"kind": "damage_pct", "byRank": [35, 70, 105]}, {"kind": "cooldown_s", "byRank": [2, 2, 2]}], "confidence": "I", "note": "Augment Step_0 L0x36-L0x40 (Sep 16 exe): on landing 5r Pirate_Torrent_obj start 48 px out at the augment's direction + 360/(5r) i, each making the next 50 px on 13, 13, then 31 frames later, 8 more; each marker explodes at 2.5 (r 80 + 12 px); the augment hits once on its way (Player_Damage_Parent_obj Step_0 never reads active); cooldown +2 s. Replaces the whole anchor pattern (set_hits)", "plannerFix": "transformation into torrent rays on landing (5r rays of Pirate_Torrent_obj, 8 torrents each, 12 frames apart, 50 px steps); cooldown +2 s missing in planner"},
         "name": "Trembling Smash",
         "description": "Send the anchor forward unleashing a shockwave of torrents to all directions when hitting terrain.",
         "maxRank": 3,
@@ -2909,7 +2909,7 @@
     "id": "land_ahoy",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 5.39, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast (cooldown 6 s, p2 shortens it), IN-ZONE (rings around the target point, rule 22/24; cursor on the visible centre (x, y-24)): floor((15 + p1.s9)*(1 + p13.s10)) = 15 rings of 3, 4, 5, 6, 7 balls (rho = 32, 72, 112, 152, 192 px, reset at rho >= 200) = 75 Pirate_Land_Ahoy_obj per cast at uniformly random angles (irandom(360) per ball); each landing makes Explosion_Item_obj (reach 31.5*AOE + 12 = 43.5 px) with damage[3] (FIRE, not cold, = floor(V1') with V1 = 22.5*L, MOAB x1.5 only with p9) = 1.0 main hit. Resztki E (rule 22, asm TalentsPirate T0 0x14631e8fe, 0x1462d3161/0x1462d31c6): the target point is tupm[1] + lengthdir(tupm[6], tupm[7]) = 6 px ABOVE the cursor, so with the cursor on (x, y-24) the ring centre is delta = 30 px from the dummy collision centre (R3/R4 used delta = 24). At delta = 30 the rho = 32 ring hits with P = 0.495 (3 balls x 3 cycles) and the rho = 72 ring now just reaches (72 - 30 = 42 <= 43.5 px; P = 0.078, 4 balls x 3 cycles): 9*0.495 + 12*0.078 = 5.39 (R3: 5.05 at delta = 24, R = 43.5; 5.13 at R = 44). Cursor exactly on (x, y): 9.0 hits (delta = 6 gives the same as delta = 0). perExtraProjectile 0: no projectile mechanism (p1 Armada +15 rings (+75 balls)/r gives x(1 + r), p4 radius, p11 shorter ring cycle, p12 3x larger balls, p13 ring centre 96 px from the player, p6 airstrike balls are subskill effects). Rain order and fall time (random height up to 750 px) do not change the count."},
+    "dummyHits": {"base": 5.39, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast (cooldown 6 s, p2 shortens it), IN-ZONE (rings around the target point, rule 22/24; cursor on the visible centre (x, y-24)): floor((15 + p1.s9)*(1 + p13.s10)) = 15 rings of 3, 4, 5, 6, 7 balls (rho = 32, 72, 112, 152, 192 px, reset at rho >= 200) = 75 Pirate_Land_Ahoy_obj per cast at uniformly random angles (irandom(360) per ball); each landing makes Explosion_Item_obj (reach 31.5*AOE + 12 = 43.5 px) with damage[3] (FIRE, not cold, = floor(V1') with V1 = 22.5*L, MOAB x1.5 only with p9) = 1.0 main hit. Resztki E (rule 22, asm TalentsPirate T0 0x14631e8fe, 0x1462d3161/0x1462d31c6): the target point is tupm[1] + lengthdir(tupm[6], tupm[7]) = 6 px ABOVE the cursor, so with the cursor on (x, y-24) the ring centre is delta = 30 px from the dummy collision centre (R3/R4 used delta = 24). At delta = 30 the rho = 32 ring hits with P = 0.495 (3 balls x 3 cycles) and the rho = 72 ring now just reaches (72 - 30 = 42 <= 43.5 px; P = 0.078, 4 balls x 3 cycles): 9*0.495 + 12*0.078 = 5.39 (R3: 5.05 at delta = 24, R = 43.5; 5.13 at R = 44). Cursor exactly on (x, y): 9.0 hits (delta = 6 gives the same as delta = 0). perExtraProjectile 0: no projectile mechanism (p1 Armada +15 rings (+75 balls)/r gives x(1 + r), p4 radius, p11 shorter ring cycle, p12 3x larger balls, p13 walks the ring centres out along the aim from 96 + 48 px, p6 airstrike balls are subskill effects). Rain order and fall time (random height up to 750 px) do not change the count."},
     "classId": "pirate",
     "name": "Land Ahoy!",
     "kind": "active",
@@ -2979,7 +2979,7 @@
       {
         "id": "armada",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [75, 150, 225, 300, 375, 450, 525, 600]}, {"kind": "extra_hits", "byRank": [5.39, 10.78, 16.17, 21.56, 26.95, 32.34, 37.73, 43.12], "per": "use", "replacesProjectileHits": true}], "confidence": "C", "note": "card p1 + Resztki E: 15 rings x (3..7 balls) per rank; E = 5.39 x (1 + r) = 10.8 / 16.2 / 21.5 / 26.9 / 32.3 (cursor (x, y-24), ring centre 6 px above the cursor, delta = 30); extra = 5.39*r (was 5.05*r at delta = 24)", "plannerFix": "15 rings (75 balls) per rank: E x(1+r); planner of_total_damage 15/r"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [2, 3, 4, 5, 6, 7, 8, 9], "requires": "!traveling_bombardment&!land_annihilation", "note": "15r more rings play the base cycle over again, so every ring's hits, bigger, MOAB'd or Concentrated ones too, come 1 + r times; Traveling Bombardment walks the rings it adds past the dummy and Land Annihilation keeps a tenth of them (preview sim, skill_mods/pirate/land_ahoy.rs); was extra_hits 5.39r"}, {"kind": "hits_mult", "byRank": [2, 2, 3, 4, 5, 5, 6, 7], "requires": "land_annihilation=1&!traveling_bombardment", "note": "Land Annihilation keeps floor(1.5 (1 + r)) rings, 2 to a cycle at this rank, and only each cycle's first (rho 32) ring reaches the dummy (preview sim, skill_mods/pirate/land_ahoy.rs)"}, {"kind": "hits_mult", "byRank": [1, 2, 2, 3, 3, 4, 4, 5], "requires": "land_annihilation=2|land_annihilation=3&!traveling_bombardment", "note": "Land Annihilation keeps floor(1.5 (1 + r)) rings, 3 to a cycle at this rank, and only each cycle's first (rho 32) ring reaches the dummy (preview sim, skill_mods/pirate/land_ahoy.rs)"}, {"kind": "hits_mult", "byRank": [1, 1, 2, 2, 3, 3, 3, 4], "requires": "land_annihilation=4|land_annihilation=5&!traveling_bombardment", "note": "Land Annihilation keeps floor(1.5 (1 + r)) rings, 4 to a cycle at this rank, and only each cycle's first (rho 32) ring reaches the dummy (preview sim, skill_mods/pirate/land_ahoy.rs)"}, {"kind": "hits_mult", "byRank": [1, 1, 2, 2, 2, 2, 3, 3], "requires": "land_annihilation=6&!traveling_bombardment", "note": "Land Annihilation keeps floor(1.5 (1 + r)) rings, 5 to a cycle at this rank, and only each cycle's first (rho 32) ring reaches the dummy (preview sim, skill_mods/pirate/land_ahoy.rs)"}], "confidence": "C", "note": "card p1 + Resztki E: 15 rings x (3..7 balls) per rank; E = 5.39 x (1 + r) = 10.8 / 16.2 / 21.5 / 26.9 / 32.3 (cursor (x, y-24), ring centre 6 px above the cursor, delta = 30); hits_mult 1 + r, as the rings it adds play the base cycle over again (was extra_hits 5.39*r; 5.05*r at delta = 24)", "plannerFix": "15 rings (75 balls) per rank: E x(1+r); planner of_total_damage 15/r"},
         "name": "Armada",
         "description": "Increases the amount of bombs fired.",
         "maxRank": 5,
@@ -3003,7 +3003,7 @@
       {
         "id": "rum_infused_ammo",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.1617, 0.3234, 0.4851, 0.6468, 0.8085, 0.9702, 1.1319, 1.2936], "per": "use", "note": "pulses have modifier class 'none' (raw value, rule 32)"}], "confidence": "I", "note": "card p3: 3%/r chance per ball hit to add a pulse explosion (full value, modifier class none: Explosion_Item_obj pulses copy only damage[], pe[1022], skillId - R4 rule 32); extra = 0.03r * E with E = 5.39 (was 0.03r * 5.05); counted as 1 main-hit unit per pulse (f_none <= 1 with gear)"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.03, 1.06, 1.09, 1.12, 1.15, 1.18, 1.21, 1.24], "note": "every explosion, the rings' and Strategic Airstrikes', pulses once more at 3r % where it hit, so the pulses multiply the use's hits (preview sim (skill_mods/pirate/land_ahoy.rs)); pulses have modifier class 'none' (raw value, rule 32); was extra_hits 0.03r * 5.39"}], "confidence": "I", "note": "card p3: 3%/r chance per ball hit to add a pulse explosion (full value, modifier class none: Explosion_Item_obj pulses copy only damage[], pe[1022], skillId - R4 rule 32); hits_mult 1 + 0.03r, as every explosion that hits pulses where it hit (was extra_hits 0.03r * 5.39); counted as 1 main-hit unit per pulse (f_none <= 1 with gear)"},
         "name": "Rum Infused Ammo",
         "description": "Bombs have a chance to explode an additional time.",
         "maxRank": 5,
@@ -3019,7 +3019,7 @@
       {
         "id": "blunder_bombs",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.91, 1.71, 2.41, 5.41, 6.71], "per": "use"}], "confidence": "I", "note": "card p4 + Resztki E: explosionAOE +10%/r (hit radius 32*AOE + 12, ring step 40*AOE, cycle shortens at AOE >= 1.1 and >= 1.4); E = 7.3 / 7.1 / 7.8 / 10.8 / 12.1 (cursor (x, y-24), delta = 30) minus 5.39 (old 7.6 / 8.5 / 9.7 / 15.0 / 15.0 minus 5.05)", "plannerFix": "card: E (15 rings) = 7.3 / 7.1 / 7.8 / 10.8 / 12.1 (AOE 1.1..1.5; ring cycle changes); planner area 10/r has no E model"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.08, 2.08, 2.3, 5.26, 6.31, 8.82, 9.65, 9.65], "per": "use", "note": "explosions and the ring step 10r % bigger, so the rings start over sooner (TalentsPirate L0x6c1-L0x6c6); the odds over the random angles swept per ring by the preview sim (skill_mods/pirate/land_ahoy.rs); was 1.04 / 2.05 / 3.22 / 4.18 / 5.31 / 7.14 / 7.98 / 8.48 from the sim without the ring step", "requires": "!traveling_bombardment&!land_annihilation"}], "confidence": "I", "note": "card p4 + Resztki E: explosionAOE +10%/r (hit radius 32*AOE + 12, ring step 40*AOE, cycle shortens at AOE >= 1.1 and >= 1.4); E = 7.3 / 7.1 / 7.8 / 10.8 / 12.1 (cursor (x, y-24), delta = 30) minus 5.39 (old 7.6 / 8.5 / 9.7 / 15.0 / 15.0 minus 5.05)", "plannerFix": "card: E (15 rings) = 7.3 / 7.1 / 7.8 / 10.8 / 12.1 (AOE 1.1..1.5; ring cycle changes); planner area 10/r has no E model"},
         "name": "Blunder Bombs",
         "description": "Increases explosion area of effect radius of land ahoy.",
         "maxRank": 5,
@@ -3043,7 +3043,7 @@
       {
         "id": "strategic_airstrikes",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.12, 0.48, 1.08, 1.92, 3.0, 4.32, 5.88, 7.68], "per": "use"}], "confidence": "C", "note": "card p6: 4%/r chance per cast of 3r balls on the nth-nearest (= dummy), each a full unit: 0.12 r^2"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.12, 0.48, 1.08, 1.92, 3.0, 4.32, 5.88, 7.68], "per": "use", "requires": "armada=0|land_annihilation|traveling_bombardment"}, {"kind": "extra_hits", "byRank": [0.06, 0.24, 0.54, 0.96, 1.5, 2.16, 2.94, 3.84], "per": "use", "requires": "armada=1&!land_annihilation&!traveling_bombardment", "note": "the strike balls come once a cast, so these rows take out Armada's 1 + r, which multiplies every hit of the use (preview sim (skill_mods/pirate/land_ahoy.rs))"}, {"kind": "extra_hits", "byRank": [0.04, 0.16, 0.36, 0.64, 1.0, 1.44, 1.96, 2.56], "per": "use", "requires": "armada=2&!land_annihilation&!traveling_bombardment"}, {"kind": "extra_hits", "byRank": [0.03, 0.12, 0.27, 0.48, 0.75, 1.08, 1.47, 1.92], "per": "use", "requires": "armada=3&!land_annihilation&!traveling_bombardment"}, {"kind": "extra_hits", "byRank": [0.024, 0.096, 0.216, 0.384, 0.6, 0.864, 1.176, 1.536], "per": "use", "requires": "armada=4&!land_annihilation&!traveling_bombardment"}, {"kind": "extra_hits", "byRank": [0.02, 0.08, 0.18, 0.32, 0.5, 0.72, 0.98, 1.28], "per": "use", "requires": "armada=5&!land_annihilation&!traveling_bombardment"}, {"kind": "extra_hits", "byRank": [0.0171, 0.0686, 0.1543, 0.2743, 0.4286, 0.6171, 0.84, 1.0971], "per": "use", "requires": "armada=6&!land_annihilation&!traveling_bombardment"}, {"kind": "extra_hits", "byRank": [0.015, 0.06, 0.135, 0.24, 0.375, 0.54, 0.735, 0.96], "per": "use", "requires": "armada=7&!land_annihilation&!traveling_bombardment"}, {"kind": "extra_hits", "byRank": [0.0133, 0.0533, 0.12, 0.2133, 0.3333, 0.48, 0.6533, 0.8533], "per": "use", "requires": "armada=8&!land_annihilation&!traveling_bombardment"}], "confidence": "C", "note": "card p6: 4%/r chance per cast of 3r balls on the nth-nearest (= dummy), each a full unit: 0.12 r^2"},
         "name": "Strategic Airstrikes",
         "description": "Chance on cast to fire additional bombs towards nearby monsters.",
         "maxRank": 5,
@@ -3084,7 +3084,7 @@
       {
         "id": "moab",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.015, 1.03, 1.045, 1.06, 1.075]}], "confidence": "C", "note": "card p9: average 1+0.015r", "plannerFix": "planner on_cast chance 3/r without effect; card: per ball x1.5 on fire damage with chance 3%/r"},
+        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.015, 1.03, 1.045, 1.06, 1.075]}, {"kind": "hits_mult", "byRank": [1.0463, 1.0926, 1.1388, 1.1851, 1.2314, 1.2777, 1.3239, 1.3702], "requires": "!land_annihilation", "note": "each ring ball rolls irandom(99) < 3r for image_xscale 1.75 (TalentsPirate L0x6a2-L0x6ba) and Destroy_0 makes its explosion the ball's scale x explosionAOE big: E 13.7 with every ball big against 5.39, so every ring's hits grow by the same share (preview sim (skill_mods/pirate/land_ahoy.rs)); Land Annihilation's explosions already reach the dummy"}], "confidence": "I", "note": "card p9: average 1+0.015r", "plannerFix": "planner on_cast chance 3/r without effect; card: per ball x1.5 on fire damage with chance 3%/r"},
         "name": "MOAB",
         "description": "Chance on cast to fire larger bombs knocking monsters airborne on hit dealing increased damage.",
         "maxRank": 5,
@@ -3105,7 +3105,7 @@
       {
         "id": "concentrated_blast_radius",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [10.81, 14.01, 16.11, 19.41, 21.51], "per": "use"}], "confidence": "I", "note": "card p11 + R4 73#1 + PoR4 (asm 0x1463228a3-0x146322ab8, 0x146325827) + Resztki E: rings floor(15*(1 + 0.2 r11)) = 18 / 21 / 24 / 27 / 30 in cycles of two (rho = 32 and 72); only rho = 32 reaches the dummy: E (p1 = 0, cursor (x, y-24), delta = 30) = 16.2 / 19.4 / 21.5 (r11 = 1..3; 24.8 / 26.9 for r4-5; cursor on (x, y): 27 / 33 / 36 / 42 / 45) minus 5.39. C: block and threshold; I: random angles. Old entry: other, not read (the R4 first reading 6.73 / 8.41 / 8.41 used a wrong 5-ring cycle; PoR4 15.2 / 18.5 / 20.2 at delta = 24).", "plannerFix": "rings x(1 + 0.2r) AND the ring cycle shortens to (32, 3), (72, 4) (reset threshold 200 -> 100); planner of_total_damage 20/r unsupported"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [10.78, 14.04, 16.17, 19.43, 21.56, 24.82], "per": "use", "note": "the preview sim (skill_mods/pirate/land_ahoy.rs) over the base; was 10.81 / 14.01 / 16.11 / 19.41 / 21.51 from the card", "requires": "!traveling_bombardment&!land_annihilation"}], "confidence": "I", "note": "card p11 + R4 73#1 + PoR4 (asm 0x1463228a3-0x146322ab8, 0x146325827) + Resztki E: rings floor(15*(1 + 0.2 r11)) = 18 / 21 / 24 / 27 / 30 in cycles of two (rho = 32 and 72); only rho = 32 reaches the dummy: E (p1 = 0, cursor (x, y-24), delta = 30) = 16.2 / 19.4 / 21.5 (r11 = 1..3; 24.8 / 26.9 for r4-5; cursor on (x, y): 27 / 33 / 36 / 42 / 45) minus 5.39. C: block and threshold; I: random angles. Old entry: other, not read (the R4 first reading 6.73 / 8.41 / 8.41 used a wrong 5-ring cycle; PoR4 15.2 / 18.5 / 20.2 at delta = 24).", "plannerFix": "rings x(1 + 0.2r) AND the ring cycle shortens to (32, 3), (72, 4) (reset threshold 200 -> 100); planner of_total_damage 20/r unsupported"},
         "name": "Concentrated Blast Radius",
         "description": "Significantly decreases the area of effect radius of land ahoy! and increasing the amount of cannon balls.",
         "maxRank": 3,
@@ -3117,7 +3117,7 @@
       {
         "id": "land_annihilation",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [3.0, 3.0, 3.0], "note": "p1 = 0: 1 ring (rho = 32) of 3 balls, all hit the dummy (blast r ~ 106 px); with p1 = 1..5: r12 = 1: 6 / 6 / 9 / 12 / 15, r12 = 2-3: 3 / 6 / 6 / 9 / 9, r12 = 5: 3 / 3 / 6 / 6 / 9"}, {"kind": "damage_pct", "byRank": [150, 300, 450]}], "confidence": "I", "note": "card p12 + R4 73#1 (outside the question list) + PoR4: block RANK(12) (asm 0x146322b6b, 0x146322d52-0x146322d9d) sets rings = (15 + p1)*0.1*(1 + ...), adds 2 to the AOE variable (explosionAOE = 3 + 0.1*r4, blast r = 31.5*(3 + 0.1*r4) + 12 >= 106.5 px), reset threshold floor(200*(1 + p12.s10))/2 (cycle X*(1 + 0.3*r12)); la.py cycle simulation: E = 3.0 at p1 = 0 for every r12 = 1..5 and both cursors (Resztki E: unchanged by the 6 px shift). I: random angles, mean values. Old entry: only damage_pct 100r.", "plannerFix": "planner cold 100/r and area 30/r; card: transformation - rings x0.1 and balls 3x larger (AOE +2), LSSD +100%/r on the fire explosion"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [3.0, 3.0, 3.0, 3.0, 3.0, 3.0], "note": "p1 = 0: 1 ring (rho = 32) of 3 balls, all hit the dummy (blast r ~ 106 px); with p1 = 1..5: r12 = 1: 6 / 6 / 9 / 12 / 15, r12 = 2-3: 3 / 6 / 6 / 9 / 9, r12 = 5: 3 / 3 / 6 / 6 / 9"}, {"kind": "damage_pct", "byRank": [150, 300, 450]}], "confidence": "I", "note": "card p12 + R4 73#1 (outside the question list) + PoR4: block RANK(12) (asm 0x146322b6b, 0x146322d52-0x146322d9d) sets rings = (15 + p1)*0.1*(1 + ...), adds 2 to the AOE variable (explosionAOE = 3 + 0.1*r4, blast r = 31.5*(3 + 0.1*r4) + 12 >= 106.5 px), reset threshold floor(200*(1 + p12.s10))/2 (cycle X*(1 + 0.3*r12)); la.py cycle simulation: E = 3.0 at p1 = 0 for every r12 = 1..5 and both cursors (Resztki E: unchanged by the 6 px shift). I: random angles, mean values. Old entry: only damage_pct 100r.", "plannerFix": "planner cold 100/r and area 30/r; card: transformation - rings x0.1 and balls 3x larger (AOE +2), LSSD +100%/r on the fire explosion"},
         "name": "Land Annihilation",
         "description": "Drop a reduced amount of big bombs on a significantly larger radius. Land Ahoy! now has a cooldown.",
         "maxRank": 3,
@@ -3129,7 +3129,7 @@
       {
         "id": "traveling_bombardment",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135]}, {"kind": "projectiles", "byRank": [7.5, 15, 22.5, 30, 37.5, 45]}, {"kind": "extra_hits", "byRank": [-0.79, 0.01, 0.01, 0.61, 1.41], "per": "use", "replacesProjectileHits": true}], "confidence": "I", "note": "card p13 + R4 73#2: ring centre = owner + lengthdir(96, tupm[7]) (const 96.0 @0x14f18990c, asm 0x146323563-0x1463235f5) instead of the cursor; the dummy at 160 px is 64 px (cursor on (x, y)) / 66.6 px (cursor (x, y-24), aim turned 8.5 deg) from the centre: P(rho = 32) = 0.185 / 0.211, P(rho = 72) = 0.203 / 0.205, rho >= 112: 0; rings floor(15*(1 + 0.1 r13)) = 16 / 18 / 19 / 21 / 22: E (p1 = p11 = 0, delta = 66.6) = 4.6 / 5.4 / 5.4 (r13 = 1..3; 6.0 / 6.8 for r4-5) minus the new base 5.39 (64 px: 5.0 / 5.8 / 5.8); with p11 12.8 / 15.5 / 19.1 (delta = 66.6). The R4 values were not recomputed for Resztki E's 6 px shift (the ring centre uses tupm[7] only) - see rea_questions. Old entry: x(1 + 0.1r) rings with the base 5.05 (0.505r), ring centre change 'I'.", "plannerFix": "planner cold 45/r with element cold; card: LSSD on fire; ring count x(1 + 0.1r) AND the ring centre is fixed 96 px from the player on the aim line"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135]}, {"kind": "projectiles", "byRank": [7.5, 15, 22.5, 30, 37.5, 45]}, {"kind": "extra_hits", "byRank": [-1.57, -1.57, -1.57, -1.57, -1.57, -1.57], "per": "use", "replacesProjectileHits": true, "note": "each ring first moves the centre 48 px further along the aim (TalentsPirate L0x691-L0x693, const 48.0 at 0x14f1898e8), so ring i sits 96 + 48 (i + 1) px out: rings 0-4 pass the dummy and the rest land past it, E = 3.82 at every rank (preview sim (skill_mods/pirate/land_ahoy.rs)); was -0.79 / 0.01 / 0.01 / 0.61 / 1.41 with the centre held 96 px out", "requires": "!land_annihilation"}], "confidence": "I", "note": "card p13 + TalentsPirate case 73 (Sep 16 exe, L0x648-L0x6dc): ring centre = owner + lengthdir(96, dir) (const 96.0 @0x14f18990c) instead of the target point, and each ring first moves it 48 px further along the aim (L0x691-L0x693, const 48.0 @0x14f1898e8), so ring i sits 96 + 48 (i + 1) px from the player; rings floor(15*(1 + 0.1 r13)) = 16 / 18 / 19 / 21 / 22. Only rings 0-4 (27.7, 41.4, 85, 132 and 180 px from the dummy, rho 32 / 72 / 112 / 152 / 192) can reach it: E = 3.82 at every rank (preview sim (skill_mods/pirate/land_ahoy.rs)). Old entry: centre held 96 px out, E = 4.6 / 5.4 / 5.4 minus 5.39.", "plannerFix": "planner cold 45/r with element cold; card: LSSD on fire; ring count x(1 + 0.1r) AND the ring centres walk out along the aim line from 96 + 48 px"},
         "name": "Traveling Bombardment",
         "description": "Mark a location and fire bombs landing from your location to target location in a narrow line.",
         "maxRank": 3,

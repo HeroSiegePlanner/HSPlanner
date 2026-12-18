@@ -78,6 +78,7 @@ mod paladin;
 #[cfg(test)]
 mod parity_tests;
 mod phoenix_flight;
+mod pirate;
 mod portal_of_ice;
 mod possessed_bullet;
 #[cfg(test)]
@@ -114,12 +115,13 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 5] = [
+const TABLES: [&[Modelled]; 6] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
     nomad::MODELLED,
     paladin::MODELLED,
+    pirate::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[
@@ -443,7 +445,7 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "ball_lightning" => paladin::BALL_LIGHTNING_CASTS,
         "vengeance" => paladin::VENGEANCE_CASTS,
         "lightning_fury" => paladin::LIGHTNING_FURY_CASTS,
-        _ => 1,
+        _ => pirate::casts(skill_id).unwrap_or(1),
     };
     uses.next_multiple_of(turn)
 }

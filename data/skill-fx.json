@@ -4221,6 +4221,334 @@
         {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3}
       ],
       "src": "TalentsPaladin#148 (Sep 16 exe) L0x13b-L0x16d LoadTalentDamage and the nodes' values (L0x169: Ionizing Fury's 15r % cast roll halves V1); L0x174-L0x17e the swing's collision list 995, 1022, 26, 976, 548-550, 1004, 1003, then 200 (V1') and 201 (chain) unless Fury Within; L0x18f-L0x197 Fury Within's chains from the player at the enemies in its circle; L0x1b0 Storm Surge's Paladin_Lightning_Fury_Augment_obj (maxScale 1 + 0.3r); L0x1c2 Concentrated Fury's Paladin_Lightning_Fury_Concentration_obj. The swing (melee::strike) runs PC00 201, a Paladin_Lightning_Fury_obj on the enemy dealing V1'; PC09 548-550 make the nodes' objects on the enemy, InheritModifiers handing each every handler but its own."
+    },
+    "buckshot": {
+      "dummy": 160,
+      "fan": 3.5,
+      "skew": 1.75,
+      "spawn": [
+        {
+          "object": "Pirate_Buckshot_obj",
+          "speed": 24,
+          "life": 13,
+          "activeFrom": 1,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPirate#56 (Sep 16 exe 0x1462d0ff0, L0x19-L0xa4) fires n0 + XPR Pirate_Buckshot_obj (n0 = 1 + Stack of Slugs' r) at 24 px a frame for destroyTimer 0.2 s, fanned D + (s/2)(j + 1 - n/2) with s = 6 + n0 and set s((n - 1)/2 - j) px across the aim; each pierces and hits once, and its Destroy_0 leaves an Explosion_Item_obj where it ends. The nodes are modelled in skill_mods/pirate/buckshot.rs."
+    },
+    "cannonball": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Pirate_Cannonball_obj",
+          "offset": 10,
+          "speed": 10,
+          "activeFrom": 1,
+          "fall": {
+            "height": 12,
+            "zSpeed": 2,
+            "gravity": 0.115
+          },
+          "hops": {
+            "recoil": 3
+          },
+          "onEnd": [
+            {
+              "object": "Player_Projectile_Shred_obj",
+              "ability": true,
+              "heading": 0,
+              "speed": 3,
+              "fall": {
+                "height": 32,
+                "zSpeed": 2,
+                "gravity": 0.35
+              },
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24
+                }
+              ]
+            },
+            {
+              "object": "Player_Projectile_Shred_obj",
+              "ability": true,
+              "heading": 120,
+              "speed": 3,
+              "fall": {
+                "height": 32,
+                "zSpeed": 2,
+                "gravity": 0.35
+              },
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24
+                }
+              ]
+            },
+            {
+              "object": "Player_Projectile_Shred_obj",
+              "ability": true,
+              "heading": 240,
+              "speed": 3,
+              "fall": {
+                "height": 32,
+                "zSpeed": 2,
+                "gravity": 0.35
+              },
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "activeFrom": 4,
+                  "life": 24
+                }
+              ]
+            }
+          ],
+          "procs": [
+            {
+              "chance": 1,
+              "once": true,
+              "spawn": {
+                "object": "Pirate_Bomb_Rain_obj",
+                "ability": true,
+                "fall": {
+                  "height": 32,
+                  "zSpeed": 4,
+                  "gravity": 0.4
+                },
+                "onEnd": [
+                  {
+                    "object": "Explosion_Item_obj",
+                    "scale": [1.0, 1.0],
+                    "activeFrom": 4,
+                    "life": 24
+                  }
+                ],
+                "atEnemy": true
+              }
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPirate#59 (Sep 16 exe, L0x144-L0x1c0) fires 1 + XPR Pirate_Cannonball_obj 10 px in front at 10 px a frame, falling from yy 12 (zSpeed 2, gravity 0.115) so it reaches the dummy long before it lands; projType 1 stops it on the enemy and alarm[10] ends it 3 frames later. Its Destroy_0 sends [1048] = 3 Player_Projectile_Shred_obj out at 3 px a frame along its direction + 360/n i, each falling from yy 32 (zSpeed choose(2, 3, 4, 5), gravity 0.35) into a 0.65 Explosion_Item_obj 61-102 px away; the chain [138] skips the enemy it hit and leaves Pirate_Bomb_Rain_obj on it (ProjectileCollision00Skills), which drops in place from yy 32 (zSpeed 4, gravity 0.4) into an explosion. The nodes are modelled in skill_mods/pirate/cannonball.rs."
+    },
+    "explosive_bullets": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "speed": 12,
+          "activeFrom": 1,
+          "life": 40,
+          "endsOnContact": true,
+          "procs": [
+            {
+              "chance": 1,
+              "once": true,
+              "spawn": {
+                "object": "Pirate_Exploding_Shot_obj",
+                "atEnemy": true,
+                "ability": true,
+                "life": 45,
+                "onEnd": [
+                  {
+                    "object": "Explosion_Item_obj",
+                    "activeFrom": 4,
+                    "life": 24
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPirate#60 (Sep 16 exe, L0x1c2-L0x23a) arms the weapon shot (Projectile_Player_obj, 12 px a frame) with [90] = 1: its hit sticks a Pirate_Exploding_Shot_obj on the enemy (ProjectileCollision00Skills), whose Destroy_0 0.75 s later leaves an Explosion_Item_obj with the shot's damage, pulsing [387] times, and with [388] a Pirate_Explosive_Bullet_Shotwave_obj. The nodes are modelled in skill_mods/pirate/explosive_bullets.rs."
+    },
+    "powder_trail": {
+      "dummy": 160,
+      "fan": 8,
+      "spawn": [
+        {
+          "object": "Pirate_Powder_Barrel_obj",
+          "offset": 10,
+          "speed": 3,
+          "activeFrom": 2,
+          "life": 90,
+          "trail": {
+            "every": 0,
+            "gap": 29,
+            "spawn": {
+              "object": "Pirate_Powder_Trail_obj",
+              "ability": true,
+              "life": 100,
+              "onEnd": [
+                {
+                  "object": "Explosion_Item_obj",
+                  "scale": [0.75, 0.75],
+                  "activeFrom": 4,
+                  "life": 24
+                }
+              ]
+            }
+          },
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPirate#61 (Sep 16 exe, L0x23b-L0x2d7) rolls a Pirate_Powder_Barrel_obj from 10 px in front at 3 px a frame for 1.5 s, piercing; its Create_0 sets xPowder = x, and Step_0 leaves a Pirate_Powder_Trail_obj each time the barrel's bbox is past 16 px of the last one (30 px apart rolling sideways). Its Destroy_0 explosion ignites the last puddle, and each puddle's Alarm_0 0.125 s later explodes it (Explosion_Item_obj at 0.75), igniting the one before. The nodes are modelled in skill_mods/pirate/powder_trail.rs."
+    },
+    "bomb_barrage": {
+      "dummy": 308,
+      "spawn": [
+        {
+          "object": "Pirate_Bomb_Rain_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [0, 6]
+            }
+          ],
+          "heading": 0,
+          "speed": 14.57,
+          "fall": {
+            "height": 12,
+            "zSpeed": 4,
+            "gravity": 0.4
+          },
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "scale": [1.0, 1.0],
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPirate#63 (Sep 16 exe) leaves a Pirate_Bomb_Barrage_Controller_obj on the player (x, y + 6) that throws bombAmount = 25 + Bombardation's 5r Pirate_Bomb_Rain_obj every 7 frames at 330 + bombLen px along the aim + bombDir (bombLen 0, 8, ..., 32, -32, ... and bombDir 0, 8, 16, -16, -8 step by step); each falls from yy 12 (zSpeed 4, gravity 0.4) at the speed that lands it there and explodes (Explosion_Item_obj, 1 + bombAOE). The nodes are modelled in skill_mods/pirate/bomb_barrage.rs."
+    },
+    "torrent": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Pirate_Torrent_obj",
+          "target": true,
+          "ability": true,
+          "life": 36,
+          "scale": [0.75, 0.75],
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 40,
+              "scale": [0.75, 0.75]
+            }
+          ]
+        },
+        {
+          "object": "Pirate_Torrent_obj",
+          "target": true,
+          "ability": true,
+          "frame": 31,
+          "life": 36,
+          "scale": [2.5, 2.5],
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 40,
+              "scale": [2.5, 2.5]
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPirate#65 (Sep 16 exe, L0x457-L0x47a) puts a Pirate_Torrent_obj at the cursor, scale 0.75; it explodes (Explosion_Item_obj at its scale) when Pirate_Torrent_Ground_spr ends, 36 frames in. Its Step_0 makes the next marker at the same point after torrentTimer 30 with torrents - 1, which keeps Create's scale 2.5. With n > 1 markers they go on a 70 px ring. The nodes are modelled in skill_mods/pirate/torrent.rs."
+    },
+    "freezing_chain_shot": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Pirate_Freezing_Chain_Shot_obj",
+          "offset": 12,
+          "speed": 8,
+          "activeFrom": 1,
+          "life": 47,
+          "fall": {
+            "height": 16,
+            "zSpeed": 2,
+            "gravity": 0.1
+          }
+        }
+      ],
+      "src": "TalentsPirate#66 (Sep 16 exe, L0x379-L0x3d3) throws 1 + RSS391 Pirate_Freezing_Chain_Shot_obj from 12 px in front at 8 px a frame, 5 degrees apart; each falls from yy 16 (zSpeed 2, gravity 0.1) and is destroyed on landing, ~370 px out, piercing and hitting each enemy once. The nodes are modelled in skill_mods/pirate/freezing_chain_shot.rs.",
+      "fan": 5
+    },
+    "anchor_swing": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Pirate_Anchor_obj",
+          "life": 178,
+          "orbit": {
+            "radius": 1,
+            "speed": 8,
+            "count": 1,
+            "below": 0,
+            "at": -90,
+            "clears": true,
+            "spread": 1.5,
+            "widest": 226,
+            "narrow": {
+              "from": 150,
+              "step": 8
+            }
+          }
+        }
+      ],
+      "src": "TalentsPirate#71 (Sep 16 exe) swings a Pirate_Anchor_obj round the player from the aim - 90 degrees at 8 degrees a frame, 1 + 1.5 px a frame out for 2.5 s and back in at 8 px a frame; its hit list clears every 350 degrees. The chain (half the damage) is left to the engine. The nodes are modelled in skill_mods/pirate/anchor_swing.rs."
+    },
+    "land_ahoy": {
+      "dummy": 160,
+      "random": true,
+      "spawn": [
+        {
+          "object": "Pirate_Land_Ahoy_obj",
+          "target": true,
+          "ability": true,
+          "scale": [1.0, 1.0],
+          "fall": {
+            "height": 800,
+            "zSpeed": 0,
+            "gravity": 0.625
+          },
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "scale": [1.0, 1.0],
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        }
+      ],
+      "src": "TalentsPirate#73 (Sep 16 exe, L0x686-L0x6c6) drops 15 rings of Pirate_Land_Ahoy_obj round the target point (6 px above the cursor): ring r has 3 + r mod 5 balls 32 + 40 (r mod 5) px out at random angles, falling from 750 (r + 1) + irandom(100) with gravity 0.5 + random(0.25), so the rings land one after another; each explodes where it lands. The nodes are modelled in skill_mods/pirate/land_ahoy.rs."
     }
   }
 }

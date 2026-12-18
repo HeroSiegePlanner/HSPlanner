@@ -161,45 +161,11 @@
     },
     "anchor_swing": {
       "objects": [
-        {
-          "name": "Pirate_Anchor_Augment_obj",
-          "origin": [6, 32],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 66, 64],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 69.4,
-          "spins": true
-        },
-        {
-          "name": "Pirate_Anchor_obj",
-          "origin": [6, 32],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 66, 64],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 69.4
-        },
-        {
-          "name": "Pirate_Torrent_obj",
-          "origin": [33, 33],
-          "scale": [2.5, 2.5],
-          "box": [0, 0, 66, 65],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 47.4
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [2.5, 2.5],
-          "mask": "12813",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        }
+        {"name": "Pirate_Anchor_Augment_obj", "origin": [6, 32], "scale": [1.0, 1.0], "box": [0, 0, 66, 64], "bonus": 1.0, "growth": "add", "reach": 69.4, "spins": true},
+        {"name": "Pirate_Anchor_obj", "origin": [6, 32], "scale": [1.0, 1.0], "box": [0, 0, 66, 64], "bonus": 2.0, "growth": "add", "reach": 69.4},
+        {"name": "Pirate_Torrent_obj", "origin": [33, 33], "scale": [2.5, 2.5], "box": [0, 0, 66, 65], "bonus": 1.0, "growth": "add", "reach": 47.4},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [2.5, 2.5], "mask": "12813", "at": [0, 0], "bonus": 1.0, "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Pirate_Anchor_Chain_obj", "origin": [0, 10], "scale": [1.0, 1.0], "box": [0, 0, 83, 19], "reach": 84.6}
       ]
     },
     "annihilation": {
@@ -1462,26 +1428,9 @@
     },
     "buckshot": {
       "objects": [
-        {
-          "name": "Pirate_Buckshot_obj",
-          "origin": [32, 11],
-          "scale": [1.0, 1.0],
-          "mask": "16570",
-          "at": [2, 6],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 29.7
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [1.0, 1.0],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        }
+        {"name": "Pirate_Buckshot_obj", "origin": [32, 11], "scale": [1.0, 1.0], "mask": "16570", "at": [2, 6], "bonus": 1.0, "growth": "add", "reach": 29.7},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Pirate_Buckshot_Chain_obj", "origin": [4, 4], "scale": [1.0, 1.0], "mask": "14347", "at": [0, 0], "reach": 3.8, "subskill": "slick_slugs"}
       ]
     },
     "bullet_hell": {
@@ -1662,35 +1611,10 @@
     },
     "cannonball": {
       "objects": [
-        {
-          "name": "Pirate_Cannonball_obj",
-          "origin": [14, 14],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 27, 27],
-          "bonus": 1.0,
-          "growth": "max",
-          "reach": 19.8
-        },
-        {
-          "name": "Player_Projectile_Shred_obj",
-          "origin": [12, 10],
-          "scale": [1.0, 1.0],
-          "box": [3, 3, 20, 17],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 12.0
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [0.65, 0.65],
-          "mask": "12813",
-          "at": [0, 0],
-          "bonus": 0.65,
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        }
+        {"name": "Pirate_Cannonball_obj", "origin": [14, 14], "scale": [1.0, 1.0], "box": [0, 0, 27, 27], "bonus": 1.0, "growth": "max", "reach": 19.8},
+        {"name": "Player_Projectile_Shred_obj", "origin": [12, 10], "scale": [1.0, 1.0], "box": [3, 3, 20, 17], "bonus": 1.0, "growth": "add", "reach": 12.0},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [0.65, 0.65], "mask": "12813", "at": [0, 0], "bonus": 0.65, "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Pirate_Bomb_Rain_obj", "origin": [14, 14], "scale": [0.75, 0.75], "box": [0, 0, 27, 27], "reach": 14.9}
       ]
     },
     "carrion_worm": {
@@ -3040,17 +2964,9 @@
     },
     "freezing_chain_shot": {
       "objects": [
-        {
-          "name": "Pirate_Freezing_Chain_Shot_obj",
-          "origin": [36, 36],
-          "scale": [1.0, 1.0],
-          "mask": "16583",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 36.2,
-          "spins": true
-        }
+        {"name": "Pirate_Freezing_Chain_Shot_obj", "origin": [36, 36], "scale": [1.0, 1.0], "mask": "16583", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 36.2, "spins": true},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [0.5, 0.5], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1, "subskill": "coldspot"},
+        {"name": "Pirate_Freezing_Chain_Shot_Chain_obj", "origin": [4, 4], "scale": [1.0, 1.0], "mask": "14347", "at": [0, 0], "reach": 3.8, "subskill": "frozen_chain_rip"}
       ]
     },
     "freezing_leap": {
@@ -3741,32 +3657,11 @@
     },
     "land_ahoy": {
       "objects": [
-        {
-          "name": "Pirate_Land_Ahoy_obj",
-          "origin": [14, 14],
-          "scale": [1.75, 1.75],
-          "box": [0, 0, 27, 27],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 19.8
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [1.75, 1.75],
-          "mask": "12813",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        }
+        {"name": "Pirate_Land_Ahoy_obj", "origin": [14, 14], "scale": [1.75, 1.75], "box": [0, 0, 27, 27], "bonus": 1.0, "growth": "add", "reach": 19.8},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.75, 1.75], "mask": "12813", "at": [0, 0], "bonus": 1.0, "growth": "add", "explosion": true, "reach": 32.1}
       ],
       "rings": [
-        {
-          "radius": 191.58,
-          "band": 22
-        }
+        {"radius": 191.58, "band": 22}
       ]
     },
     "landmine": {
@@ -4763,64 +4658,12 @@
     },
     "powder_trail": {
       "objects": [
-        {
-          "name": "Pirate_Powder_Barrel_obj",
-          "origin": [13, 18],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 25, 36],
-          "bonus": 1.0,
-          "growth": "max",
-          "reach": 23.0
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [1.0, 1.0],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Pirate_Bomb_Rain_obj",
-          "origin": [14, 14],
-          "scale": [0.75, 0.75],
-          "box": [0, 0, 27, 27],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 19.8
-        },
-        {
-          "name": "Player_Projectile_Shred_obj",
-          "origin": [12, 10],
-          "scale": [0.75, 0.75],
-          "box": [3, 3, 20, 17],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 12.0
-        },
-        {
-          "name": "Pirate_Barrel_Blaze_obj",
-          "origin": [26, 49],
-          "scale": [1.0, 1.0],
-          "mask": "16569",
-          "at": [5, 34],
-          "bonus": 1.0,
-          "growth": "max",
-          "reach": 23.0
-        },
-        {
-          "name": "Pirate_Powder_Trail_obj",
-          "origin": [14, 14],
-          "scale": [1.15, 1.15],
-          "box": [3, 5, 28, 29],
-          "bonus": 1.0,
-          "growth": "cap",
-          "start": 0.25,
-          "cap": 1.15,
-          "reach": 21.9
-        }
+        {"name": "Pirate_Powder_Barrel_obj", "origin": [13, 18], "scale": [1.0, 1.0], "box": [0, 0, 25, 36], "bonus": 1.0, "growth": "max", "reach": 23.0},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Pirate_Bomb_Rain_obj", "origin": [14, 14], "scale": [0.75, 0.75], "box": [0, 0, 27, 27], "bonus": 1.0, "growth": "add", "reach": 19.8},
+        {"name": "Player_Projectile_Shred_obj", "origin": [12, 10], "scale": [0.75, 0.75], "box": [3, 3, 20, 17], "bonus": 2.0, "growth": "add", "reach": 12.0},
+        {"name": "Pirate_Barrel_Blaze_obj", "origin": [26, 49], "scale": [1.0, 1.0], "mask": "16569", "at": [5, 34], "bonus": 1.0, "growth": "max", "reach": 23.0},
+        {"name": "Pirate_Powder_Trail_obj", "origin": [14, 14], "scale": [1.15, 1.15], "box": [3, 5, 28, 29], "bonus": 1.0, "growth": "cap", "start": 0.25, "cap": 1.15, "reach": 21.9}, {"name": "Pirate_Powder_Trail_Detonation_obj", "origin": [115, 115], "scale": [1.0, 1.0], "mask": "16617", "at": [0, 1], "bonus": 1.0, "growth": "max", "reach": 115.0, "spins": true, "subskill": "powder_detonation"}
       ]
     },
     "progenies_of_the_great_cataclysm": {
@@ -7451,45 +7294,14 @@
     },
     "torrent": {
       "objects": [
-        {
-          "name": "Pirate_Torrent_obj",
-          "origin": [33, 33],
-          "scale": [0.75, 0.75],
-          "box": [0, 0, 66, 65],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 47.4
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [0.75, 0.75],
-          "mask": "12813",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Pirate_Torrent_Tornado_obj",
-          "origin": [28, 57],
-          "scale": [2.5, 2.5],
-          "mask": "16690",
-          "at": [6, 38],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 23.4
-        },
-        {
-          "name": "Pirate_Torrent_Tsunami_obj",
-          "origin": [140, 140],
-          "scale": [1.0, 1.0],
-          "box": [30, 26, 271, 264],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 181.8
-        }
+        {"name": "Pirate_Torrent_obj", "origin": [33, 33], "scale": [0.75, 0.75], "box": [0, 0, 66, 65], "bonus": 1.0, "growth": "add", "reach": 47.4},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [0.75, 0.75], "mask": "12813", "at": [0, 0], "bonus": 1.0, "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Pirate_Torrent_Tornado_obj", "origin": [28, 57], "scale": [2.5, 2.5], "mask": "16690", "at": [6, 38], "bonus": 1.0, "growth": "add", "reach": 23.4},
+        {"name": "Pirate_Torrent_Tsunami_obj", "origin": [140, 140], "scale": [1.0, 1.0], "box": [30, 26, 271, 264], "bonus": 1.0, "growth": "add", "reach": 181.8},
+        {"name": "Pirate_Torrent_Vortex_obj", "origin": [95, 95], "scale": [0.75, 0.75], "box": [8, 15, 178, 185], "bonus": 1.0, "growth": "add", "reach": 125.9, "subskill": "whirlpool"},
+        {"name": "Pirate_Torrent_Chain_obj", "origin": [4, 4], "scale": [1.0, 1.0], "mask": "14347", "at": [0, 0], "reach": 3.8, "subskill": "collateral_splash"},
+        {"name": "Pirate_Bomb_Rain_obj", "origin": [14, 14], "scale": [1.0, 1.0], "box": [0, 0, 27, 27], "bonus": 1.0, "growth": "add", "reach": 19.8, "subskill": "collateral_splash"},
+        {"name": "Player_Projectile_Shred_obj", "origin": [12, 10], "scale": [0.75, 0.75], "box": [3, 3, 20, 17], "bonus": 2.0, "growth": "add", "reach": 12.0, "subskill": "collateral_splash"}
       ]
     },
     "toxic_flask": {
@@ -8171,6 +7983,14 @@
         {"name": "Paladin_Vengeance_Charge_release_obj", "origin": [73, 72], "scale": [1.0, 1.0], "mask": "14876", "at": [0, 0], "reach": 73.9, "subskill": "charge_release"},
         {"name": "Paladin_Vengenace_Thunder_Bolt_obj", "origin": [55, 215], "scale": [1.0, 1.0], "mask": "14879", "at": [43, 203], "reach": 16.3, "subskill": "thunderbolt"},
         {"name": "Paladin_Vengeance_Electric_Pillar_obj", "origin": [14, 34], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0, "subskill": "electric_pillars"}
+      ]
+    },
+    "explosive_bullets": {
+      "objects": [
+        {"name": "Projectile_Player_obj", "origin": [8, 4], "scale": [1.0, 1.0], "box": [0, 0, 15, 7], "reach": 8.9},
+        {"name": "Pirate_Exploding_Shot_obj", "origin": [19, 19], "scale": [1.0, 1.0], "box": [0, 0, 37, 37], "reach": 26.9},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Pirate_Explosive_Bullet_Shotwave_obj", "origin": [32, 32], "scale": [1.0, 1.0], "box": [0, 0, 63, 63], "reach": 45.3, "subskill": "shotwave"}
       ]
     }
   },

@@ -10,6 +10,14 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Pirate_Anchor_spr": [6, 32],
+    "Pirate_Freezing_Chainshot_Ball_spr": [10, 11],
+    "Pirate_Torrent_Ground_spr": [33, 33],
+    "Pirate_Powder_Barrel_Horizontal_spr": [13, 18],
+    "Pirate_Powder_Trail_spr": [14, 14],
+    "Pirate_Exploding_Shot_spr": [19, 19],
+    "Pirate_Cannonball_spr": [14, 14],
+    "Pirate_Buckshot_spr": [32, 11],
     "Paladin_Lightning_Fury_Concentration_spr": [69, 68],
     "Paladin_Vengeance_Effect_spr": [100, 48],
     "Paladin_Vengeance_Charge_Release_spr": [73, 72],
@@ -5379,6 +5387,99 @@
       ],
       "Paladin_Lightning_Fury_Concentration_obj": [
         {"sprite": "Paladin_Lightning_Fury_Concentration_spr", "speed": 0.3, "lift": 20, "add": true}
+      ]
+    },
+    "buckshot": {
+      "Pirate_Buckshot_obj": [
+        {"sprite": "Pirate_Buckshot_spr", "speed": 0.25, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Pirate_Buckshot_Chain_obj": [
+        {"sprite": "Pirate_Buckshot_spr", "speed": 0.25, "turns": true}
+      ]
+    },
+    "cannonball": {
+      "Pirate_Cannonball_obj": [
+        {"sprite": "Pirate_Cannonball_spr", "speed": 0.5}
+      ],
+      "Pirate_Bomb_Rain_obj": [
+        {"sprite": "Pirate_Cannonball_spr", "speed": 0.5}
+      ],
+      "Player_Projectile_Shred_obj": [
+        {"sprite": "Effect_Ground_Shred_spr", "speed": 0.5}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "explosive_bullets": {
+      "Projectile_Player_obj": [
+        {"sprite": "Pirate_Buckshot_spr", "speed": 0.25, "turns": true}
+      ],
+      "Pirate_Exploding_Shot_obj": [
+        {"sprite": "Pirate_Exploding_Shot_spr", "speed": 0.4167}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Pirate_Explosive_Bullet_Shotwave_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "powder_trail": {
+      "Pirate_Powder_Barrel_obj": [
+        {"sprite": "Pirate_Powder_Barrel_Horizontal_spr", "speed": 0.5}
+      ],
+      "Pirate_Powder_Trail_obj": [
+        {"sprite": "Pirate_Powder_Trail_spr", "speed": 0}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "bomb_barrage": {
+      "Pirate_Bomb_Rain_obj": [
+        {"sprite": "Pirate_Cannonball_spr", "speed": 0.5}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "torrent": {
+      "Pirate_Torrent_obj": [
+        {"sprite": "Pirate_Torrent_Ground_spr", "speed": 0.25, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_Ice_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "freezing_chain_shot": {
+      "Pirate_Freezing_Chain_Shot_obj": [
+        {"sprite": "Pirate_Freezing_Chainshot_Ball_spr", "speed": 0.5}
+      ]
+    },
+    "anchor_swing": {
+      "Pirate_Anchor_obj": [
+        {"sprite": "Pirate_Anchor_spr", "speed": 0}
+      ],
+      "Pirate_Anchor_Augment_obj": [
+        {"sprite": "Pirate_Anchor_spr", "speed": 0}
+      ],
+      "Pirate_Torrent_obj": [
+        {"sprite": "Pirate_Torrent_Ground_spr", "speed": 0.25, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_Ice_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "land_ahoy": {
+      "Pirate_Land_Ahoy_obj": [
+        {"sprite": "Pirate_Cannonball_spr", "speed": 0.5}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pirate_Explosion_Ice_spr", "speed": 0.375, "add": true, "lift": 8}
       ]
     }
   }

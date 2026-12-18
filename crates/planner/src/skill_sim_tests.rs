@@ -22,9 +22,11 @@ const SHARE_ROUNDING: f64 = 1e-3;
 /// Strike's whole turn at the engine's own poison share, Slaying Riffs' sweep places, Sacrilegious
 /// Symphony's notes in random directions, Temporal Heroes' three heroes weighed by their attack
 /// rates, Bouncing Grenade's shrapnel over 72 aims, Arrow Rampage's arrows over their random
-/// offsets, Corpse Explosion's corpse over the bomb's aims, Circle of Guardians' strike over the
-/// dummy's places on the ring, Fast Slices' three stages); their parity tests replay the uses.
-const TURN_MEANS: [&str; 9] = [
+/// offsets, Corpse Explosion's corpse over the bomb's aims, Bomb Barrage's bombs and Anchor Swing's
+/// passes over the aim, Land Ahoy's balls over their random angles, Circle of Guardians' strike
+/// over the dummy's places on the ring, Fast Slices' three stages); their parity tests replay the
+/// uses.
+const TURN_MEANS: [&str; 12] = [
     "noxious_strike",
     "slaying_riffs",
     "sacrilegious_symphony",
@@ -32,6 +34,9 @@ const TURN_MEANS: [&str; 9] = [
     "bouncing_grenade",
     "arrow_rampage",
     "corpse_explosion",
+    "bomb_barrage",
+    "anchor_swing",
+    "land_ahoy",
     "circle_of_guardians",
     "fast_slices",
 ];
@@ -52,8 +57,10 @@ const HARMLESS: [&str; 0] = [];
 /// fist lands above the dummy and its bolts fly on along the aim; Holy Hammer's 0.9 averages the
 /// dummy's distance, where its spiral passes 120 and 208 px out, either side of one 160 px out;
 /// Lightning Fury's 1.95 counts the chain at 0.95 of the hit, where it deals the hit's lightning
-/// part, none of a weapon's hit); their parity tests pin the gap.
-const BASE_GAPS: [(&str, f64); 8] = [
+/// part, none of a weapon's hit; Cannonball's 5 counts three shards falling on the dummy, where
+/// they fly 61-102 px out; Powder Trail's 3 counts puddles from 0 px, where the first lies 10 px
+/// out); their parity tests pin the gap.
+const BASE_GAPS: [(&str, f64); 10] = [
     ("frag_grenade", 2.),
     ("cannon_turret", 2.),
     ("gunner_drone", 3.),
@@ -62,6 +69,8 @@ const BASE_GAPS: [(&str, f64); 8] = [
     ("fist_of_the_heavens", 0.),
     ("holy_hammer", 0.),
     ("lightning_fury", 1.),
+    ("cannonball", 2.),
+    ("powder_trail", 4.),
 ];
 
 /// Attacks whose base hit splits between objects, the weapon's part on one and the lightning's on
