@@ -46,3 +46,4 @@
 - The dummy hits of Caustic Spearhead, Noxious Strike, Astrope's Gift, Rebound and Thunder Fury follow a replay of their objects, so the nodes that add bolts, spears, chains and pools change the most.
 - Glimmering Venom, Thundertips, Roaring Thunder, Arc Lightning and Leaping Thunder raise only their skill's poison or lightning part, by their listed percentage instead of twice it.
 - Bard's dummy hits follow a replay of each skill's objects as the game makes them, so Hair Tornado, Echo in the Darkness, Burning Surface, Flying Fists, Spiraling to Insanity, Black Metals Reach, Crushing Sound Levels and Orbital Soundwaves builds change the most.
+- With Sharpened Spikes raised to ranks 4 to 6 by gear, Heavy Ball lands the 4, 3 and 4 balls that reach the dummy instead of 3.

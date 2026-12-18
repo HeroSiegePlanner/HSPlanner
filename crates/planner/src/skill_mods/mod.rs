@@ -12,6 +12,7 @@ use std::collections::{BTreeMap, HashMap};
 
 mod absolute_mayhem;
 mod age_proliferation;
+mod annihilation;
 mod armageddon;
 mod asteroid;
 mod astropes_gift;
@@ -22,9 +23,11 @@ mod blender;
 mod blizzard;
 mod blood_bolts;
 mod blood_surge;
+mod bombardment;
 mod bone_barrage;
 mod bone_fragments;
 mod bone_storm;
+mod bouncing_grenade;
 mod breath_of_fire;
 mod breath_of_ice;
 mod brutalizing_slash;
@@ -34,11 +37,13 @@ mod butchers_hook;
 mod caustic_spearhead;
 mod chain_rip;
 mod chain_swing;
+mod chain_trap;
 mod charge;
 mod circle_of_guardians;
 mod comet;
 #[cfg(test)]
 mod coverage_tests;
+mod crazy_grapple;
 mod crowd_dive;
 mod death_from_above;
 mod demon_slayer;
@@ -53,6 +58,7 @@ mod frost_sunder;
 mod frozen_boulder;
 mod furious_strike;
 mod headbanger;
+mod heavy_ball;
 mod hydra;
 mod impale;
 mod inferno_slash;
@@ -60,6 +66,7 @@ mod jotunn;
 mod leap;
 mod leaping_ambush;
 mod lunar_orbit;
+mod madness_control;
 mod melee;
 mod moshpit_massacre;
 mod noxious_strike;
@@ -75,10 +82,12 @@ mod progenies_of_the_great_cataclysm;
 mod pyro;
 mod pyro_technician;
 mod rebound;
+mod retiarius_net;
 mod sacrilegious_symphony;
 mod sand_guardians;
 mod scorching_aura;
 mod scorching_whip;
+mod serrated_chains;
 mod shredder_trap;
 mod slaying_riffs;
 mod slice_of_shadows;
@@ -91,6 +100,7 @@ mod storm_dash;
 mod submerged_knives;
 mod supernova;
 mod temporal_heroes;
+mod the_big_boom;
 mod thunder_fury;
 mod trigger_finger;
 mod tsunami;
@@ -230,6 +240,16 @@ const MODELLED: &[Modelled] = &[
         temporal_heroes::apply,
         &[],
     ),
+    ("serrated_chains", "marauder", serrated_chains::apply, &[]),
+    ("heavy_ball", "marauder", heavy_ball::apply, &[]),
+    ("annihilation", "marauder", annihilation::apply, &[]),
+    ("retiarius_net", "marauder", retiarius_net::apply, &[]),
+    ("chain_trap", "marauder", chain_trap::apply, &[]),
+    ("crazy_grapple", "marauder", crazy_grapple::apply, &[]),
+    ("madness_control", "marauder", madness_control::apply, &[]),
+    ("the_big_boom", "marauder", the_big_boom::apply, &[]),
+    ("bombardment", "marauder", bombardment::apply, &[]),
+    ("bouncing_grenade", "marauder", bouncing_grenade::apply, &[]),
 ];
 
 /// A modelled skill: its id, its class, how its modifiers rewrite one use's spawns, and the nodes

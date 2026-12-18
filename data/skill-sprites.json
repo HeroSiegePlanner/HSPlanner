@@ -10,6 +10,21 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Marauder_Bomb_Shred_spr": [13, 12],
+    "Marauder_Bomb_Small_spr": [10, 10],
+    "Marauder_Bomb_spr": [29, 29],
+    "Effect_Ground_Shred_spr": [12, 10],
+    "Marauder_Grapple_Ball_spr": [26, 25],
+    "Marauder_Crazy_Grapple_AOE_spr": [112, 112],
+    "Marauder_Trap_spr": [14, 10],
+    "Marauder_Trap_Activate_spr": [18, 17],
+    "Marauder_Hook_spr": [0, 9],
+    "Marauder_Chain_spr": [0, 4],
+    "Marauder_Retiarius_Net_spr": [57, 52],
+    "Marauder_Chain_Rip_spr": [0, 3],
+    "Marauder_Annihilation_Blood_Ripple_spr": [50, 49],
+    "Marauder_Spike_Ball_Bigger_spr": [32, 30],
+    "Marauder_Rawest_Damage_spr": [67, 67],
     "Temporal_Viking_Stand_Down_spr": [22, 35],
     "Temporal_Marksman_Stand_Down_spr": [23, 34],
     "Temporal_Pyromancer_Stand_Down_spr": [19, 45],
@@ -4480,6 +4495,115 @@
       ],
       "Illusionist_Summon_Fire_Bolt_obj": [
         {"sprite": "Illusionist_Summon_Fire_Ball_spr", "speed": 0.16666667, "turns": true}
+      ]
+    },
+    "serrated_chains": {
+      "Marauder_Serrated_Rawest_Damage_obj": [
+        {"sprite": "Marauder_Rawest_Damage_spr", "add": true, "spin": 8, "fades": true}
+      ],
+      "Projectile_Player_obj": []
+    },
+    "heavy_ball": {
+      "Projectile_Player_obj": [
+        {"sprite": "Marauder_Spike_Ball_Bigger_spr", "turns": true}
+      ]
+    },
+    "annihilation": {
+      "Marauder_Chains_obj": [
+        {"sprite": "Marauder_Chain_Rip_spr", "tether": 144, "lift": 18, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Enemy_Explosion_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marauder_Annihilation_Blood_Ripple_obj": [
+        {"sprite": "Marauder_Annihilation_Blood_Ripple_spr", "speed": 1.0, "from": 1}
+      ]
+    },
+    "retiarius_net": {
+      "Marauder_Retiarius_Net_obj": [
+        {"sprite": "Marauder_Retiarius_Net_spr", "spin": 6, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Marauder_Retiarius_Net_spr", "add": true, "lift": 8}
+      ]
+    },
+    "chain_trap": {
+      "Marauder_Chain_Trap_obj": [
+        {"sprite": "Marauder_Trap_spr", "from": 1}
+      ],
+      "Marauder_Chain_Trap_obj:Activate": [
+        {"sprite": "Marauder_Trap_Activate_spr", "speed": 0.3333, "until": 36},
+        {"sprite": "Marauder_Trap_Activate_spr", "first": 11, "from": 36}
+      ],
+      "Marauder_Hook_obj:Chain": [
+        {"sprite": "Marauder_Chain_spr", "turns": true}
+      ],
+      "Marauder_Hook_obj": [
+        {"sprite": "Marauder_Hook_spr", "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "crazy_grapple": {
+      "Marauder_Crazy_Grapple_obj": [
+        {"sprite": "Marauder_Grapple_Ball_spr", "from": 3}
+      ],
+      "Marauder_Crazy_Grapple_obj:Lying": [
+        {"sprite": "Marauder_Grapple_Ball_spr", "fades": true}
+      ],
+      "Marauder_Grazy_Grapple_AOE_obj": [
+        {"sprite": "Marauder_Crazy_Grapple_AOE_spr", "speed": 0.4, "add": true}
+      ],
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ]
+    },
+    "madness_control": {
+      "Marauder_Hook_obj": [
+        {"sprite": "Marauder_Hook_spr", "turns": true}
+      ],
+      "Marauder_The_Big_Boom_obj": [
+        {"sprite": "Marauder_Bomb_spr", "speed": 0.1667, "from": 2}
+      ],
+      "Player_Projectile_Shred_obj": [
+        {"sprite": "Effect_Ground_Shred_spr"}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "the_big_boom": {
+      "Marauder_The_Big_Boom_obj": [
+        {"sprite": "Marauder_Bomb_spr", "speed": 0.1667, "from": 2}
+      ],
+      "Player_Projectile_Shred_obj": [
+        {"sprite": "Effect_Ground_Shred_spr"}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "bombardment": {
+      "Marauder_Unstable_Bomb_obj": [
+        {"sprite": "Marauder_Bomb_Small_spr", "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ]
+    },
+    "bouncing_grenade": {
+      "Marauder_Bouncing_Grenade_obj": [
+        {"sprite": "Marauder_Bomb_Small_spr", "spin": -10}
+      ],
+      "Marauder_Bouncing_Grenade_AOE_obj": [
+        {"sprite": "Marauder_Crazy_Grapple_AOE_spr", "speed": 0.4, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Marauder_Bomb_Shrapnel_obj": [
+        {"sprite": "Marauder_Bomb_Shred_spr", "speed": 0, "turns": true}
       ]
     }
   }
