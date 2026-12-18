@@ -63,12 +63,14 @@ const HARMLESS: [&str; 1] = ["oil_spill"];
 /// out; Surgical Blood Letting's 5 counts four chain hits, where chainType -1 gives a lone dummy
 /// one; Blade Barrier's 35 is for a dummy away from 0°, where its blades forget whom they hit;
 /// Shadow Step's 1 counts its ring regrowing over the dummy, where its precise mask stays hollow
-/// round the landing point; Chainsaw Slash's 4 has its fading saw hit at age 130, back within
-/// reach, and again after the clear its spin sets then, where the sim's dummy, a 12 px pixel disc,
-/// misses the blade's edge 11.9 px out at 20° at that age, so the saw first touches it after the
-/// clear and hits once, the low end of the 3 to 4 R4 gives for that edge); their parity tests pin
-/// the gap.
-const BASE_GAPS: [(&str, f64); 14] = [
+/// round the landing point; Twisters' 1.36 averages each twister over 120 aims about the dummy's
+/// unround mask, where the sim aims straight at it; Meteor Storm's 7.98 is 20 × P(96) over random
+/// spots, where the sim's stratified layout lands 7; Chainsaw Slash's 4 has its fading saw hit at
+/// age 130, back within reach, and again after the clear its spin sets then, where the sim's dummy,
+/// a 12 px pixel disc, misses the blade's edge 11.9 px out at 20° at that age, so the saw first
+/// touches it after the clear and hits once, the low end of the 3 to 4 R4 gives for that edge);
+/// their parity tests pin the gap.
+const BASE_GAPS: [(&str, f64); 16] = [
     ("shadow_step", 0.),
     ("blade_barrier", 39.),
     ("frag_grenade", 2.),
@@ -82,6 +84,8 @@ const BASE_GAPS: [(&str, f64); 14] = [
     ("cannonball", 2.),
     ("powder_trail", 4.),
     ("surgical_blood_letting", 2.),
+    ("twisters", 1.),
+    ("meteor_storm", 7.),
     ("chainsaw_slash", 3.),
 ];
 

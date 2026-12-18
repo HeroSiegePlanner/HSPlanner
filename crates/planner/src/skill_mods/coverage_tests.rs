@@ -15,13 +15,47 @@ const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src/skill_mods");
 const MOVED: f32 = 1e-3;
 
 /// Nodes the preview leaves on the engine's rows, as (skill, node, the game's reason).
-const SKIPPED: &[(&str, &str, &str)] = &[(
-    "chainsaw_slash",
-    "gas_to_the_chainsaws",
-    "it refreshes a saw already stuck to the enemy instead of making one and blasts from its \
+const SKIPPED: &[(&str, &str, &str)] = &[
+    (
+        "chainsaw_slash",
+        "gas_to_the_chainsaws",
+        "it refreshes a saw already stuck to the enemy instead of making one and blasts from its \
          tenth refresh on, so its hits follow how many attacks land on one enemy within the saw's \
          2 s",
-)];
+    ),
+    (
+        "twisters",
+        "winds_trajectory",
+        "its twister turns to instance_nth_nearest(2), the next enemy past the one hit, which a \
+         lone dummy does not have (ProjectileCollision13Shaman [649])",
+    ),
+    (
+        "spirit_wolves",
+        "ravaging_strike",
+        "it fires only on an enemy that already bleeds (ProjectileCollision13Shaman [668], \
+         EnemyGetBuff 3), and nothing applies a bite's own bleed before its collision list runs, so \
+         it needs an earlier bite",
+    ),
+    (
+        "storm_totem",
+        "static_duality",
+        "its 3r % roll makes a second, short-lived totem that shoots on its own alarm (Alarm_1 \
+         L0x8-L0x1a): more shots a second, as Storm Master's totems, not more hits a shot",
+    ),
+    (
+        "fire_totem",
+        "multiplying_fire",
+        "its 5r % roll on a hit makes another, short-lived totem at the enemy that shoots on its \
+         own alarm (ProjectileCollision13Shaman [678]): more shots a second, as Fire Master's \
+         totems, not more hits a shot",
+    ),
+    (
+        "storm_totem",
+        "connected_by_storm",
+        "the cast links the new totem to the last one still standing (TalentsShaman \
+         L0x4ca-L0x4d1), and one totem has none",
+    ),
+];
 
 /// A file's text, or every file's in a folder.
 fn read_all(path: &Path) -> String {

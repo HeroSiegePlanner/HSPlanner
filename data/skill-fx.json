@@ -2439,21 +2439,46 @@
           "scale": [4, 4],
           "life": 300,
           "activeFrom": 2
+        },
+        {
+          "object": "Skill_Ground_Effect_obj",
+          "target": true,
+          "ability": true,
+          "scale": [2.8131868, 2.8131868],
+          "life": 102,
+          "fade": 20
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsShaman#221 (Aug 25 exe) L0x1b7-L0x1cd: one Shaman_Earth_Bind_obj at the cursor (tupm[6] along the aim), image scale 4 (L0x1b9: its 64 px mask 256 px across), destroyTimer GetTalentInfo(221, 25) = 5 s x (1 + Lasting Roots' 15r %) (L0x185, L0x1cb), damage[5] = D; Create_0: singleHit, never visible (the damage parent's activation at frame 2, gone at the timer's end). L0x1db CreateAoeIndicator at the cursor for 1.7 s, fading, 256 px across (Ability_Indicator_spr is 91 px). It covers the dummy and hits it once = dummyHits.base. The nodes are modelled in skill_mods/shaman/earth_bind.rs."
     },
     "tornado": {
       "dummy": 160,
       "spawn": [
         {
           "object": "Shaman_Tornado_obj",
-          "offset": 10,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [0, 6]
+            }
+          ],
+          "heading": 0,
+          "faces": 0,
           "speed": 4.75,
+          "accel": {
+            "from": 4.75,
+            "step": 0,
+            "rate": 0,
+            "steer": {
+              "rate": 3,
+              "first": 9,
+              "every": 18
+            }
+          },
           "life": 141
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsShaman#222 (Sep 16 exe 0x14654e1f0) L0x209-L0x25a: RESP(1 + Sudden Winds' r when its 4r % roll comes up, L0x20e-L0x20f) Shaman_Tornado_obj, the i-th turned off_i from the aim, off cycling 0, +15, -15 as Rock Fragments' (L0x247-L0x24a); Afterflow's 3r % roll repeats the volley (L0x244). alarm[1] = 1 + 0.125 s x (i + n x volley) (L0x25a) sets it at the player's (x, y + 6) and makes it visible (Alarm_1 0x149dd6b90). Create_0 (0x149dd5e00): deltaSpeed 4.75, singleHit, destroyTimer 2.35 s, changeDirTimer 0.15 s, dir from a roll; Step_0 (0x149dd7ff0) slows it 0.05 a Step down to 2 px while it is over an enemy, and turns its direction 3 deg a Step, flipping dir at 0 and restarting the timer at 0.3 s. The engine's 1 is the tornado passing the dummy 160 px out once. The nodes are modelled in skill_mods/shaman/tornado.rs."
     },
     "fissures": {
       "dummy": 160,
@@ -2462,10 +2487,10 @@
           "object": "Shaman_Fissures_obj",
           "target": true,
           "tick": 15,
-          "life": 147
+          "life": 158
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner; life 147 from the engine note (the agent gives 'about 12 + 10 * 15')"
+      "src": "TalentsShaman#226 (Sep 16 exe 0x14654e1f0) L0x2fe-L0x33f: one Shaman_Fissures_obj at the cursor, fissureAmount floor(10 x (1 + Trembling Earth's 15r % + Enlargening Earthquake's 45r %)) (1 with Manual Quake), tick_frequency max(0.25 s x (1 - Frequent Shaking's 8r %), 6 frames). It is not drawn (visible 0) and hits on its ticks through its 150 px mask; Create_0 (0x149da9c50) sets fissureTimer 0.2 s, and Step_0 (0x149dab1f0) counts it down a frame at a time and pulses on the Step after it runs out, adding enlargenAOE to its scale, multiplying its damage by enlargenDamage, taking one off fissureAmount and restarting the timer at tick_frequency, then destroys it on the Step after the last: pulses on Step 13 and every 16 frames after, 13 + 9 x 16 + 1 = 158 frames, 10 hits. A pulse shows Ground_Shred_obj cracks in a ring only from scale 1.534 on. The nodes are modelled in skill_mods/shaman/fissures.rs."
     },
     "crushing_lance": {
       "dummy": 160,
@@ -5791,6 +5816,537 @@
         }
       ],
       "src": "Shadow Step (talent 143) blinks the player to the cursor, 24 px above the dummy, where skillsBlink makes a Samurai_Shadowstep_obj with Pulsating Shadows' r pulses (engine dummyHits note). Its Create_0 (Sep 16 exe 0x149c3e640) L7-L0xd: maxSize 0.75, pulses 0, singleHit, scale 0, image_x/yscale 1.25; Step_0 (0x149c42bd0) L4-L0x10 grows the drawn scale 0.175 a frame and, past maxSize, either pulses (singleHitListClear, scale 0, pulses - 1: a pulse every 5 frames) or takes 0.2 alpha a frame, gone at 0; the sim's deadly ends its hits 4 frames past the last pulse, before the check after the next 5-frame tick. Its mask is Samurai_Shadowstep_spr's precise ring (sepMasks 1) at the fixed 1.25, hollow out to 57 px: the dummy, 12-36 px from its centre, is never touched, where the engine's dummyHits.base 1 reads the ring regrowing over it. The preview draws the ring at a fixed 0.6 where the game grows it from 0 each pulse, and does not draw the player's blink. The nodes are modelled in skill_mods/samurai/shadow_step.rs."
+    },
+    "tectonic_boulder": {
+      "dummy": 189,
+      "fan": 10,
+      "spawn": [
+        {
+          "object": "Shaman_Boulder_obj",
+          "offset": 10,
+          "speed": 3,
+          "activeFrom": 2,
+          "fall": {
+            "height": 10,
+            "zSpeed": 3,
+            "gravity": 0.135
+          },
+          "hops": {
+            "count": 2,
+            "height": 1,
+            "lift": 2,
+            "keeps": 0.775
+          }
+        }
+      ],
+      "src": "TalentsShaman#218 (Aug 25 exe) L0x53-L0x6f rolls RESP(1) Shaman_Boulder_obj from host + lengthdir(10, D_i), D_i = D - 5n + 10i + 5, at deltaSpeed 3 x roomSpd (Create's 4 overwritten), bounces 2 (Create's 5 overwritten), scale 1. Create_0: yy 10, zSpeed 3, gravityPower 0.135 (the damage parent's gravity from Alarm_11, frame 2), singleHit; Alarm_0 shows it on frame 1 with the skin's directional sprite. Step_0 (Sep 16 exe 0x149d9b5b0) L0x24-L0x29: a landing with bounces left sets singleHitListClear, takes one off, restarts the fall 1 px up at 2 x roomSpd and keeps 0.775 of its speed; the landing past them destroys it. It lands at about 154, 224 and 278 px; the dummy stands 189 px out, midway between the first two landings, where the engine counts its 3 hits = dummyHits.base: the boulder touches it before the first landing, after that landing's clear and again after the second (at 160 px it would be 2). The nodes are modelled in skill_mods/shaman/tectonic_boulder.rs."
+    },
+    "twisters": {
+      "dummy": 160,
+      "fan": 10,
+      "spawn": [
+        {
+          "object": "Shaman_Twister_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [16.0, 6.0]
+            }
+          ],
+          "heading": 0,
+          "faces": 0,
+          "speed": 5,
+          "accel": {
+            "from": 5,
+            "step": 0,
+            "rate": 0,
+            "steer": {
+              "rate": 3,
+              "first": 9,
+              "every": 18
+            }
+          },
+          "life": 240,
+          "fade": 10,
+          "hops": {
+            "recoil": 3
+          }
+        },
+        {
+          "object": "Shaman_Twister_obj",
+          "layout": [
+            {
+              "frame": 3,
+              "offset": [15.757, 3.222]
+            }
+          ],
+          "heading": 10,
+          "faces": 0,
+          "speed": 5,
+          "accel": {
+            "from": 5,
+            "step": 0,
+            "rate": 0,
+            "steer": {
+              "rate": 3,
+              "first": 9,
+              "every": 18
+            }
+          },
+          "life": 240,
+          "fade": 10,
+          "activeFrom": 1,
+          "hops": {
+            "recoil": 3
+          }
+        },
+        {
+          "object": "Shaman_Twister_obj",
+          "layout": [
+            {
+              "frame": 6,
+              "offset": [15.035, 0.528]
+            }
+          ],
+          "heading": 20,
+          "faces": 0,
+          "speed": 5,
+          "accel": {
+            "from": 5,
+            "step": 0,
+            "rate": 0,
+            "steer": {
+              "rate": 3,
+              "first": 9,
+              "every": 18
+            }
+          },
+          "life": 240,
+          "fade": 10,
+          "activeFrom": 1,
+          "hops": {
+            "recoil": 3
+          }
+        }
+      ],
+      "src": "TalentsShaman#219 (Sep 16 exe 0x14654e1f0) L0xcb-L0xfd makes RESP(3 + Twistering Multitude's r) Shaman_Twister_obj, the i-th turned off_i from the aim, off cycling 0, +10, +20, -20, -10 (L0xfb-L0xff), its dir starting 1 and flipping each time off wraps (L0xfd); alarm[1] = 1 + 0.05 s x i (L0xed) makes it visible and projActive, until then Step_0 L0x1e holds it 16 px out along its direction and 6 px down. Create_0 (0x149e3d7f0): deltaSpeed 5 (x (1 + Twisted Winds' 25r %, S11), L0xe2), singleHit, projType 1 (its centre meeting the dummy stops it, gone 3 frames later), changeDirTimer 0.15 s, destroyTimer 4 s and a 10-frame fade. Step_0 (0x149e40080) L0x6-L0x12: the timer runs down first, at 0 dir flips and it restarts at 0.3 s, then the direction turns 3 deg clockwise with dir 1 (counter-clockwise with 0): a sway from -24 to +30 deg about its own heading. Its mask stays unturned (image_angle 0). The engine's 1.36 averages 120 aims (twister at 0 deg always, +10 deg 36 %, +20 deg never); the dummy straight ahead is one of them. The nodes are modelled in skill_mods/shaman/twisters.rs."
+    },
+    "rock_fragments": {
+      "dummy": 304,
+      "fan": 15,
+      "spawn": [
+        {
+          "object": "Shaman_Rock_Fragments_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [8.0, 6.0]
+            }
+          ],
+          "heading": 0,
+          "speed": 8,
+          "fall": {
+            "height": 12,
+            "zSpeed": 2.5,
+            "gravity": 0.15
+          },
+          "sink": 1,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        },
+        {
+          "object": "Shaman_Rock_Fragments_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 3,
+              "offset": [7.727, 3.929]
+            }
+          ],
+          "heading": 15,
+          "speed": 8,
+          "fall": {
+            "height": 12,
+            "zSpeed": 2.5,
+            "gravity": 0.15
+          },
+          "sink": 1,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        },
+        {
+          "object": "Shaman_Rock_Fragments_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 6,
+              "offset": [7.727, 8.071]
+            }
+          ],
+          "heading": -15,
+          "speed": 8,
+          "fall": {
+            "height": 12,
+            "zSpeed": 2.5,
+            "gravity": 0.15
+          },
+          "sink": 1,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        },
+        {
+          "object": "Shaman_Rock_Fragments_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 9,
+              "offset": [8.0, 6.0]
+            }
+          ],
+          "heading": 0,
+          "speed": 8,
+          "fall": {
+            "height": 12,
+            "zSpeed": 2.5,
+            "gravity": 0.15
+          },
+          "sink": 1,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        },
+        {
+          "object": "Shaman_Rock_Fragments_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 12,
+              "offset": [7.727, 3.929]
+            }
+          ],
+          "heading": 15,
+          "speed": 8,
+          "fall": {
+            "height": 12,
+            "zSpeed": 2.5,
+            "gravity": 0.15
+          },
+          "sink": 1,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        }
+      ],
+      "src": "TalentsShaman#220 (Sep 16 exe 0x14654e1f0) L0x14f-L0x178 lobs RESP(5 + Multistone's r) Shaman_Rock_Fragments_obj (an ability: it hits nothing), the i-th turned off_i from the aim, off cycling 0, +15, -15; deltaSpeed 8 x (1 + Swift Fragments' 15r % + Accumulating Density's 20r %) (L0x130, L0x13c, L0x14d, L0x166); alarm[1] = 1 + 0.05 s x i activates it 8 px out along its direction and 6 px down (Alarm_1), and only then Step_0 runs its flight. Create_0: yy 12, zSpeed 2.5, gravityPower 0.15, destroyed where it lands; Destroy_0 makes an Explosion_Item_obj there with its damage. The 0 deg fragments land about 304 px out (37 frames of flight), so the dummy stands there, in the landing zone the engine counts (ceil(n/3) = 2 hits); the +-15 deg ones land 73 and 85 px to its sides. Collision_Enemy_Parent_obj takes roomSpd x deltaTimer, 1 a frame, off the zSpeed of an activated fragment over an enemy (sink), so one passing over the dummy comes down on it. The nodes are modelled in skill_mods/shaman/rock_fragments.rs."
+    },
+    "meteor_storm": {
+      "dummy": 160,
+      "random": true,
+      "spawn": [
+        {
+          "object": "Shaman_Meteor_Storm_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [2.4, -0.0]
+            },
+            {
+              "frame": 1,
+              "offset": [-5.309, -4.864]
+            },
+            {
+              "frame": 7,
+              "offset": [1.049, 11.954]
+            },
+            {
+              "frame": 7,
+              "offset": [10.222, -13.332]
+            },
+            {
+              "frame": 13,
+              "offset": [-21.27, 3.762]
+            },
+            {
+              "frame": 13,
+              "offset": [22.275, 14.17]
+            },
+            {
+              "frame": 19,
+              "offset": [-8.1, -30.13]
+            },
+            {
+              "frame": 19,
+              "offset": [-16.593, 31.948]
+            },
+            {
+              "frame": 25,
+              "offset": [38.324, -13.996]
+            },
+            {
+              "frame": 25,
+              "offset": [-42.15, -17.399]
+            },
+            {
+              "frame": 31,
+              "offset": [21.362, 45.649]
+            },
+            {
+              "frame": 31,
+              "offset": [16.52, -52.67]
+            },
+            {
+              "frame": 37,
+              "offset": [-51.913, 30.084]
+            },
+            {
+              "frame": 37,
+              "offset": [63.289, 13.914]
+            },
+            {
+              "frame": 43,
+              "offset": [-40.029, -56.937]
+            },
+            {
+              "frame": 43,
+              "offset": [-9.561, 73.783]
+            },
+            {
+              "frame": 49,
+              "offset": [60.56, -51.04]
+            },
+            {
+              "frame": 49,
+              "offset": [-83.928, -3.471]
+            },
+            {
+              "frame": 55,
+              "offset": [62.944, 62.638]
+            },
+            {
+              "frame": 55,
+              "offset": [-4.324, -93.5]
+            }
+          ],
+          "deadly": 0,
+          "fall": {
+            "height": 260,
+            "gravity": 1.25
+          },
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        },
+        {
+          "object": "Skill_Ground_Effect_obj",
+          "target": true,
+          "ability": true,
+          "scale": [2.10989, 2.10989],
+          "life": 102,
+          "fade": 20
+        }
+      ],
+      "src": "TalentsShaman#224 (Sep 16 exe 0x14654e1f0) L0x2c5-L0x2f2: a Shaman_Meteor_Storm_Controller_obj at the cursor (6 px under it, 30 px over the dummy), skillAmount floor(20 x (1 + Extended Meteorshower's 15r % + Rain from Hell's 40r %)), skillRadius 96 x (1 + Massive Stone's 15r % - Concentrated Shattering's 15r %), skillFollow with Heat-Seeking Storm; CreateAoeIndicator 1.7 s, 2 x skillRadius across. Controller Step_0 (0x149db0fa0): while skillAmount > 0 and skillTimer <= 0 (0 from Skill_Controller_obj's Create_0) it makes 2 Shaman_Meteor_Storm_obj, each lengthdir(irandom(skillRadius), irandom(360)) from it, then skillTimer = 0.075 s, counted down only on the Steps it does not drop: a pair on frame 1 and every 6 frames after. A meteor (Create_0 0x149db3db0) falls from yy 260 with gravityPower 1.25 from the damage parent's activation and is never deadly unless it rolls (Step_0 0x149db92b0); where it lands Destroy_0 makes an Explosion_Item_obj with its damage. The engine's 7.98 is 20 x P(96) = 20 x 0.399 over the random spots; the preview lays the meteors out stratified instead (the k-th of n (k + 0.5)/n of the radius out, a golden angle past the last), which lands 7 blasts on the dummy. The nodes are modelled in skill_mods/shaman/meteor_storm.rs."
+    },
+    "earth_totem": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Shaman_Totem_Earth_obj",
+          "target": true,
+          "ability": true,
+          "life": 72,
+          "fade": 10
+        },
+        {
+          "object": "Shaman_Totem_Earth_Projectile_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 16,
+              "offset": [0, 0]
+            }
+          ],
+          "heading": -90,
+          "speed": 1.2368,
+          "fall": {
+            "height": 12,
+            "zSpeed": 3.75,
+            "gravity": 0.35
+          },
+          "ability": true,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        }
+      ],
+      "src": "TalentsShaman#227 (Sep 16 exe 0x14654e1f0) L0x3bc-L0x434 puts ReturnSentryAmount Shaman_Totem_Earth_obj round the cursor (CreateInFreePos), here one 30 px over the dummy, with attackRange 160 and shootFrequency 1 s. Shaman_Totem_Parent_obj's Create_0 sets attackTimer 0.25 s, so its first shot comes on frame 15: Alarm_1 (0x149e004b0) throws 1 + windTotem series of 1 + fragmentedVolley + extraProjectiles Shaman_Totem_Earth_Projectile_obj 15 deg apart at 0.5 x the totem's scale (x (1 + projectileSize)), aimed at instance_nearest; the projectile's Create_0 (0x149e043c0) lifts it 12 px with zSpeed 3.75 and gravityPower 0.35, its Alarm_1 a frame later sets deltaSpeed to reach the target as it lands (24.3 frames), and its Step_0 makes an Explosion_Item_obj there at its scale + 1 with its damage. One totem's first shot is drawn: 1 hit, the engine's per entity action. The nodes are modelled in skill_mods/shaman/earth_totem.rs."
+    },
+    "storm_totem": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Shaman_Totem_Storm_obj",
+          "target": true,
+          "ability": true,
+          "life": 72,
+          "fade": 10
+        },
+        {
+          "object": "Shaman_Totem_Storm_Projectile_obj:Bolt",
+          "target": true,
+          "ability": true,
+          "layout": [
+            {
+              "frame": 18,
+              "offset": [0, 15]
+            }
+          ],
+          "heading": -90,
+          "scale": [0.0832, 0.85],
+          "life": 11
+        },
+        {
+          "object": "Shaman_Totem_Storm_Projectile_obj:Hit",
+          "target": true,
+          "layout": [
+            {
+              "frame": 16,
+              "offset": [0, 30]
+            }
+          ],
+          "scale": [0.85, 0.85],
+          "life": 13
+        }
+      ],
+      "src": "TalentsShaman#229 (Sep 16 exe 0x14654e1f0) L0x44d-L0x4c2 puts ReturnSentryAmount Shaman_Totem_Storm_obj round the cursor (CreateInFreePos 0-128 px), here one 30 px over the dummy, with attackRange 160 and totemBounces 3 (+ Circuitbreaking's). Shaman_Totem_Parent_obj's Create_0 sets attackTimer 0.25 s and the totem's shootFrequency 1.4 s, so its first shot comes on frame 15: Alarm_1 (0x149e30360) makes 1 + chargedTotem + extraProjectiles Shaman_Totem_Storm_Projectile_obj 16 deg apart, each a non-travelling Chain_Lightning_Parent_obj at 0.85 x (1 + projectileSize) with max_bounces totemBounces and max_range attackRange. Each moves onto the nearest enemy on its frame 1 (Mask_Circle_44x_spr) and hits it on frame 2; a lone dummy leaves its list empty, so it ends 13 frames in. Its skin shows from Alarm_9 at 3, drawn here stretched from the totem to the dummy. One totem's first shot is drawn: 1 hit, the engine's per entity action. The nodes are modelled in skill_mods/shaman/storm_totem.rs."
+    },
+    "fire_totem": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Shaman_Totem_Fire_obj",
+          "target": true,
+          "ability": true,
+          "life": 72,
+          "fade": 10
+        },
+        {
+          "object": "Shaman_Totem_Fire_Projectile_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 16,
+              "offset": [0, 0]
+            }
+          ],
+          "heading": -90,
+          "speed": 5,
+          "scale": [1.25, 1.0],
+          "life": 120
+        }
+      ],
+      "src": "TalentsShaman#232 (Sep 16 exe 0x14654e1f0) L0x4ea-L0x557 puts ReturnSentryAmount Shaman_Totem_Fire_obj round the cursor (CreateInFreePos 0-128 px), here one 30 px over the dummy, with attackRange 160 and shootFrequency 0.45 s. Shaman_Totem_Parent_obj's Create_0 sets attackTimer 0.25 s, so its first shot comes on frame 15: Alarm_1 (0x149e1d640) makes 1 + extraProjectiles Shaman_Totem_Fire_Projectile_obj 10 deg apart toward instance_nearest, 5 px a frame, singleHit, destroyTimer projectileLife 2 s, image_x/yscale 1 + projectileSize, and its Step_0 (Create_0 0x149e21de0) widens it by 0.05 a frame to 1.25 x. One totem's first shot is drawn: 1 hit, the engine's per entity action. The nodes are modelled in skill_mods/shaman/fire_totem.rs."
+    },
+    "chaos_totem": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Shaman_Totem_Chaos_obj",
+          "target": true,
+          "ability": true,
+          "life": 72,
+          "fade": 10
+        },
+        {
+          "object": "Shaman_Totem_Chaos_Projectile_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 16,
+              "offset": [0, 8]
+            }
+          ],
+          "heading": -90,
+          "speed": 12,
+          "life": 60,
+          "endsOnContact": true,
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "heading": -90,
+              "offset": 24,
+              "scale": [1.0, 1.0],
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        }
+      ],
+      "src": "TalentsShaman#235 (Sep 16 exe 0x14654e1f0) L0x575-L0x5e5 puts ReturnSentryAmount Shaman_Totem_Chaos_obj round the cursor (CreateInFreePos 0-128 px), here one 30 px over the dummy, with attackRange 160 and shootFrequency 0.25 s. Shaman_Totem_Parent_obj's Create_0 sets attackTimer 0.25 s, so its first shot comes on frame 15: Alarm_1 (0x149df0e10) makes projectiles + extraProjectiles (1, Arcing Destruction's 1 + 2r) Shaman_Totem_Chaos_Projectile_obj 10 deg apart toward instance_nearest at 1 + projectileSize; its Create_0 (0x149df5780) gives it 12 px a frame and destroyTimer 1 s. It stops on the dummy and its Destroy_0 (0x149df60f0) makes an Explosion_Item_obj 24 px ahead (x + lengthdir(24, direction) in the Aug 25 exe) with its damage, Shaman_Chaos_Totem_Explosion_spr at scale 1. One totem's first shot is drawn: 2 hits, the engine's per entity action. The nodes are modelled in skill_mods/shaman/chaos_totem.rs."
+    },
+    "spirit_wolves": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Spirit_Wolf_obj",
+          "ability": true,
+          "target": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [40, 30]
+            }
+          ],
+          "life": 76
+        },
+        {
+          "object": "Hitbox_Summon_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 27,
+              "offset": [32, 30]
+            }
+          ],
+          "heading": 180,
+          "activeFrom": 2,
+          "life": 5
+        }
+      ],
+      "src": "TalentsShaman#230 (Sep 16 exe 0x14654e1f0) L0x38c-L0x3ab summons ReturnSummonAmount Spirit_Wolf_obj by CreateInFreePos 0-128 px from the cursor (drawn 40 px past the dummy). Its Create_0 (0x14a0533c0) sets attackRangeMin 24 and attackCooldown 1.25 s, so Necro_Summon_Parent_obj's SummonAttackScript attacks every 76 frames; its 12 fps Wolf_Attack_*_spr reaches attack_frame 5 after 25 frames and it makes a Hitbox_Summon_obj 8 px toward the target (L0xe8), singleHit, alive 0.075 s (Create_0 0x148231c20). One wolf's bite is drawn: 1 hit, the engine's 1. The nodes are modelled in skill_mods/shaman/spirit_wolves.rs."
     }
   }
 }

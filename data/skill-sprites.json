@@ -10,6 +10,14 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Shaman_Totem_Storm_Connected_spr": [21, 39],
+    "Shaman_Totem_Storm_Charged_spr": [40, 40],
+    "Shaman_Storm_Claw_spr": [50, 18],
+    "Stormweaver_Lightning_Nova_spr": [0, 0],
+    "Shaman_Totem_Light_Soil_spr": [26, 49],
+    "Shaman_Totem_Chaos_Pulse_spr": [73, 72],
+    "Shaman_Totem_Chaos_Meteor_spr": [17, 47],
+    "Explosion_Large_spr": [113, 121],
     "Samurai_Battle_Glance_Shadow_Within_spr": [41, 17],
     "Samurai_Shadow_Clone_Right_spr": [12, 54],
     "Redneck_Motorcycle_spr": [51, 34],
@@ -25,6 +33,28 @@
     "Plague_Doctor_Miasma_Meteor_Fireball_spr": [60, 16],
     "White_Mage_Shadow_Bolt_spr": [41, 17],
     "Viking_Whirlwind_Effect_spr": [67, 67],
+    "Wolf_Attack_Left_spr": [62, 32],
+    "Wolf_Idle_Left_spr": [34, 28],
+    "Shaman_Chaos_Totem_spr": [18, 42],
+    "Shaman_Chaos_Totem_Projectile_spr": [39, 17],
+    "Shaman_Chaos_Totem_Explosion_spr": [74, 67],
+    "Shaman_Fire_Totem_spr": [11, 39],
+    "Shaman_Fire_Totem_Projectile_spr": [20, 14],
+    "Shaman_Storm_Totem_spr": [14, 34],
+    "Shaman_Storm_Totem_Projectile_spr": [212, 39],
+    "Shaman_Earth_Totem_spr": [11, 30],
+    "Shaman_Boulder_Down_spr": [35, 35],
+    "Shaman_Root_spr": [32, 46],
+    "Shaman_Meteor_spr": [16, 15],
+    "Shaman_Meteor_Shred_spr": [0, 0],
+    "Viking_Shattered_Earth_spr": [27, 79],
+    "Shaman_Totem_Storm_Rod_spr": [98, 382],
+    "Shaman_Rock_Fragments_Arcanastone_spr": [73, 72],
+    "Shaman_Rock_Fragments_spr": [18, 19],
+    "Shaman_Tornado_Small_spr": [16, 17],
+    "Shaman_Totem_Storm_Bolt_spr": [14, 95],
+    "Shaman_Molten_Ground_01_spr": [64, 30],
+    "Shaman_Boulder_Right_spr": [35, 35],
     "Samurai_Shadowstep_spr": [106, 106],
     "Samurai_Omnislash_Trail_spr": [125, 32],
     "Samurai_Omnislash_Shadow_Meteor_spr": [17, 47],
@@ -2171,11 +2201,13 @@
     },
     "tornado": {
       "Shaman_Tornado_obj": [
-        {
-          "sprite": "Shaman_Tornado_spr",
-          "speed": 0.25,
-          "add": true
-        }
+        {"sprite": "Shaman_Tornado_spr", "speed": 0.25, "add": true}
+      ],
+      "Shaman_Tornado_Growth_obj": [
+        {"sprite": "Shaman_Tornado_spr", "speed": 0.25, "add": true}
+      ],
+      "Shaman_Tornado_Tempest_obj": [
+        {"sprite": "Shaman_Tornado_spr", "speed": 0.25, "add": true}
       ]
     },
     "crushing_lance": {
@@ -5988,6 +6020,180 @@
         {"sprite": "Samurai_Explosive_Kunai_spr", "turns": true, "from": 1}
       ],
       "Explosion_Item_obj": []
+    },
+    "tectonic_boulder": {
+      "Shaman_Boulder_obj": [
+        {"sprite": "Shaman_Boulder_Right_spr", "speed": 0.25}
+      ],
+      "Shaman_Boulder_Lava_Trail_obj": [
+        {"sprite": "Shaman_Molten_Ground_01_spr", "speed": 0.1, "add": true, "turns": true, "fades": true}
+      ]
+    },
+    "twisters": {
+      "Shaman_Twister_obj": [
+        {"sprite": "Shaman_Tornado_Small_spr", "speed": 0.2, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Shaman_Twisters_Windstruck_obj": [
+        {"sprite": "Shaman_Totem_Storm_Bolt_spr", "speed": 0.35}
+      ],
+      "Shaman_Twisters_Upward_Spiral_obj": [
+        {"sprite": "Shaman_Totem_Storm_Bolt_spr", "speed": 0.35}
+      ]
+    },
+    "rock_fragments": {
+      "Shaman_Rock_Fragments_obj": [
+        {"sprite": "Shaman_Rock_Fragments_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Shaman_Rock_Fragments_spr", "speed": 0.25, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Shaman_Rock_Fragments_Arcanastone_obj": [
+        {"sprite": "Shaman_Rock_Fragments_Arcanastone_spr", "speed": 0.8333, "add": true}
+      ],
+      "Pyromancer_Firenova_obj": [
+        {"sprite": "Pyromancer_Nova_Effect_spr", "speed": 0.3333, "add": true}
+      ],
+      "Shaman_Totem_Storm_Projectile_obj:Hit": []
+    },
+    "earth_bind": {
+      "Shaman_Earth_Bind_obj": [],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ],
+      "Shaman_Earth_Bind_Expanding_obj": [],
+      "Augment_Hellfire_Controller_obj": [],
+      "Augment_Hellfire_obj": [
+        {"sprite": "Redneck_Oil_Flame_Small_spr", "speed": 0.2667, "add": true}
+      ]
+    },
+    "meteor_storm": {
+      "Shaman_Meteor_Storm_obj": [
+        {"sprite": "Shaman_Meteor_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Shaman_Meteor_spr", "speed": 0.3}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ],
+      "Marksman_Frag_Grenade_Shrapnel_obj": [
+        {"sprite": "Shaman_Meteor_Shred_spr", "speed": 0, "ground": true, "tint": [0, 0, 0], "alpha": 0.85},
+        {"sprite": "Shaman_Meteor_Shred_spr", "speed": 0}
+      ]
+    },
+    "fissures": {
+      "Viking_Shattered_Earth_obj": [
+        {"sprite": "Viking_Shattered_Earth_spr", "speed": 0, "from": 2}
+      ],
+      "Shaman_Meteor_Storm_obj": [
+        {"sprite": "Shaman_Meteor_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Shaman_Meteor_spr", "speed": 0.3}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Shaman_Fissures_Electrocharged_obj": [
+        {"sprite": "Shaman_Totem_Storm_Rod_spr", "speed": 0.2833, "from": 2, "add": true}
+      ]
+    },
+    "earth_totem": {
+      "Shaman_Totem_Earth_obj": [
+        {"sprite": "Shaman_Earth_Totem_spr", "speed": 0.2, "fades": true}
+      ],
+      "Shaman_Totem_Earth_Projectile_obj": [
+        {"sprite": "Shaman_Rock_Fragments_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.5},
+        {"sprite": "Shaman_Rock_Fragments_spr", "speed": 0.25, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Shaman_Totem_Earth_Rolling_Stone_obj": [
+        {"sprite": "Shaman_Boulder_Down_spr", "speed": 0.25}
+      ],
+      "Shaman_Tornado_obj": [
+        {"sprite": "Shaman_Tornado_spr", "speed": 0.25, "add": true}
+      ],
+      "Player_Projectile_Shred_obj": [
+        {"sprite": "Effect_Ground_Shred_spr"}
+      ],
+      "Shaman_Totem_Earth_Entangling_obj": [
+        {"sprite": "Shaman_Root_spr", "speed": 0.1667, "from": 2}
+      ]
+    },
+    "storm_totem": {
+      "Shaman_Totem_Storm_obj": [
+        {"sprite": "Shaman_Storm_Totem_spr", "speed": 0.2, "fades": true}
+      ],
+      "Shaman_Totem_Storm_Projectile_obj:Bolt": [
+        {"sprite": "Shaman_Storm_Totem_Projectile_spr", "speed": 0.3, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Storm_Projectile_obj:Hit": [],
+      "Shaman_Totem_Storm_Rod_obj": [
+        {"sprite": "Shaman_Totem_Storm_Rod_spr", "speed": 0.2833, "from": 3, "add": true}
+      ],
+      "Shaman_Totem_Storm_Surge_obj": [
+        {"sprite": "Shaman_Totem_Storm_Connected_spr", "speed": 0.3, "from": 2, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Storm_Charged_obj": [
+        {"sprite": "Shaman_Totem_Storm_Charged_spr", "speed": 0.3333, "from": 2, "add": true}
+      ],
+      "Shaman_Stormclaw_obj": [
+        {"sprite": "Shaman_Storm_Claw_spr", "speed": 0.2667, "from": 2, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Storm_Bolt_obj": [
+        {"sprite": "Shaman_Totem_Storm_Bolt_spr", "speed": 0.35, "from": 2}
+      ],
+      "Stormweaver_Thunder_Shockwave_New_obj": [
+        {"sprite": "Stormweaver_Lightning_Nova_spr", "speed": 0.3, "add": true, "circle": {"radius": 32, "width": 70, "fixedWidth": true}}
+      ]
+    },
+    "fire_totem": {
+      "Shaman_Totem_Fire_obj": [
+        {"sprite": "Shaman_Fire_Totem_spr", "speed": 0.2, "fades": true}
+      ],
+      "Shaman_Totem_Fire_Projectile_obj": [
+        {"sprite": "Shaman_Fire_Totem_Projectile_spr", "speed": 0.2667, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Fire_Projectile_obj:Homing": [
+        {"sprite": "Shaman_Fire_Totem_Projectile_spr", "speed": 0.2667, "turns": true, "add": true}
+      ],
+      "Shaman_Totem_Fire_Light_Soil_obj": [
+        {"sprite": "Shaman_Totem_Light_Soil_spr", "speed": 0.3, "from": 2, "add": true}
+      ],
+      "Shaman_Totem_Fire_Flame_Sentry_obj": [
+        {"sprite": "Explosion_Large_spr", "add": true, "circle": {"radius": 64, "width": 42, "fixedWidth": true}}
+      ]
+    },
+    "chaos_totem": {
+      "Shaman_Totem_Chaos_obj": [
+        {"sprite": "Shaman_Chaos_Totem_spr", "speed": 0.2, "fades": true}
+      ],
+      "Shaman_Totem_Chaos_Projectile_obj": [
+        {"sprite": "Shaman_Chaos_Totem_Projectile_spr", "speed": 0.3, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Shaman_Chaos_Totem_Explosion_spr", "speed": 0.5, "add": true, "until": 18}
+      ],
+      "Shaman_Totem_Chaos_Pulse_obj": [
+        {"sprite": "Shaman_Totem_Chaos_Pulse_spr", "speed": 0.2667}
+      ],
+      "Shaman_Totem_Chaos_Meteor_obj": [
+        {"sprite": "Shaman_Totem_Chaos_Meteor_spr", "speed": 0.3, "from": 2}
+      ],
+      "Shaman_Totem_Chaos_Meteors_obj": []
+    },
+    "spirit_wolves": {
+      "Spirit_Wolf_obj": [
+        {"sprite": "Wolf_Attack_Left_spr", "speed": 0.2, "from": 1, "until": 31},
+        {"sprite": "Wolf_Idle_Left_spr", "speed": 0.2, "from": 31}
+      ],
+      "Hitbox_Summon_obj": [],
+      "Chain_Lightning_Parent_obj": []
     }
   }
 }
