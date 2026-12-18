@@ -10,6 +10,27 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Nomad_Phantom_Blade_Attack_Down_spr": [42, 38],
+    "Nomad_Cloud_of_Sand_spr": [42, 21],
+    "Nomad_Cloud_Trail_spr": [21, 19],
+    "Nomad_Sand_Gush_Dissolve_Effect_spr": [115, 115],
+    "Nomad_Sand_Gush_Nova_spr": [0, 0],
+    "Nomad_Scimitar_Charge_Dissolve_Effect_spr": [115, 115],
+    "Nomad_Phantom_Charge_spr": [43, 57],
+    "Nomad_Sand_Carver_spr": [74, 58],
+    "Nomad_Flying_Sand_spr": [43, 32],
+    "Nomad_Sand_Parasite_spr": [19, 19],
+    "Nomad_Chainslice_Soulburn_spr": [50, 49],
+    "Nomad_Phantom_Blade_spr": [9, 29],
+    "Nomad_Phantom_Blade_Attack_Left_spr": [42, 38],
+    "Nomad_Eye_of_Ra_spr": [3, 60],
+    "Nomad_Pillar_of_Light_spr": [28, 194],
+    "Nomad_Sand_Tremors_spr": [70, 99],
+    "Nomad_Sand_Tremor_spr": [27, 99],
+    "Nomad_Orbiting_Tornado_spr": [29, 56],
+    "Nomad_Aura_Oasis_spr": [37, 37],
+    "Nomad_Dissipating_Tornado_spr": [139, 140],
+    "Nomad_Big_Scimitar_spr": [30, 46],
     "Necro_Vengeful_Spirit_Attack_Left_spr": [18, 79],
     "Necro_Vengeful_Spirit_Left_spr": [17, 79],
     "Necromancer_Chain_Lightning_spr": [212, 39],
@@ -1155,6 +1176,15 @@
           "sprite": "Nomad_Sand_Vortex_spr",
           "speed": 0.1667,
           "add": true,
+          "fades": true
+        }
+      ],
+      "Orbiting_Tornado_obj": [
+        {
+          "sprite": "Nomad_Orbiting_Tornado_spr",
+          "speed": 0.3667,
+          "first": 0.3667,
+          "from": 1,
           "fades": true
         }
       ]
@@ -5034,6 +5064,169 @@
       ],
       "Necromancer_Poltergeist_Tornado_obj": [
         {"sprite": "Necromancer_Poltergeist_Tornado_spr", "speed": 0.25, "lift": 24, "alpha": 0.5, "add": true, "from": 1}
+      ]
+    },
+    "rupture": {
+      "Projectile_Player_obj": []
+    },
+    "blade_strike": {
+      "Projectile_Player_obj": [],
+      "Augment_Weapon_Throw_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "turns": true}
+      ],
+      "Nomad_Blade_Strike_Skewering_Blades_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 2, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 8, "from": 2, "turns": true}
+      ],
+      "Explosion_Item_obj:Viking_Odins_Fury_spr": [
+        {"sprite": "Viking_Odins_Fury_spr", "lift": 8, "fades": true}
+      ],
+      "Nomad_Blade_Strike_Stacked_Blade_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
+      ]
+    },
+    "sand_tremors": {
+      "Projectile_Player_obj": [],
+      "Sand_Tremors_obj": [
+        {"sprite": "Nomad_Sand_Tremors_spr", "speed": 0.6667, "first": 0.6667, "from": 1, "turns": true, "add": true}
+      ],
+      "Orbiting_Tornado_obj": [
+        {"sprite": "Nomad_Orbiting_Tornado_spr", "speed": 0.3667, "first": 0.3667, "from": 1, "fades": true}
+      ],
+      "Nomad_Sand_Tremors_Shockwave_obj": [
+        {"sprite": "Nomad_Sand_Tremor_spr", "speed": 0.4167, "from": 1, "add": true}
+      ],
+      "Nomad_Sand_Tremors_Storm_obj": [
+        {"sprite": "Nomad_Aura_Oasis_spr", "scale": [3.2, 3.2], "alpha": 0.25, "from": 1, "add": true},
+        {"sprite": "Nomad_Dissipating_Tornado_spr", "scale": [0.8602, 0.8602], "lift": 20, "spin": 20, "from": 1, "add": true}
+      ]
+    },
+    "eye_of_ra": {
+      "Projectile_Player_obj": [],
+      "Projectile_Player_obj:Aura_Hitbox_spr": [],
+      "Eye_of_Ra_obj": [
+        {"sprite": "Nomad_Eye_of_Ra_spr", "speed": 0.35, "from": 1}
+      ],
+      "Nomad_Eye_of_Ra_Pillar_obj": [
+        {"sprite": "Nomad_Pillar_of_Light_spr", "speed": 0.4167, "from": 1, "add": true}
+      ],
+      "Nomad_Eye_of_Ra_Orbiting_obj": [
+        {"sprite": "Nomad_Eye_of_Ra_spr", "speed": 0.35, "from": 1}
+      ],
+      "Nomad_Eye_of_Ra_Lightbringer_obj": [
+        {"sprite": "Nomad_Sand_Tremor_spr", "speed": 0.4167, "from": 1, "add": true}
+      ]
+    },
+    "chainslice": {
+      "Projectile_Player_obj": [],
+      "Chainslice_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "turns": true}
+      ],
+      "Nomad_Chainslice_Bloodburn_obj": [
+        {"sprite": "Nomad_Chainslice_Soulburn_spr", "speed": 1.0}
+      ],
+      "Nomad_Chainslice_Ghostblade_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 8, "turns": true}
+      ],
+      "Phantom_Blade_obj": [
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333, "until": 16},
+        {"sprite": "Nomad_Phantom_Blade_Attack_Left_spr", "speed": 0.2333, "from": 16, "until": 51},
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333, "from": 51}
+      ],
+      "Hitbox_obj": [],
+      "Flying_Scimitar_obj": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "spin": -40}
+      ]
+    },
+    "sand_carver": {
+      "Visual_Effect_obj": [
+        {"sprite": "Nomad_Sand_Carver_spr", "speed": 0.5, "lift": 12, "scale": [0.66, 0.66], "alpha": 0.65, "from": 1, "add": true, "turns": true, "flips": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Sand_obj": [
+        {"sprite": "Nomad_Flying_Sand_spr", "speed": 0.25, "from": 2, "turns": true}
+      ],
+      "Nomad_Sand_Parasite_obj": [
+        {"sprite": "Nomad_Sand_Parasite_spr", "speed": 0.4167, "lift": 16, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Sand_Vortex_obj": [
+        {"sprite": "Nomad_Sand_Vortex_spr", "speed": 0.1667, "add": true, "fades": true}
+      ],
+      "Nomad_Deserts_Blade_obj": [
+        {"sprite": "Nomad_Orbiting_Tornado_spr", "speed": 0.3667, "lift": 32, "from": 2, "fades": true}
+      ]
+    },
+    "sand_gush": {
+      "Sand_Gush_obj": [
+        {"sprite": "Nomad_Sand_Gush_Dissolve_Effect_spr", "tint": [143, 107, 46], "alpha": 0.85, "spin": 7, "from": 1},
+        {"sprite": "Nomad_Sand_Gush_Nova_spr", "speed": 0.2, "add": true, "from": 1, "circle": {"radius": 172, "width": 80, "fixedWidth": true}}
+      ],
+      "Orbiting_Tornado_obj": [
+        {"sprite": "Nomad_Orbiting_Tornado_spr", "speed": 0.3667, "first": 0.3667, "from": 1, "fades": true}
+      ]
+    },
+    "flying_scimitar": {
+      "Flying_Scimitar_obj:Hit": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
+      ]
+    },
+    "scimitar_charge": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Scimitar_Charge_obj": [
+        {"sprite": "Nomad_Scimitar_Charge_Dissolve_Effect_spr", "tint": [180, 45, 40], "alpha": 0.6, "add": true, "fades": true, "spin": 12}
+      ],
+      "Flying_Scimitar_obj:Hit": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
+      ],
+      "Nomad_Scimitar_Charge_Static_Blade_Vortex_obj": [
+        {"sprite": "Nomad_Dissipating_Tornado_spr", "scale": [0.5, 0.5], "alpha": 0.75, "spin": 10, "add": true, "from": 1},
+        {"sprite": "Nomad_Dissipating_Tornado_spr", "scale": [0.5, 0.5], "lift": 28, "spin": 20, "add": true, "from": 1}
+      ],
+      "Nomad_Scimitar_Charge_Static_Blade_Vortex_obj:Blade": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "scale": [0.75, 0.75], "tint": [0, 0, 0], "alpha": 0.5, "spin": 18, "from": 1},
+        {"sprite": "Nomad_Big_Scimitar_spr", "alpha": 0.75, "spin": 18, "from": 1}
+      ],
+      "Nomad_Scimitar_Charge_Phantom_Charge_obj": [
+        {"sprite": "Nomad_Phantom_Charge_spr", "speed": 0.2333, "ground": true, "tint": [0, 0, 0], "alpha": 0.85, "turns": true},
+        {"sprite": "Nomad_Phantom_Charge_spr", "speed": 0.2333, "lift": 16, "tint": [48, 48, 48], "turns": true}
+      ]
+    },
+    "cloud_of_sand": {
+      "Cloud_of_Sand_obj": [
+        {"sprite": "Nomad_Cloud_of_Sand_spr", "speed": 0.25, "turns": true}
+      ],
+      "Cloud_of_Sand_Aoe_obj": [],
+      "Nomad_Cloud_Trail_obj": [
+        {"sprite": "Nomad_Cloud_Trail_spr", "speed": 0.25, "alpha": 0.65, "from": 2, "fades": true}
+      ],
+      "Orbiting_Tornado_obj": [
+        {"sprite": "Nomad_Orbiting_Tornado_spr", "speed": 0.3667, "first": 0.3667, "from": 1, "fades": true}
+      ],
+      "Sand_Vortex_obj": [
+        {"sprite": "Nomad_Sand_Vortex_spr", "speed": 0.1667, "add": true, "fades": true}
+      ]
+    },
+    "phantom_blade": {
+      "Phantom_Blade_obj": [
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333, "until": 16},
+        {"sprite": "Nomad_Phantom_Blade_Attack_Down_spr", "speed": 0.2333, "from": 16, "until": 51},
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333, "from": 51}
+      ],
+      "Phantom_Blade_obj:Idle": [
+        {"sprite": "Nomad_Phantom_Blade_spr", "speed": 0.1333}
+      ],
+      "Hitbox_obj:Hit": [],
+      "Flying_Scimitar_obj:Hit": [
+        {"sprite": "Nomad_Big_Scimitar_spr", "ground": true, "tint": [0, 0, 0], "alpha": 0.75, "turns": true},
+        {"sprite": "Nomad_Big_Scimitar_spr", "lift": 25, "turns": true}
       ]
     }
   }

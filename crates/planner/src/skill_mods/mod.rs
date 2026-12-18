@@ -71,6 +71,7 @@ mod marksman;
 mod melee;
 mod moshpit_massacre;
 mod necromancer;
+mod nomad;
 mod noxious_strike;
 mod orb_of_frost;
 #[cfg(test)]
@@ -112,7 +113,12 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 3] = [MODELLED, marksman::MODELLED, necromancer::MODELLED];
+const TABLES: [&[Modelled]; 4] = [
+    MODELLED,
+    marksman::MODELLED,
+    necromancer::MODELLED,
+    nomad::MODELLED,
+];
 
 const MODELLED: &[Modelled] = &[
     ("black_hole", "exo", black_hole::apply, &[]),
@@ -420,6 +426,15 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "raise_skeleton_mage" => necromancer::RAISE_SKELETON_MAGE_CASTS,
         "summon_damned_legion" => necromancer::SUMMON_DAMNED_LEGION_CASTS,
         "summon_vengeful_spirit" => necromancer::SUMMON_VENGEFUL_SPIRIT_CASTS,
+        "blade_strike" => nomad::BLADE_STRIKE_CASTS,
+        "cloud_of_sand" => nomad::CLOUD_OF_SAND_CASTS,
+        "eye_of_ra" => nomad::EYE_OF_RA_CASTS,
+        "flying_scimitar" => nomad::FLYING_SCIMITAR_CASTS,
+        "phantom_blade" => nomad::PHANTOM_BLADE_CASTS,
+        "sand_carver" => nomad::SAND_CARVER_CASTS,
+        "sand_gush" => nomad::SAND_GUSH_CASTS,
+        "sand_tremors" => nomad::SAND_TREMORS_CASTS,
+        "scimitar_charge" => nomad::SCIMITAR_CHARGE_CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)

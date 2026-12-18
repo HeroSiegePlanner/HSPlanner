@@ -54,3 +54,6 @@
 - Bone Nova's, Ghouls of Agony's, Chaining Scorn's, Colossal Carcass' and Fleshy Leftovers' damage stays on their own novas, ghouls, chains, landings and leftovers instead of also raising every hit of their skill.
 - Spirit Festival no longer raises Bone Spirit's damage, as the game spends its value on the corpse search radius.
 - Necromancer's subskill values, Intelligence scaling and Raise Skeleton Mage's first synergy follow the newer Season 11 patch notes.
+- Nomad's dummy hits follow a replay of each skill's objects as the game makes them, so Phantom Charge, Cycloning Kraken, Sunken Field, Desert Cyclones, Sticking Blade and Orbital Blade Strike change the most.
+- Nomad nodes that make their own objects, such as Lightbringer's rays, Parasitical Sand's parasites, Desert Cyclones' tornadoes and Ghost Blade's phantoms, keep their damage on them instead of also raising every hit of their skill.
+- Veil of Sand raises damage against stunned monsters instead of Sand Vortex's duration, as in the game.

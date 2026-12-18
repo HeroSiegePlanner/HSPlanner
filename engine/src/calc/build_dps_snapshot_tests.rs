@@ -407,19 +407,19 @@ fn sand_gush_waves_need_the_controller_of_sandstorm_or_sand_tornado() {
     // Base use: the player-centred wave; its two tornadoes miss a dummy within 20 px.
     let base = dummy_hits_with("nomad", "sand_gush", &[]);
     assert!((base - 1.0).abs() < 1e-9, "{base}");
-    for node in ["sandstorm", "sand_tornado"] {
+    for (node, set) in [("sandstorm", 41.34), ("sand_tornado", 7.0)] {
         let hits = dummy_hits_with("nomad", "sand_gush", &[(node, 1)]);
-        assert!((hits - 32.8).abs() < 1e-9, "{node}: {hits}");
+        assert!((hits - set).abs() < 1e-9, "{node}: {hits}");
     }
-    // Tornado bonuses count only once the controller makes its tornadoes.
+    // Without the controller a tornado bonus only grows the script tornadoes' graze.
     let winds = dummy_hits_with("nomad", "sand_gush", &[("gushing_winds", 1)]);
-    assert!((winds - 1.0).abs() < 1e-9, "{winds}");
+    assert!((winds - 1.00744).abs() < 1e-9, "{winds}");
     let storm = dummy_hits_with(
         "nomad",
         "sand_gush",
         &[("sandstorm", 1), ("desert_storm", 1)],
     );
-    assert!((storm - 39.7).abs() < 1e-9, "{storm}");
+    assert!((storm - (41.34 + 10.86749)).abs() < 1e-9, "{storm}");
 }
 
 #[test]

@@ -43,7 +43,7 @@
       {
         "id": "desert_mix",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.49, 0.99, 1.48, 1.97, 2.46, 2.96, 3.45], "per": "use", "note": "2 grains/r, each 2*asin(28/40)/360 = 0.247 at D=40 px (planner uses 0.29 = D~35 px); grains are 1 main hit each"}], "confidence": "C", "note": "card row p1 + R3 E(D)", "plannerFix": "planner gives projectile_count 2r converted at 0.29/grain (D~35); card D=40 gives 0.25/grain; close, ok in magnitude"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2, 2, 2, 2, 2, 2, 2], "per": "use", "note": "sim (skill_mods/nomad/sand_carver.rs): PC00 270 fans the 3 + 2r grains 12° apart round the swing; on the dummy 64 px out only the five within ±24° land, so every rank adds 2"}], "confidence": "C", "note": "card row p1 + R3 E(D)", "plannerFix": "planner gives projectile_count 2r converted at 0.29/grain (D~35); card D=40 gives 0.25/grain; close, ok in magnitude"},
         "name": "Desert Mix",
         "description": "Increases the amount of sand thrown.",
         "maxRank": 4,
@@ -55,7 +55,7 @@
       {
         "id": "concentrated_sand",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.11, 0.22, 0.33, 0.44, 0.56, 0.67, 0.78, 0.89], "per": "use", "note": "grain-only multiplier (1+0.15r) on base grain hits E=3*0.247=0.74 at D=40: extra = 0.74*0.15r; does not touch the strike"}], "confidence": "C", "note": "card row p2 (grain-only multiplier)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.45, 0.9, 1.35, 1.8, 2.25, 2.7, 3.15, 3.6], "per": "use", "note": "sim: [271] multiplies only the grains (floor(strike x (1 + 0.15r))), three landing: 0.45r; the strike keeps its damage"}], "confidence": "C", "note": "card row p2 (grain-only multiplier)"},
         "name": "Concentrated Sand",
         "description": "Increases the damage dealt by sand carver.",
         "maxRank": 5,
@@ -98,7 +98,7 @@
       {
         "id": "vortex_master",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.975, 1.95, 2.925, 3.9, 4.875, 5.85, 6.825], "per": "use", "note": "chance 5r% per cast -> vortex on the strike hit: tick_hits(298..320, 15) = 19-20 hits at d0 (vortexSize 0.25, 5 s + ~20 fade frames, tick 0.25 s); midpoint 19.5: 0.05r*19.5 = 0.975r per use (R4 74#0; was 22 from the naive formula). Vortices of consecutive attacks overlap in time (their hits add)."}], "confidence": "C", "note": "R4 74#0 (card row p5 + tick_hits); fade frames are I (range 19-20)", "plannerFix": "planner proc is on_kill; card: on_hit of the strike (vortex lives 5 s and ticks on the dummy)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 2, 3, 4, 5, 6, 7], "per": "use", "note": "sim: case 74 rolls 5r% per cast ([407]); the strike's hit raises a vortex on the enemy hitting every 15 frames for its 5 s destroyTimer and 20-frame fade: 20 hits at d0, 0.05r x 20 = r per use. Vortices of consecutive attacks overlap in time (their hits add)."}], "confidence": "C", "note": "R4 74#0 (card row p5 + tick_hits); fade frames are I (range 19-20)", "plannerFix": "planner proc is on_kill; card: on_hit of the strike (vortex lives 5 s and ticks on the dummy)"},
         "name": "Vortex Master",
         "description": "Chance on kill to spawn a small sand vortex.",
         "maxRank": 4,
@@ -179,7 +179,7 @@
       {
         "id": "eviscerate",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135], "note": "LSSD += 45%/r (unconditional)"}, {"kind": "extra_hits", "byRank": [1.23, 2.47, 3.7, 4.94, 6.17, 7.41], "per": "use", "note": "on CRIT of the strike only: +5r grains x 0.247 each; value is for 100% crit chance, multiply by P(crit)"}], "confidence": "I", "note": "card row p11 + grain E", "plannerFix": "planner gives 5r projectile grains unconditionally; card: extra grains only on a critical strike"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135], "note": "LSSD += 45%/r (unconditional)"}, {"kind": "extra_hits", "byRank": [-2, -2, 0, 0, 0, 2], "per": "use", "note": "sim, every strike a crit: the 3 + 5r grains go evenly round the player instead of the fan, so 1 / 1 / 3 / 3 / 3 / 5 land on the dummy 64 px out instead of 3; with no crit the node adds none"}], "confidence": "I", "note": "card row p11 + grain E", "plannerFix": "planner gives 5r projectile grains unconditionally; card: extra grains only on a critical strike"},
         "name": "Eviscerate",
         "description": "Critical strikes cause the nomad to throw sand in a circle around him stunning and dealing additional damage.",
         "maxRank": 3,
@@ -191,7 +191,7 @@
       {
         "id": "parasitical_sand",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [11.83, 16.7, 21.58, 26.45, 31.33, 36.2], "per": "use", "note": "every hit (strike + each grain, 1+E = 1.74 at D=40) spawns a parasite: 4 hits of d*(1+0.7r) each: 4*(1+0.7r)*1.74"}], "confidence": "C", "note": "card row p12 (handler, Create, Destroy); explosion hit I", "plannerFix": "planner gives physical_skill_damage 70r on the skill; card: 4 extra parasite hits per hit of strike and grains, damage d*(1+0.7r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [11.2, 22.4, 33.6, 44.8, 56, 67.2], "per": "use", "note": "sim: the strike and each of the three grains stick a parasite dealing [413] = 0.7r of its carrier's hit, ticking three times, 30 frames apart, in its 66 frames and bursting once: 4 x 4 x 0.7r"}], "confidence": "C", "note": "card row p12 (handler, Create, Destroy); explosion hit I", "plannerFix": "planner gives physical_skill_damage 70r on the skill; card: 4 extra parasite hits per hit of strike and grains, damage d*(1+0.7r)"},
         "name": "Parasitical Sand",
         "description": "Thrown sand now sticks to the targets dealing damage over time for a short period.",
         "maxRank": 3,
@@ -203,7 +203,7 @@
       {
         "id": "piercing_sands",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [40, 80, 120], "note": "LSSD += 40%/r unconditional; branch (2r split grains) gives 0 on the dummy"}], "confidence": "C", "note": "card row p13", "plannerFix": "planner gates LSSD behind a 15%/r proc; card: LSSD is unconditional 40%/r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "damage_pct", "byRank": [40, 80, 120], "note": "LSSD += 40%/r unconditional; branch (2r split grains) gives 0 on the dummy"}], "confidence": "C", "note": "card row p13", "plannerFix": "planner gates LSSD behind a 15%/r proc; card: LSSD is unconditional 40%/r"},
         "effects": {
           "base": {"subtree_damage": 0},
           "perRank": {"subtree_damage": 40}
@@ -223,7 +223,7 @@
       {
         "id": "deserts_blade",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.11, 0.45, 1.01, 1.8, 2.81, 4.05], "per": "use", "note": "Desert's Blade: chance 0.15r per cast x one hit of 0.75r*W-damage: 0.15r*0.75r"}], "confidence": "I", "note": "card row p14 (blade path I)", "plannerFix": "planner adds +75%/r to the same hit; card: separate blade object with its own hit at 0.75r of the strike, chance 15%*r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.11, 0.45, 1.01, 1.8, 2.81, 4.05], "per": "use", "note": "Desert's Blade: chance 0.15r per cast x one hit of 0.75r*W-damage: 0.15r*0.75r"}], "confidence": "I", "note": "card row p14 (blade path I)", "plannerFix": "planner adds +75%/r to the same hit; card: separate blade object with its own hit at 0.75r of the strike, chance 15%*r"},
         "name": "Desert´s Blade",
         "description": "Chance on attack to summon a big tornado pulling in and dealing additional damage to nearby monsters.",
         "maxRank": 3,
@@ -299,7 +299,7 @@
       {
         "id": "sand_twisters",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "per": "use", "note": "r Orbiting tornadoes at the landing point per cycle, <=1 hit each (singleHit, no tick); cycle = 2 uses so per use = r/2 (upper bound, I)"}], "confidence": "I", "note": "card row p3", "plannerFix": "planner projectile_count 1r converts at perExtraProjectile 0, so it gives 0 hits; card: r tornado hits per landing"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "per": "use", "requires": "!deserts_echo&!cloud_bender", "note": "sim (skill_mods/nomad/cloud_of_sand.rs): the landing 32 px past the dummy makes r Orbiting_Tornado_obj 24 px out at 72 deg i, each circling where it was made from 32 px out, 2 + 0.5i deg and 0.25 (1 + i) px wider a Step, singleHit at full damage (L0x103-L0x10d); only the first two sweep the dummy: 1/2 hits a landing, half the uses. With Cloud Bender the landing comes 16 px short of the dummy and none sweeps it; Desert's Echo never lands."}], "confidence": "I", "note": "card row p3", "plannerFix": "planner projectile_count 1r converts at perExtraProjectile 0, so it gives 0 hits; card: r tornado hits per landing"},
         "name": "Sand Twisters",
         "description": "Teleporting into the cloud now unleashes multiple sand tornados around the cloud.",
         "maxRank": 5,
@@ -335,7 +335,7 @@
       {
         "id": "sandbender",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.355, 0.71, 1.065, 1.42, 1.775, 2.13, 2.485, 2.84], "per": "use", "note": "Nomad_Cloud_Trail_obj (one per >36 px of cloud track, singleHit, own map, 2 s, snake-like flight) with damage[1] = floor(d1*0.2*r) ARCANE ONLY: ~3.55 trail hits per 2-use cycle (dummy on the cloud's flight line, rule 38; 2.55 when the landing happens at cloud age 17-19 frames; 3.63/2.63 for the opposite lateral offset; 3.6 for p7 r2-r3 speed 9.6-10.4); per use = 3.55*0.2r/2. UNIT: d1-hits (not main-hit units): multiply by the arcane share d1/(d1 + d0) of the cloud hit for main-hit equivalents, so this is an upper bound. With cursor (x, y-24) the card had 3.1/2.1 per cycle."}], "confidence": "I", "note": "R4 75#1 + PoR4 (rule 38) + Resztki D (3.55/2.55); mask approximated by an ellipse (+-0.1), spawn spacing C", "plannerFix": "planner of_total_damage 20r is an unverified guess; card: separate Nomad_Cloud_Trail_obj hits of floor(d1*0.2r) arcane (~3.55 per cycle)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.3344, 0.6689, 1.0033, 1.3377, 1.6721, 2.0066, 2.341, 2.6754], "per": "use", "requires": "!cloud_bender", "note": "sim (skill_mods/nomad/cloud_of_sand.rs), each trail over the 61 ways of its irandom(60): a throw drops a Nomad_Cloud_Trail_obj at 40, 80, 120 and 160 px (each Step the cloud is more than 36 px from the last), heading its way - 30 + irandom(60), deltaSpeed 0.25 up 0.1 a Step to 2, its 3 deg turns flipping after 15 Steps and then every 30, singleHit for 2 s; 3.344 of the 4 hit, each floor(d1 * 0.2r), half the uses. ARCANE ONLY: d1-hit units, an upper bound where the weapon part counts (the planner takes the skill as all arcane). The card had 3.55 with an ellipse mask."}, {"kind": "extra_hits", "byRank": [0.2557, 0.5115, 0.7672, 1.023, 1.2787, 1.5344, 1.7902, 2.0459], "per": "use", "requires": "cloud_bender", "note": "sim (skill_mods/nomad/cloud_of_sand.rs), each trail over the 61 ways of its irandom(60): Cloud Bender's cloud, 6 px a Step and turned to the cursor on the dummy, drops 3 trails in the 24 Steps to the landing (42, 84 and 126 px); 2.557 of them hit, each floor(d1 * 0.2r), half the uses."}], "confidence": "I", "note": "R4 75#1 + PoR4 (rule 38) + Resztki D (3.55/2.55); mask approximated by an ellipse (+-0.1), spawn spacing C", "plannerFix": "planner of_total_damage 20r is an unverified guess; card: separate Nomad_Cloud_Trail_obj hits of floor(d1*0.2r) arcane (~3.55 per cycle)"},
         "name": "Sandbender",
         "description": "Cloud of sand now leaves behind a trail of tornados.",
         "maxRank": 5,
@@ -414,7 +414,7 @@
       {
         "id": "field_of_quicksand",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40, 60], "note": "LSSD += 20%/r"}, {"kind": "extra_hits", "byRank": [2.925, 5.85, 8.775, 9.75, 9.75, 9.75], "per": "use", "note": "landing places 3r Sand_Vortex (vortexSize 0.35, default 5 s + ~20 fade frames, tick 15 frames: tick_hits = 19-20, midpoint 19.5 ticks of d1+d0, was 22) on a 96 px ring; dummy under one vortex with P = 0.1*3r (arc coverage), per use = 19.5*P/2 (I; needs landing 96 px from the dummy)"}], "confidence": "I", "note": "card row p12 (R4: 19-20 vortex hits via tick_hits, was 22)", "plannerFix": "planner gives projectile_count 3r with perExtraProjectile 0 (0 hits); vortex geometry (96 px ring) is missing"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40, 60], "note": "LSSD += 20%/r"}, {"kind": "extra_hits", "byRank": [2.925, 5.85, 8.775, 9.75, 9.75, 9.75], "per": "use", "requires": "!deserts_echo", "note": "landing places 3r Sand_Vortex (vortexSize 0.35, default 5 s + ~20 fade frames, tick 15 frames: tick_hits = 19-20, midpoint 19.5 ticks of d1+d0, was 22) on a 96 px ring; dummy under one vortex with P = 0.1*3r (arc coverage), per use = 19.5*P/2 (I; needs landing 96 px from the dummy)"}], "confidence": "I", "note": "card row p12 (R4: 19-20 vortex hits via tick_hits, was 22)", "plannerFix": "planner gives projectile_count 3r with perExtraProjectile 0 (0 hits); vortex geometry (96 px ring) is missing"},
         "name": "Field of Quicksand",
         "description": "Teleporting to the cloud now summons multiple small sand vortexes around it.",
         "maxRank": 3,
@@ -438,7 +438,7 @@
       {
         "id": "ascension",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [9.25, 9.25, 9.25], "note": "landing sets SetCooldown(75, 10 s) instead of 0.75 s: +9.25 s per cycle"}, {"kind": "utility", "note": "BuffAdd 88 for 0.5 s per rank at landing (buff unknown)"}], "confidence": "C", "note": "card row p14", "plannerFix": "planner gives skill_duration 0.5r; card: landing cooldown becomes 10 s (cycle >= 10 s)"},
+        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [9.25, 9.25, 9.25], "requires": "!deserts_echo", "note": "landing sets SetCooldown(75, 10 s) instead of 0.75 s: +9.25 s per cycle; Desert's Echo never lands"}, {"kind": "utility", "note": "BuffAdd 88 for 0.5 s per rank at landing (buff unknown)"}], "confidence": "C", "note": "card row p14", "plannerFix": "planner gives skill_duration 0.5r; card: landing cooldown becomes 10 s (cycle >= 10 s)"},
         "name": "Ascension",
         "description": "Teleporting to the cloud now renders you immortal for a short period. Cloud of sand now has a cooldown.",
         "maxRank": 3,
@@ -586,7 +586,7 @@
       {
         "id": "conjuring_winds",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.07, 0.15, 0.24, 0.36, 0.48, 0.62, 0.77, 0.94], "per": "use", "note": "tornado on the dummy with damage d0*(1+0.12r): chance 6r% * (1+0.12r) per use"}], "confidence": "I", "note": "card row p8", "plannerFix": "planner gives physical_skill_damage 12r on the proc; card: a separate tornado hit with d0*(1+0.12r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.0672, 0.1488, 0.2448, 0.3552, 0.48, 0.6192, 0.7728, 0.9408], "per": "use", "note": "PC05 414: an Orbiting_Tornado_obj from the wave at the enemy dealing d0*(1+0.12r), chance 6r% a cast: 0.06r*(1+0.12r); its 12r % stays on the tornado (skill_mods/nomad/sand_tremors.rs sim)"}], "confidence": "I", "note": "card row p8", "plannerFix": "planner gives physical_skill_damage 12r on the proc; card: a separate tornado hit with d0*(1+0.12r)"},
         "name": "Conjuring Winds",
         "description": "Chance on hit to send a sand tornado towards the target dealing additional damage.",
         "maxRank": 5,
@@ -626,7 +626,7 @@
       {
         "id": "shrouding_sand",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "other", "note": "Storm aura Nomad_Sand_Tremors_Storm_obj (no rotation, stands at (player.x, player.y + 6), mask = Nomad_Sand_Tremors_spr ellipse 240x200 x scale s, centre 50*s px to the RIGHT of the player, semi-axes 120s x 100s): tick 0.33 s -> one hit every 21 frames (~2.86/s) of floor(d0*(1 + 0.35r)) (first hit d0*(1 + p8)) while the dummy is inside. A dummy 160 px from the player is inside only for azimuths in a sector to the right: +-32 deg at s = 1, +-54 (s 1.2), +-80 (1.5), +-108 (1.8), +-135 (2.0), none for s < 0.87; the scenario dummy at azimuth 0 is inside for s >= 0.87. s starts at 1, grows 0.1*(1 + 0.08r) per wave hit (max 2) and shrinks 0.005 per frame (0.005*P per attack period P): the storm survives only if 0.1*(1 + [416]) >= 0.005*P, otherwise s falls below 0.87 after a few attacks (e.g. P = 37-42 frames: -0.185..-0.21 per attack vs +0.108/0.116/0.124 gained at r1/2/3). Hits per attack therefore depend on attack speed and azimuth and cannot be given as one number (I)."}], "confidence": "I", "note": "R4 79#2 (card row p11, C/I): mask and tick C, ellipse shape and dynamics I", "plannerFix": "planner gives physical_skill_damage 35r and duration 8r; card: storm aura, tick 21 frames, damage d0*(1 + 0.35r), only inside the right-hand ellipse, scale decays 0.005/frame and is fed by wave hits"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "Storm aura Nomad_Sand_Tremors_Storm_obj (no rotation, stands at (player.x, player.y + 6), mask = Nomad_Sand_Tremors_spr ellipse 240x200 x scale s, centre 50*s px to the RIGHT of the player, semi-axes 120s x 100s): tick 0.33 s -> one hit every 21 frames (~2.86/s) of floor(d0*(1 + 0.35r)) (first hit d0*(1 + p8)) while the dummy is inside. A dummy 160 px from the player is inside only for azimuths in a sector to the right: +-32 deg at s = 1, +-54 (s 1.2), +-80 (1.5), +-108 (1.8), +-135 (2.0), none for s < 0.87; the scenario dummy at azimuth 0 is inside for s >= 0.87. s starts at 1, grows 0.1*(1 + 0.08r) per wave hit (max 2) and shrinks 0.005 per frame (0.005*P per attack period P): the storm survives only if 0.1*(1 + [416]) >= 0.005*P, otherwise s falls below 0.87 after a few attacks (e.g. P = 37-42 frames: -0.185..-0.21 per attack vs +0.108/0.116/0.124 gained at r1/2/3). Hits per attack therefore depend on attack speed and azimuth and cannot be given as one number (I)."}], "confidence": "I", "note": "R4 79#2 (card row p11, C/I): mask and tick C, ellipse shape and dynamics I", "plannerFix": "planner gives physical_skill_damage 35r and duration 8r; card: storm aura, tick 21 frames, damage d0*(1 + 0.35r), only inside the right-hand ellipse, scale decays 0.005/frame and is fed by wave hits"},
         "name": "Shrouding Sand",
         "description": "Striking monsters now enshrouds you in a sandstorm which gradually shrinks and disappears. Striking additional enemies causes it to grow larger and last longer.",
         "maxRank": 3,
@@ -669,7 +669,7 @@
       {
         "id": "dune_warrior",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.075, 0.3, 0.675, 1.2, 1.875, 2.7], "per": "use", "note": "burst on every 6th wave hit (5 stacks of buff 31, the 6th consumes them): 3r Orbiting_Tornado_obj created 8 px from the dummy centre, each hits once (wave has no hit pack, singleHitPackId = -1) for floor(d0_wave*3r*5) = 15r x the wave hit (value 3r x 5 stacks, no x0.01). Per attack: 0.5r tornadoes x 15r = 7.5r^2 main-hit units. Formula read from asm (C); I that BuffAdd stores the value 1:1 and the missing x0.01 is not a game bug (if it were, 0.075r^2)."}], "confidence": "I", "note": "R4 79#1 (card row p14): +0.5r hits per attack at 15r x d0; units and BuffAdd value are I S11: the missing x0.01 was a game bug, fixed: 0.075r^2 main-hit units per attack.", "plannerFix": "planner gives physical 3r and projectile_count 3r; card (R4): a burst every 6th wave hit makes 3r tornadoes that each hit the dummy once for floor(d0*3r*5)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.075, 0.3, 0.675, 1.2, 1.875, 2.1], "per": "use", "note": "PC05 418/419: every 6th first-wave hit (5 stacks of buff 31, the 6th consumes them) fans 3r Orbiting_Tornado_obj out of the wave, 8 px along each one's direction 8 deg apart round the player's, each dealing d0*0.03r*5 (S11 x0.01): all land up to r5, 14 of the 18 at r6 (skill_mods/nomad/sand_tremors.rs sim); per attack 3r*0.15r/6 = 0.075r^2"}], "confidence": "I", "note": "R4 79#1 (card row p14): +0.5r hits per attack at 15r x d0; units and BuffAdd value are I S11: the missing x0.01 was a game bug, fixed: 0.075r^2 main-hit units per attack.", "plannerFix": "planner gives physical 3r and projectile_count 3r; card (R4): a burst every 6th wave hit makes 3r tornadoes that each hit the dummy once for floor(d0*3r*5)"},
         "name": "Dune Warrior",
         "description": "Striking monsters adds a stack of dune warrior sending multiple tornados dealing additional damage in an arc upon reaching maximum stacks.",
         "maxRank": 3,
@@ -721,7 +721,7 @@
     "usesExtraSpellProjectiles": true,
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 1.0, "baseProjectiles": 2, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast, IN-ZONE per rule 24 (dummy within 20 px of the player): the base skill makes only 1 Sand_Gush_obj on the player (singleHit, scale 0.1 -> 0.7 by lerp 0.2, r ~70-80 px) = 1.0 hit, plus 2 script tornadoes (Orbiting_Tornado_obj, RESP(2), r 12.6) that orbit their own spawn points 24 px from the player from radius 32 px and never reach a dummy within 30 px, so perExtraProjectile = 0. The Nomad_Sand_Gush_Controller_obj exists only with p12 or p13 (TalentsNomad L0x1c2-L0x1c8 and L0x210 @0x146923d02, hsextract 2026-10-29), so the 32.8 below is their set_hits. With p12 or p13 (waves appear around the player at 8 + random(64) px; at the strict 160 px convention only ~0.1 wave + ~0.4 tornado hit): 1 Sand_Gush_obj on the player + the Nomad_Sand_Gush_Controller_obj making skillAmount = 18 waves 4.5 frames apart, each a Sand_Gush_obj (singleHit, own map, mask ellipse 201x230, scale 0.1 -> 0.7 by lerp 0.2/frame, 7 deg/frame, 40 frames, active from frame 2) centred at host + lengthdir(8 + random(64), random(360)): hits of the 18 waves vs dummy distance D: 18 for D <= 20 px, 17.7 / 16.9 / 15.7 / 14.3 / 12.9 / 11.0 / 8.8 / 7.0 / 3.2 / 1.2 / 0.1 at D = 30 / 40 / 50 / 60 / 70 / 80 / 90 / 100 / 120 / 140 / 160 px; plus the player-centred wave -> 19 wave hits. Tornadoes (Orbiting_Tornado_obj, n = XSP(2 + p7.s9 + p14.s10) = 2 per wave and a script volley, 1 hit each at most, no tick, damage[1] = V1 without LSSD = the wave hit at LSSD = 0, so ratio 1): the controller tornadoes orbit their own start point (no setHost) and hit with P = 0.38 each for D <= 20 px (18 waves x 0.38 = 6.84 per tornado of the n): 14.0 / 13.8 / 13.6 at D = 0 / 10 / 20 px (midpoint 13.8 used; 12.6 at 40, 6.8 at 80, 0 at 160); script tornadoes 0 for D <= 30 px. Total 19 + 13.8 = 32.8 main hits. baseProjectiles = 2 tornadoes per wave; with the controller each additional tornado per wave adds 13.8/2 = 6.9 hits (extra_hits on p7 and p14). Waves C (counts/constants), tornado orbit model I. p12 Sandstorm adds an 8 s cooldown; p7/p14 more tornadoes, p11 cyclones are subskill effects."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 2, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast, IN-ZONE per rule 24 (dummy within 20 px of the player): the base skill makes only 1 Sand_Gush_obj on the player (singleHit, scale 0.1 -> 0.7 by lerp 0.2, r ~70-80 px) = 1.0 hit, plus 2 script tornadoes (Orbiting_Tornado_obj, RESP(2), r 12.6) that orbit their own spawn points 24 px from the player from radius 32 px and never reach a dummy within 30 px, so perExtraProjectile = 0. The Nomad_Sand_Gush_Controller_obj exists only with p12 or p13 (TalentsNomad L0x1c2-L0x1c8 and L0x210 @0x146923d02, hsextract 2026-10-29), so their set_hits; the sim (skill_mods/nomad/sand_gush.rs) replaces the 32.8 model below with 41.465 a use for Sandstorm and 7.125 for Sand Tornado, and has the left script tornado graze the dummy at the end of its arc for 4 of 32 spreads (+0.125, left out of this base). With p12 or p13 (waves appear around the player at 8 + random(64) px; at the strict 160 px convention only ~0.1 wave + ~0.4 tornado hit): 1 Sand_Gush_obj on the player + the Nomad_Sand_Gush_Controller_obj making skillAmount = 18 waves 4.5 frames apart, each a Sand_Gush_obj (singleHit, own map, mask ellipse 201x230, scale 0.1 -> 0.7 by lerp 0.2/frame, 7 deg/frame, 40 frames, active from frame 2) centred at host + lengthdir(8 + random(64), random(360)): hits of the 18 waves vs dummy distance D: 18 for D <= 20 px, 17.7 / 16.9 / 15.7 / 14.3 / 12.9 / 11.0 / 8.8 / 7.0 / 3.2 / 1.2 / 0.1 at D = 30 / 40 / 50 / 60 / 70 / 80 / 90 / 100 / 120 / 140 / 160 px; plus the player-centred wave -> 19 wave hits. Tornadoes (Orbiting_Tornado_obj, n = XSP(2 + p7.s9 + p14.s10) = 2 per wave and a script volley, 1 hit each at most, no tick, damage[1] = V1 without LSSD = the wave hit at LSSD = 0, so ratio 1): the controller tornadoes orbit their own start point (no setHost) and hit with P = 0.38 each for D <= 20 px (18 waves x 0.38 = 6.84 per tornado of the n): 14.0 / 13.8 / 13.6 at D = 0 / 10 / 20 px (midpoint 13.8 used; 12.6 at 40, 6.8 at 80, 0 at 160); script tornadoes 0 for D <= 30 px. Total 19 + 13.8 = 32.8 main hits. baseProjectiles = 2 tornadoes per wave; with the controller each additional tornado per wave adds 13.8/2 = 6.9 hits (extra_hits on p7 and p14). Waves C (counts/constants), tornado orbit model I. p12 Sandstorm adds an 8 s cooldown; p7/p14 more tornadoes, p11 cyclones are subskill effects."},
     "classId": "nomad",
     "name": "Sand Gush",
     "kind": "active",
@@ -755,7 +755,7 @@
       {
         "id": "deserts_sand",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "utility", "note": "maxScale 0.7*(1+0.16r): waves bigger, dummy already within 20 px so no hit change at D<=20"}], "confidence": "C", "note": "card row p1"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 1, 1, 2, 2, 2, 3, 3], "per": "use", "requires": "sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sand Tornado: maxScale 0.7*(1+0.16r): more of the controller's 18 waves (every 16 frames, 36 px apart along the aim) and their tornadoes reach the dummy"}, {"kind": "utility", "note": "without Sand Tornado every wave, the player's and Sandstorm's, already covers the dummy 10 px out"}], "confidence": "C", "note": "card row p1"},
         "name": "Desert´s Sand",
         "description": "Increases the area of effect radius of sand gush.",
         "maxRank": 5,
@@ -767,7 +767,7 @@
       {
         "id": "gushing_winds",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.93, 3.86, 5.79, 7.72, 9.65, 11.58], "per": "use", "requires": "sandstorm|sand_tornado", "note": "only the controller's tornadoes reach the dummy; tornado damage x(1+0.14r) (not a chance): 13.8 tornado hits per cast at D<=20 times 0.14r; tornado size 0.6*(1+p2.s10%) effect not quantified"}], "confidence": "C", "note": "card row p2", "plannerFix": "planner makes it on_cast chance 14r with arcane +14r on the whole skill; card: deterministic bonus on tornado hits only"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.00744, 0.0322, 0.07796, 0.1484, 0.24719, 0.378], "per": "use", "requires": "!sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), no controller: a 14r% cast roll making every tornado 15r% bigger and dealing 1 + 0.14r on the script tornadoes, the left one grazing the dummy 10 px out at the end of its arc"}, {"kind": "extra_hits", "byRank": [0.67375, 2.90138, 6.64183, 12.31833, 19.73643, 29.5396], "per": "use", "requires": "sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sandstorm: a 14r% cast roll making every tornado 15r% bigger and dealing 1 + 0.14r on the script tornadoes and the controller's 18 waves 8 + irandom(64) px out at irandom(360) deg with theirs, over every 4th px and degree"}, {"kind": "extra_hits", "byRank": [0.06624, 0.6258, 1.20356, 2.8364, 4.09719, 5.586], "per": "use", "requires": "sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sand Tornado: a 14r% cast roll making every tornado 15r% bigger and dealing 1 + 0.14r on the controller's 18 waves every 16 frames along the aim at half the tornado speed, and their tornadoes"}], "confidence": "C", "note": "card row p2", "plannerFix": "planner gives arcane +14r on the 14r% proc to the whole skill; game: case 76 rolls 14r% a cast and the roll's arcane and area go to the tornadoes only"},
         "name": "Gushing Winds",
         "description": "Chance on cast to increase the size and damage of tornados.",
         "maxRank": 3,
@@ -826,7 +826,7 @@
       {
         "id": "gusting_winds",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "utility", "note": "orbit/move speed 4.5*(1+0.15r) of tornadoes; hit count change not quantified (I)"}], "confidence": "I", "note": "card row p6"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03125, 0.0625, 0.09375, 0.125, 0.15625, 0.1875, 0.25, 0.28125], "per": "use", "requires": "!sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), no controller: tornado speed 4.5*(1+0.08r) (and the Sand Tornado controller's half of it) on the script tornadoes, the left one grazing the dummy 10 px out at the end of its arc"}, {"kind": "extra_hits", "byRank": [0.69447, 1.31913, 2.0485, 2.56844, 2.79749, 2.82874, 2.93778, 3.05048], "per": "use", "requires": "sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sandstorm: tornado speed 4.5*(1+0.08r) (and the Sand Tornado controller's half of it) on the script tornadoes and the controller's 18 waves 8 + irandom(64) px out at irandom(360) deg with theirs, over every 4th px and degree"}, {"kind": "extra_hits", "byRank": [0.03125, 0.0625, 0.09375, 0.125, 0.15625, -0.8125, 0.25, -0.71875], "per": "use", "requires": "sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sand Tornado: tornado speed 4.5*(1+0.08r) (and the Sand Tornado controller's half of it) on the controller's 18 waves every 16 frames along the aim at half the tornado speed, and their tornadoes"}], "confidence": "C", "note": "card row p6"},
         "name": "Gusting Winds",
         "description": "Increases the speed of sand tornados.",
         "maxRank": 5,
@@ -838,7 +838,7 @@
       {
         "id": "desert_storm",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4], "note": "+1 tornado per wave per rank (XSP 2+p7.s9); their hits come from the extra_hits below"}, {"kind": "extra_hits", "byRank": [6.9, 13.8, 20.7, 27.6, 34.5, 41.4, 48.3], "per": "use", "requires": "sandstorm|sand_tornado", "note": "18 controller waves x 0.38 per extra tornado at D<=20 (card 6.84); the base skill's own tornadoes never reach the dummy"}, {"kind": "damage_pct", "byRank": [4, 8, 12, 16], "note": "LSSD += 4%/r (p7.s10)"}], "confidence": "C", "note": "card row p7 (tornado count + LSSD)"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4], "note": "+1 tornado per wave per rank (XSP 2+p7.s9); their hits come from the extra_hits below"}, {"kind": "extra_hits", "byRank": [0, 0.03125, 0.0625, 0.125, 0.15625, 0.1875, 0.21875], "per": "use", "requires": "!sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), no controller: +1 tornado per rank at 360 deg*i/n on the script tornadoes, the left one grazing the dummy 10 px out at the end of its arc"}, {"kind": "extra_hits", "byRank": [10.86749, 21.49861, 31.54796, 41.05842, 49.68825, 57.94574, 65.80763], "per": "use", "requires": "sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sandstorm: +1 tornado per rank at 360 deg*i/n on the script tornadoes and the controller's 18 waves 8 + irandom(64) px out at irandom(360) deg with theirs, over every 4th px and degree"}, {"kind": "extra_hits", "byRank": [3, 3.03125, 2.0625, 4.125, 6.15625, 8.1875, 9.21875], "per": "use", "requires": "sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sand Tornado: +1 tornado per rank at 360 deg*i/n on the controller's 18 waves every 16 frames along the aim at half the tornado speed, and their tornadoes"}, {"kind": "damage_pct", "byRank": [4, 8, 12, 16], "note": "LSSD += 4%/r (p7.s10)"}], "confidence": "C", "note": "card row p7 (tornado count + LSSD)"},
         "name": "Desert Storm",
         "description": "Increases the amount of sand tornados.",
         "maxRank": 4,
@@ -869,7 +869,7 @@
       {
         "id": "tamed_winds",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "duration_pct", "byRank": [15, 30], "note": "tornado time 0.5*(1+0.15r) s: longer arc, more hit chance (I)"}], "confidence": "I", "note": "card row p9"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-0.03125, -0.03125, -0.03125, -0.03125, -0.03125], "per": "use", "requires": "!sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), no controller: setHost (the script tornadoes circle the player) and destroyTimer 0.5*(1+0.15r) s on the script tornadoes, the left one grazing the dummy 10 px out at the end of its arc"}, {"kind": "extra_hits", "byRank": [1.00431, 1.66752, 2.31911, 2.63326, 2.78452], "per": "use", "requires": "sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sandstorm: setHost (the script tornadoes circle the player) and destroyTimer 0.5*(1+0.15r) s on the script tornadoes and the controller's 18 waves 8 + irandom(64) px out at irandom(360) deg with theirs, over every 4th px and degree"}, {"kind": "extra_hits", "byRank": [-0.03125, -0.03125, -0.03125, -0.03125, 0.96875], "per": "use", "requires": "sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sand Tornado: setHost (the script tornadoes circle the player) and destroyTimer 0.5*(1+0.15r) s on the controller's 18 waves every 16 frames along the aim at half the tornado speed, and their tornadoes"}], "confidence": "C", "note": "card row p9"},
         "name": "Tamed Winds",
         "description": "Tornados now spin outwards following the nomad.",
         "maxRank": 2,
@@ -893,7 +893,7 @@
       {
         "id": "desert_cyclones",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [13.8, 55.2, 124.2, 220.8, 345.0, 496.8], "per": "use", "requires": "sandstorm|sand_tornado", "note": "only the controller's tornadoes reach the dummy; per tornado hit on dummy, 2r new tornadoes spawn on the target with damage 0.5r*d1: 2r*0.5r per tornado hit = r^2, 13.8 tornado hits per cast; no recursion assumed (I)"}], "confidence": "I", "note": "card row p11", "plannerFix": "planner of_total_damage 50r and projectile_count 2r (converted at 6.9 each, i.e. linear); card: new tornadoes spawn per tornado hit, so the count is quadratic in r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "hits_mult", "byRank": [2, 5, 10, 17, 26, 37], "note": "sim (skill_mods/nomad/sand_gush.rs): every hit of a tornado or controller wave (421) sends 2r tornadoes out of the enemy dealing 0.5r of it, each landing once: x(1 + r^2) on all but the player's wave"}, {"kind": "extra_hits", "byRank": [-0.4375, -0.7, -0.7875, -0.823529, -0.841346, -0.851351], "per": "use", "note": "keeps the player's wave out of the x(1 + r^2): -r^2/(1 + r^2), plus the 0.125 script-tornado graze the base leaves out (0.125 r^2/(1 + r^2)) until the base takes it"}], "confidence": "C", "note": "card row p11", "plannerFix": "planner of_total_damage 50r and projectile_count 2r; game: 2r tornadoes per carrier hit at 0.5r of it, so the hits grow with r^2"},
         "name": "Desert Cyclones",
         "description": "Tornados spawn multiple small cyclones on hit.",
         "maxRank": 3,
@@ -905,7 +905,7 @@
       {
         "id": "sandstorm",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [30, 60, 90], "note": "LSSD += 30%/r"}, {"kind": "cooldown_s", "byRank": [8, 8, 8], "note": "Sandstorm sets cooldown 8 s (replaces T_cast period)"}, {"kind": "set_hits", "byRank": [32.8, 32.8, 32.8], "note": "creates the Nomad_Sand_Gush_Controller_obj (18 waves 4.5 frames apart + 2 tornadoes each, TalentsNomad L0x1c2-L0x1c4 and L0x210): the 32.8 controller model of the dummy note"}], "confidence": "C", "note": "card row p12 + Transformacje (GetTalentCooldown)", "plannerFix": "planner has no cooldown 8 s; card: period becomes 8 s"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [30, 60, 90], "note": "LSSD += 30%/r"}, {"kind": "cooldown_s", "byRank": [8, 8, 8], "note": "Sandstorm sets cooldown 8 s (replaces T_cast period)"}, {"kind": "set_hits", "byRank": [41.34, 41.34, 41.34], "note": "sim (skill_mods/nomad/sand_gush.rs): the player's wave, the script tornadoes and the Nomad_Sand_Gush_Controller_obj's 18 waves 8 + irandom(64) px out at irandom(360) deg, every one covering the dummy 10 px out, with 2 tornadoes each: 41.465 a use less the 0.125 script-tornado graze the base leaves out"}, {"kind": "extra_hits", "byRank": [1, 2, 2, 3, 4, 4], "per": "use", "requires": "sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sand Tornado: area 30r% under Sand Tornado's line of waves on the controller's 18 waves every 16 frames along the aim at half the tornado speed, and their tornadoes"}], "confidence": "C", "note": "card row p12 + Transformacje (GetTalentCooldown)", "plannerFix": "planner has no cooldown 8 s; card: period becomes 8 s"},
         "name": "Sandstorm",
         "description": "Cast continuous gushes around you for a short period with increased radius and damage. Sand Gush now has a cooldown.",
         "maxRank": 3,
@@ -917,7 +917,7 @@
       {
         "id": "sand_tornado",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [50, 100, 150], "note": "LSSD += 45%/r on waves; tornado damage x(1+0.45r) too"}, {"kind": "set_hits", "byRank": [32.8, 32.8, 32.8], "note": "creates the Nomad_Sand_Gush_Controller_obj (18 waves 4.5 frames apart + 2 tornadoes each, TalentsNomad L0x1c6-L0x1c8 and L0x210): the 32.8 controller model of the dummy note"}], "confidence": "C", "note": "card row p13"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [50, 100, 150], "note": "LSSD += 45%/r on waves; tornado damage x(1+0.45r) too"}, {"kind": "set_hits", "byRank": [7, 7, 7], "note": "sim (skill_mods/nomad/sand_gush.rs): the controller moves along the aim at half the tornado speed, a wave every 16 frames (36 px apart): the player's wave and 3 of the 18 cover the dummy 10 px out, with 3 tornado hits; 7.125 a use less the 0.125 script-tornado graze the base leaves out. Wins over Sandstorm's"}], "confidence": "C", "note": "card row p13"},
         "name": "Sand Tornado",
         "description": "Send out a sand tornado casting sand gush continuously.",
         "maxRank": 3,
@@ -929,7 +929,7 @@
       {
         "id": "dust_devils",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [2, 4, 6], "note": "+2 tornadoes per wave per rank (XSP 2+p7.s9+p14.s10); their hits come from the extra_hits below"}, {"kind": "extra_hits", "byRank": [13.8, 27.6, 41.4, 55.2, 69.0, 82.8], "per": "use", "requires": "sandstorm|sand_tornado", "note": "2 extra tornadoes per controller wave per rank x 6.9; upper bound, tornado size x0.5 lowers the per-tornado hit chance (not quantified)"}, {"kind": "damage_pct", "byRank": [75, 150, 225], "note": "LSSD += 65%/r"}], "confidence": "C", "note": "card row p14"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [2, 4, 6], "note": "+2 tornadoes per wave per rank (XSP 2+p7.s9+p14.s10); their hits come from the extra_hits below"}, {"kind": "extra_hits", "byRank": [-0.125, -0.125, -0.125, -0.125, -0.125, -0.125], "per": "use", "requires": "!sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), no controller: stopOrbit: +2r tornadoes half as big flying straight out at 4.5*(1+0.1r) on the script tornadoes, the left one grazing the dummy 10 px out at the end of its arc"}, {"kind": "extra_hits", "byRank": [11.18464, 27.5324, 42.69336, 57.13292, 71.09543, 84.87177], "per": "use", "requires": "sandstorm&!sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sandstorm: stopOrbit: +2r tornadoes half as big flying straight out at 4.5*(1+0.1r) on the script tornadoes and the controller's 18 waves 8 + irandom(64) px out at irandom(360) deg with theirs, over every 4th px and degree"}, {"kind": "extra_hits", "byRank": [0.875, 1.875, 2.875, 3.875, 6.875, 10.875], "per": "use", "requires": "sand_tornado", "note": "sim (skill_mods/nomad/sand_gush.rs), Sand Tornado: stopOrbit: +2r tornadoes half as big flying straight out at 4.5*(1+0.1r) on the controller's 18 waves every 16 frames along the aim at half the tornado speed, and their tornadoes"}, {"kind": "damage_pct", "byRank": [75, 150, 225], "note": "LSSD += 65%/r"}], "confidence": "C", "note": "card row p14"},
         "name": "Dust Devils",
         "description": "Unleash small dust devils bouncing off of walls and unleashing a pulse of sand on hit.",
         "maxRank": 3,
@@ -1111,13 +1111,13 @@
       {
         "id": "veil_of_sand",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.12, 1.24, 1.36, 1.48, 1.6], "requires": "stuttering_pull", "note": "+12%*r vs stunned targets; upper bound (stun uptime < 100%, depends on p5)"}], "confidence": "C", "note": "card row p8", "plannerFix": "planner gives skill_duration 12r (wrong stat); card: +% damage vs stunned, needs p5"},
+        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.12, 1.24, 1.36, 1.48, 1.6], "requires": "stuttering_pull", "note": "+12%*r vs stunned targets; upper bound (stun uptime < 100%, depends on p5)"}], "confidence": "C", "note": "card row p8; TalentsNomad#82 L0x327/L0x370 puts it in projEffect, not destroyTimer"},
         "name": "Veil of Sand",
         "description": "Increases damage dealt to stunned targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"skill_duration": 0},
-          "perRank": {"skill_duration": 12}
+          "base": {"extra_damage_stunned": 0},
+          "perRank": {"extra_damage_stunned": 12}
         }
       },
       {
@@ -1154,7 +1154,7 @@
       {
         "id": "sunken_field",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [35, 70, 105], "note": "LSSD += 35%/r; branch with 4r extra vortices at 150-300 px gives 0 on the dummy"}], "confidence": "C", "note": "card row p11"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [35, 70, 105], "note": "LSSD += 35%/r"}, {"kind": "extra_hits", "byRank": [-1, 11, 23, 35, 47, 59], "per": "use", "requires": "!accelerated_sand", "note": "TalentsNomad#82 L0x355-L0x362: vortices 2-5 stand 300*vortexSize px round the cursor, the 6th on 150*vortexSize px, all 0.4 big (L0x335): the inner ring reaches the dummy 30 px under the cursor, while the small centre vortex shrinks off it in its fade (-1) (sim, skill_mods/nomad/sand_vortex.rs)"}, {"kind": "extra_hits", "byRank": [-1, 5, 5, 10, 15, 21], "per": "use", "requires": "accelerated_sand=1", "note": "with accelerated_sand 1: its area puts the rings further out, so fewer vortices reach the dummy; from rank 3 on none do (sim)"}, {"kind": "extra_hits", "byRank": [0, 0, 7, 0, 7, 7], "per": "use", "requires": "accelerated_sand=2", "note": "with accelerated_sand 2: its area puts the rings further out, so fewer vortices reach the dummy; from rank 3 on none do (sim)"}, {"kind": "extra_hits", "byRank": [1, 1, 1, 1, 1, 1], "per": "use", "requires": "desert_mass=3&!accelerated_sand", "note": "with desert_mass 3: a bigger field puts some ring vortices off the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [1, 1, -11, -11, -11, -11], "per": "use", "requires": "desert_mass=4&!accelerated_sand", "note": "with desert_mass 4: a bigger field puts some ring vortices off the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [1, 1, -11, -11, -23, -35], "per": "use", "requires": "desert_mass=5&!accelerated_sand", "note": "with desert_mass 5: a bigger field puts some ring vortices off the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [1, 1, -11, -23, -23, -47], "per": "use", "requires": "desert_mass=6&!accelerated_sand", "note": "with desert_mass 6: a bigger field puts some ring vortices off the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [1, 1, -11, -23, -23, -47], "per": "use", "requires": "desert_mass=7&!accelerated_sand", "note": "with desert_mass 7: a bigger field puts some ring vortices off the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [1, -11, -11, -35, -35, -47], "per": "use", "requires": "desert_mass=8&!accelerated_sand", "note": "with desert_mass 8: a bigger field puts some ring vortices off the dummy (the pair's sim over both singles)"}], "confidence": "C", "note": "card row p11"},
         "name": "Sunken Field",
         "description": "Summon multiple small sand vortexes around target location with increased damage.",
         "maxRank": 3,
@@ -1166,7 +1166,7 @@
       {
         "id": "accelerated_sand",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [6, 8, 13], "note": "transformation: lifetime 4 s*0.33 = 1.32 s, tick max(0.33*(1-0.25r), 0.1) s; hits = 1+floor((79.2-2)/tick_frames) per rank; fade frames excluded (about +1)"}], "confidence": "C", "note": "card row p12 + Planer", "plannerFix": "planner has faster_cast_rate 25r and area 60r; its hitModel (lifetime 1.32, tick 0.33) is correct only with p12, base lifetime should be 4 s"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [7, 9, 14, 14, 14, 14], "note": "TalentsNomad#82 L0x33a destroyTimer x0.33 = 79.2 frames, L0x349/L0x369 tick max(19.8*(1-0.25r), 6) frames (a hit every ceil(tick)+1 frames in the sim), hitting through the 19-frame fade: 7/9/14, granted ranks 14 (sim, skill_mods/nomad/sand_vortex.rs)"}], "confidence": "C", "note": "sim rows; earlier card row 6/8/13 left the fade frames out", "plannerFix": "planner has faster_cast_rate 25r and area 60r; its hitModel (lifetime 1.32, tick 0.33) is correct only with p12, base lifetime should be 4 s"},
         "name": "Accelerated Sand",
         "description": "Sand vortex size and tick rate increases rapidly but lasts for a shorter duration.",
         "maxRank": 3,
@@ -1178,7 +1178,7 @@
       {
         "id": "cycloning_kraken",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [9.0, 15.6, 23.8, 42.0, 80.0, 220.4], "per": "use", "note": "Kraken tornadoes: count 1+floor((4-0.25)/(1-0.15r)) = 5/6/7 per cast, each damage d1*(1+0.8r) (ratio 1.8/2.6/3.4)"}], "confidence": "C", "note": "card row p13 (I on timing)", "plannerFix": "planner gives faster_cast_rate 15r and arcane 80r; card: extra orbiting tornadoes with d1*(1+0.8r) and frequency 1/(1-0.15r)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [9.0, 15.6, 27.2, 46.2, 85.0, 237.8], "per": "use", "requires": "!accelerated_sand", "note": "Kraken tornadoes: Sand_Vortex_obj Step_0 sends one at 15 frames and then every 60*(1-0.15r) frames while the vortex lasts, its fade included: 5/6/8, granted 11/17/41 per vortex, each landing once with damage d1*(1+0.8r) (sim, skill_mods/nomad/sand_vortex.rs)"}, {"kind": "extra_hits", "byRank": [3.6, 7.8, 10.2, 16.8, 30.0, 87.0], "per": "use", "requires": "accelerated_sand", "note": "with accelerated_sand the vortex lasts 0.33 of its timer and sends 2/3/3, granted 4/6/15 tornadoes at any of its ranks (sim)"}, {"kind": "extra_hits", "byRank": [18.0, 31.2, 54.4, 92.4, 170.0, 475.6], "per": "use", "requires": "sunken_field=1&!accelerated_sand", "note": "with sunken_field 1: each ring vortex sends its own tornadoes, those of 2 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [36.0, 62.4, 108.8, 184.8, 340.0, 951.2], "per": "use", "requires": "sunken_field=2&!accelerated_sand", "note": "with sunken_field 2: each ring vortex sends its own tornadoes, those of 4 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [72.0, 124.8, 217.6, 369.6, 680.0, 1902.4], "per": "use", "requires": "sunken_field=3&!accelerated_sand", "note": "with sunken_field 3: each ring vortex sends its own tornadoes, those of 8 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [108.0, 187.2, 326.4, 554.4, 1020.0, 2853.6], "per": "use", "requires": "sunken_field=4&!accelerated_sand", "note": "with sunken_field 4: each ring vortex sends its own tornadoes, those of 12 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [153.0, 265.2, 462.4, 785.4, 1445.0, 4042.6], "per": "use", "requires": "sunken_field=5&!accelerated_sand", "note": "with sunken_field 5: each ring vortex sends its own tornadoes, those of 17 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [189.0, 327.6, 571.2, 970.2, 1785.0, 4993.8], "per": "use", "requires": "sunken_field=6&!accelerated_sand", "note": "with sunken_field 6: each ring vortex sends its own tornadoes, those of 21 more vortices reaching the dummy (the pair's sim over both singles)"}], "confidence": "C", "note": "sim rows; earlier card row 23.8/42/80/220.4 stopped the tornadoes at the destroyTimer", "plannerFix": "planner gives faster_cast_rate 15r and arcane 80r; card: extra orbiting tornadoes with d1*(1+0.8r) and frequency 1/(1-0.15r)"},
         "name": "Cycloning Kraken",
         "description": "Sand vortex now spawns cycling tornados from its center.",
         "maxRank": 3,
@@ -1314,7 +1314,7 @@
       {
         "id": "catch_up_blade",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.09, 0.19, 0.31, 0.45, 0.6, 0.77, 0.95, 1.15], "per": "use", "note": "thrown blade (separate hit) with chance 8r% and damage W*(1+0.10r) (ratio ~1+0.1r): 0.08r*(1+0.1r)"}], "confidence": "I", "note": "card row p6", "plannerFix": "planner gives +10%*r physical damage on the proc; card: a separate thrown hit of W*(1+0.1r) at chance 8%*r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.09, 0.19, 0.31, 0.45, 0.6, 0.77, 0.95, 1.15], "per": "use", "note": "thrown blade (separate hit) with chance 8r% and damage W*(1+0.10r) (ratio ~1+0.1r): 0.08r*(1+0.1r); its 10r % stays on the throw (skill_mods/nomad/blade_strike.rs sim)"}], "confidence": "I", "note": "card row p6", "plannerFix": "planner gives +10%*r physical damage on the proc; card: a separate thrown hit of W*(1+0.1r) at chance 8%*r"},
         "name": "Catch Up Blade",
         "description": "Chance on attack to throw your weapon with force dealing additional damage and bouncing from terrain.",
         "maxRank": 5,
@@ -1342,7 +1342,7 @@
       {
         "id": "agile_striker",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48], "per": "use", "note": "second salvo with chance 6%*r per attack (+1 hit)"}], "confidence": "I", "note": "card row p8"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.06, 1.12, 1.18, 1.24, 1.3, 1.36, 1.42, 1.48], "note": "case 83 [117]: chance 6%*r of a second swing 0.15 s on, holding the same projEffect, so its skewering blade and its buff 34 stack come with it (skill_mods/nomad/blade_strike.rs sim)"}], "confidence": "I", "note": "card row p8"},
         "name": "Agile Striker",
         "description": "Chance on attack to strike additional times.",
         "maxRank": 5,
@@ -1390,7 +1390,7 @@
       {
         "id": "skewering_blades",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 1, 1], "per": "use", "note": "skewering object lands on the target and hits once with d0 (when yy<=0)"}, {"kind": "dot", "byRank": [50, 100, 150], "note": "bleed = floor(d0*0.5r)"}], "confidence": "I", "note": "card row p11", "plannerFix": "planner gives physical_skill_damage 50r on the strike; card: separate skewering hit (+1 hit d0) and bleed 50%*r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [2, 2, 2, 2, 2, 2], "per": "use", "note": "PC05 424: the swing's hit lobs a blade onto the enemy dealing the swing's damage; deadly from Alarm_11, it hits on its way, and landed it bursts as Viking_Odins_Fury_spr with its damage: 2 hits (skill_mods/nomad/blade_strike.rs sim)"}, {"kind": "dot", "byRank": [50, 100, 150], "note": "bleed = floor(d0*0.5r)"}], "confidence": "I", "note": "card row p11", "plannerFix": "planner gives physical_skill_damage 50r on the strike; card: separate skewering hit (+1 hit d0) and bleed 50%*r"},
         "name": "Skewering Blades",
         "description": "Unleash flying blades on monster hit dealing area of effect damage and inflict bleeding.",
         "maxRank": 3,
@@ -1414,7 +1414,7 @@
       {
         "id": "stacked_blade",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.4, 1.6, 3.6, 6.4, 10.0, 14.4], "per": "use", "note": "burst on every 6th strike hit (GetBuffStack(34) >= 5, BuffRemove; otherwise BuffAdd): 6r Nomad_Blade_Strike_Stacked_Blade_obj spawned 8 px from the dummy, each hits once with floor(d0*0.08r*N), N = 5 -> 0.4r*d0. Per attack: r hits x 0.4r = 0.4r^2 main-hit units (r1/2/3: 0.4/1.6/3.6). Stacks are added by every strike, p6 throw and p8 salvo hit; crit rolled per blade."}], "confidence": "I", "note": "R4 83#0 (card row p13, C/I): formula and threshold C, hit of the rectangular mask in the first frame I", "plannerFix": "planner gives physical 8r and projectile_count 6r with perExtraProjectile 0; card (R4): burst every 6th hit, 6r blades, +r hits per attack at 0.4r x d0"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.4, 1.6, 3, 4, 5, 6], "per": "use", "note": "sim (skill_mods/nomad/blade_strike.rs): the fan 8 deg apart round the player's direction lands 15 blades at most (each blade colliding as its turned box), all of them up to r2. Burst on every 6th strike hit (GetBuffStack(34) >= 5, BuffRemove; otherwise BuffAdd): 6r Nomad_Blade_Strike_Stacked_Blade_obj spawned 8 px from the dummy, each hits once with floor(d0*0.08r*N), N = 5 -> 0.4r*d0. Per attack: r hits x 0.4r = 0.4r^2 main-hit units up to r2 (r1/2: 0.4/1.6), then 15 blades: 2.5 x 0.4r (r3..r6: 3/4/5/6). Stacks are added by every strike, p6 throw and p8 salvo hit; crit rolled per blade."}], "confidence": "I", "note": "R4 83#0 (card row p13, C/I): formula and threshold C, hit of the rectangular mask in the first frame I", "plannerFix": "planner gives physical 8r and projectile_count 6r with perExtraProjectile 0; card (R4): burst every 6th hit, 6r blades, +r hits per attack at 0.4r x d0"},
         "name": "Stacked Blade",
         "description": "Striking a monster applies a debuff which when reaching max stacks will unleash multiple blades dealing additional damage and bouncing from terrain.",
         "maxRank": 3,
@@ -1441,7 +1441,7 @@
     "id": "eye_of_ra",
     "activationKind": "attack",
     "speedPath": "attack",
-    "dummyHits": {"base": 2.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack, IN-ZONE (melee attack skill, dummy within the weapon reach): 1 weapon strike (rule 6) = 1 hit + 1 chain hit: hitboxCollisionEyeOfRa creates a Nomad Eye_of_Ra_obj (Chain_Lightning_Parent, N0: projTravel = 0, chainType -1, max_bounces [243] = 5) at the struck dummy with damage[0] = d0 (the strike's damage); Alarm_0 picks instance_nearest without excluding inst_prev = the dummy, the chain sits on it (mask r 22), does not clear its hit map (only chainType 139 does, rule 23) = exactly 1 hit of d0 (active from frame 2), the 5 bounces add nothing -> 2.0 main hits (secondary object: full modifiers minus the trigger 244, ratio 1). p14 Lightbringer (+14-19 hits at 0.68 per mote), p12 pillar (replaces the chain: 2 hits), p13 orbiting orbs (replace the chain), p11 8 s cooldown, p6/p3 (no effect) are subskill effects. perExtraProjectile = 0."},
+    "dummyHits": {"base": 2.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack, IN-ZONE (melee attack skill, dummy within the weapon reach): 1 weapon strike (rule 6) = 1 hit + 1 chain hit: hitboxCollisionEyeOfRa creates a Nomad Eye_of_Ra_obj (Chain_Lightning_Parent, N0: projTravel = 0, chainType -1, max_bounces [243] = 5) at the struck dummy with damage[0] = d0 (the strike's damage); Alarm_0 picks instance_nearest without excluding inst_prev = the dummy, the chain sits on it (mask r 22), does not clear its hit map (only chainType 139 does, rule 23) = exactly 1 hit of d0 (active from frame 2), the 5 bounces add nothing -> 2.0 main hits (secondary object: full modifiers minus the trigger 244, ratio 1). p14 Lightbringer (+14.1-26.3 beam hits, 0.673 per beam, after the chain only), p12 pillar (replaces the chain hit: +0), p13 orbiting orbs (replace the chain), p11 8 s cooldown, p6/p3 (no effect) are subskill effects. perExtraProjectile = 0."},
     "weaponRequirement": "melee",
     "classId": "nomad",
     "name": "Eye of Ra",
@@ -1637,7 +1637,7 @@
       {
         "id": "pillar_of_light",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [30, 60, 90], "note": "LSSD += 30%/r"}, {"kind": "extra_hits", "byRank": [1, 1, 1], "per": "use", "note": "pillar replaces the chain: pillar 2 hits minus the 1 chain hit = +1; with p13 also taken the chain is removed once (double count if both, see note)"}], "confidence": "I", "note": "card row p12 (C/I)", "plannerFix": "planner gives projectile_count 5r with perExtraProjectile 0; card: the pillar replaces the chain (2 hits) and the chain 1 hit is lost"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [30, 60, 90], "note": "LSSD += 30%/r"}, {"kind": "extra_hits", "byRank": [0, 0, 0, 0, 0, 0], "per": "use", "note": "the pillar replaces the chain: Pillar_obj lands once on the enemy (singleHit, mask r 40) and the 5r pillars after it stand 60 px further on each, past the dummy: 1 hit for the 1 chain hit = +0 (skill_mods/nomad/eye_of_ra.rs sim); with p13 both replace the same chain (known gap)"}], "confidence": "I", "note": "card row p12 (C/I)", "plannerFix": "planner gives projectile_count 5r with perExtraProjectile 0; card: the pillar replaces the chain (2 hits) and the chain 1 hit is lost"},
         "name": "Pillar of Light",
         "description": "Unleash pillars of light in a narrow line each dealing damage over time and slowing on hit.",
         "maxRank": 3,
@@ -1649,7 +1649,7 @@
       {
         "id": "orbiting_the_sun",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [5, 11, 17, 23, 29, 35], "per": "use", "note": "orbs replace the chain: 2r orbs x 3 hits each = 6r, minus the 1 chain hit = 6r-1 (I); with p12 both replace the same chain once (overlap caveat)"}], "confidence": "I", "note": "card row p13", "plannerFix": "planner gives projectile_count 2r with perExtraProjectile 0; card: orbs replace the chain with 6r hits total"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2, 7, 12, 16, 21, 25], "per": "use", "note": "orbs replace the chain: 2r Orbiting_obj made on the enemy land there at their first Step, then circle the player's (x, y + 6) 5 deg a frame at 64-104 px (1 px sway a frame) for 3 s, their hit map cleared at each turn, landing again as they pass the dummy: 3/8/13/17/22/26 hits (skill_mods/nomad/eye_of_ra.rs sim) minus the 1 chain hit; with p12 both replace the same chain (known gap)"}], "confidence": "I", "note": "card row p13", "plannerFix": "planner gives projectile_count 2r with perExtraProjectile 0; card: orbs replace the chain with 6r hits total"},
         "name": "Orbiting the Sun",
         "description": "Unleash multiple light pillars orbiting you dealing increased damage.",
         "maxRank": 3,
@@ -1661,7 +1661,7 @@
       {
         "id": "lightbringer",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [14.2, 16.9, 19.0, 21.8, 24.5, 26.5], "per": "use", "note": "Lightbringer: S = 21/25/28 motes (floor(18*(1+0.2r))) * P(hit) 0.68 at d0 each; chain dies on the dummy so this is added after the chain hit"}], "confidence": "I", "note": "card row p14 (count C, geometry I)", "plannerFix": "planner gives of_total_damage 30r (not a hit count) and skill_duration 20r; card: 14-19 extra motes hits, not a damage bonus (30%/r does not multiply damage)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [14.142, 16.8357, 18.856, 21.5497, 24.2434, 26.2637], "per": "use", "note": "Lightbringer: the chain's Destroy leaves a controller sending S = floor(18*(1 + 0.2r)) = 21/25/28/32/36/39 beams, one every 6 frames, 8 + irandom(64) px out of the enemy at irandom(360) deg, each landing once at d0 (mask r 40) from 67.34 % of its spots (skill_mods/nomad/eye_of_ra.rs sim); only the chain makes them, so none with p12 or p13 (known gap); [429] = 30r is only a flag, PC05 never reads it as damage"}], "confidence": "I", "note": "card row p14 (count C, geometry I)", "plannerFix": "planner gives of_total_damage 30r (not a hit count) and skill_duration 20r; card: 14-19 extra motes hits, not a damage bonus (30%/r does not multiply damage)"},
         "name": "Lightbringer",
         "description": "Eye of Ra unleashes a storm of light pillars at the last target.",
         "maxRank": 3,
@@ -1717,7 +1717,7 @@
       {
         "id": "afterslice",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [0.06, 0.12, 0.18, 0.24, 0.3], "note": "afterslice: +1 scimitar (2 hits) with chance 6%*r per cast; fractional projectile = expected count"}], "confidence": "I", "note": "card row p1", "plannerFix": "planner gives only the proc chance (no extra projectile); card: +1 scimitar per proc"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.06, 1.12, 1.18, 1.24, 1.3, 1.36, 1.42, 1.48], "note": "sim (skill_mods/nomad/flying_scimitar.rs): case 87 rolls 6r% per cast (L0x430-L0x431) for a second volley of the cast's blades, woken 0.2 s later (alarm[1] = 1 + 12i) where they have flown; it lands about what the first does, so the use's hits come 1 + 0.06r times"}], "confidence": "C", "note": "TalentsNomad case 87 (Sep 16 exe), counted by the preview sim", "plannerFix": "planner gives only the proc chance (no extra projectile); card: +1 scimitar per proc"},
         "name": "Afterslice",
         "description": "Chance on attack to cast another scimitar.",
         "maxRank": 5,
@@ -1842,7 +1842,7 @@
       {
         "id": "flying_swarm",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.0, 1.4, 1.8], "note": "damage per scimitar x(0.6+0.4r)"}, {"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18], "note": "+3r scimitars (n = 1 + 3r = 4/7/10) in an 8 deg fan around the aim line (RV_setInt(8)); engine would convert them at perExtraProjectile 2.0 (upper bound) - replaced by the explicit extra_hits below"}, {"kind": "extra_hits", "byRank": [6, 6, 8], "per": "use", "replacesProjectileHits": true, "note": "deterministic rectangle-circle simulation (fs3.py, spin 80 -> 20 deg/frame, mask 46x72 rotated, dummy on the aim line, rule 38): total hits per cast n = 4/7/10 -> 8/8/10 (Resztki D; 8/10/10 in Resztki B, 7.9/9.9/10.4 in PoR4, 7.0/9.6/10.3 with cursor (x, y-24)); extra over the base 2 hits = 6/6/8. n = 7: scimitars at -13.9..10.1 deg hit (4 x 2), +18.1 and -21.9 miss; n = 10: 5 scimitars (-17.9..14.1). Sensitivity +-1 frame of activation/spin: n = 7: 8-10, n = 10: 9-11. Each hit x(0.6 + 0.4r) (damage_mult above)."}], "confidence": "C", "note": "Resztki D (8/8/10) over Resztki B and PoR4 (a); card row p11 marked C", "plannerFix": "planner converts +3r projectiles at perExtraProjectile 2.0 (8/14/20 total hits); card: 8/8/10 hits per cast because the outer scimitars of the 8 deg fan miss the dummy"},
+        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.0, 1.4, 1.8], "note": "damage per scimitar x(0.6+0.4r)"}, {"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18], "note": "+3r scimitars (n = 1 + 3r = 4/7/10) in an 8 deg fan around the aim line (RV_setInt(8)); engine would convert them at perExtraProjectile 2.0 (upper bound) - replaced by the explicit extra_hits below"}, {"kind": "extra_hits", "byRank": [2, 5, 5.2, 9, 8.4, 13], "per": "use", "replacesProjectileHits": true, "note": "sim, share-weighted (skill_mods/nomad/flying_scimitar.rs): L0x441 makes the 1 + 3r blades 0.4 as big, fanned 8 deg apart round the aim (L0x46e); on the dummy 160 px out only those within 8 deg land, out and back, each colliding as its turned box: 4/5/4/5/4/5 hits of 0.6 + 0.4r each = 4/7/7.2/11/10.4/15, so 2/5/5.2/9/8.4/13 over the base 2 (the engine reads no splash_of_total_damage). Earlier card: deterministic rectangle-circle simulation (fs3.py, spin 80 -> 20 deg/frame, mask 46x72 rotated, dummy on the aim line, rule 38): total hits per cast n = 4/7/10 -> 8/8/10 (Resztki D; 8/10/10 in Resztki B, 7.9/9.9/10.4 in PoR4, 7.0/9.6/10.3 with cursor (x, y-24)); extra over the base 2 hits = 6/6/8. n = 7: scimitars at -13.9..10.1 deg hit (4 x 2), +18.1 and -21.9 miss; n = 10: 5 scimitars (-17.9..14.1). Sensitivity +-1 frame of activation/spin: n = 7: 8-10, n = 10: 9-11. Each hit x(0.6 + 0.4r) (damage_mult above)."}], "confidence": "I", "note": "TalentsNomad case 87 L0x441 and L0x46e (Sep 16 exe), counted by the preview sim; the 0.4 size waits on the game (the card had 8/8/10 at full size)", "plannerFix": "planner converts +3r projectiles at perExtraProjectile 2.0 (8/14/20 total hits); sim: 4/6/4 hits per cast because the outer blades of the 8 deg fan miss the dummy"},
         "name": "Flying Swarm",
         "description": "Throw multiple smaller scimitars with decreased damage.",
         "maxRank": 3,
@@ -1854,7 +1854,7 @@
       {
         "id": "sticking_blade",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [50, 100, 150], "note": "LSSD += 50%/r"}, {"kind": "extra_hits", "byRank": [1, 1.5, 4.5], "per": "use", "note": "returnTimer keeps counting while attached (R4 87#1): contact after ~11-16 frames leaves 18-23 frames, ticks every 15*(1 - 0.25r) frames: attached hits 2 / 2-3 / 4-5 plus the return pass 1 / 1 / 2 = total 3 / 3-4 / 6-7 hits per cast instead of 2 in the base; extra over base 2 = +1 / +1.5 / +4.5 (midpoints of 3, 3-4, 6-7); I: moment of contact and overlap with the return flight"}], "confidence": "I", "note": "R4 87#1 (card row p12, C/I): flow C, contact time I", "plannerFix": "planner gives faster_cast_rate 25r (wrong stat); card: sticking ticks add hits, the 25%*r is the tick reduction"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [50, 100, 150], "note": "LSSD += 50%/r"}, {"kind": "hits_mult", "byRank": [1.5, 2, 3, 5, 5, 5], "note": "sim (skill_mods/nomad/flying_scimitar.rs): PC05 L0x12b-L0x131 glues each blade to the enemy from its first hit, clearing its list every 0.25 s x (1 - min(0.25r, 0.9)) until its returnTimer runs out, then it flies back with a cleared list: 3/4/6/10/10/10 hits on the dummy 160 px out where the plain blade lands 2, so every landing blade's hits come 1.5/2/3/5/5/5 times. Earlier card: returnTimer keeps counting while attached (R4 87#1): contact after ~11-16 frames leaves 18-23 frames, ticks every 15*(1 - 0.25r) frames: attached hits 2 / 2-3 / 4-5 plus the return pass 1 / 1 / 2 = total 3 / 3-4 / 6-7 hits per cast instead of 2 in the base; extra over base 2 = +1 / +1.5 / +4.5 (midpoints of 3, 3-4, 6-7); I: moment of contact and overlap with the return flight"}], "confidence": "C", "note": "R4 87#1 and PC05 L0x12b-L0x131 (Sep 16 exe), counted by the preview sim", "plannerFix": "planner gives faster_cast_rate 25r (wrong stat); card: sticking ticks add hits, the 25%*r is the tick reduction"},
         "name": "Sticking Blade",
         "description": "Scimitars now attach to the first target for a short period dealing damage over time and returning back to the nomad.",
         "maxRank": 3,
@@ -1878,7 +1878,7 @@
       {
         "id": "orbital_blade_strike",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [0.5, 1.0, 1.5], "note": "transformation: damage x0.5r on all scimitars"}, {"kind": "projectiles", "byRank": [4, 8, 12, 16, 20, 24], "note": "+4r scimitars (n = 1 + 4r = 5/9/13) in a ring 360/n*i; engine would convert them at perExtraProjectile 2.0 (8/16/24 extra hits) - replaced by the explicit extra_hits below"}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "ring: only scimitar i = 0 flies at the dummy (out and back = the base 2 hits), the neighbours are >= 27.7 deg off the axis and miss: total 2.0 / 2.0 / 2.0 hits per cast (r1/2/3), so +0 over the base (PoR4 (a), rule 38, dummy on the aim line; with cursor (x, y-24) r3 would be 3.4). Each hit x0.5r (damage_mult above)."}, {"kind": "cooldown_s", "byRank": [2, 2, 2], "note": "cooldown 2 s on the attack"}], "confidence": "I", "note": "card row p14 + Transformacje; R4 87#0 / PoR4 (a) / Resztki B (2/2/2 confirmed); card row marked C/I", "plannerFix": "planner has of_total_damage 50r, projectile_count 4r (engine would add 8/16/24 hits) and speed 10r but no cooldown 2 s; card: ring, only 1 scimitar reaches the dummy (2.0 hits), cooldown 2 s"},
+        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [0.5, 1.0, 1.5], "note": "transformation: damage x0.5r on all scimitars"}, {"kind": "projectiles", "byRank": [4, 8, 12, 16, 20, 24], "note": "+4r scimitars (n = 1 + 4r = 5/9/13) in a ring 360/n*i; engine would convert them at perExtraProjectile 2.0 (8/16/24 extra hits) - replaced by the explicit extra_hits below"}, {"kind": "extra_hits", "byRank": [-1, 0, 1, 2, 10.5, 13], "per": "use", "replacesProjectileHits": true, "note": "sim, share-weighted (skill_mods/nomad/flying_scimitar.rs): the 1 + 4r blades go evenly round the player (L0x46b), 10r% faster with 7.5r% less returnTimer; until the granted ranks close the ring only the one on the aim reaches the dummy 160 px out (each blade colliding as its turned box): 2/2/2/2/5/5 hits of 0.5r each = 1/2/3/4/12.5/15, so -1/0/1/2/10.5/13 over the base 2 (the engine drops of_total_damage for a node counting hits). Earlier card: ring: only scimitar i = 0 flies at the dummy (out and back = the base 2 hits), the neighbours are >= 27.7 deg off the axis and miss: total 2.0 / 2.0 / 2.0 hits per cast (r1/2/3), so +0 over the base (PoR4 (a), rule 38, dummy on the aim line; with cursor (x, y-24) r3 would be 3.4). Each hit x0.5r (damage_mult above)."}, {"kind": "cooldown_s", "byRank": [2, 2, 2], "note": "cooldown 2 s on the attack"}], "confidence": "I", "note": "card row p14 + Transformacje; R4 87#0 / PoR4 (a) / Resztki B (2/2/2 confirmed); card row marked C/I", "plannerFix": "planner has of_total_damage 50r, projectile_count 4r (engine would add 8/16/24 hits) and speed 10r but no cooldown 2 s; card: ring, only 1 scimitar reaches the dummy (2.0 hits), cooldown 2 s"},
         "name": "Orbital Blade Strike",
         "description": "Scimitars are now spawned in a circle around the nomad with increased projectile speed and pulled back dealing increased damage. Scimitar Throw now has a cooldown.",
         "maxRank": 3,
@@ -1911,7 +1911,7 @@
     "id": "chainslice",
     "activationKind": "attack",
     "speedPath": "attack",
-    "dummyHits": {"base": 3.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack, IN-ZONE (melee attack skill, dummy within the weapon reach): 1 weapon strike = 1 hit + the Chainslice_obj chain created by hitboxCollisionChainSlice at the struck dummy (T0: projTravel 1, chainType 89, damage[0] = d0 of the strike, max_bounces n = [1058] = 4 + 4*p1.s9 = 4): targetList = n copies of the lone dummy (rule 17), a jump every frame that clears the hit map, checks at frames 2, 5, 8, ... -> H(n) = 1 + floor((n+1)/3) = 2 chain hits (n = 4 / 8 / 12 / 16 -> 2 / 4 / 5 / 6; rule 23, not tick_hits: the chain clears at jumps, no tick_frequency) -> 1 + 2 = 3.0 main hits (chain: full modifiers minus 1058, ratio 1). p1 Slice and Dice raises n (5 / 6 / 7 totals), p11 Bloodburn (+1 + H hits at 0.75r*d0), p14 Chainception (cascade E = 3.7-13.4), p12/p13 are subskill effects. perExtraProjectile = 0."},
+    "dummyHits": {"base": 3.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack, IN-ZONE (melee attack skill, dummy within the weapon reach): 1 weapon strike = 1 hit + the Chainslice_obj chain hitboxCollisionChainSlice sends from the swing to the struck dummy (T0: projTravel 1, chainType 89, damage[0] = d0 of the strike, max_bounces n = [1058] = 4 + 4*p1.s9 = 4): targetList = n copies of the lone dummy (rule 17), a jump every frame that clears the hit map, checks at frames 2, 5, 8, ... -> H(n) = 1 + floor((n+1)/3) = 2 chain hits (n = 4 / 8 / 12 / 16 -> 2 / 4 / 5 / 6; rule 23, not tick_hits: the chain clears at jumps, no tick_frequency) -> 1 + 2 = 3.0 main hits (chain: full modifiers minus 1058, ratio 1). p1 Slice and Dice raises n (5 / 6 / 7 totals), p11 Bloodburn (+1 + H hits at 0.75r*d0), p14 Chainception (cascade E = 3.7-13.4), p12/p13 are subskill effects. perExtraProjectile = 0."},
     "weaponRequirement": "melee",
     "classId": "nomad",
     "name": "Chainslice",
@@ -1951,7 +1951,7 @@
       {
         "id": "slice_and_dice",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2, 3, 4, 6, 7, 8], "per": "use", "note": "Slice and Dice: n = 4+4*r1 chain jumps, hits 1+floor((n+1)/3): 2/4/5/6 chain hits vs 2 at r0, so +2/+3/+4 over base 3 (I shown as C in card)"}], "confidence": "C", "note": "card row p1 + R2c/R3 chain model", "plannerFix": "planner gives projectile_bounces 4r with perExtraProjectile 0 (0 hits); card: H(n) grows with bounces"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.666667, 2.0, 2.333333, 3.0, 3.333333, 3.666667], "note": "Slice and Dice: [1058] = 4 + 4r bounces; on the lone dummy the chain hits 1 + floor((n + 1)/3) = 4/5/6/8/9/10 times, so a use lands 5/6/7/9/10/11 hits for 3, every one of them rolling the other nodes' effects (skill_mods/nomad/chainslice.rs)"}], "confidence": "C", "note": "TalentsNomad case 89 and the chain's jumps (Sep 16 exe), counted by the preview sim", "plannerFix": "planner gives projectile_bounces 4r with perExtraProjectile 0 (0 hits); card: H(n) grows with bounces"},
         "name": "Slice and Dice",
         "description": "Increases the amount of bounces for chainslice.",
         "maxRank": 3,
@@ -2085,7 +2085,7 @@
       {
         "id": "bloodburn",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.25, 4.5, 6.75, 9.0, 11.25, 13.5], "per": "use", "note": "Bloodburn per hit of strike and of each chain hit (1+H = 3 at r1=0): 3*0.75r; at r1>0 H grows (I)"}], "confidence": "I", "note": "card row p11"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.25, 2.5, 3.75, 5.0, 6.25, 7.5], "per": "hit", "chain": true, "note": "PC05 433 (Sep 16 exe): every hit of a carrier holding [433] makes a Nomad_Chainslice_Bloodburn_obj on the enemy dealing floor(damage x 0.75r) once (singleHit); it keeps the list but [433], so the swing's burst still sends a chain of H = 2 hits: 0.75r (1 + 2H) = 3.75r a use at 4 bounces, 1.25r a hit of 3 (skill_mods/nomad/chainslice.rs)"}], "confidence": "C", "note": "PC05 433, counted by the preview sim; [433] = 75r is the burst's own damage, never the hit's"},
         "name": "Bloodburn",
         "description": "Unleash small blood novas on hit dealing increased damage.",
         "maxRank": 3,
@@ -2097,7 +2097,7 @@
       {
         "id": "ghost_blade",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0], "per": "use", "note": "Ghost Blade: one extra hit with damage 0.5r*d0 (lands on the target)"}], "confidence": "I", "note": "card row p12", "plannerFix": "planner gives of_total_damage 50r of the whole total (1.5r at 3 hits); card: one extra hit of 0.5r*d0"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.833333, 1.666667, 2.5, 3.333333, 4.166667, 5.0], "per": "hit", "chain": true, "note": "PC05 435 (Sep 16 exe): every hit of a carrier holding [435] throws a Nomad_Chainslice_Ghostblade_obj 64 px off the enemy; where it lands a Phantom_Blade_obj swings once at age 42, a Hitbox_obj dealing floor(damage x 0.5r) that keeps the list but [435]: 0.5r (1 + 2H) = 2.5r a use at 4 bounces, 0.8333r a hit of 3; a second swing needs about 54 % sentry attack speed (skill_mods/nomad/chainslice.rs)"}], "confidence": "C", "note": "PC05 435 and Phantom_Blade_obj Step_0, counted by the preview sim; [435] = 50r is the phantom's own damage", "plannerFix": "planner gives of_total_damage 50r of the whole total (1.5r at 3 hits); card: one extra hit of 0.5r*d0"},
         "name": "Ghost Blade",
         "description": "Each chainslice hit scatters a flying blade spawning a phantom blade when landing.",
         "maxRank": 3,
@@ -2109,7 +2109,7 @@
       {
         "id": "critical_shred",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.8, 3.2, 7.2, 12.8, 20.0, 28.8], "per": "use", "note": "Critical Shred: on crit, 2r scimitars with d0*0.4r each: 2r*0.4r = 0.8r^2 per use; value is for 100% crit, multiply by P(crit)"}], "confidence": "I", "note": "card row p13", "plannerFix": "planner gives of_total_damage 40r and projectile_count 2r (0 hits); card: 2r scimitars with damage 0.4r on crit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.333333, 5.333333, 12.0, 21.333333, 33.333333, 48.0], "per": "hit", "chain": true, "note": "PC05 437 (Sep 16 exe): a critical hit of a carrier holding [437] sends [436] = 2r Flying_Scimitar_obj out of the enemy, each landing one hit of floor(damage x 0.4r) and keeping the list but [437]: 0.8r^2 (1 + 2H) = 4r^2 a use at 4 bounces, 1.3333r^2 a hit of 3; for 100 % crit, as the sim has no crit chance (skill_mods/nomad/chainslice.rs)"}], "confidence": "I", "note": "PC05 437, counted by the preview sim as if every hit crits; [437] = 40r is the scimitars' own damage", "plannerFix": "planner gives of_total_damage 40r and projectile_count 2r (0 hits); card: 2r scimitars with damage 0.4r on crit"},
         "name": "Critical Shred",
         "description": "When chainslice critically strikes it sends out additional scimitars in all directions.",
         "maxRank": 3,
@@ -2121,7 +2121,7 @@
       {
         "id": "chainception",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [25, 50, 75], "note": "LSSD += 25%/r (unconditional)"}, {"kind": "extra_hits", "byRank": [0.7, 1.4, 2.2], "per": "use", "note": "Chainception cascade: expected total hits E = 3.7/4.4/5.2 at r1=0 (R2c model, 3-generation cap) minus base 3.0; grows with r1 (see note)"}], "confidence": "I", "note": "card row p14 + Runda 2c (model I on B/A2/C)", "plannerFix": "planner gives LSSD as a 12% proc on the strike; card: LSSD is 25%/r unconditional and the 12%*r chance spawns extra chains (cascade)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [25, 50, 75], "note": "LSSD += 25%/r (unconditional)"}, {"kind": "extra_hits", "byRank": [0.4, 0.8, 1.2, 1.6, 2.0, 2.4], "per": "hit", "chain": true, "note": "PC05 875 (Sep 16 exe): every hit of a carrier holding [875] rolls 12r % for a Chainslice_obj on the enemy with the carrier's damage and all its bounces, keeping the list but [875]: 0.12r H (1 + 2H) = 1.2r a use at 4 bounces, 0.4r a hit of 3 (skill_mods/nomad/chainslice.rs)"}], "confidence": "C", "note": "PC05 875, counted by the preview sim", "plannerFix": "planner gives LSSD as a 12% proc on the strike; card: LSSD is 25%/r unconditional and the 12%*r chance spawns extra chains (cascade)"},
         "effects": {
           "base": {"subtree_damage": 0},
           "perRank": {"subtree_damage": 25}
@@ -2372,7 +2372,7 @@
       {
         "id": "static_blade_vortex",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [6, 7, 8, 9, 11, 12], "per": "use", "note": "Static Blade Vortex: vortex 1.5 s*(1+0.25r), tick 0.33 s: 1+floor((T-2)/19.8) = 6/7/8 hits of d0 per use"}], "confidence": "C", "note": "card row p13 (I on hit count)", "plannerFix": "planner gives skill_duration 25r; card: vortex hits (6/7/8) with duration 1.5 s*(1+0.25r)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [6, 7, 8, 9, 10, 11], "per": "use", "note": "Static Blade Vortex: PC05 440 leaves a vortex on the slash, destroyTimer 1.5 s*(1+0.25r) stretched by Skill Duration, hitting every 0.33 s (a hit every ceil(19.8)+1 frames in the sim): 6/7/8, granted ranks 9/10/11 (sim, skill_mods/nomad/scimitar_charge.rs)"}], "confidence": "C", "note": "sim rows; earlier card row 6/7/8/9/11/12 counted a hit every 19.8 frames", "plannerFix": "planner gives skill_duration 25r; card: vortex hits (6/7/8) with duration 1.5 s*(1+0.25r)"},
         "name": "Static Blade Vortex",
         "description": "Scimitar charge now slows enemies on hit leaving behind a pulsating whirl for a short period.",
         "maxRank": 3,
@@ -2384,7 +2384,7 @@
       {
         "id": "phantom_charge",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [6, 8, 12], "per": "use", "note": "Phantom Charge: 1+floor([441]/[442]) = 6/8/12 phantom slashes of d0 (controller max 15)"}], "confidence": "I", "note": "card row p14", "plannerFix": "planner gives skill_duration 25r and faster_cast_rate 15r; card: phantom slashes with d0 each"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [10, 14, 22, 30, 48, 94], "per": "use", "note": "Phantom Charge: PC05 441 leaves an unstretched controller sending a phantom on its first Step and every ceil(0.35 s*(1-0.15r))+1 while 1.25 s*(1+0.25r) lasts (5/7/11, granted 15/24/47; skillAmount 15 is never read); each phantom hits once flying in from 220 px and once with the Scimitar_Charge_obj it makes on arrival (sim, skill_mods/nomad/scimitar_charge.rs)"}], "confidence": "I", "note": "sim rows; earlier card row 6/8/12 counted 1+floor([441]/[442]) phantoms of one hit", "plannerFix": "planner gives skill_duration 25r and faster_cast_rate 15r; card: phantom slashes with d0 each"},
         "name": "Phantom Charge",
         "description": "Mark the point of impact sending phantom nomads from random directions towards the mark casting scimitar charge for a short period.",
         "maxRank": 3,
@@ -2417,7 +2417,7 @@
     "id": "phantom_blade",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "I", "note": "Per entity action (one attack test of one Phantom_Blade_obj sentry that finds the dummy in range). Blades: N0 = ReturnSentryAmount(90) = 3 + p1.s9 + RSS362 (base 3, not 1; R4 90#0), life 5 s*(1 + p6), the oldest is destroyed at the limit. WITHOUT p11 the blade does NOT orbit: it is created at (x, y) + lengthdir(tupm[6], tupm[7]) = the cursor point (6 px above the cursor, ~30 px from the dummy centre) and the attack condition distance_to_object(nearest enemy) < attackRange (96*(1 + p4), bbox gap) is always true there, so every attack test hits: 1 hit per entity action = one Hitbox_Obj (scale 1.5*(1 + p7)) carrying physical damage[0] = floor(floor(W*(1 + V2%))*(1+LSSD)) and arcane damage[1] in the SAME hit (rule 22: cursor on the visible dummy centre). Cadence (Resztki po R4, C): the range test runs every ceil(60*sF)+1 frames (91 at sF = 1.5 s, sF = max(1.5 - 0.004*sAS, 0.2)), first test at frame 16, independent of the attack; with continuous casting every T_okres(c) = 40 frames (c = 1.85) the attack rate per frame is A(L)/40, A(L) = floor((L - 16)/(ceil(60*sF) + 1)) + 1, L = min(300, N0*40): N0 = 3..8 -> 0.050/0.050/0.075/0.075/0.075/0.100 per frame (was N/91; engine side; continuous casting and kill order are I). p11 orbit (r 64 px, +4 deg/frame) puts the 160 px dummy out of range for p4 <= 2 (see p11/p4 subskill entries). p8 Twice The Price (+0.03r), p12 Terrorized Mind, p14 scimitars (2(r + 1) hits replacing the hitbox hit) are subskill effects; perExtraProjectile = 0."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "I", "note": "Per entity action (one attack test of one Phantom_Blade_obj sentry that finds the dummy in range). Blades: N0 = ReturnSentryAmount(90) = 3 + p1.s9 + RSS362 (base 3, not 1; R4 90#0), life 8 s (S11)*(1 + p6), the oldest is destroyed at the limit. WITHOUT p11 the blade does NOT orbit: it is created at (x, y) + lengthdir(tupm[6], tupm[7]) = the cursor point (6 px above the cursor, ~30 px from the dummy centre) and the attack condition distance_to_object(nearest enemy) < attackRange (96*(1 + p4), bbox gap) is always true there, so every attack test hits: 1 hit per entity action = one Hitbox_Obj (scale 1.5*(1 + p7)) carrying physical damage[0] = floor(floor(W*(1 + V2%))*(1+LSSD)) and arcane damage[1] in the SAME hit (rule 22: cursor on the visible dummy centre). Cadence (Resztki po R4, C): the range test runs every ceil(60*sF)+1 frames (91 at sF = 1.5 s, sF = max(1.5 - 0.004*sAS, 0.2)), first test at frame 16, independent of the attack; with continuous casting every T_okres(c) = 40 frames (c = 1.85) the attack rate per frame is A(L)/40, A(L) = floor((L - 16)/(ceil(60*sF) + 1)) + 1, L = min(300, N0*40): N0 = 3..8 -> 0.050/0.050/0.075/0.075/0.075/0.100 per frame (was N/91; engine side; continuous casting and kill order are I). p11 orbit (r 64 px, +4 deg/frame) puts the 160 px dummy out of range for p4 <= 2 (see p11/p4 subskill entries). p8 Twice The Price (+0.05r), p12 Terrorized Mind, p14 scimitars (2(r + 1) hits replacing the hitbox hit) are subskill effects; perExtraProjectile = 0."},
     "classId": "nomad",
     "name": "Phantom Blade",
     "kind": "active",
@@ -2496,7 +2496,7 @@
       {
         "id": "ghostly_reach",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0, 0, 0.5, 1, 1], "requires": "spirit_blades", "note": "Only matters together with p11 (orbiting blade). With p11 the range test uses the bbox gap < 96*(1 + 0.1r4); the 160 px dummy is hit only in a window around the player-dummy axis: -42.6..+39.1 deg (r0), -53.5..49.1 (r1), -62.9..58.2 (r2), -71.8..66.9 (r3), -80.4..75.5 (r4), -89.0..84.2 (r5); tests at frames 16/107/198/289 see the blade at 62.15/66.15/70.15/74.15 deg -> attacks per blade in 5 s = 0/0/0/2/4/4 for p4 = 0..5. Values = fraction of the no-orbit attack count (4 per 5 s) at r1..5: 0/0/0.5/1/1 (p4 = 0 -> 0). With continuous casting L = N0*40 < 289 the tests at 16 and 107 both hit already at p4 = 3 (fraction 1 instead of 0.5). Margins: p4 = 3 66.15 vs 66.9 deg (0.75), p4 = 4 74.15 vs 75.5 (1.35); opposite offset sign would give 3 attacks at p4 = 3. Without p11 (blade at the cursor) p4 has no effect."}], "confidence": "I", "note": "Resztki po R4 (rule 42 bbox window, D/E offsets, pb_win.py/pb_sim.py); times C, blade position offset and +-1 frame phase I"},
+        "dummy": {"effects": [{"kind": "other", "byRank": [0, 0, 0, 0, 0], "requires": "spirit_blades", "note": "Only matters together with p11 (orbiting blade): the range test (bbox gap < 96*(1 + 0.1r4)) finds the 160 px dummy from p4 = 4 at frame 16 (later tests with Phantom Agility), but the swing is made 26 frames after the test, ~104 deg further round the 64 px circle and ~216 px from the dummy, facing back to the test spot (Step_0 L0x36-L0x37: over 32 px off it), so the hitbox misses: 0 hits per action (sim, phantom_blade.rs; the card counted a hit per passing test: 0/0/0.5/1/1). Malevolent Pulse r5 makes the hitbox big enough (a pinned gap). Kind other: the engine does not read it."}], "confidence": "I", "note": "Resztki po R4 (rule 42 bbox window, D/E offsets, pb_win.py/pb_sim.py); times C, blade position offset and +-1 frame phase I"},
         "name": "Ghostly Reach",
         "description": "Increases the attack range of phantom blades.",
         "maxRank": 5,
@@ -2544,7 +2544,7 @@
       {
         "id": "twice_the_price",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "use", "note": "Twice The Price: second hit with chance 3%*r per attack"}], "confidence": "I", "note": "card row p8"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "use", "note": "Twice The Price: a second hitbox 10 deg apart, deadly 9 frames later, with chance 5%*r per swing (sim)"}], "confidence": "I", "note": "card row p8"},
         "name": "Twice The Price",
         "description": "Chance for phantomblades to swing an additional time on hit.",
         "maxRank": 5,
@@ -2598,7 +2598,7 @@
       {
         "id": "spirit_blades",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [100, 200, 300], "note": "LSSD += 100%/r"}, {"kind": "hits_mult", "byRank": [0, 0, 0], "note": "orbit (r 64 px, +4 deg/frame, start at the aim direction + 2.15 deg): with p4 = 0 the orbiting blade never gets the 160 px dummy into its bbox range window (-42.6..+39.1 deg; tests see 62.15 deg and up) -> 0 attacks in 5 s. Valid for p4 = 0..2; for p4 >= 3 use the p4 entry (fraction 0.5 / 1 / 1 of the no-orbit attack count) instead of this 0. A dummy <= 120 px from the player gives 4 attacks per blade (fraction 1)."}], "confidence": "I", "note": "Resztki po R4 (rule 42 + L45 cadence, pb_sim.py; replaces 'about 96 frames'); times C, blade position offset, +-1 frame, continuous casting I", "plannerFix": "planner gives only subtree_damage 100r; card: p11 makes the blade orbit, which with the dummy at 160 px removes its attacks unless p4 >= 3"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [100, 200, 300], "note": "LSSD += 100%/r"}, {"kind": "hits_mult", "byRank": [0, 0, 0], "note": "orbit (r 64 px, +4 deg/frame from the cursor's way, x and y set by the circle even while swinging): the range test finds the 160 px dummy only from Ghostly Reach r4 (or a later test with Phantom Agility), and the swing 26 frames on is made ~104 deg further round, facing back to the test spot, so its hitbox misses: 0 hits per action whichever test passes (sim, phantom_blade.rs). With Ghostly Reach r4 and Malevolent Pulse r5 the scale-3 hitbox reaches the dummy (a pinned gap). A dummy <= 120 px from the player changes this."}], "confidence": "I", "note": "Resztki po R4 (rule 42 + L45 cadence, pb_sim.py; replaces 'about 96 frames'); times C, blade position offset, +-1 frame, continuous casting I", "plannerFix": "planner gives only subtree_damage 100r; card: p11 makes the blade orbit, which with the dummy at 160 px removes its attacks unless p4 >= 3"},
         "name": "Spirit Blades",
         "description": "Phantom blades now orbit you and attack the closest monsters.",
         "maxRank": 3,
@@ -2634,7 +2634,7 @@
       {
         "id": "dimensional_ghostblade",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40, 60], "note": "LSSD += 20%/r"}, {"kind": "extra_hits", "byRank": [3, 5, 7, 9, 11, 13], "per": "use", "note": "ghostBlade = r: the attack loop runs j < ghostBlade + b, b = 1 (+1 with extraProjectileChance), i.e. r + 1 Flying_Scimitar_obj (fan 10 deg, isSentry, return to the blade, scale hitboxSize*0.625) that REPLACE the Hitbox_Obj; each passes through the dummy out and back = 2(r + 1) hits (4/6/8) instead of the base 1 hitbox hit: extra = 2r + 1 = 3/5/7 per entity action (was 2r: r scimitars, base hit kept). Assumes scimitar damage = hitbox damage (I)."}], "confidence": "I", "note": "R4 90#2 (card row p14, C/I): loop and angle C, second hit on the return and start distance <= 32 px I", "plannerFix": "planner gives projectile_count 1r with perExtraProjectile 0; card: r + 1 scimitars replace the hitbox, 2 hits each (out and back)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40, 60], "note": "LSSD += 20%/r"}, {"kind": "extra_hits", "byRank": [2, 3, 4, 5, 6, 7], "per": "use", "note": "ghostBlade = r: the attack loop runs j < ghostBlade + b, b = 1 (+1 with extraProjectileChance or Twice the Price), i.e. r + 1 Flying_Scimitar_obj (fan 10 deg, isSentry, return to the blade, scale hitboxSize*0.625) that REPLACE the Hitbox_Obj. Scimitar j flies unseen and harmless until alarm[1] = 1 + 9j: only j = 0 is awake as it passes the dummy 30 px under the blade; every scimitar hits it on the way back to the blade = r + 2 hits instead of the base 1 hitbox hit: extra = r + 1 per entity action (sim, phantom_blade.rs; was 2r + 1 with each scimitar out and back). Malevolent Pulse r4+ grows the scimitars enough for j = 1 to reach the dummy when it wakes 116 px out (a pinned gap). Assumes scimitar damage = hitbox damage (I)."}], "confidence": "I", "note": "R4 90#2 (card row p14, C/I): loop and angle C, second hit on the return and start distance <= 32 px I", "plannerFix": "planner gives projectile_count 1r with perExtraProjectile 0; card: r + 1 scimitars replace the hitbox, 2 hits each (out and back)"},
         "name": "Dimensional Ghostblade",
         "description": "Phantom blades no longer attack but throw flying scimitars with increased damage.",
         "maxRank": 3,

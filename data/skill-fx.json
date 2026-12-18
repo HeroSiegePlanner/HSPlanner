@@ -4097,6 +4097,87 @@
         {"object": "Necromancer_Poltergeist_Tornado_obj", "target": true, "layout": [{"frame": 27, "offset": [64, 30]}], "heading": 180, "speed": 6, "life": 141}
       ],
       "src": "TalentsNecromancer#127 (Sep 16 exe) summons a Summon_Vengeful_Spirit_obj by CreateInFreePos 0-128 px from the cursor (drawn 64 px past the dummy). Its Create_0 sets attackRangeMin 220 and attackCooldown 1.25 s; Necro_Summon_Parent_obj's attack_frame 5 and its 12 fps Necro_Vengeful_Spirit_Attack_*_spr fire after 25 frames. SummonAttackScript L0x1bc-L0x1df: attackProj Summon_Chain_Lightning_obj (Summon_Chain_Lightning_Green_obj with Contaminated Spirit, Alarm_0 L0x2f) 8 px toward the target, projHeight 26, max_bounces = extendedLightning, projEffect 479 (Forking Bolts 3r), 480 (Critical Wrath LST(127, 6, 9) / 100 = 0.75r), 179; 481 (Vacuuming Apparation 2r) only on a 2r % roll; 483 on contaminatedChance 10r %. The chain (Chain_Lightning_Parent_obj, no projTravel) moves onto the nearest enemy within 180 px on frame 1 and hits it on frame 2 (Mask_Circle_44x_spr); a lone dummy leaves its list empty, so it ends 13 frames in. Its skin shows from Alarm_9 at 3, drawn here stretched from where it is made to the dummy. ProjectileCollision07Necromancer on its hit: 479 forks a new Summon_Chain_Lightning_obj there (only off object 4736) carrying damage, 0 and 179; 480 on a target at full life (the dummy's every frame) makes an invisible Universal_Damage_Return_obj (Mask_Damage_Return_spr, singleHit, 0.1 s) dealing floor(damage x (1 + 0.75r)); 481, rolled again, a Necromancer_Vacuuming_Apparation_obj (vortexSize 0.75, floor(damage x 0.25)): 0.1 big, + 0.05 a Step to its size, tick 0.5 s, 2 s, then - 0.025 and alpha - 0.05 a Step; 483 sends twelve Necromancer_Poison_Nova_obj 30 deg apart (4 px a frame, 1.5 s). Vengeful Poltergeist (L0x1d2-L0x1df): a Necromancer_Bone_Spirit_obj (spirits 3) and a Necromancer_Poltergeist_Tornado_obj (6 px a frame, 2.35 s, singleHit, Shaman_Tornado_Mask_spr) at the spirit, both floor(damage x 0.45r). One spirit's attack is drawn: the chain, 1 hit, the engine's 1."
+    },
+    "rupture": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3}
+      ],
+      "src": "TalentsNomad#88 (Sep 16 exe, L0x576-L0x58b) fills the player's projEffect: [22] the bleed, floor(projDamage x LTD(88, 1)), [1022], [969]; attackClasses swings the weapon: one Projectile_Player_obj made a frame into the attack (skill_mods/melee.rs). A one-handed sword (Sabre, Scimitar, Falchion, Short, Broad and War Sword) gives it Hitbox_Short_Sword_spr (DefineItemNormalWeaponsSword field 47, 80 x 42, origin 0, 21). One hit, the weapon's plain damage; the bleed is an ailment."
+    },
+    "blade_strike": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3}
+      ],
+      "src": "TalentsNomad#83 (Sep 16 exe, L0x3a4-L0x3eb) fills the player's projEffect and attackClasses swings the weapon: one Projectile_Player_obj made a frame into the attack (skill_mods/melee.rs), Hitbox_Short_Sword_spr for a one-handed sword (80 x 42, origin 0, 21). One hit; the nodes are modelled in skill_mods/nomad/blade_strike.rs: Agile Striker's second swing 0.15 s on, Catch-up Blade's thrown Augment_Weapon_Throw_obj, Skewering Blades' lobbed blade bursting as Viking_Odins_Fury_spr where it lands, Stacked Blade's fan of scimitars on every sixth carrier hit (ProjectileCollision05Nomad 424, 425)."
+    },
+    "sand_tremors": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3},
+        {"object": "Sand_Tremors_obj", "offset": 32, "life": 23}
+      ],
+      "src": "TalentsNomad#74 (Sep 16 exe) fills the player's projEffect and attackClasses swings the weapon: one Projectile_Player_obj made a frame into the attack (skill_mods/melee.rs), Hitbox_Short_Sword_spr for a one-handed sword; the case also makes a Sand_Tremors_obj 32 px out along the aim, turned to it, which Other_7 ends with its 15 frames at 40 fps. Two hits; the nodes are modelled in skill_mods/nomad/sand_tremors.rs: Amplified Frequency's waves made by the last one's Destroy, Conjuring Winds' Orbiting_Tornado_obj, Shrouding Sand's storm at the player, Pulsating Tremors' shockwaves past the enemy and Dune Warrior's fan of tornadoes on every sixth first-wave hit (ProjectileCollision05Nomad 414-419)."
+    },
+    "eye_of_ra": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3}
+      ],
+      "src": "TalentsNomad#85 (Sep 16 exe) fills the player's projEffect and attackClasses swings the weapon: one Projectile_Player_obj made a frame into the attack (skill_mods/melee.rs), Hitbox_Short_Sword_spr for a one-handed sword, which God of Gods turns into an Aura_Hitbox_spr disc round the player. Its hit runs hitboxCollisionEyeOfRa on the enemy: an Eye_of_Ra_obj chain on it, or Pillar of Light's pillars and Orbiting the Sun's orbs instead; Lightbringer's beams follow the chain's Destroy. Two hits; the nodes are modelled in skill_mods/nomad/eye_of_ra.rs."
+    },
+    "chainslice": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3}
+      ],
+      "src": "TalentsNomad#89 (Sep 16 exe) fills the player's projEffect and attackClasses swings the weapon: one Projectile_Player_obj made a frame into the attack (skill_mods/melee.rs). Its hit runs hitboxCollisionChainSlice, a Chainslice_obj flying from it to the enemy that jumps onto the lone dummy until its 4 bounces run out (2 hits), and the PC05 effects of its list: Bloodburn's burst, Ghost Blade's thrown blade and phantom, Critical Shred's scimitars and Chainception's chain, each made again by what the others make. Three hits; the nodes are modelled in skill_mods/nomad/chainslice.rs."
+    },
+    "sand_carver": {
+      "dummy": 64,
+      "spawn": [
+        {"object": "Visual_Effect_obj", "ability": true, "life": 14},
+        {"object": "Projectile_Player_obj", "frame": 1, "activeFrom": 1, "life": 3}
+      ],
+      "src": "TalentsNomad#74 (Sep 16 exe) fills the player's projEffect, makes the slash (L0x88, Visual_Effect_obj) and attackClasses swings the weapon: one Projectile_Player_obj made a frame into the attack (skill_mods/melee.rs). Its first hit runs PC00Skills case 270: [270] = 3 Sand_obj fanned 12° apart round the swing, 12 px out of the player, flying 4.5 px a frame on a 25 px lob, each dealing the strike's damage. Four hits: the strike and the three grains on the dummy 64 px out; the nodes are modelled in skill_mods/nomad/sand_carver.rs."
+    },
+    "sand_gush": {
+      "dummy": 10,
+      "spawn": [
+        {"object": "Sand_Gush_obj", "scale": [0.1, 0.1], "grow": {"lerp": 0.2, "max": 0.7}, "life": 40},
+        {"object": "Orbiting_Tornado_obj", "scale": [0.6, 0.6], "life": 29, "fade": 20, "orbit": {"radius": 33.25, "spread": 1.25, "speed": 4.5, "count": 1, "below": 0, "at": 0, "drift": {"from": [24, 0], "step": [0, 0]}}},
+        {"object": "Orbiting_Tornado_obj", "scale": [0.6, 0.6], "life": 29, "fade": 20, "orbit": {"radius": 33.25, "spread": 1.25, "speed": 4.5, "count": 1, "below": 0, "at": 180, "drift": {"from": [-24, 0], "step": [0, 0]}}}
+      ],
+      "src": "TalentsNomad#76 (Sep 16 exe) L0x182-L0x235 makes a Sand_Gush_obj on the player, 0.1 big and closing a fifth of the gap to maxScale 0.7 a Step, singleHit, ended by its dissolve after 40 Steps, and 2 Orbiting_Tornado_obj 24 px out at 0 and 180 degrees, each circling where it was made from 32 px out, its circle widening 0.5 + random(1.5) px a Step at 4.5 degrees a Step, 0.6 big with a 0.5 s destroyTimer: they never reach the dummy 10 px out, so one hit. The nodes, Sandstorm's and Sand Tornado's Nomad_Sand_Gush_Controller_obj with its 18 waves and Desert Cyclones' tornadoes out of the enemy, are modelled in skill_mods/nomad/sand_gush.rs."
+    },
+    "flying_scimitar": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Flying_Scimitar_obj:Hit", "activeFrom": 1, "clearsAt": 38, "life": 74, "orbit": {"radius": 0, "speed": 0, "count": 1, "below": 0, "face": -82.5, "spin": 82.5, "spindown": {"rate": 2.5, "floor": 20}, "throw": {"from": [0, 0], "aim": 0, "out": 9, "reach": 319.5, "back": 9, "home": [0, 6], "near": 0, "first": 2}}}
+      ],
+      "src": "TalentsNomad#87 (Sep 16 exe) throws one Flying_Scimitar_obj (1743) along the aim: 9 px a frame, 0.9 big, spinning 80° a Step slowing 2.5 a Step to 20 (Step_0), returnTimer 0.575 s. Its timer runs out at age 36, the check at age 38 forgets whom it hit and it flies back at its speed to 6 px under the player. Two hits on the dummy 160 px out, one out and one back; the nodes are modelled in skill_mods/nomad/flying_scimitar.rs."
+    },
+    "scimitar_charge": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Player_obj", "ability": true, "speed": 21, "accel": {"from": 13, "step": -0.025, "rate": 0.025}, "life": 12, "onEnd": [{"object": "Scimitar_Charge_obj", "scale": [0.1, 0.1], "grow": {"lerp": 0.075, "max": 1}, "life": 26, "fade": 27, "deadly": 15}, {"object": "Player_obj", "ability": true, "life": 57}]}
+      ],
+      "src": "TalentsNomad#84 (Sep 16 exe) charges the player along the aim from playerEffect[12] = 12 px a frame up to [13] = 20 for [22] = the cursor's distance, through enemies (skillsCharge: no steering with a distance, no stop on contact; the run ends after the move past it, 12 frames for 160 px). Where it stops it makes Scimitar_Charge_obj (4286) on the player: 0.1 big growing 0.075 of the way a Step to 1 (Step_0), deadlyFrames 0.25 s, singleHit, Nomad_Scimitar_Charge_Dissolve_Effect_spr's 230 px circle for a mask; one hit = dummyHits.base. The nodes are modelled in skill_mods/nomad/scimitar_charge.rs: Doubleslash's second slash 9 Steps on, and the slash hits' ProjectileCollision05Nomad cases 439-441: Scimitar Storm's blades, Static Blade Vortex's vortex and Phantom Charge's phantoms."
+    },
+    "cloud_of_sand": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Cloud_of_Sand_obj", "speed": 8, "life": 24}
+      ],
+      "src": "TalentsNomad#75 (Sep 16 exe) L0x9c-L0x17b; Cloud_of_Sand_obj Create_0, Step_0, Step_1; Nomad_Cloud_Trail_obj Create_0, Step_0, Alarm_10; Cloud_of_Sand_Aoe_obj Create_0; Orbiting_Tornado_obj Create_0, Step_0"
+    },
+    "phantom_blade": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Phantom_Blade_obj", "target": true, "ability": true, "fade": 10}
+      ],
+      "src": "TalentsNomad#90 (Sep 16 exe) L0x5f2-L0x65c; Phantom_Blade_obj Create_0, Step_0, Other_7, Alarm_10; Hitbox_obj Create_0, Alarm_0, Alarm_1; Flying_Scimitar_obj Create_0, Step_0, Alarm_1"
     }
   }
 }

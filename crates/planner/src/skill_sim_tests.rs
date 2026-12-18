@@ -46,13 +46,15 @@ const HARMLESS: [&str; 0] = [];
 /// Skills whose engine base waits on the user's call, with the sim's own base held instead (Frag
 /// Grenade's 2.7 counts Smart Fuse, a set bonus, landing it short; Cannon Turret's 4 counts three
 /// shards the sim sees fly past; Gunner Drone's 1 leaves out the bullet's 2-hit chain; Arrow Rain's
-/// 6 counts two arrows a wave landing 22.96 px out, on the edge the masks miss); their parity tests
-/// pin the gap.
-const BASE_GAPS: [(&str, f64); 4] = [
+/// 6 counts two arrows a wave landing 22.96 px out, on the edge the masks miss; Sand Carver's 1.86
+/// throws its grains at fixed angles on a dummy 30-50 px out, where the game fans them round the
+/// swing); their parity tests pin the gap.
+const BASE_GAPS: [(&str, f64); 5] = [
     ("frag_grenade", 2.),
     ("cannon_turret", 2.),
     ("gunner_drone", 3.),
     ("arrow_rain", 0.),
+    ("sand_carver", 4.),
 ];
 
 /// Attacks whose base hit splits between objects, the weapon's part on one and the lightning's on
