@@ -34,7 +34,14 @@ const MIN_TETHER: f32 = 0.01;
 static PLAYBACK: Mutex<Option<Playing>> = Mutex::new(None);
 
 /// Classes whose skills show a Preview: every subskill of theirs is read from the game.
-pub(crate) const CLASSES: [&str; 5] = ["exo", "pyromancer", "jotunn", "butcher", "demonspawn"];
+pub(crate) const CLASSES: [&str; 6] = [
+    "exo",
+    "pyromancer",
+    "jotunn",
+    "butcher",
+    "demonspawn",
+    "demon_slayer",
+];
 
 static PENDING: AtomicBool = AtomicBool::new(false);
 

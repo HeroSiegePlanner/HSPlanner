@@ -20,6 +20,8 @@
 - Jotunn's dummy hits follow its skill preview, which replays each skill's objects as the game makes them.
 - Butcher's dummy hits and use periods follow its skill preview, so Hookstorm, Splitting Blade, Nanoblenders and the proc builds change the most.
 - Demonspawn's dummy hits follow its skill preview, so Bone Storm, Blood Surge and Demon Sentry builds change the most.
+- Demon Slayer's dummy hits follow a replay of each skill's objects as the game makes them, so Bullet Storm, Circular Cutting and Gigashredder builds change the most.
+- Fast Slices counts the weapon swing after its leap, and its Shadow Daggers land 5 to 8 times a combo instead of 9 to 11.
 - Blenderang deals the game's 50% damage per rank instead of 75%.
 - Butcher's Hook hits a monster once per turn, as in the game, instead of once per cast.
 - Lunar Orbit's moons forget whom they hit a frame later, as the game reads the clear only after its next hit check, so Magnetic Pull and Crescent Moon builds land up to 14% fewer hits.
@@ -29,3 +31,10 @@
 - Torture the Skin, Burn the Corpses, Daisy's Regards, Warm Welcome and Knifehoarder size their own bleed or burn as a share of the hit instead of raising every bleed or burn.
 - The Huntsman and Pummeling Slashwave no longer raise other skills, and Critical Velocity's speed, Welcome to Hell's range and Gutting Frenzy's Strength damage are gone, as the game never applies them.
 - Nodes that lengthen or shorten a leap, charge or dash now change its uses per second, so Ground Stomper, Pulsating Thunderball, Hovering Bolt, High Leap, High RPM Reel, Swift Flight and Solar Dash's speed nodes move the most.
+- Demon's Mind adds its damage to the rest of Demon's Calling's subtree damage, as in the game, instead of to its arcane skill damage.
+- Dark Meteors counts its meteor once, as an extra hit, instead of also raising every Demon's Calling hit.
+- Shadow Flames no longer raises every Demon's Calling hit, as the game gives its damage only to the meteors' flames.
+- Woodshop's smaller traps deal 50% of the hit a rank, as in the game, instead of the full hit.
+- Bits and Pieces' damage stays on its fragments instead of also raising every Shredder Trap hit.
+- Slice of Shadows lands one hit on the dummy instead of two, as its weapon swing falls short of it.
+- Shadow Duality and Shadow Extraction multiply every Slice of Shadows hit, Shadow's Arc and Scorching Shadow count only the waves and balls that reach the dummy, and Shadow Extraction adds its 1 s cooldown.

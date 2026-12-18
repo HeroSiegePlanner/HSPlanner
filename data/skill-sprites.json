@@ -6,6 +6,10 @@
     "speed": 0.2
   },
   "origins": {
+    "Demon_Slayer_Fast_Slices_02_spr": [120, 67],
+    "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
+    "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
+    "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
     "Ability_Indicator_spr": [
       45,
       45
@@ -520,6 +524,66 @@
     ],
     "Demonspawn_Blood_Surge_Unlimited_Power_spr": [
       44,
+      36
+    ],
+    "Pistol_Projectile_spr": [
+      5,
+      3
+    ],
+    "Demon_Slayer_Trigger_Finger_Bullet_spr": [
+      5,
+      3
+    ],
+    "Demon_Slayer_Absolute_Mayhem_spr": [
+      28,
+      13
+    ],
+    "Demon_Slayer_Absolute_Mayhem_Vacuum_spr": [
+      19,
+      19
+    ],
+    "Demon_Slayer_Possessed_Bullet_spr": [
+      11,
+      8
+    ],
+    "Demon_Slayer_Possessed_Bullet_Ghost_spr": [
+      52,
+      24
+    ],
+    "Demon_Slayer_Possessed_Bullet_Ripple_spr": [
+      50,
+      49
+    ],
+    "Demon_Slayer_Bullet_Hell_spr": [
+      10,
+      4
+    ],
+    "Demon_Slayer_Demons_Calling_spr": [
+      64,
+      64
+    ],
+    "Demon_Slayer_Demons_Calling_Meteor_spr": [
+      17,
+      47
+    ],
+    "Demon_Slayer_Explosion_spr": [
+      74,
+      67
+    ],
+    "Explosion_New_spr": [
+      74,
+      67
+    ],
+    "Demon_Slayer_Shredder_spr": [
+      45,
+      45
+    ],
+    "Demon_Slayer_Slice_of_Shadows_spr": [
+      71,
+      81
+    ],
+    "Demon_Slayer_Slice_of_Shadows_Ball_spr": [
+      43,
       36
     ]
   },
@@ -3203,6 +3267,331 @@
           "lift": 20,
           "turns": true,
           "add": true
+        }
+      ]
+    },
+    "trigger_finger": {
+      "Projectile_Player_obj": [
+        {
+          "sprite": "Pistol_Projectile_spr",
+          "turns": true
+        }
+      ],
+      "Demon_Slayer_Bullet_Hell_obj": [
+        {
+          "sprite": "Pistol_Projectile_spr",
+          "turns": true
+        }
+      ],
+      "ProjectileCollision11DemonSlayer_607": [],
+      "Demon_Slayer_Trigger_Finger_Raining_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        },
+        {
+          "sprite": "Demon_Slayer_Trigger_Finger_Bullet_spr",
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj": []
+    },
+    "absolute_mayhem": {
+      "Demon_Slayer_Absolute_Mayhem_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "turns": true,
+          "from": 1
+        },
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_spr",
+          "lift": 18,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demon_Slayer_Bullet_Hell_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_spr",
+          "turns": true
+        }
+      ],
+      "ProjectileCollision11DemonSlayer_613": [],
+      "ProjectileCollision11DemonSlayer_625": [],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Explosion_New_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ],
+      "Demon_Slayer_Absolute_Mayhem_Vacuum_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_Vacuum_spr",
+          "speed": 0.4167,
+          "lift": 16,
+          "add": true,
+          "from": 1
+        }
+      ]
+    },
+    "possessed_bullet": {
+      "Demon_Slayer_Possessed_Bullet_obj": [
+        {
+          "sprite": "Demon_Slayer_Possessed_Bullet_spr",
+          "turns": true
+        }
+      ],
+      "Demon_Slayer_Possessed_Bullet_Ripple_obj": [
+        {
+          "sprite": "Demon_Slayer_Possessed_Bullet_Ripple_spr",
+          "speed": 1.0
+        }
+      ],
+      "Demon_Slayer_Demons_Heart_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_Vacuum_spr",
+          "speed": 0.4167,
+          "lift": 16,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Explosion_New_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
+        }
+      ],
+      "Demon_Slayer_Possessed_Bullet_Ghost_obj": [
+        {
+          "sprite": "Demon_Slayer_Possessed_Bullet_Ghost_spr",
+          "speed": 0.3333,
+          "lift": 16,
+          "add": true,
+          "turns": true
+        }
+      ]
+    },
+    "bullet_hell": {
+      "Demon_Slayer_Bullet_Hell_obj": [
+        {
+          "sprite": "Demon_Slayer_Bullet_Hell_spr",
+          "turns": true,
+          "from": 1
+        }
+      ]
+    },
+    "demons_calling": {
+      "Demon_Slayer_Demons_Calling_obj": [
+        {
+          "sprite": "Demon_Slayer_Demons_Calling_spr"
+        }
+      ],
+      "Demon_Slayer_Demons_Calling_Meteor_obj": [
+        {
+          "sprite": "Demon_Slayer_Demons_Calling_Meteor_spr",
+          "speed": 0.3,
+          "from": 1
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Demon_Slayer_Explosion_spr",
+          "speed": 0.5,
+          "add": true,
+          "lift": 8
+        }
+      ]
+    },
+    "shredder_trap": {
+      "Demon_Slayer_Shredder_Trap_obj": [
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 1,
+          "until": 29
+        },
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "lift": 8,
+          "from": 1,
+          "until": 29
+        },
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "ground": true,
+          "tint": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.75,
+          "from": 29,
+          "spin": -20
+        },
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "lift": 8,
+          "from": 29,
+          "spin": -20
+        }
+      ],
+      "Demon_Slayer_Shredder_Trap_Orbit_obj": [
+        {
+          "sprite": "Demon_Slayer_Shredder_spr",
+          "lift": 20,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demon_Slayer_Bullet_Hell_obj": [
+        {
+          "sprite": "Demon_Slayer_Bullet_Hell_spr",
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "ProjectileCollision11DemonSlayer_612": []
+    },
+    "soul_leech": {
+      "Skill_Ground_Effect_obj": [
+        {
+          "sprite": "Ability_Indicator_spr",
+          "speed": 0.2,
+          "from": 2,
+          "add": true,
+          "fades": true
+        }
+      ],
+      "Demon_Slayer_Soul_Leech_obj": []
+    },
+    "slice_of_shadows": {
+      "Demon_Slayer_Slice_of_Shadows_obj": [
+        {
+          "sprite": "Demon_Slayer_Slice_of_Shadows_spr",
+          "speed": 0.2667,
+          "alpha": 0.35,
+          "turns": true,
+          "from": 1
+        },
+        {
+          "sprite": "Demon_Slayer_Slice_of_Shadows_spr",
+          "speed": 0.2667,
+          "lift": 18,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "Demon_Slayer_Slice_of_Shadows_Ball_obj": [
+        {
+          "sprite": "Demon_Slayer_Slice_of_Shadows_Ball_spr",
+          "speed": 0.3333,
+          "lift": 16,
+          "add": true,
+          "turns": true,
+          "from": 1
+        }
+      ],
+      "ProjectileCollision11DemonSlayer_632": []
+    },
+    "fast_slices": {
+      "Player_obj": [
+        {
+          "sprite": "Shadow_spr",
+          "ground": true,
+          "alpha": 0.75,
+          "from": 1
+        }
+      ],
+      "Projectile_Player_obj": [],
+      "Demon_Slayer_Fast_Slices_02_obj": [
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_02_spr",
+          "speed": 0.35,
+          "ground": true,
+          "tint": [0, 0, 0],
+          "alpha": 0.6,
+          "turns": true,
+          "from": 2
+        },
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_02_spr",
+          "speed": 0.35,
+          "lift": 8,
+          "add": true,
+          "turns": true,
+          "from": 2
+        }
+      ],
+      "Demon_Slayer_Fast_Slices_03_obj": [
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_03_spr",
+          "speed": 0.4,
+          "add": true,
+          "from": 2
+        }
+      ],
+      "Demon_Slayer_Fast_Slices_Wave_obj": [
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_Wave_spr",
+          "speed": 0.3333,
+          "lift": 16,
+          "add": true,
+          "turns": true,
+          "from": 2
+        }
+      ],
+      "Demon_Slayer_Fast_Slices_Shadow_Dagger_obj": [
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_Shadow_spr",
+          "speed": 0.25,
+          "ground": true,
+          "tint": [0, 0, 0],
+          "alpha": 0.75,
+          "turns": true,
+          "from": 2
+        },
+        {
+          "sprite": "Demon_Slayer_Fast_Slices_Shadow_spr",
+          "speed": 0.25,
+          "lift": 16,
+          "turns": true,
+          "from": 2
+        }
+      ],
+      "Demon_Slayer_Demons_Heart_obj": [
+        {
+          "sprite": "Demon_Slayer_Absolute_Mayhem_Vacuum_spr",
+          "speed": 0.4167,
+          "lift": 16,
+          "add": true
+        }
+      ],
+      "Explosion_Item_obj": [
+        {
+          "sprite": "Explosion_New_spr",
+          "speed": 0.375,
+          "add": true,
+          "lift": 8
         }
       ]
     }

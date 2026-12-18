@@ -1,5 +1,5 @@
 //! The weapon swing every class's melee attack skill makes (attackClasses, Sep 16 exe).
-use crate::skill_sim::Spawn;
+use crate::skill_sim::{Placement, Spawn};
 
 /// A Projectile_Player_obj at the player, made a frame into the attack; its Alarm_11 runs
 /// LoadProjectileSettings, which gives it the weapon's hitbox as sprite and mask
@@ -20,5 +20,16 @@ pub(super) fn strike(scale: f32) -> Spawn {
         life: Some(STRIKE_LIFE),
         scale: (scale != 1.).then_some([scale; 2]),
         ..Spawn::default()
+    }
+}
+
+/// The swing, `scale` big, of an attack begun on frame `attack`, made at `at`.
+pub(super) fn strike_at(at: [f32; 2], attack: u32, scale: f32) -> Spawn {
+    Spawn {
+        layout: vec![Placement {
+            frame: attack + STRIKE_FRAME,
+            offset: at,
+        }],
+        ..strike(scale)
     }
 }

@@ -18,9 +18,9 @@ const FLARE: &str = "Exo_Solar_Flare_obj";
 /// A sum of shares off a whole number of hits by f32 rounding only.
 const SHARE_ROUNDING: f64 = 1e-3;
 
-/// Skills whose engine base is a mean over uses, which one replayed use cannot show; their parity
-/// tests replay the uses.
-const TURN_MEANS: [&str; 0] = [];
+/// Skills whose engine base is a mean over uses, which one replayed use cannot show (Fast Slices'
+/// three stages); their parity tests replay the uses.
+const TURN_MEANS: [&str; 1] = ["fast_slices"];
 
 /// Skills whose replay also holds hits the engine doesn't count; their parity tests pin those as a
 /// GAP.

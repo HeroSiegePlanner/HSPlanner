@@ -10,6 +10,7 @@ use hsplanner_engine::calc::types::{AppliedStateValue, SubskillEffectSpec, Subsk
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 
+mod absolute_mayhem;
 mod armageddon;
 mod asteroid;
 mod avalanche;
@@ -25,6 +26,7 @@ mod bone_storm;
 mod breath_of_fire;
 mod breath_of_ice;
 mod brutalizing_slash;
+mod bullet_hell;
 mod butcher;
 mod butchers_hook;
 mod chain_rip;
@@ -33,7 +35,10 @@ mod charge;
 mod comet;
 #[cfg(test)]
 mod coverage_tests;
+mod demon_slayer;
+mod demons_calling;
 mod demonspawn;
+mod fast_slices;
 mod fire_nova;
 mod fireball;
 mod flash_freeze;
@@ -53,17 +58,21 @@ mod orb_of_frost;
 mod parity_tests;
 mod phoenix_flight;
 mod portal_of_ice;
+mod possessed_bullet;
 #[cfg(test)]
 mod proc_odds;
 mod pyro;
 mod scorching_aura;
 mod scorching_whip;
+mod shredder_trap;
+mod slice_of_shadows;
 mod slicing_throw;
 mod solar_dash;
 mod solar_flare;
 mod spinal_tap;
 mod submerged_knives;
 mod supernova;
+mod trigger_finger;
 mod tsunami;
 #[cfg(test)]
 mod use_frames_tests;
@@ -131,6 +140,29 @@ const MODELLED: &[Modelled] = &[
     ("blood_bolts", "demonspawn", blood_bolts::apply, &[]),
     ("blood_surge", "demonspawn", blood_surge::apply, &[]),
     ("bone_storm", "demonspawn", bone_storm::apply, &[]),
+    ("trigger_finger", "demon_slayer", trigger_finger::apply, &[]),
+    (
+        "absolute_mayhem",
+        "demon_slayer",
+        absolute_mayhem::apply,
+        &[],
+    ),
+    (
+        "possessed_bullet",
+        "demon_slayer",
+        possessed_bullet::apply,
+        &[],
+    ),
+    ("bullet_hell", "demon_slayer", bullet_hell::apply, &[]),
+    ("demons_calling", "demon_slayer", demons_calling::apply, &[]),
+    ("shredder_trap", "demon_slayer", shredder_trap::apply, &[]),
+    (
+        "slice_of_shadows",
+        "demon_slayer",
+        slice_of_shadows::apply,
+        &[],
+    ),
+    ("fast_slices", "demon_slayer", fast_slices::apply, &[]),
 ];
 
 /// A modelled skill: its id, its class, how its modifiers rewrite one use's spawns, and the nodes
@@ -278,6 +310,11 @@ pub(crate) fn casts(skill_id: &str, _mods: &Mods, uses: u64) -> u64 {
         "spinal_tap" => spinal_tap::CASTS,
         "impale" => impale::CASTS,
         "bone_fragments" => bone_fragments::CASTS,
+        "possessed_bullet" => possessed_bullet::CASTS,
+        "bullet_hell" => bullet_hell::CASTS,
+        "demons_calling" => demons_calling::CASTS,
+        "slice_of_shadows" => slice_of_shadows::CASTS,
+        "fast_slices" => fast_slices::CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)

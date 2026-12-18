@@ -194,6 +194,14 @@
       "dummy": 160,
       "spawn": [
         {
+          "object": "Skill_Ground_Effect_obj",
+          "target": true,
+          "ability": true,
+          "scale": [1.0666667, 1.0666667],
+          "life": 0,
+          "fade": 20
+        },
+        {
           "object": "Demon_Slayer_Soul_Leech_obj",
           "target": true,
           "scale": [1.5, 1.5],
@@ -201,7 +209,42 @@
           "activeFrom": 2
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "Talent case 195 (Sep 16 exe 0x1464ed5a7) L0x3b8-L0x3be: Skill_Ground_Effect_obj at the cursor, 16/15 big, fade true (0.05 alpha a frame: 20 frames); L0x3c0: Demon_Slayer_Soul_Leech_obj (1175) at the cursor, damage LTD(195, 1), projEffect[217] = LTD(195, 2) (PC00 217 heals the player on the hit). Create_0 (0x147a7d250): destroyTimer 0.1 s, singleHit, 1.5 big, visible 0, so only the ground effect shows; deadly from age 2 (Alarm_11). Mask 6788 is a full disc, 48 px out at 1.5: 1 hit on the dummy at 160 px, the cursor 30 px above it."
+    },
+    "slice_of_shadows": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Demon_Slayer_Slice_of_Shadows_obj",
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 3,
+              "speed": 8
+            },
+            "drift": {
+              "from": [8, 0],
+              "step": [0, 0]
+            }
+          },
+          "life": 30
+        }
+      ],
+      "src": "TalentsDemonSlayer#198 (Sep 16 exe 0x1464f1066) L0x3d4-L0x3d5: Demon_Slayer_Slice_of_Shadows_obj (1174) made by the case at 8 px a frame, scalingMult 0 (L0x3e0); L0x418-L0x433: n = 1 + XPR of them 24 deg apart round the aim, 8 px out, alarm[0] 1 (1 + 0.15 s for Shadow Duality's second salvo), direction = image_angle. Create_0 singleHit, visible 0; Alarm_0 activates it at age 1 and PDP's Begin Step moves it from the next; Other_7 ends it with its 8 frames at 16 fps (30 frames). Box 139x163 with sepMasks 0, so it collides as the upright box round its turned bounds: 1 hit on the dummy at 160 px. The attack's weapon swing (attackClasses, L0x447) reaches about 76 px and misses it."
+    },
+    "fast_slices": {
+      "dummy": 160,
+      "spawn": [
+        {"object": "Player_obj", "ability": true, "layout": [{"frame": 0, "offset": [0, 0]}], "speed": 17, "accel": {"from": 17, "step": -0.025, "rate": 0.025}, "life": 5},
+        {"object": "Projectile_Player_obj", "layout": [{"frame": 5, "offset": [68, 0]}], "activeFrom": 1, "life": 3},
+        {"object": "Player_obj", "ability": true, "layout": [{"frame": 5, "offset": [68, 0]}], "life": 3}
+      ],
+      "src": "TalentsDemonSlayer#191 (Sep 16 exe 0x1464d9779): a three-use combo counted by playerEffect[83]. Uses 1 and 2 charge [22] = 64 px along the aim at [12] = [13] = 16 px a frame (skillsCharge: 4 moves of 17 px, the stop on the fifth frame) and swing the weapon where they stop with Hitbox_Fast_Slices_spr (128x64, origin 42, 32) as its mask (L0x3fa-L0x402); the second also makes two Demon_Slayer_Fast_Slices_02_obj 64 px on, [71] big, 20 deg either side of the aim (L0x3cc-L0x3e7, Other_7 after 23 frames). Use 3 leaps 64 px on (skillsLeap, takeoff 32, rise 80, gravity 1.85: lands on frame 20) and makes Demon_Slayer_Fast_Slices_03_obj 48 px past the landing, [71] + 0.5 big, its projEffect[110] 20 from Create_0, with the leap's [139], [614] and [631], then swings the weapon again (L0x3d1-L0x3ed). Each use's Flaming Blades wave (4 px a frame) and Shadow Daggers (3 + 2r, 6 px a frame, 8 deg apart, a ring on the leap) start from the player (L0x31c-L0x338). The dummy at 160 px: the first charge's swing reaches 154 px against its edge at 148 (assumed to land), the second's swing and both slashes hit, and the leap's ring and swing hit, so a cycle lands 6 hits where the engine counts 5 (1.67 a use)."
     },
     "impale": {
       "dummy": 160,
@@ -1147,6 +1190,367 @@
         }
       ],
       "src": "TalentsDemonSpawn case 204 (Sep 16 exe 0x1465130e4) L0x12c-L0x1bb: n = 10 Demonspawn_Bone_Storm_obj (1198) made at the player; bone i circles orbit_radius_max = 2 R0 + R0 floor(c) px out (R0 = floor(16 x (1 + Forming Storm's size)) = 16, c from 1 rising 0.2 a bone in doubles, 1 + 5 x 0.2 falling short of 2: six bones at 48 px, four at 64), starts 72 i + 25 i deg round, turns orbit_speed 4 deg a Step and keeps destroyTimer 480 frames (gone at 481). Create_0: orbitRadius 1 widening orbit_speed a Step to orbit_radius_max, where Step_0 makes it deadly (age 12 at 48 px, 16 at 64). Orbit_Parent_obj Step_0: the hit check, then the turn round a point 6 px below the player and singleHitListClear as the angle passes 360 deg, read a Step late; the sim turns and widens before its hit check, so it starts a Step back. The dummy stands on the circles, 56 px out on the aim. skill_mods/bone_storm.rs builds Forming Storm's and Demonic Winds' bones, Everlasting Storm's held storm, Bone Tornado's and Bone Devils' controller rings (1197) and PC12 cases 645 (Spontanious Dislocation) and 648 (Cycloning Bones)."
+    },
+    "trigger_finger": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 3,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 12
+            },
+            "drift": {
+              "from": [0, 0],
+              "step": [0, 0]
+            }
+          },
+          "activeFrom": 1,
+          "life": 26,
+          "endsOnContact": true
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 6,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -4,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 12
+            },
+            "drift": {
+              "from": [0, 0],
+              "step": [0, 0]
+            }
+          },
+          "activeFrom": 1,
+          "life": 26,
+          "endsOnContact": true
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 8,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 12
+            },
+            "drift": {
+              "from": [0, 0],
+              "step": [0, 0]
+            }
+          },
+          "activeFrom": 1,
+          "life": 26,
+          "endsOnContact": true
+        }
+      ],
+      "src": "TalentsDemonSlayer#182 (Sep 16 exe 0x1464c4076) L0x19 n = 2 + RSS391 + 2 x XPR, L0xaf attack flag; attackClasses (Sep 16 exe 0x14027a6c0) L0x195 1 + n volleys of one Projectile_Player_obj made a frame into the attack, alarm[11] = 2 + 0.035 s x i (L0x1a5), turned 0 then -2n + 4(k - 1) deg off the aim (L0x19b, L0x1e1-L0x1e9); weapon bullet Pistol_Projectile_spr (box -10..11 x 0..6, sepMasks 0) at 12 px a frame (skill-projectile-speed)"
+    },
+    "absolute_mayhem": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Demon_Slayer_Absolute_Mayhem_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 14
+            },
+            "drift": {
+              "from": [12, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 121
+        },
+        {
+          "object": "Demon_Slayer_Absolute_Mayhem_obj",
+          "frame": 17,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 14
+            },
+            "drift": {
+              "from": [12, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 121
+        },
+        {
+          "object": "Demon_Slayer_Absolute_Mayhem_obj",
+          "frame": 33,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 2,
+              "speed": 14
+            },
+            "drift": {
+              "from": [12, 6],
+              "step": [0, 0]
+            }
+          },
+          "life": 121
+        }
+      ],
+      "src": "TalentsDemonSlayer case 190 (Sep 16 exe 0x1464d7278-0x1464d9779) L0x241 n = 3 + RSS391 + XPR, L0x27f Demon_Slayer_Absolute_Mayhem_Controller_obj; its Step_0 fires a shot from Step 1 (L0x5), then every ceil(0.25 s) + 1 = 16 frames (L0x33); a shot throws 1 + XPR trails fanned 12 deg (L0x13) at the player + lengthdir(12) and 6 px down (L0x14), one pack a shot (L0x2d). Demon_Slayer_Absolute_Mayhem_obj (1153, PDP): 71x27 box (sepMasks 0), deltaSpeed 14 (L0x1a), destroyTimer 2 s, pierces; PDP Step_1 moves it from age 1, so it first touches the dummy at age 8. skill_mods/absolute_mayhem.rs builds the nodes and PC11 cases 613, 625 and 626."
+    },
+    "possessed_bullet": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Demon_Slayer_Possessed_Bullet_obj",
+          "frame": 3,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 1,
+              "speed": 8
+            },
+            "drift": {
+              "from": [0, 0],
+              "step": [0, 0]
+            }
+          },
+          "activeFrom": 1,
+          "life": 61,
+          "endsOnContact": true
+        }
+      ],
+      "src": "TalentsDemonSlayer case 187 (Sep 16 exe, L0x1d0-L0x230) m = 8 + RSS391 + XPR (L0x1d2), [120] = 0.15 (L0x21d), attack flag (L0x230); attackClasses (Sep 16 exe 0x14027a6c0) fires 1 + [117] volleys of one Demon_Slayer_Possessed_Bullet_obj (1168, PDP) made a frame into the attack, alarm[11] = 2 + 0.15 s x i: deltaSpeed 8, destroyTimer 1 s, Demon_Slayer_Possessed_Bullet_spr 22x17 (sepMasks 0). Its hit runs hitboxCollisionPossessedBullet: m more 1168 10 px out of the enemy, 360/m deg apart from its direction, at 11 px a frame and on one pack, so the ring lands 1 hit, and the bullet ends a frame later: 2 hits on the dummy at 160 px. Ripple_spr's mask is Bone_Fragment_Ripple_spr's (6870), Ghost_spr's is Bone Spirit's (13786). skill_mods/possessed_bullet.rs builds the ring and the nodes."
+    },
+    "bullet_hell": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Demon_Slayer_Bullet_Hell_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -8,
+            "turns": true,
+            "breakout": {
+              "at": 3,
+              "speed": 15
+            },
+            "drift": {
+              "from": [7.92214, 7.11338],
+              "step": [0, 0]
+            }
+          },
+          "life": 37,
+          "ability": true
+        },
+        {
+          "object": "Demon_Slayer_Bullet_Hell_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 3,
+              "speed": 15
+            },
+            "drift": {
+              "from": [8.0, 6.0],
+              "step": [0, 0]
+            }
+          },
+          "life": 37
+        },
+        {
+          "object": "Demon_Slayer_Bullet_Hell_obj",
+          "frame": 1,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 8,
+            "turns": true,
+            "breakout": {
+              "at": 3,
+              "speed": 15
+            },
+            "drift": {
+              "from": [7.92214, 4.88662],
+              "step": [0, 0]
+            }
+          },
+          "life": 37,
+          "ability": true
+        },
+        {
+          "object": "Demon_Slayer_Bullet_Hell_obj",
+          "frame": 8,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": -8,
+            "turns": true,
+            "breakout": {
+              "at": 3,
+              "speed": 15
+            },
+            "drift": {
+              "from": [7.92214, 7.11338],
+              "step": [0, 0]
+            }
+          },
+          "life": 37,
+          "ability": true
+        },
+        {
+          "object": "Demon_Slayer_Bullet_Hell_obj",
+          "frame": 8,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 0,
+            "turns": true,
+            "breakout": {
+              "at": 3,
+              "speed": 15
+            },
+            "drift": {
+              "from": [8.0, 6.0],
+              "step": [0, 0]
+            }
+          },
+          "life": 37
+        },
+        {
+          "object": "Demon_Slayer_Bullet_Hell_obj",
+          "frame": 8,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "at": 8,
+            "turns": true,
+            "breakout": {
+              "at": 3,
+              "speed": 15
+            },
+            "drift": {
+              "from": [7.92214, 4.88662],
+              "step": [0, 0]
+            }
+          },
+          "life": 37,
+          "ability": true
+        }
+      ],
+      "src": "TalentsDemonSlayer#185 (Sep 16 exe 0x1464c762d) L0xb8 skillAmount 2, L0xbc n = 3 + [0x20a0], L0xbd speed 15; Demon_Slayer_Bullet_Hell_Controller_obj Step_0 (0x147a36190) a salvo on its first Step then every 0.1 s (frames 1, 8), n Demon_Slayer_Bullet_Hell_obj floor(8(1 + bulletAOE)) deg apart and px out of (host.x, host.y + 6), singleHitPackId = host's, ++ after each salvo; Bullet_Hell_obj Alarm_0 activates it at age 1, Step_1 moves it only then, so it first moves past its age-2 check; destroyTimer 0.6 s; Demon_Slayer_Bullet_Hell_spr 20x8 (sepMasks 0)"
+    },
+    "demons_calling": {
+      "dummy": 96,
+      "spawn": [
+        {
+          "object": "Demon_Slayer_Demons_Calling_obj",
+          "layout": [
+            {
+              "frame": 29,
+              "offset": [0, 6]
+            }
+          ],
+          "scale": [1.75, 1.75],
+          "life": 15,
+          "deadly": 15,
+          "fade": 18,
+          "shrink": 0.0875
+        }
+      ],
+      "src": "TalentsDemonSlayer#192 (Sep 16 exe 0x1464e6d9d) L0x38b [71] = 1.75 x (1 + aoe), L0x394-L0x395 z 30, vz 4 (+4 on Demon's Mind's proc): a jump in place landing ~29 frames in (playerJumpGravity unread); skillsBasic (0x14603eac0) L0x3c-L0x4e on the landing frame: Demon_Slayer_Demons_Calling_obj (1159) at (x, y + 6), unholyAfterShock [618], pulses [619] + [617], pulsesDir [620], scale [71]; Alarm_1 maxScale = image_xscale; Player_Damage_Parent_obj Alarm_11 deadly at age 2, deadlyFrames 15 (checks 2..16), destroyTimer 15 -> Alarm_10 fade at 16; Step_0 (0x147a47b60) shrinks 0.05 maxScale a Step, at 0 re-arms a pulse (maxScale += u, x/y += lengthdir(42 maxScale, pulsesDir), deadlyFrames 15, singleHitListClear, scale = maxScale) while pulses are left. Player_Damage_Parent_obj Step_0 (0x1491196e0): monsterCollisionCooldown counts down every Step, any contact arms it (3) before the single-hit map, deadlyFrames and the clear after the check. Dummy 96 px: the widest plateau (84-106 px) where every node alone gives one count. skill_mods/demons_calling.rs"
+    },
+    "shredder_trap": {
+      "dummy": 160,
+      "fan": 12,
+      "spawn": [
+        {
+          "object": "Demon_Slayer_Shredder_Trap_obj",
+          "fall": {
+            "height": 7,
+            "zSpeed": 3.25,
+            "gravity": 0.25
+          },
+          "hops": {
+            "height": 5,
+            "lift": 1,
+            "rest": {
+              "throw": 5.93326
+            }
+          },
+          "scale": [0.5, 0.5],
+          "grow": {
+            "step": 0.075,
+            "max": 0.8,
+            "grounded": true
+          },
+          "life": 241,
+          "fade": 10,
+          "shrink": 0.075,
+          "tick": 24
+        }
+      ],
+      "src": "TalentsDemonSlayer#186 (Sep 16 exe 0x1464cdd6b) L0x193-L0x1a7 n = 1 + XPR traps 12 deg apart round the aim, all in one frame, each thrown at the point as far off as the cursor (L0x1c4); Demon_Slayer_Shredder_Trap_obj Create_0 yy 10, zSpeed 3, gravity 0.25 (pulled from PDP Alarm_11's frame 2), scale 0.5; Alarm_0 in frame 1 deltaSpeed = distance / 26.97; Step_0 L0x21-L0x28 the first landing stops it with a hop (yy 5, zSpeed 1), L0x2d-L0x3b it grows 0.075 a frame on the ground to maxScale 0.8 and fades 0.075 a frame from Alarm_10 (destroyTimer 4 s from frame 1), still hitting; tick 0.4 s"
     },
     "spinal_tap": {
       "dummy": 160,
