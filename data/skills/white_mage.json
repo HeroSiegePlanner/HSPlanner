@@ -1500,7 +1500,7 @@
       {
         "id": "dark_gathering",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [2, 4, 6, 8, 10], "note": "extra waves: ExtraSpellProj(10+3r); perExtraProjectile 5 hits per wave"}], "confidence": "C", "note": "card table p1 (planner label summon_max_amount +3r = same count)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [3, 6, 9, 12, 15, 18, 21, 24], "per": "use", "requires": "!cult_bishops|loyal_followers_13|protective_circle", "note": "plain waves only: Cult Bishops, Loyal Followers' grid and Protective Circle keep their own set_hits; skillAmount ReturnExtraSpellProjectiles(10 + summon_max_amount 2 r) waves, each 1.5 hits on the dummy (preview sim 15 + 3 r); the node adds no projectile_count, so a projectiles row never reached the engine"}], "confidence": "C", "note": "card table p1; rows from the preview sim (2026-12-11)"},
         "name": "Dark Gathering",
         "description": "Increases the amount of cultists.",
         "maxRank": 5,
@@ -1773,7 +1773,7 @@
       {
         "id": "flame_of_the_heavens",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 1, 2, 2, 4], "per": "use", "requires": "word_of_god", "note": "tick x(1 - 8 %/r): hits r0..5 = 7, 7, 8, 9, 9, 11 (R3 tick model) vs 7 -- valid only when the mask reaches the dummy, i.e. with p10 r >= 2 (Resztki E); with p10 r < 2 the flame never touches the dummy and all values are 0"}], "confidence": "C", "note": "card table p2 (R3 245#0) + Resztki E (table valid only at r10 >= 2); hits relative to the 7 hits that exist only with p10 r >= 2 (the engine base is 0)", "plannerFix": "planner models 8 %/r as faster_cast_rate; card: shorter tick adds hits (7 -> 11), only with p10 r >= 2"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 1, 2, 2, 4, 4, 6, 9], "per": "use", "requires": "!word_of_god=0|word_of_god=1", "note": "tick x(1 - 8 %/r): hits r0..5 = 7, 7, 8, 9, 9, 11 (R3 tick model; the preview sim gives 10 at r5, pinned) and r6..8 = 11, 13, 16 (preview sim 2026-12-11) vs 7 -- valid only when the mask reaches the dummy, i.e. with p10 r >= 2 (Resztki E); with p10 r < 2 the flame never touches the dummy and all values are 0"}], "confidence": "C", "note": "card table p2 (R3 245#0) + Resztki E (table valid only at r10 >= 2); hits relative to the 7 hits that exist only with p10 r >= 2 (the engine base is 0)", "plannerFix": "planner models 8 %/r as faster_cast_rate; card: shorter tick adds hits (7 -> 11), only with p10 r >= 2"},
         "name": "Flame of the Heavens",
         "description": "Increases the tick frequency of heavenly fire.",
         "maxRank": 5,
@@ -2831,7 +2831,7 @@
       {
         "id": "energy_charges",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 2, 2, 3, 4, 5, 5, 6], "per": "use", "note": "T x(1+15 %/r): pulses N = 1+floor((5(1+0.15r)-0.5)/pf): r1..5 = 6,7,7,8,9 vs 5"}], "confidence": "C", "note": "card table p4", "plannerFix": "planner models 15 %/r as skill_duration but keeps 5 pulses; card: N = 6/7/7/8/9"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 1, 2, 3, 4, 4, 5, 6], "per": "use", "note": "T x(1+15 %/r), a pulse on Steps 31 + 61k below T (the orb Step_0 0x14b311b80 resets pulseTimer or counts it down, if/else, so a 1 s period takes 61 Steps): r1..8 = 6,6,7,8,9,9,10,11 vs 5 (preview sim; the card had 1+floor((T-0.5 s)/pf) = 6,7,7,8,9)"}], "confidence": "C", "note": "card table p4; rows from the preview sim (2026-12-11)", "plannerFix": "planner models 15 %/r as skill_duration but keeps 5 pulses; sim: N = 6/6/7/8/9"},
         "name": "Energy Charges",
         "description": "Increases the duration of mana orb.",
         "maxRank": 5,
@@ -2886,7 +2886,7 @@
       {
         "id": "amplified_magic",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 1, 2, 3, 5, 7, 11, 18], "per": "use", "note": "pulse period pf = 1 s x(1-10 %/r): N = 6/6/7/8/10 vs 5 (r5: 0.5 s -> 10 pulses)"}], "confidence": "C", "note": "card table p8"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 1, 2, 3, 4, 6, 10, 16], "per": "use", "note": "pulseFrequency pf = 1 s x(1-10 %/r), a pulse every pf + 1 Steps (if/else timer of the orb Step_0 0x14b311b80) from Step 31 while the 300-Step orb lives: N = 5,6,7,8,9,11,15,21 vs 5 (preview sim; the card had 6/6/7/8/10 for a period of pf, and r5 counted a tenth pulse at the orb's last Step)"}], "confidence": "C", "note": "card table p8; rows from the preview sim (2026-12-11)"},
         "name": "Amplified Magic",
         "description": "Increases the tick frequency of mana orb.",
         "maxRank": 5,

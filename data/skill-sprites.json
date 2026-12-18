@@ -31,6 +31,17 @@
     "Plague_Doctor_Surgical_Sanguine_Eruption_spr": [50, 49],
     "Plague_Doctor_Comet_spr": [33, 33],
     "Plague_Doctor_Miasma_Meteor_Fireball_spr": [60, 16],
+    "White_Mage_Mana_Orb_spr": [26, 26],
+    "White_Mage_Nova_Dissolve_Effect_spr": [115, 115],
+    "White_Mage_Chain_of_Holy_Light_spr": [212, 39],
+    "White_Mage_Burst_Of_Light_spr": [-9, 11],
+    "White_Mage_Black_Mass_Cultist_Left_spr": [20, 38],
+    "White_Mage_Black_Mass_Cultist_Up_Left_spr": [23, 40],
+    "White_Mage_Black_Mass_Cultist_Up_spr": [12, 39],
+    "White_Mage_Black_Mass_Cultist_Down_Left_spr": [19, 40],
+    "White_Mage_Black_Mass_Cultist_Down_spr": [12, 45],
+    "White_Mage_Restless_Spirit_Left_spr": [21, 26],
+    "Explosion_Unholy_spr": [74, 67],
     "White_Mage_Shadow_Bolt_spr": [41, 17],
     "Viking_Shockwave_spr": [35, 46],
     "Viking_Seismic_Slam_spr": [18, 53],
@@ -40,6 +51,18 @@
     "Viking_Comet_Fall_spr": [33, 33],
     "Viking_Younger_Dryas_Comet_spr": [75, 107],
     "Viking_Meteorology_spr": [17, 47],
+    "White_Mage_Dark_Oath_spr": [73, 72],
+    "White_Mage_Shadow_Bolt_Beam_spr": [21, 39],
+    "Universal_Shadows_Grasp_spr": [37, 90],
+    "White_Mage_Soul_Spurn_spr": [42, 22],
+    "White_Mage_Restless_Spirit_Down_spr": [22, 27],
+    "Explosion_Fire_spr": [74, 67],
+    "White_Mage_Burst_Of_Light_Orb_spr": [52, 24],
+    "White_Mage_Smite_spr": [41, 402],
+    "White_Mage_Burst_of_Light_Nova_spr": [0, 0],
+    "White_Mage_Chain_Altar_spr": [18, 42],
+    "White_Mage_Chain_Grasp_spr": [19, 19],
+    "White_Mage_Heavenly_Orb_spr": [44, 36],
     "Viking_Younger_Dryas_Tsunami_spr": [140, 140],
     "Viking_Charge_Pulse_spr": [0, 0],
     "Shield_Lancer_Shield_Slam_spr": [36, 38],
@@ -2316,7 +2339,11 @@
           "alpha": 0.5,
           "fades": true
         }
-      ]
+      ],
+      "White_Mage_Heavenly_Fire_Orb_obj": [
+        {"sprite": "White_Mage_Heavenly_Orb_spr", "speed": 0.3333, "from": 2}
+      ],
+      "White_Mage_Heavenly_Fire_Chains_obj:Hit": []
     },
     "armageddon": {
       "Pyromancer_Armageddon_obj": [
@@ -6375,6 +6402,117 @@
       ],
       "Explosion_Item_obj": [
         {"sprite": "Explosion_New_spr", "speed": 0.5, "add": true}
+      ]
+    },
+    "shadow_bolt": {
+      "White_Mage_Shadow_Bolt_obj": [
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 1},
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "lift": 25, "from": 1}
+      ],
+      "White_Mage_Shadow_Bolt_obj:Hand": [
+        {"sprite": "Universal_Shadows_Grasp_spr", "speed": 0.25, "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 1},
+        {"sprite": "Universal_Shadows_Grasp_spr", "speed": 0.25, "turns": true, "lift": 25, "from": 1}
+      ],
+      "White_Mage_Shadow_Bolt_Flame_obj": [{"sprite": "White_Mage_Dark_Oath_spr", "speed": 0.2667, "from": 2}],
+      "White_Mage_Shadow_Bolt_Beam_obj": [{"sprite": "White_Mage_Shadow_Bolt_Beam_spr", "speed": 0.2667, "turns": true, "lift": 12, "from": 2}],
+      "Augment_Shadows_Grasp_obj": [{"sprite": "Universal_Shadows_Grasp_spr", "speed": 0.1667}]
+    },
+    "soul_spurn": {
+      "White_Mage_Soul_Spurn_AOE_obj": [],
+      "White_Mage_Soul_Spurn_Damaging_obj": [{"sprite": "White_Mage_Soul_Spurn_spr", "speed": 0.2, "from": 2}],
+      "Skill_Ground_Effect_obj": [
+        {"sprite": "Ability_Indicator_spr", "speed": 0.2, "from": 2, "add": true, "fades": true}
+      ]
+    },
+    "restless_spirits": {
+      "White_Mage_Restless_Spirit_obj": [
+        {"sprite": "White_Mage_Restless_Spirit_Left_spr", "speed": 0.25, "lift": 16, "from": 1}
+      ],
+      "Visual_Effect_Simple_obj:Explosion_Unholy_spr": [
+        {"sprite": "Explosion_Unholy_spr", "speed": 0.5, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_Fire_spr", "speed": 0.5, "add": true, "lift": 8}
+      ],
+      "White_Mage_Restless_Spirits_Master_obj": [
+        {"sprite": "White_Mage_Restless_Spirit_Down_spr", "speed": 0.25, "lift": 18, "from": 2}
+      ],
+      "White_Mage_Shadow_Bolt_obj": [
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "from": 1},
+        {"sprite": "White_Mage_Shadow_Bolt_spr", "speed": 0.25, "turns": true, "lift": 25, "from": 1}
+      ]
+    },
+    "black_mass": {
+      "White_Mage_Black_Mass_Cultist_obj:Left": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Left_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Cultist_obj:Up_Left": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Up_Left_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Cultist_obj:Up": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Up_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Cultist_obj:Down_Left": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Down_Left_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Cultist_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1, "fades": true},
+        {"sprite": "White_Mage_Black_Mass_Cultist_Down_spr", "speed": 0.1333, "lift": 8, "from": 1, "fades": true}
+      ],
+      "White_Mage_Black_Mass_Blood_Ripple_obj": [
+        {"sprite": "White_Mage_Blood_Ripple_spr", "speed": 1.0, "from": 2}
+      ]
+    },
+    "burst_of_light": {
+      "White_Mage_Burst_Of_Light_obj": [
+        {"sprite": "White_Mage_Burst_Of_Light_spr", "turns": true, "tint": [0, 0, 0], "alpha": 0.75, "fades": true},
+        {"sprite": "White_Mage_Burst_Of_Light_spr", "turns": true, "lift": 8, "fades": true}
+      ],
+      "White_Mage_Burst_Of_Light_Orb_obj": [
+        {"sprite": "White_Mage_Burst_Of_Light_Orb_spr", "speed": 0.2, "turns": true, "lift": 16, "from": 2}
+      ],
+      "White_Mage_Burst_of_Light_Nova_obj": [
+        {"sprite": "White_Mage_Burst_of_Light_Nova_spr", "speed": 0.3, "add": true, "fades": true, "from": 2, "circle": {"radius": 32, "width": 70, "fixedWidth": true}}
+      ],
+      "White_Mage_Smite_obj": [
+        {"sprite": "White_Mage_Smite_spr", "speed": 0.2667, "from": 2}
+      ],
+      "Universal_Damage_Return_obj": [],
+      "White_Mage_Heavenly_Fire_obj": [
+        {"sprite": "White_Mage_Holy_Fire_spr", "speed": 0.3, "add": true, "alpha": 0.5, "fades": true}
+      ]
+    },
+    "chain_of_holy_lightning": {
+      "White_Mage_Chain_of_Holy_Light_obj": [
+        {"sprite": "White_Mage_Chain_of_Holy_Light_spr", "speed": 0.2667, "turns": true, "add": true, "from": 1}
+      ],
+      "White_Mage_Chain_of_Holy_Light_obj:Hit": [],
+      "White_Mage_Smite_obj": [
+        {"sprite": "White_Mage_Smite_spr", "speed": 0.2667, "from": 2}
+      ],
+      "White_Mage_Chain_of_Holy_Light_Bolt_obj": [
+        {"sprite": "White_Mage_Burst_Of_Light_Orb_spr", "speed": 0.2, "turns": true, "lift": 16, "from": 2}
+      ],
+      "White_Mage_Chain_of_Holy_Light_Grasp_obj": [
+        {"sprite": "White_Mage_Chain_Grasp_spr", "speed": 0.4167, "lift": 16, "from": 2}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "White_Mage_Chain_of_Holy_Light_Altar_obj": [
+        {"sprite": "White_Mage_Chain_Altar_spr", "speed": 0.2, "from": 2}
+      ]
+    },
+    "mana_orb": {
+      "White_Mage_Mana_Orb_obj": [
+        {"sprite": "White_Mage_Mana_Orb_spr", "speed": 0.2, "lift": 8, "add": true}
+      ],
+      "White_Mage_Mana_Pulse_obj": [
+        {"sprite": "White_Mage_Nova_Dissolve_Effect_spr", "add": true, "fades": true, "from": 1}
       ]
     }
   }

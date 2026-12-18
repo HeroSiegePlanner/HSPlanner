@@ -68,9 +68,11 @@ const HARMLESS: [&str; 1] = ["oil_spill"];
 /// spots, where the sim's stratified layout lands 7; Chainsaw Slash's 4 has its fading saw hit at
 /// age 130, back within reach, and again after the clear its spin sets then, where the sim's dummy,
 /// a 12 px pixel disc, misses the blade's edge 11.9 px out at 20° at that age, so the saw first
-/// touches it after the clear and hits once, the low end of the 3 to 4 R4 gives for that edge);
+/// touches it after the clear and hits once, the low end of the 3 to 4 R4 gives for that edge;
+/// Black Mass's 15 has its cultists made on the cursor point and hit once, where the controller
+/// makes them 128 px back along the aim and each crossing of the dummy takes two 21-frame ticks);
 /// their parity tests pin the gap.
-const BASE_GAPS: [(&str, f64); 16] = [
+const BASE_GAPS: [(&str, f64); 17] = [
     ("shadow_step", 0.),
     ("blade_barrier", 39.),
     ("frag_grenade", 2.),
@@ -87,6 +89,7 @@ const BASE_GAPS: [(&str, f64); 16] = [
     ("twisters", 1.),
     ("meteor_storm", 7.),
     ("chainsaw_slash", 3.),
+    ("black_mass", 40.),
 ];
 
 /// Attacks whose base hit splits between objects, the weapon's part on one and the lightning's on

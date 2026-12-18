@@ -120,9 +120,10 @@ mod use_frames_tests;
 mod viking;
 mod visceral_growl;
 mod volcano;
+mod white_mage;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 13] = [
+const TABLES: [&[Modelled]; 14] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
@@ -136,6 +137,7 @@ const TABLES: [&[Modelled]; 13] = [
     shaman::MODELLED,
     shield_lancer::MODELLED,
     viking::MODELLED,
+    white_mage::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[

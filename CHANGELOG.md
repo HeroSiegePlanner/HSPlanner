@@ -65,5 +65,6 @@
 - Divine Storm's damage, Intelligence scaling and Vengeance synergy, Holy Hammer's synergies and Holy Shock Aura's Spell tag follow the newer Season 11 patch notes.
 - Twisters' damage, Intelligence scaling, Twisted Winds and Gust's Bite, Storm Totem's damage and Circuitbreaking's bounces follow the newer Season 11 patch notes.
 - Honed Defenses' Intelligence scaling follows the newer Season 11 patch notes.
+- Energy Charges, Amplified Magic, Dark Gathering and Flame of the Heavens follow a replay of their skills, so Mana Orb counts only the pulses its orb lives to make, Dark Gathering's extra waves add their hits and Flame of the Heavens adds none until Word of God's second rank lets the flame reach the dummy.
 - Viking's dummy hits follow a replay of each skill's objects as the game makes them, so Shockwave lands 10 hits a use instead of 2 and 160 with Trembling Trail instead of 4, while Ragesling, Dimensional Pitch, Sharpened Blades, Chainslicing Tomahawk and Collateral Damage add fewer.
 - Redneck's dummy hits follow a replay of each skill's objects as the game makes them, so Tire Fire lands 1 hit a use instead of 2, Pickup Raid 3.4 instead of 4 and Chainsaw Massacre 12 instead of 8.9, while Drunken Air Raid and Moonshine Miles add about four times as many and Falling Forest and Shredding Squad far fewer.

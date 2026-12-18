@@ -2632,9 +2632,17 @@
           "scale": [3, 3],
           "life": 60,
           "activeFrom": 2
+        },
+        {
+          "object": "Skill_Ground_Effect_obj",
+          "target": true,
+          "ability": true,
+          "scale": [1.0549451, 1.0549451],
+          "life": 8,
+          "fade": 20
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsWhiteMage#240 (Sep 16 exe) L0x249 makes one White_Mage_Soul_Spurn_AOE_obj (5759) at the cursor point, image scale 3 (L0x24b-L0x24c), alarm[0] = 1 (L0x24a); CreateAoeIndicator at the same point (L0x245: 0.125 s, 192 px across) leaves the Skill_Ground_Effect_obj. AOE Create_0 (0x14b3472b0): destroyTimer 1 s, tick_frequency 0 (no re-hit without Purgatory), visible 0 and no Draw; its mask White_Mage_Curse_spr x 3 (r 96) covers the dummy from frame 2 (parent Alarm_11): 1 hit = dummyHits.base."
     },
     "heavenly_fire": {
       "dummy": 160,
@@ -2652,7 +2660,7 @@
           "tick": 30
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsWhiteMage#245 (Sep 16 exe) L0x377 makes one White_Mage_Heavenly_Fire_obj (5741) at the cursor point, tick_frequency max(0.5 s, 0.1 s) = 30 frames (L0x31a, L0x378), maxScale 1 (L0x354, L0x37d). Create_0 (0x14b2f89d0): image scale 0.1, destroyTimer 3 s, alarm[0] = 1; Step_0 (0x14b2fb010) grows it 0.05 a Step up to maxScale and, once Alarm_10 (0x14b2fa970) has set fade, takes 0.05 alpha a Step. Its White_Mage_Holy_Fire_spr mask reaches 14 px below the cursor point at scale 1, short of the dummy 30 px below: 0 hits = dummyHits.base; Word of God's maxScale + 0.15 r reaches it from r 2."
     },
     "armageddon": {
       "dummy": 160,
@@ -6621,6 +6629,149 @@
         }
       ],
       "src": "TalentsViking case 16 (Sep 16 exe 0x1461f0b90) makes one Viking_Shockwave_obj (5632) 52 px out along the aim, scale 1 (mask Viking_Shockwave_Mask_spr, r 32), numb 5, singleHit, no shared pack for one wave. Alarm_1 shows it at age 1 with image_index 0 (Viking_Shockwave_spr, 10 frames at 30 fps, ended by its animation at age 21); from the Step its image_index passes 3 (age 8) Step_0 (0x14b236330) takes one off numb and makes one more 48 px on with that numb, Step after Step until numb runs out. Nothing stops a segment after its first (fuckThis is set in Create_0 and never read; Necromancer's Vile Shock sets it after its one), so the line doubles: C(5, k) segments k steps on, 32 in all, each hitting on its own: 10 of them, 148 px out, hit the dummy where dummyHits.base counts 2. skill_mods/viking/shockwave.rs lays them out."
+    },
+    "shadow_bolt": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "White_Mage_Shadow_Bolt_obj",
+          "offset": 20,
+          "speed": 2,
+          "accel": {
+            "from": 4,
+            "step": -0.1,
+            "rate": 0
+          },
+          "life": 120,
+          "tick": 15
+        }
+      ],
+      "src": "TalentsWhiteMage#239 (Sep 16 exe) L0x1d8 makes White_Mage_Shadow_Bolt_obj (5757) 20 px along the aim from the player (lengthdir_x/_y(20), no +6), L0x1db/L0x1ee direction and image_angle = the aim, image scale 0.75 (L0x1c2), deltaSpeed 4 (L0x17e); n = RESP(1) bolts, extra ones on the same line 9 frames apart (alarm[0] = 1 + 0.15 s x i, L0x1de). Create_0 (0x14b341f50): tick_frequency 0.25 s = 15 frames, singleHit 0, destroyTimer 2 s, yy 25, alarm[0] = 1 (Alarm_0 activates it, Step_0 runs only then); Step_0 (0x14b3441d0) brakes deltaSpeed 0.1 a Step down to 2 once place_meeting finds an enemy. Aimed through the dummy, it hits it 3 times while it crosses = dummyHits.base. Draw_0 draws its sprite as a 0.75 shadow on the ground and 25 px up."
+    },
+    "restless_spirits": {
+      "dummy": 160,
+      "fan": 5,
+      "skew": -2.5,
+      "spawn": [
+        {
+          "object": "White_Mage_Restless_Spirit_obj",
+          "offset": 20,
+          "extra": 2,
+          "speed": 4.6666665,
+          "scale": [0.8, 0.8],
+          "life": 150,
+          "onEnd": [
+            {
+              "object": "Visual_Effect_Simple_obj:Explosion_Unholy_spr",
+              "ability": true,
+              "life": 18
+            }
+          ]
+        }
+      ],
+      "src": "TalentsWhiteMage#237 (Sep 16 exe) L0x12a-L0x148: n = RESP(3) White_Mage_Restless_Spirit_obj (5747) 20 px out along D - 2.5 n + 5 i (L0x12c: the 5-degree fan leans 2.5 degrees), image scale 0.8 (L0x145-L0x146), deltaSpeed 4 + 2/n and turnRate 5 - 2/n (L0x157-L0x158), destroyTimer 2.5 s (L0x148). Create_0 (0x14b3240e0): singleHit, projType 1, yy 16, alarm[0] = 1; Step_0 (0x14b3270d0): with no target it takes the nearest enemy within 500 px, with one it calls LoadHomingStep(0.025) while turnRate < 5 and points straight at it after (skill_homing.rs); projType 1 ends it where its centre meets the dummy. Each spirit hits once = dummyHits.base 3; Destroy_0 (0x14b324f00) leaves a Visual_Effect_Simple_obj playing Explosion_Unholy_spr."
+    },
+    "black_mass": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "White_Mage_Black_Mass_Cultist_obj:Left",
+          "target": true,
+          "speed": 1.5,
+          "life": 300,
+          "fade": 20,
+          "tick": 21
+        }
+      ],
+      "src": "TalentsWhiteMage#244 (Sep 16 exe) L0x300 makes one White_Mage_Black_Mass_Controller_obj at the cursor point, skillDirection D (L0x303), skillAmount RESP(10) waves (L0x304), skillSpeed 1.5 (L0x305), skillRadius 400 (L0x306), skillTimer 1 + 0.25 s x k for controller k (L0x30a). Controller Step_0 (0x14b2bc3b0): while skillAmount > 0 and skillTimer <= 0 it makes floor(skillRadius / 48) = 8 White_Mage_Black_Mass_Cultist_obj at x + lengthdir(skillRadius / 2 - 48 i + s, skillDirection + 90) (L0x14-L0x15), s = 0, 24, 0, -24 by skillDivide (L0xd-L0x10; 0 from Create_0, += 1 and back to 0 at 4 at L0x37-L0x3a), then skillTimer = 0.25 s, else skillTimer -= 1: a wave every 16 frames from frame 2. Cultists walk skillDirection at deltaSpeed 1.5 from frame 2 with tick_frequency 0.35 s = 21 frames for 5 s, then Alarm_10's fade takes 0.05 xscale and alpha a Step (yscale + 0.1) for 20 frames. Alarm_0 (0x14b2bfd50) gives a cultist marching right White_Mage_Black_Mass_Cultist_Left_spr and faceDir -1, which only mirrors its drawing. The rows (skill_mods/white_mage/black_mass.rs) give 1 / 2 / 1 / 2 hits a wave = dummyHits.base 15."
+    },
+    "burst_of_light": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "White_Mage_Burst_Of_Light_obj",
+          "offset": 8,
+          "life": 0,
+          "fade": 20,
+          "clearsAt": 8
+        }
+      ],
+      "src": "TalentsWhiteMage#246 (Sep 16 exe) L0x40f makes one White_Mage_Burst_Of_Light_obj (5731) turned to the aim. Step_0 (0x14b2d19a0) keeps it on its host, x/y = host + lengthdir(8, image_angle); while resetHit and alpha <= 0.65 it sets singleHitListClear and drops resetHit, then takes 0.05 alpha a Step and ends at 0 (20 Steps). Aimed through the dummy, the beam (White_Mage_Burst_Of_Light_spr, origin -9,11, 270 x 33 px) covers it from frame 2 and again after the clear on its 8th Step: 2 hits = dummyHits.base. Draw_0 draws a 0.75 shadow on the ground and the beam 8 px up (Create_0 yy 8)."
+    },
+    "chain_of_holy_lightning": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "White_Mage_Chain_of_Holy_Light_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [80, 0]
+            }
+          ],
+          "ability": true,
+          "heading": 0,
+          "scale": [0.3773585, 1],
+          "life": 45
+        },
+        {
+          "object": "White_Mage_Chain_of_Holy_Light_obj:Hit",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [160, 0]
+            }
+          ],
+          "life": 45
+        }
+      ],
+      "src": "TalentsWhiteMage#250 (Sep 16 exe) L0x4c9 makes one White_Mage_Chain_of_Holy_Light_obj (5736), a Chain_Lightning_Parent_obj child that does not travel: chainType 250, max_bounces 4 (L0x4cf), a jump every 9 frames (nextTargetFrequency 0.125 s, L0x4ca). Alarm_0 moves it onto the nearest enemy within max_range 360 with mask_index Mask_Circle_44x_spr (r 22) and pads its list with the lone dummy; only chainType 139 clears the hit map on a jump, so it strikes the dummy once on frame 2 and ends after its 4 jumps = dummyHits.base 1. Chain_Lightning_Parent_obj Draw_0 (0x147511c20) stretches White_Mage_Chain_of_Holy_Light_spr between it and the player."
+    },
+    "mana_orb": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "White_Mage_Mana_Orb_obj",
+          "target": true,
+          "ability": true,
+          "life": 300
+        },
+        {
+          "object": "White_Mage_Mana_Pulse_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 31,
+              "offset": [0, 0]
+            },
+            {
+              "frame": 92,
+              "offset": [0, 0]
+            },
+            {
+              "frame": 153,
+              "offset": [0, 0]
+            },
+            {
+              "frame": 214,
+              "offset": [0, 0]
+            },
+            {
+              "frame": 275,
+              "offset": [0, 0]
+            }
+          ],
+          "scale": [0.1, 0.1],
+          "grow": {
+            "lerp": 0.075,
+            "max": 0.75
+          },
+          "deadly": 15,
+          "life": 40,
+          "fade": 39
+        }
+      ],
+      "src": "TalentsWhiteMage#253 (Sep 16 exe) L0x570 makes RESP(1) White_Mage_Mana_Orb_obj (5745) at the cursor point, destroyTimer 5 s (L0x510, L0x578), pulseFrequency max(1 s, 0.1 s) (L0x512, L0x577). Orb Create_0 (0x14b30b300): pulseTimer 0.5 s, yy 8; Step_0 (0x14b311b80): if pulseTimer <= 0 it makes a White_Mage_Mana_Pulse_obj on itself (maxScale 0.75 x its scale) and resets pulseTimer to pulseFrequency, else pulseTimer -= 1, so pulses come on its Steps 31, 92, 153, 214 and 275. Pulse Create_0 (0x14b31ba10): deadlyFrames 0.25 s, singleHit; its scale goes from 0.1 toward maxScale by lerp 0.075 a Step and its dissolve ends it 80 Steps on; its Nova_Dissolve_Effect_spr disc (r 115 x scale) reaches the dummy 30 px away from frame 2: 5 hits = dummyHits.base."
     }
   }
 }

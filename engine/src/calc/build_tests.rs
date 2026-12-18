@@ -1536,9 +1536,9 @@ fn amplified_magic_speeds_mana_orb_pulses_not_cast_speed() {
         fcr(&base),
         "Amplified Magic is not cast speed"
     );
-    // Pulse every 1 s × (1 - 50%): 10 pulses per orb instead of 5.
+    // Pulse every 1 s × (1 - 50%), 31 Steps apart: 9 pulses per orb instead of 5.
     let hits = |p: &BuildPerformance| p.hits_per_cast.map(|h| h.1);
-    assert_eq!(hits(&amplified), hits(&base).map(|h| h * 2.0));
+    assert_eq!(hits(&amplified), hits(&base).map(|h| h * 9.0 / 5.0));
 }
 
 #[test]
