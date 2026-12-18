@@ -33,6 +33,11 @@
     "Plague_Doctor_Miasma_Meteor_Fireball_spr": [60, 16],
     "White_Mage_Shadow_Bolt_spr": [41, 17],
     "Viking_Whirlwind_Effect_spr": [67, 67],
+    "Viking_Charge_Pulse_spr": [0, 0],
+    "Shield_Lancer_Shield_Slam_spr": [36, 38],
+    "Shield_Lancer_Glorious_Strike_spr": [105, 48],
+    "Shield_Lancer_Crushing_Lance_Magnetize_spr": [73, 72],
+    "Shield_Lancer_Crushing_Lance_Seismic_spr": [35, 46],
     "Wolf_Attack_Left_spr": [62, 32],
     "Wolf_Idle_Left_spr": [34, 28],
     "Shaman_Chaos_Totem_spr": [18, 42],
@@ -811,6 +816,15 @@
       1,
       4
     ],
+    "Shield_Lancer_Lance_Throw_spr": [
+      29,
+      4
+    ],
+    "Shield_Lancer_Fissure_Crack_spr": [23, 15],
+    "Fallen_Hero_Right_spr": [12, 54],
+    "Shield_Lancer_Shield_Slam_Captain_Tarethiel_spr": [39, 41],
+    "Shield_Lancer_Spiked_Shield_Wall_Down_spr": [13, 12],
+    "Shield_Lancer_Shield_Wall_Down_spr": [10, 10],
     "Stormweaver_Apocalyptic_Thunder_spr": [
       98,
       382
@@ -2212,17 +2226,19 @@
     },
     "crushing_lance": {
       "Shield_Lancer_Crushing_Lance_obj": [
-        {
-          "sprite": "Shield_Lancer_Crushing_Lance_spr",
-          "speed": 0.0167
-        }
+        {"sprite": "Shield_Lancer_Crushing_Lance_spr", "speed": 0.0167, "fades": true}
       ],
       "Shield_Lancer_Crushing_Lance_AOE_obj": [
-        {
-          "sprite": "Shield_Lancer_Crushing_Lance_AOE_spr",
-          "speed": 0.4,
-          "add": true
-        }
+        {"sprite": "Shield_Lancer_Crushing_Lance_AOE_spr", "speed": 0.4, "add": true}
+      ],
+      "Shield_Lancer_Crushing_Lance_Magnetized_obj": [
+        {"sprite": "Shield_Lancer_Crushing_Lance_Magnetize_spr", "speed": 0.2667, "add": true}
+      ],
+      "Shield_Lancer_Crushing_Lance_Seismic_obj": [
+        {"sprite": "Shield_Lancer_Crushing_Lance_Seismic_spr", "speed": 0.5}
+      ],
+      "Shield_Lancer_Lance_Throw_obj": [
+        {"sprite": "Shield_Lancer_Lance_Throw_spr", "speed": 0.1667, "from": 2, "turns": true}
       ]
     },
     "lance_thrust": {
@@ -2230,7 +2246,8 @@
         {
           "sprite": "Shield_Lancer_Lance_Thrust_spr",
           "speed": 0.0167,
-          "lift": 12
+          "lift": 12,
+          "turns": true
         }
       ]
     },
@@ -6194,6 +6211,58 @@
       ],
       "Hitbox_Summon_obj": [],
       "Chain_Lightning_Parent_obj": []
+    },
+    "glorious_strike": {
+      "Visual_Effect_obj": [
+        {"sprite": "Shield_Lancer_Glorious_Strike_spr", "speed": 0.5, "lift": 12, "scale": [0.66, 0.66], "alpha": 0.75, "turns": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Projectile_Player_obj:Hitbox_Lance_spr": [],
+      "Shield_Lancer_Glorious_Strike_Valiant_obj": [
+        {"sprite": "Demon_Slayer_Slice_of_Shadows_spr", "speed": 0.2667, "turns": true, "from": 1}
+      ],
+      "Shield_Lancer_Glorious_Strike_Impale_obj": [
+        {"sprite": "Shield_Lancer_Lance_Thrust_spr", "speed": 0.0167, "from": 2, "turns": true}
+      ],
+      "Shield_Lancer_Lance_Throw_obj": [
+        {"sprite": "Shield_Lancer_Lance_Throw_spr", "speed": 0.1667, "from": 2, "turns": true}
+      ]
+    },
+    "shield_slam": {
+      "Visual_Effect_obj": [
+        {"sprite": "Shield_Lancer_Shield_Slam_spr", "speed": 0.5, "lift": 12, "scale": [0.66, 0.66], "alpha": 0.75, "turns": true}
+      ],
+      "Projectile_Player_obj": [],
+      "Shield_Lancer_Shield_Slam_Captain_Tarethiel_obj": [
+        {"sprite": "Shield_Lancer_Shield_Slam_Captain_Tarethiel_spr", "speed": 0, "from": 2}
+      ],
+      "Shield_Lancer_Shield_Slam_Knights_Templar_obj": [
+        {"sprite": "Shield_Lancer_Spiked_Shield_Wall_Down_spr", "speed": 0, "from": 2}
+      ],
+      "Shield_Lancer_Shield_Slam_Rogue_Shield_obj": [
+        {"sprite": "Shield_Lancer_Shield_Wall_Down_spr", "speed": 0, "lift": 8}
+      ]
+    },
+    "battle_charge": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Shield_Lancer_Battle_Charge_obj": [
+        {"sprite": "Viking_Charge_Pulse_spr", "speed": 0.25, "add": true, "fades": true, "from": 1, "circle": {"radius": 40, "width": 18}}
+      ],
+      "Shield_Lancer_Battle_Charge_Ground_Slammer_obj": [
+        {"sprite": "Shield_Lancer_Fissure_Crack_spr", "speed": 0, "ground": true}
+      ],
+      "Shield_Lancer_Battle_Charge_Heroes_obj": [
+        {"sprite": "Fallen_Hero_Right_spr", "speed": 0.2, "from": 2}
+      ],
+      "Shield_Lancer_Lance_Throw_obj": [
+        {"sprite": "Shield_Lancer_Lance_Throw_spr", "speed": 0.1667, "from": 2, "turns": true}
+      ],
+      "Explosion_Item_obj:Viking_Odins_Fury_spr": [
+        {"sprite": "Viking_Odins_Fury_spr", "add": true, "fades": true}
+      ],
+      "Universal_Damage_Return_obj": []
     }
   }
 }

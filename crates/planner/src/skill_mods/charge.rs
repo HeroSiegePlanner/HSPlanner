@@ -91,6 +91,14 @@ pub(super) fn frames(mover: &Spawn, dummy: f32, stops: Stops) -> u32 {
     stop.unwrap_or(path.len() - 1) as u32 + 1
 }
 
+/// The speed a charge living `life` frames ends on: grown once more after its last move, a charge
+/// set up from it goes on at it (skillsCharge L0x6d-L0x73, L0x480-L0x481).
+pub(super) fn kept(mover: &Spawn, life: u32) -> f32 {
+    let life = life.max(1) as usize;
+    let gone: Vec<f32> = gone(mover.speed, mover.accel).take(life + 1).collect();
+    gone[life] - gone[life - 1] - MOVE_EXTRA
+}
+
 /// The charge ends at its second closest approach to the cursor: the player cancels back over it.
 fn second_pass(path: &[([f32; 2], f32)], cursor: [f32; 2]) -> Option<usize> {
     let distance = |m: usize| {

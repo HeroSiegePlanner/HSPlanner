@@ -98,6 +98,7 @@ mod scorching_aura;
 mod scorching_whip;
 mod serrated_chains;
 mod shaman;
+mod shield_lancer;
 mod shredder_trap;
 mod slaying_riffs;
 mod slice_of_shadows;
@@ -120,7 +121,7 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 11] = [
+const TABLES: [&[Modelled]; 12] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
@@ -132,6 +133,7 @@ const TABLES: [&[Modelled]; 11] = [
     redneck::MODELLED,
     samurai::MODELLED,
     shaman::MODELLED,
+    shield_lancer::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[
@@ -465,6 +467,8 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "thorned_branch" => prophet::THORNED_BRANCH_CASTS,
         "shuriken_throw" => samurai::shuriken_throw_casts(mods),
         "rock_fragments" => shaman::rock_fragments_casts(mods),
+        "lance_thrust" => shield_lancer::LANCE_THRUST_CASTS,
+        "crushing_lance" => shield_lancer::CRUSHING_LANCE_CASTS,
         _ => pirate::casts(skill_id).unwrap_or(1),
     };
     uses.next_multiple_of(turn)

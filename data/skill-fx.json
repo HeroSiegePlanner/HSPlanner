@@ -2511,23 +2511,55 @@
               "activeFrom": 2,
               "life": 35,
               "scale": [0.75, 0.75]
+            },
+            {
+              "object": "Shield_Lancer_Crushing_Lance_obj",
+              "ability": true,
+              "scale": [0.75, 0.75],
+              "life": 1,
+              "fade": 100
             }
           ]
+        },
+        {
+          "object": "Shield_Lancer_Crushing_Lance_Magnetized_obj",
+          "target": true,
+          "scale": [0.75, 0.75],
+          "life": 60
+        },
+        {
+          "object": "Shield_Lancer_Crushing_Lance_Seismic_obj",
+          "target": true,
+          "scale": [1.25, 1.25],
+          "life": 20
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsShieldLancer#296 (Sep 16 exe 0x146697070, L0x1bf-L0x23d) drops a Shield_Lancer_Crushing_Lance_obj (object 4477) on the cursor, 0.75 x (1 + Dormant Javelin's area) big; it falls 300 px at gravity 0.625 and lands on frame 31, where its Step_0 (0x149e8d1b0) makes a Shield_Lancer_Crushing_Lance_AOE_obj at its scale (r ~84 px: singleHit, from frame 2, 14 frames at 24 fps) = one hit on the dummy 30 px under the cursor = dummyHits.base. The lance then stays while magneticDuration runs and fades 100 frames (alpha -0.01). Magnetized Glaive's pulses (a Shield_Lancer_Crushing_Lance_Magnetized_obj at the lance's scale every magneticFrequency) and Seismic Perforation's chains (seismicPerforation = [LST(13,9), LST(13,10)] = 3r chains of 3r Shield_Lancer_Crushing_Lance_Seismic_obj, the first 48 px out at the cast direction + 360/N i (L0x73-L0x79), each next 48 x 1.25 px on once its image_index reaches 3, each showing and hitting after shockwaveCascadeTimer 0.135 s) are laid out in skill_mods/shield_lancer/crushing_lance.rs; with neither node the module drops both objects."
     },
     "lance_thrust": {
       "dummy": 160,
       "spawn": [
         {
           "object": "Shield_Lancer_Lance_Thrust_obj",
-          "life": 9,
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [8, 6]
+            }
+          ],
+          "scale": [1, 1],
+          "grow": {
+            "step": 0.85,
+            "yStep": 0.2,
+            "max": 4.5
+          },
+          "life": 4,
           "fade": 4,
+          "shrink": 1.15,
           "activeFrom": 2
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsShieldLancer#293 (Sep 16 exe 0x146697070) L0x19b makes a Shield_Lancer_Lance_Thrust_obj (object 4485) on the player, turned to the aim, with thrustRange 4.5 x (1 + LST(2,9) + LST(9,10) + LST(11,10) + LST(12,10) %) (L0x139, L0x155-L0x18e) and its skin's sprite (L0x138-L0x140, Shield_Lancer_Lance_Thrust_spr by default). Its Step_0 holds it 8 px out along its angle and 6 px down from the player, grows it 0.85 wide and 0.2 high a frame from 1 until thrustRange (4.5 on frame 5, ~300 px), then takes 1.15 and 0.2 a frame off and destroys it at no width (frame 9); singleHit, hitting from frame 2 (Alarm_11): one hit on the dummy 160 px out = dummyHits.base. The range nodes are modelled in skill_mods/shield_lancer/lance_thrust.rs."
     },
     "lightning_surge": {
       "dummy": 120,
@@ -6347,6 +6379,92 @@
         }
       ],
       "src": "TalentsShaman#230 (Sep 16 exe 0x14654e1f0) L0x38c-L0x3ab summons ReturnSummonAmount Spirit_Wolf_obj by CreateInFreePos 0-128 px from the cursor (drawn 40 px past the dummy). Its Create_0 (0x14a0533c0) sets attackRangeMin 24 and attackCooldown 1.25 s, so Necro_Summon_Parent_obj's SummonAttackScript attacks every 76 frames; its 12 fps Wolf_Attack_*_spr reaches attack_frame 5 after 25 frames and it makes a Hitbox_Summon_obj 8 px toward the target (L0xe8), singleHit, alive 0.075 s (Create_0 0x148231c20). One wolf's bite is drawn: 1 hit, the engine's 1. The nodes are modelled in skill_mods/shaman/spirit_wolves.rs."
+    },
+    "glorious_strike": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Visual_Effect_obj",
+          "ability": true,
+          "life": 10
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        },
+        {
+          "object": "Shield_Lancer_Glorious_Strike_Valiant_obj",
+          "frame": 28,
+          "aim": true,
+          "speed": 7,
+          "life": 30
+        }
+      ],
+      "src": "TalentsShieldLancer#290 (Sep 16 exe 0x146697070, L0x17-L0x8f) arms the player's attack ([117] = 3 with Valiant Combo, [120] = 0.15 s, L0x49-L0x69) and makes a Visual_Effect_obj on the player (Shield_Lancer_Glorious_Strike_spr by default (the exe's 0x1004E42 is 7 ahead of the Aug 25 data.win's index), 5 frames at 30 fps, 0.66 big, alpha 0.75, yy 12, stickHost, turned to the aim, L0x7e-L0x88). attackClasses (0x14027a6c0) swings the weapon 1 + [117] times [120] apart (0.035 s when [120] is 0): the spear's Hitbox_Spear_spr reaches the dummy in reach, 1 hit = dummyHits.base. With Valiant Combo's [765] its last swing makes a Shield_Lancer_Glorious_Strike_Valiant_obj on the player along the aim (L0x1ed-L0x1f1): deltaSpeed 7, singleHit, Demon_Slayer_Slice_of_Shadows_spr by default, gone at its animation's end (8 frames at 16 fps). The nodes are modelled in skill_mods/shield_lancer/glorious_strike.rs; with no Valiant Combo the module drops the wave."
+    },
+    "shield_slam": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Visual_Effect_obj",
+          "ability": true,
+          "life": 10
+        },
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3
+        },
+        {
+          "object": "Shield_Lancer_Shield_Slam_Groundquake_obj",
+          "offset": 32,
+          "scale": [4, 4],
+          "tick": 24,
+          "life": 141
+        }
+      ],
+      "src": "TalentsShieldLancer#299 (Sep 16 exe 0x146697070, L0x247-L0x2f7) arms the player's attack and makes a Visual_Effect_obj on the player (Shield_Lancer_Shield_Slam_spr by default, the exe's 0x1004E71 being 7 ahead of the Aug 25 data.win's index; 5 frames at 30 fps, 0.66 big, alpha 0.75, yy 12, stickHost, turned to the aim, L0x2e6-L0x2f0); attackClasses swings the spear once: 1 hit on the dummy in reach = dummyHits.base. Groundquake Bulwark replaces the swing with a Shield_Lancer_Shield_Slam_Groundquake_obj 32 px out along the aim, 4 x (1 + area) big (L0x2bd-L0x2c0; its Create_0 0x149ebdd10: Shield_Lancer_Ground_Slammer_spr's 30 px disc, invisible, tick_frequency 0.4 s, fissures from 0.25 s), gone after its sixth fissure (~141 frames). Captain Tarethiel and Knights Templar replace it with their thrown shields first (L0x290-L0x2bc). The nodes are modelled in skill_mods/shield_lancer/shield_slam.rs; with no Groundquake Bulwark the module drops the quake."
+    },
+    "battle_charge": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "speed": 19,
+          "accel": {
+            "from": 14.5,
+            "step": -0.025,
+            "rate": 0.025
+          },
+          "life": 11,
+          "trail": {
+            "every": 0,
+            "gap": 48,
+            "spawn": {
+              "object": "Shield_Lancer_Battle_Charge_obj",
+              "life": 7,
+              "fade": 10
+            }
+          },
+          "onEnd": [
+            {
+              "object": "Shield_Lancer_Battle_Charge_obj",
+              "life": 7,
+              "fade": 10
+            },
+            {
+              "object": "Player_obj",
+              "ability": true,
+              "life": 17
+            }
+          ]
+        }
+      ],
+      "src": "TalentsShieldLancer#292 (Sep 16 exe 0x146697070, L0xb2-L0x135) charges the player along the aim from playerEffect[12] = 0.75 x [13] up to [13] = 18 px a frame x (1 + Rocket Boots' %), for [22] = the cursor's distance, through enemies (skillsCharge: each move is ceil([12] + 1) px (L0xc4-L0xc5) while [22] runs down by [12] + 1, then [12] grows 2.5 % up to [13]; it ends after the move past [22]). From the start it drops a Shield_Lancer_Battle_Charge_obj (4472) on the player each time it has gone 48 px since the last, and one where it stops: Universal_Charge_Mask_spr's 80 px circle, singleHit from Alarm_0 (frame 1), Draw_0 bending Viking_Charge_Pulse_spr round myRadius 32 growing to 40 (the exe's 0x1007923 is 7 ahead of the Aug 25 data.win's index), then alpha -0.1 a frame. From 160 px the trail ring 112 px out and the end ring hit it, twice; the engine's dummyHits.base 1 is the steady state of a player already on the dummy (pinned in skill_sim_tests BASE_GAPS). Rocket Boots is modelled in skill_mods/shield_lancer/battle_charge.rs."
     }
   }
 }

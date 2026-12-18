@@ -17,6 +17,12 @@ const MOVED: f32 = 1e-3;
 /// Nodes the preview leaves on the engine's rows, as (skill, node, the game's reason).
 const SKIPPED: &[(&str, &str, &str)] = &[
     (
+        "crushing_lance",
+        "annihilating_salvo",
+        "S11 has its lances rain down around the landing spot, a layout the Sep 16 exe does not \
+         have yet, so how many fall and how far out is unread",
+    ),
+    (
         "chainsaw_slash",
         "gas_to_the_chainsaws",
         "it refreshes a saw already stuck to the enemy instead of making one and blasts from its \
