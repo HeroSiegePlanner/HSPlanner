@@ -5,6 +5,7 @@
 - Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
 - The app runs on GPUI Kit 0.10.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
 - The skill details panel no longer shakes when its content is a few pixels taller than the window, as a skill preview could make it.
+- The Character tab's Total DPS is shortened to k, M or B like the sidebar, so billions of DPS fit.
 
 ## Items
 
