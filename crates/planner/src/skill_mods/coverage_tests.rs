@@ -15,7 +15,13 @@ const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src/skill_mods");
 const MOVED: f32 = 1e-3;
 
 /// Nodes the preview leaves on the engine's rows, as (skill, node, the game's reason).
-const SKIPPED: &[(&str, &str, &str)] = &[];
+const SKIPPED: &[(&str, &str, &str)] = &[(
+    "chainsaw_slash",
+    "gas_to_the_chainsaws",
+    "it refreshes a saw already stuck to the enemy instead of making one and blasts from its \
+         tenth refresh on, so its hits follow how many attacks land on one enemy within the saw's \
+         2 s",
+)];
 
 /// A file's text, or every file's in a folder.
 fn read_all(path: &Path) -> String {

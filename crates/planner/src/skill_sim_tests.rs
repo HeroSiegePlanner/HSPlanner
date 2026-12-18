@@ -46,8 +46,8 @@ const TURN_MEANS: [&str; 13] = [
 /// revolution); their parity tests pin those as a GAP.
 const UNCOUNTED: [&str; 1] = ["moshpit_massacre"];
 
-/// Skills that deal no damage, with no engine count.
-const HARMLESS: [&str; 0] = [];
+/// Skills that deal no damage, with no engine count (Oil Spill's puddle only oils and slows).
+const HARMLESS: [&str; 1] = ["oil_spill"];
 
 /// Skills whose engine base waits on the user's call, with the sim's own base held instead (Frag
 /// Grenade's 2.7 counts Smart Fuse, a set bonus, landing it short; Cannon Turret's 4 counts three
@@ -61,8 +61,11 @@ const HARMLESS: [&str; 0] = [];
 /// part, none of a weapon's hit; Cannonball's 5 counts three shards falling on the dummy, where
 /// they fly 61-102 px out; Powder Trail's 3 counts puddles from 0 px, where the first lies 10 px
 /// out; Surgical Blood Letting's 5 counts four chain hits, where chainType -1 gives a lone dummy
-/// one); their parity tests pin the gap.
-const BASE_GAPS: [(&str, f64); 11] = [
+/// one; Chainsaw Slash's 4 has its fading saw hit at age 130, back within reach, and again after
+/// the clear its spin sets then, where the sim's dummy, a 12 px pixel disc, misses the blade's edge
+/// 11.9 px out at 20° at that age, so the saw first touches it after the clear and hits once, the
+/// low end of the 3 to 4 R4 gives for that edge); their parity tests pin the gap.
+const BASE_GAPS: [(&str, f64); 12] = [
     ("frag_grenade", 2.),
     ("cannon_turret", 2.),
     ("gunner_drone", 3.),
@@ -74,6 +77,7 @@ const BASE_GAPS: [(&str, f64); 11] = [
     ("cannonball", 2.),
     ("powder_trail", 4.),
     ("surgical_blood_letting", 2.),
+    ("chainsaw_slash", 3.),
 ];
 
 /// Attacks whose base hit splits between objects, the weapon's part on one and the lightning's on

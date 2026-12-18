@@ -89,6 +89,7 @@ mod prophet;
 mod pyro;
 mod pyro_technician;
 mod rebound;
+mod redneck;
 mod retiarius_net;
 mod sacrilegious_symphony;
 mod sand_guardians;
@@ -117,7 +118,7 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 8] = [
+const TABLES: [&[Modelled]; 9] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
@@ -126,6 +127,7 @@ const TABLES: [&[Modelled]; 8] = [
     pirate::MODELLED,
     plague_doctor::MODELLED,
     prophet::MODELLED,
+    redneck::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[
@@ -452,6 +454,10 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "lightning_fury" => paladin::LIGHTNING_FURY_CASTS,
         "crematus" => plague_doctor::CREMATUS_CASTS,
         "carrion_worm" => prophet::CARRION_WORM_CASTS,
+        "chainsaw_slash" => redneck::CHAINSAW_SLASH_CASTS,
+        "moonshine_molotov" => redneck::MOONSHINE_MOLOTOV_CASTS,
+        "rogue_chainsaw" => redneck::ROGUE_CHAINSAW_CASTS,
+        "tree_trunk_triumph" => redneck::TREE_TRUNK_TRIUMPH_CASTS,
         "thorned_branch" => prophet::THORNED_BRANCH_CASTS,
         _ => pirate::casts(skill_id).unwrap_or(1),
     };

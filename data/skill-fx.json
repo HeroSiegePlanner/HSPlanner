@@ -5046,6 +5046,388 @@
         }
       ],
       "src": "TalentsPlagueDoctor case 289 (Aug 25 exe) summons Randy_The_Rancid_Rat_obj (Necro_Summon_Parent_obj, attackRangeMin 24), attacking every 1.25 s + 1 frame (76); 20 frames into its attack Alarm_0 makes a Hitbox_Summon_obj (80 x 42 melee box) 8 px toward the target, singleHit. One attack is replayed, as the engine counts per entity action. The nodes are modelled in skill_mods/plague_doctor/randy_the_rancid_rat.rs."
+    },
+    "moonshine_molotov": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Redneck_Molotov_obj",
+          "ability": true,
+          "fall": {
+            "height": 12,
+            "zSpeed": 4,
+            "gravity": 0.25
+          },
+          "onEnd": [
+            {
+              "object": "Redneck_Fire_obj",
+              "scale": [0.1, 0.1],
+              "grow": {
+                "step": 0.075,
+                "max": 1
+              },
+              "activeFrom": 2,
+              "life": 120,
+              "fade": 14,
+              "shrink": 0.075,
+              "tick": 36
+            },
+            {
+              "object": "Redneck_Molotov_Spill_obj",
+              "ability": true,
+              "heading": 0,
+              "speed": 2,
+              "fall": {
+                "height": 12,
+                "zSpeed": 4,
+                "gravity": 0.25
+              },
+              "onEnd": [
+                {
+                  "object": "Redneck_Fire_Small_obj",
+                  "scale": [0.1, 0.1],
+                  "grow": {
+                    "step": 0.075,
+                    "max": 1
+                  },
+                  "activeFrom": 2,
+                  "life": 120,
+                  "fade": 14,
+                  "shrink": 0.075,
+                  "tick": 36
+                }
+              ]
+            },
+            {
+              "object": "Redneck_Molotov_Spill_obj",
+              "ability": true,
+              "heading": 120,
+              "speed": 2,
+              "fall": {
+                "height": 12,
+                "zSpeed": 4,
+                "gravity": 0.25
+              },
+              "onEnd": [
+                {
+                  "object": "Redneck_Fire_Small_obj",
+                  "scale": [0.1, 0.1],
+                  "grow": {
+                    "step": 0.075,
+                    "max": 1
+                  },
+                  "activeFrom": 2,
+                  "life": 120,
+                  "fade": 14,
+                  "shrink": 0.075,
+                  "tick": 36
+                }
+              ]
+            },
+            {
+              "object": "Redneck_Molotov_Spill_obj",
+              "ability": true,
+              "heading": 240,
+              "speed": 2,
+              "fall": {
+                "height": 12,
+                "zSpeed": 4,
+                "gravity": 0.25
+              },
+              "onEnd": [
+                {
+                  "object": "Redneck_Fire_Small_obj",
+                  "scale": [0.1, 0.1],
+                  "grow": {
+                    "step": 0.075,
+                    "max": 1
+                  },
+                  "activeFrom": 2,
+                  "life": 120,
+                  "fade": 14,
+                  "shrink": 0.075,
+                  "tick": 36
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "src": "TalentsRedneck case 92 (Aug 25 exe, L0x094) lobs a Redneck_Molotov_obj from the player onto the cursor (zSpeed 4, yy 12, gravity 0.25, Alarm_0 on frame 1 sets the landing speed). Its landing makes a Redneck_Fire_obj (scale 0.1 growing 0.075 a frame to 1, tick 0.6 s, 2 s then 14 shrinking frames that still hit) and three Redneck_Molotov_Spill_obj, each landing as a Redneck_Fire_Small_obj; skill_mods/redneck/moonshine_molotov.rs turns the spills 120 deg apart from the bottle's way at 2, 2.5 and 3 px a frame (Sep 16 exe) and models the nodes."
+    },
+    "pipe_bombs": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Redneck_Pipe_Bomb_obj",
+          "ability": true,
+          "endsOnContact": true,
+          "speed": 4.452,
+          "fall": {
+            "height": 10,
+            "zSpeed": 7,
+            "gravity": 0.405
+          },
+          "hops": {
+            "count": 3,
+            "height": 8,
+            "lifts": [5.6, 4.48, 3.584],
+            "keeps": 0.65
+          },
+          "onEnd": [
+            {
+              "object": "Explosion_Item_obj",
+              "activeFrom": 4,
+              "life": 24
+            }
+          ]
+        }
+      ],
+      "src": "TalentsRedneck case 93 (Aug 25 exe) throws 4 Redneck_Pipe_Bomb_obj from the player, bomb i activating on frame 1 + 3i and flying the cursor distance along the aim turned by 0, +15, -15, 0 deg (zSpeed 7, yy 10, gravity 0.405, landing in 35.9 frames). A bomb that meets an enemy, or lands a fourth time (each bounce from yy 8 at 0.8 of the lift and 0.65 of the speed), explodes as an Explosion_Item_obj. In the Sep 16 exe Alarm_0 drops each bomb 6 px under the player and Step_1 rolls Splitting Explosive once, the first frame a bomb's next step meets an enemy; skill_mods/redneck/pipe_bombs.rs models the nodes."
+    },
+    "tire_fire": {
+      "dummy": 48,
+      "spawn": [
+        {
+          "object": "Redneck_Tire_obj",
+          "speed": 3,
+          "activeFrom": 2,
+          "life": 150,
+          "fall": {
+            "height": 32,
+            "zSpeed": 0,
+            "gravity": 0.25
+          },
+          "hops": {
+            "rolls": true
+          }
+        }
+      ],
+      "src": "TalentsRedneck case 95 (Aug 25 exe) rolls a Redneck_Tire_obj from the player at 3 px a frame for 2.5 s, deadly from frame 2 and hitting each enemy once; it drops from yy 32 (gravity 0.25) and first lands about 48 px out on frame 18, where the dummy stands, as the engine counts. In the Sep 16 exe a landing makes its Explosion_Item_obj (masked by Redneck_Tire_Pulse_spr x 0.75, a ring empty within ~37 px of its centre) only with Bouncy Tire or Loose Tire (Step L0x25); skill_mods/redneck/tire_fire.rs models the nodes."
+    },
+    "oil_spill": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Redneck_Oil_Fly_obj",
+          "ability": true,
+          "fall": {
+            "height": 12,
+            "zSpeed": 4,
+            "gravity": 0.25
+          },
+          "onEnd": [
+            {
+              "object": "Redneck_Oil_Ground_Big_obj",
+              "ability": true,
+              "life": 300,
+              "fade": 14,
+              "shrink": 0.075
+            }
+          ]
+        }
+      ],
+      "src": "TalentsRedneck case 94 (Aug 25 exe) lobs a Redneck_Oil_Fly_obj onto the cursor (yy 12, zSpeed 4, gravity 0.25); its landing leaves a Redneck_Oil_Ground_Big_obj for 5 s that only oils, slows and blinds every 0.5 s and turns into a Redneck_Fire_obj when a flame touches it. It deals no damage itself. The throw is modelled in skill_mods/redneck/oil_spill.rs."
+    },
+    "pickup_raid": {
+      "dummy": 160,
+      "random": true,
+      "spawn": [
+        {
+          "object": "Redneck_Pickup_Truck_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [-128, 0]
+            }
+          ],
+          "fall": {
+            "height": 128,
+            "zSpeed": 0,
+            "gravity": 0.5
+          }
+        },
+        {
+          "object": "Redneck_Pickup_Truck_obj",
+          "layout": [
+            {
+              "frame": 25,
+              "offset": [-128, 0]
+            }
+          ],
+          "speed": 3,
+          "accel": {
+            "from": 0,
+            "step": 0.1,
+            "rate": 0.05
+          },
+          "life": 215,
+          "fade": 14
+        },
+        {
+          "object": "Hitbox_obj",
+          "layout": [
+            {
+              "frame": 25,
+              "offset": [-128, 0]
+            }
+          ],
+          "activeFrom": 3,
+          "life": 5
+        },
+        {
+          "object": "Redneck_Truck_Bullet_obj",
+          "speed": 12,
+          "life": 45,
+          "endsOnContact": true
+        }
+      ],
+      "src": "TalentsRedneck case 100 (Sep 16 exe) drops a Redneck_Pickup_Truck_obj 128 px behind the player on the aim line from yy 128 (gravity 0.5, landing on frame 25 with a 180 px Hitbox_obj), then drives it along the aim, deltaSpeed + 0.1 + 5 % a frame up to 3, hitting each enemy once until 4 s are up and 14 shrinking frames. Twice in each 24-frame loop of its sprite (image_index 2 and 5) it fires a Redneck_Truck_Bullet_obj from each barrel (screen offsets +42,-33 and +72,-42), at 12 px a frame for 45 frames, travel direction - 40 + irandom(80), stopping on the enemy it meets. The nodes add trucks, motorcycles firing buckshot, planes dropping bombs and Suicide Squad's blasts; skill_mods/redneck/pickup_raid.rs lays them out."
+    },
+    "rogue_chainsaw": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Redneck_Rogue_Chainsaw_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 2,
+              "offset": [0, 0]
+            }
+          ],
+          "heading": 12.68,
+          "speed": 5.9602,
+          "scale": [0.5, 0.5],
+          "fall": {
+            "height": 10,
+            "zSpeed": 4,
+            "gravity": 0.35
+          }
+        },
+        {
+          "object": "Redneck_Rogue_Chainsaw_obj:Saw",
+          "layout": [
+            {
+              "frame": 28,
+              "offset": [0, 0]
+            }
+          ],
+          "scale": [0.5, 0.5],
+          "grow": {
+            "step": 0.075,
+            "max": 1,
+            "xOnly": true
+          },
+          "life": 122,
+          "orbit": {
+            "radius": 0,
+            "speed": 12,
+            "count": 1,
+            "at": 0,
+            "turns": true,
+            "wraps": true,
+            "below": 0,
+            "drift": {
+              "from": [145.95, -32.84],
+              "step": [0, 0]
+            },
+            "from": 9
+          }
+        }
+      ],
+      "src": "TalentsRedneck case 108 (Sep 16 exe) throws a Redneck_Rogue_Chainsaw_obj (scale 0.5) onto 6 px above the cursor; Alarm_0 on frame 3 gives it the speed that lands it in 25 frames (zSpeed 4, yy 10, gravity 0.35), about 14 px short. Its Step runs on landing and again after an 8-frame hop: it widens 0.075 a frame to 1 and spins 12 deg a frame, counting from the throw's angle and forgetting whom it hit when the count reaches 360 deg, until 2.5 s are up; its 20 shrinking frames neither spin nor clear, so they are left out. The blade's mask is the sprite's bounding box (13-72 px ahead of its origin), turned with the spin. skill_mods/redneck/rogue_chainsaw.rs replays this throw and saw as the game moves them and plays the nodes."
+    },
+    "chainsaw_massacre": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Player_obj",
+          "ability": true,
+          "speed": 6,
+          "accel": {
+            "from": 3,
+            "step": -0.025,
+            "rate": 0.025
+          },
+          "life": 302
+        }
+      ],
+      "src": "TalentsRedneck case 103 (Sep 16 exe) L0x329-L0x3c5 charges the player through skillsCharge for [11] = 300 Steps (it ends on the Step [10] passes it, L0x561-L0x56e), [12] = 2 px a Step growing up to [13] = 5 (each move [12] + 1, L0x6d-L0x73), turned toward the cursor by at most [23] = 8 deg a Step easing 0.035 a Step to 4 (L0x2a-L0x3d), never stopped by the dummy (L0x10c). Every 22 Steps from the first (playerEffect[21] = 21, L0x12f-L0x151) a Viking_Whirlwind_obj [71] = 1.5 big at the player that follows it (Step_0 L0x15-L0x17), turns -22 deg a Step after its hit check and goes on its 17th Step (L0x1a-L0x1f): 14 whirls. On the last Step a Redneck_Chainsaw_Massacre_Hit_obj at the player, 14 px under it (Create yy), 1.5 big growing 0.1 a Step to [71] x 2 then shrinking 0.2 a Step, singleHit, with floor(damage x (1 + [449])) (L0x574-L0x586). skill_mods/redneck/chainsaw_massacre.rs builds the use from this mover."
+    },
+    "chainsaw_slash": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3,
+          "procs": [
+            {
+              "chance": 1,
+              "once": true,
+              "spawn": {
+                "object": "Redneck_Chainsaw_Slash_obj",
+                "scale": [0.1, 0.1],
+                "grow": {
+                  "step": 0.01,
+                  "max": 0.5
+                },
+                "life": 120,
+                "fade": 20,
+                "shrink": 0.025,
+                "orbit": {
+                  "radius": 8,
+                  "speed": 14,
+                  "count": 1,
+                  "at": 0,
+                  "turns": true,
+                  "resets": true,
+                  "late": true,
+                  "below": 0,
+                  "drift": {
+                    "from": [64, 0],
+                    "step": [0, 0]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "src": "TalentsRedneck case 101 (Sep 16 exe) arms the attack: the weapon's swing hits the dummy 64 px out (1 hit), and ProjectileCollision00Skills L0x941-L0x954 sticks 1 + [264] Redneck_Chainsaw_Slash_obj to the enemy it hit, 360 / n deg apart from the swing's angle, spinning 14 x (1 + [269]) deg a frame (L0x924) up to maxScale [265] = 0.5 x (1 + size) (case 101 L0x290, L0x2e0). Create_0 makes each 0.1 big, singleHit, gone 2 s on, and Alarm_0 sets its spinAngle to its image_angle 3 steps in (L0x9). Its Step_0 runs its parent's Step first (L0x2), then keeps it 8 px off the enemy along its turning image_angle, blade outward (L0x3-L0xd), widens it 0.01 a frame (L0x39-L0x3d) and forgets whom it hit each time spinAngle reaches 360 deg, starting again from 0 (L0x2d-L0x2f), which the parent's check sees a step later; Alarm_10 fades it 0.025 a frame (L0x32-L0x36). The blade, Redneck_Rogue_Chainsaw_spr's box 13-72 px out from its pivot, reaches the dummy's 12 px circle only while under 0.31 big. skill_mods/redneck/chainsaw_slash.rs plays the nodes."
+    },
+    "tree_trunk_triumph": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Redneck_Tree_Trunk_Triumph_obj",
+          "ability": true,
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [32, 0]
+            }
+          ],
+          "life": 90,
+          "fade": 14,
+          "shrink": 0.075
+        },
+        {
+          "object": "Hitbox_obj",
+          "layout": [
+            {
+              "frame": 45,
+              "offset": [32, 0]
+            }
+          ],
+          "activeFrom": 2,
+          "life": 5
+        }
+      ],
+      "src": "TalentsRedneck case 109 (Sep 16 exe) plants a Redneck_Tree_Trunk_Triumph_obj 32 px ahead that falls along the aim (18 frames at 12 fps); once it is down and on image 9, 45 frames in, its Step_0 makes one Hitbox_obj with Redneck_Tree_Fall_Mask_spr (290 x 82, from 3 to 293 px out and 41 px either side; sepMasks 0, so a turned tree collides the box round its turned bounds), deadly from its second frame for 3 frames. skill_mods/redneck/tree_trunk_triumph.rs plays the nodes."
     }
   }
 }

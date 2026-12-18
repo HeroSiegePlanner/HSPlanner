@@ -10,6 +10,9 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Redneck_Motorcycle_spr": [51, 34],
+    "Redneck_Airplane_spr": [50, 62],
+    "Redneck_Buckshot_spr": [32, 11],
     "Prophet_Raven_Wasp_Projectile_spr": [7, 3],
     "Prophet_Raven_Screech_spr": [4, 84],
     "Prophet_Ent_Fiery_Pulse_spr": [50, 49],
@@ -18,6 +21,20 @@
     "Plague_Doctor_Surgical_Sanguine_Eruption_spr": [50, 49],
     "Plague_Doctor_Comet_spr": [33, 33],
     "Plague_Doctor_Miasma_Meteor_Fireball_spr": [60, 16],
+    "Viking_Whirlwind_Effect_spr": [67, 67],
+    "Redneck_Tree_Fall_Right_spr": [31, 206],
+    "Redneck_Rogue_Chainsaw_spr": [20, 33],
+    "Redneck_Truck_Left_spr": [100, 100],
+    "Redneck_Bullet_Truck_spr": [22, 7],
+    "Redneck_Oil_Ground_Big_spr": [62, 48],
+    "Redneck_Tire_Left_spr": [20, 38],
+    "Redneck_Tire_Pulse_spr": [106, 106],
+    "Redneck_Pipe_Bomb_spr": [13, 4],
+    "Redneck_Explosion_spr": [74, 67],
+    "Redneck_Molotov_spr": [5, 23],
+    "Redneck_Oil_Flame_spr": [58, 109],
+    "Redneck_Oil_Flame_Small_spr": [25, 48],
+    "Redneck_Oil_Fly_spr": [16, 16],
     "Plague_Doctor_Randy_Attack_Left_spr": [47, 33],
     "Plague_Doctor_Randy_Idle_Left_spr": [40, 31],
     "Prophet_Maelstrom_Effect_spr": [67, 67],
@@ -5744,6 +5761,122 @@
       "Plague_Doctor_Crematus_obj": [
         {"sprite": "Plague_Doctor_Crematus_spr", "speed": 0.2, "add": true, "tint": [0, 128, 0]}
       ]
+    },
+    "moonshine_molotov": {
+      "Redneck_Molotov_obj": [
+        {"sprite": "Redneck_Molotov_spr", "speed": 0.2, "spin": 8}
+      ],
+      "Redneck_Fire_obj": [
+        {"sprite": "Redneck_Oil_Flame_spr", "speed": 0.2667, "add": true}
+      ],
+      "Redneck_Fire_Small_obj": [
+        {"sprite": "Redneck_Oil_Flame_Small_spr", "speed": 0.2667, "add": true}
+      ],
+      "Redneck_Molotov_Spill_obj": [
+        {"sprite": "Redneck_Oil_Fly_spr", "speed": 1}
+      ],
+      "Redneck_Fire_obj:Redneck_Oil_Flame_Small_spr": [
+        {"sprite": "Redneck_Oil_Flame_Small_spr", "speed": 0.2667, "add": true}
+      ]
+    },
+    "pipe_bombs": {
+      "Redneck_Pipe_Bomb_obj": [
+        {"sprite": "Redneck_Pipe_Bomb_spr", "speed": 0.25, "spin": 15}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Redneck_Explosion_spr", "speed": 0.5, "add": true}
+      ],
+      "Redneck_Fire_obj:Redneck_Oil_Flame_Small_spr": [
+        {"sprite": "Redneck_Oil_Flame_Small_spr", "speed": 0.2667, "add": true}
+      ]
+    },
+    "tire_fire": {
+      "Redneck_Tire_obj": [
+        {"sprite": "Redneck_Tire_Left_spr", "speed": 0.3}
+      ],
+      "Explosion_Item_obj:Pulse": [
+        {"sprite": "Redneck_Tire_Pulse_spr", "speed": 0, "add": true}
+      ]
+    },
+    "oil_spill": {
+      "Redneck_Oil_Fly_obj": [
+        {"sprite": "Redneck_Oil_Fly_spr", "speed": 1}
+      ],
+      "Redneck_Oil_Ground_Big_obj": [
+        {"sprite": "Redneck_Oil_Ground_Big_spr", "speed": 0, "ground": true}
+      ]
+    },
+    "pickup_raid": {
+      "Redneck_Pickup_Truck_obj": [
+        {"sprite": "Redneck_Truck_Left_spr", "speed": 0.3333}
+      ],
+      "Redneck_Truck_Bullet_obj": [
+        {"sprite": "Redneck_Bullet_Truck_spr", "speed": 0.25, "turns": true}
+      ],
+      "Hitbox_obj": [],
+      "Redneck_Pickup_Motorcycle_obj": [
+        {"sprite": "Redneck_Motorcycle_spr", "speed": 0.2667}
+      ],
+      "Redneck_Pickup_Plane_obj": [
+        {"sprite": "Redneck_Airplane_spr", "speed": 0.3333}
+      ],
+      "Redneck_Buckshot_obj": [
+        {"sprite": "Redneck_Buckshot_spr", "speed": 0.25, "turns": true}
+      ],
+      "Redneck_Plane_Bomb_obj": [
+        {"sprite": "Redneck_Pipe_Bomb_spr", "speed": 0.25, "spin": 15}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Redneck_Explosion_spr", "speed": 0.5, "add": true}
+      ],
+      "Redneck_Fire_obj": [
+        {"sprite": "Redneck_Oil_Flame_spr", "speed": 0.2667, "add": true}
+      ],
+      "Redneck_Tire_obj": [
+        {"sprite": "Redneck_Tire_Left_spr", "speed": 0.3}
+      ]
+    },
+    "rogue_chainsaw": {
+      "Redneck_Rogue_Chainsaw_obj": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "speed": 0.25, "turns": true}
+      ],
+      "Redneck_Rogue_Chainsaw_obj:Saw": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "speed": 0.25, "turns": true}
+      ],
+      "Redneck_Rogue_Chainsaw_Chain_obj": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "from": 1, "spin": 40}
+      ]
+    },
+    "chainsaw_massacre": {
+      "Player_obj": [
+        {"sprite": "Shadow_spr", "ground": true, "alpha": 0.75, "from": 1}
+      ],
+      "Viking_Whirlwind_obj": [
+        {"sprite": "Viking_Whirlwind_Effect_spr", "scale": [1.1364, 1.1364], "add": true, "turns": true}
+      ],
+      "Redneck_Chainsaw_Massacre_Hit_obj": [],
+      "Redneck_Chainsaw_Massacre_Helper_obj": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "speed": 0.25, "turns": true}
+      ]
+    },
+    "chainsaw_slash": {
+      "Projectile_Player_obj": [],
+      "Redneck_Chainsaw_Slash_obj": [
+        {"sprite": "Redneck_Rogue_Chainsaw_spr", "speed": 0.25, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Pyromancer_Explosion_spr", "speed": 0.5, "lift": 8, "add": true}
+      ],
+      "Redneck_Chainsaw_Massacre_Hit_obj": []
+    },
+    "tree_trunk_triumph": {
+      "Redneck_Tree_Trunk_Triumph_obj": [
+        {"sprite": "Redneck_Tree_Fall_Right_spr", "speed": 0.2, "until": 90},
+        {"sprite": "Redneck_Tree_Fall_Right_spr", "speed": 0, "from": 90, "first": 17}
+      ],
+      "Hitbox_obj": [],
+      "Hitbox_obj:Redneck_Tree_Fall_Mask_spr": [],
+      "Redneck_Tree_Trunk_Triumph_Heavy_Fall_obj": [{"sprite": "Redneck_Explosion_spr", "speed": 0.5, "from": 1}]
     }
   }
 }
