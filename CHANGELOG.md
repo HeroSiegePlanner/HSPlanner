@@ -1,6 +1,6 @@
 ## Interface
 
-- Jotunn and Butcher skills show the animated skill preview, with the game's hitboxes, sprites and subskill effects.
+- Jotunn, Butcher, Demonspawn, Demon Slayer, Amazon, Bard, Illusionist, Marauder, Marksman, Necromancer, Nomad, Paladin, Pirate, Plague Doctor, Prophet, Redneck, Samurai, Shaman, Shield Lancer, Stormweaver, Viking and White Mage skills (all but Holy Shock Aura, Parrot and the skills that never hit the dummy) show the animated skill preview, with the game's hitboxes, sprites and subskill effects.
 - The skill preview draws objects that have a game sprite as the sprite alone, without the green hitbox over it.
 - Death from Above's hit area shows its rain at the game's full size instead of two thirds of it.
 - Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
@@ -65,6 +65,8 @@
 - Divine Storm's damage, Intelligence scaling and Vengeance synergy, Holy Hammer's synergies and Holy Shock Aura's Spell tag follow the newer Season 11 patch notes.
 - Twisters' damage, Intelligence scaling, Twisted Winds and Gust's Bite, Storm Totem's damage and Circuitbreaking's bounces follow the newer Season 11 patch notes.
 - Honed Defenses' Intelligence scaling follows the newer Season 11 patch notes.
+- Supercharged's and Rapid and Intense Glaciation's dummy hits follow a replay of the rays and the cloud, so Supercharged's second rank adds no hit and Glaciation's ranks above 3 from gear tick every 0.1 s.
+- Amplified Storm's damage and maximum rank and the swapped Voltaic Pressure and Restoring Surge follow the newer Season 11 patch notes.
 - Energy Charges, Amplified Magic, Dark Gathering and Flame of the Heavens follow a replay of their skills, so Mana Orb counts only the pulses its orb lives to make, Dark Gathering's extra waves add their hits and Flame of the Heavens adds none until Word of God's second rank lets the flame reach the dummy.
 - Viking's dummy hits follow a replay of each skill's objects as the game makes them, so Shockwave lands 10 hits a use instead of 2 and 160 with Trembling Trail instead of 4, while Ragesling, Dimensional Pitch, Sharpened Blades, Chainslicing Tomahawk and Collateral Damage add fewer.
 - Redneck's dummy hits follow a replay of each skill's objects as the game makes them, so Tire Fire lands 1 hit a use instead of 2, Pickup Raid 3.4 instead of 4 and Chainsaw Massacre 12 instead of 8.9, while Drunken Air Raid and Moonshine Miles add about four times as many and Falling Forest and Shredding Squad far fewer.

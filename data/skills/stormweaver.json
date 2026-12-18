@@ -337,13 +337,13 @@
       {
         "id": "amplified_storm",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [9, 18, 27, 36, 45, 54, 63], "note": "LSSD +9%/r"}], "confidence": "C", "note": "card table p1"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [12, 24, 36, 48, 60], "note": "LSSD +12%/r (Season 11)"}], "confidence": "C", "note": "card table p1; Season 11 notes: 9 -> 12 %/pt, max 7 -> 5"},
         "name": "Amplified Storm",
         "description": "Increases the damage dealt by lightning surge.",
-        "maxRank": 7,
+        "maxRank": 5,
         "effects": {
           "base": {"subtree_damage": 0},
-          "perRank": {"subtree_damage": 9}
+          "perRank": {"subtree_damage": 12}
         }
       },
       {
@@ -420,7 +420,7 @@
       },
       {
         "id": "restoring_surge",
-        "positionIndex": 6,
+        "positionIndex": 7,
         "dummy": {"effects": [{"kind": "utility", "note": "mana restore 1%/r of max mana on hit, chance 3r% per cast"}], "confidence": "C", "note": "card table p6"},
         "name": "Restoring Surge",
         "description": "Chance to restore portion of your maximum mana on hit.",
@@ -436,7 +436,7 @@
       },
       {
         "id": "voltaic_pressure",
-        "positionIndex": 7,
+        "positionIndex": 6,
         "dummy": {"effects": [{"kind": "cast_speed_pct", "byRank": [8, 16, 24], "note": "castRate +8%/r for skill 383 only; S=1.75+FCR/100+0.08r, P=(ceil(72/S)+1)/60 s"}], "confidence": "C", "note": "card table p7; period 43/41/39/38 frames"},
         "name": "Voltaic Pressure",
         "description": "Increases cast rate when using lightning surge.",
@@ -507,7 +507,7 @@
       {
         "id": "supercharged",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 4, 5, 6, 7, 8], "note": "rays n=3+r (base 1 + 2+r)"}, {"kind": "extra_hits", "byRank": [0, 1.0, 2.0], "per": "use", "replacesProjectileHits": true, "note": "total = H(n,160px)*0.5r*D with H(4/5/6) = 2/2/2 for the horizontal dummy (Resztki po R4 D; ls2.py, margin 0.6 px at n = 5, I) -> 1.0/2.0/3.0 D; minus base 1 hit -> 0/+1.0/+2.0; ranks 4,5 not in card (maxRank 3). Ray damage 0.5r*D each. Vertical dummy: H = 2/1/2 -> [0, 0, 2.0] (the previous values)"}], "confidence": "I", "note": "card table p12 (C/I) + R4 H(n,d) table + Resztki po R4 D (horizontal dummy: n = 5 -> 2 hits)", "plannerFix": "planner counts rays as projectile hits (perExtraProjectile gives n*0.5r); at 160 px a horizontal dummy takes H = 2/2/2 rays with 0.5r*D each (1.0/2.0/3.0 D per use), not n*0.5r"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 4, 5, 6, 7, 8], "note": "rays n=3+r (base 1 + 2+r)"}, {"kind": "extra_hits", "byRank": [0, 0, 2.0, 1.0, 4.0, 2.0], "per": "use", "replacesProjectileHits": true, "note": "total = H(n)*0.5r*D: the preview sim (skill_mods/stormweaver/lightning_surge.rs, Sep 16 exe Step_0 growth) hits the dummy 160 px out with the rays 6 deg off the aim or on it, H(4..9) = 2/1/2/1/2/1 -> 1.0/1.0/3.0/2.0/5.0/3.0 D; minus the base hit -> 0/0/+2.0/+1.0/+4.0/+2.0; ranks 4-6 are granted ranks. Ray damage 0.5r*D each."}], "confidence": "I", "note": "rays and damage from TalentsStormWeaver#383 L0xe2-L0xe5; hits from the preview sim", "plannerFix": "planner counts rays as projectile hits (perExtraProjectile gives n*0.5r); at 160 px only the rays 6 deg off the aim or on it reach the dummy"},
         "name": "Supercharged",
         "description": "Unleash multiple narrower surges in an arc dealing a portion of the damage.",
         "maxRank": 3,
@@ -880,7 +880,7 @@
       {
         "id": "rapid_and_intense_glaciation",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [3, 10, 22], "per": "use", "note": "tick 30*(1-0.2r) frames (min 6): hits per cloud 20/27/39 (tick 24/18/12) vs base 17 at tick 30; tick_hits.py"}], "confidence": "C", "note": "card table p1 (reguła 20)", "plannerFix": "planner models p1 as faster_cast_rate 20r; in game it is the tick frequency of the cloud (30*(1-0.2r) frames): 20/27/39 hits per cloud"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [3, 10, 22, 55, 55, 55], "per": "use", "note": "tick 30*(1-0.2r) frames (min 6, in doubles): hits per cloud 20/27/39/72/72/72 (tick 24/18/12/6/6/6) vs base 17 at tick 30; tick_hits.py and the preview sim; ranks 4-6 are granted ranks"}], "confidence": "C", "note": "card table p1 (reguła 20)", "plannerFix": "planner models p1 as faster_cast_rate 20r; in game it is the tick frequency of the cloud (30*(1-0.2r) frames): 20/27/39 hits per cloud"},
         "name": "Rapid and Intense Glaciation",
         "description": "Increases the tick frequency of storm cloud.",
         "maxRank": 3,

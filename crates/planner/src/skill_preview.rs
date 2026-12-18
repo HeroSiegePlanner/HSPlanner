@@ -34,7 +34,7 @@ const MIN_TETHER: f32 = 0.01;
 static PLAYBACK: Mutex<Option<Playing>> = Mutex::new(None);
 
 /// Classes whose skills show a Preview: every subskill of theirs is read from the game.
-pub(crate) const CLASSES: [&str; 23] = [
+pub(crate) const CLASSES: [&str; 24] = [
     "exo",
     "pyromancer",
     "jotunn",
@@ -56,6 +56,7 @@ pub(crate) const CLASSES: [&str; 23] = [
     "samurai",
     "shaman",
     "shield_lancer",
+    "stormweaver",
     "viking",
     "white_mage",
 ];
@@ -674,10 +675,14 @@ mod render;
 #[cfg(test)]
 mod tests {
     #[test]
-    fn only_the_modelled_classes_skills_show_a_preview() {
-        let modelled = ["exo", "pyromancer", "jotunn", "butcher"];
-        assert!(modelled.iter().all(|class| super::previews(class)));
-        assert!(!super::previews("stormweaver"));
+    fn every_class_of_the_game_shows_a_preview() {
+        let classes = &hsplanner_engine::calc::data::data().classes;
+        assert_eq!(classes.len(), super::CLASSES.len());
+        assert!(classes.keys().all(|class| super::previews(class)));
+    }
+
+    #[test]
+    fn a_skill_of_a_previewed_class_without_game_data_shows_no_preview() {
         let mods = crate::skill_mods::Mods::of("searing_chains", &Default::default());
         assert!(crate::skill_sim::uses("searing_chains", &mods).is_none());
     }

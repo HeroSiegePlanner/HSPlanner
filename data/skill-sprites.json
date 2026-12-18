@@ -64,6 +64,11 @@
     "White_Mage_Chain_Grasp_spr": [19, 19],
     "White_Mage_Heavenly_Orb_spr": [44, 36],
     "Viking_Younger_Dryas_Tsunami_spr": [140, 140],
+    "Stormweaver_Storm_Cloud_spr": [126, 94],
+    "Stormweaver_Storm_Cloud_Flames_spr": [27, 53],
+    "Stormweaver_Pulsing_Charge_spr": [73, 72],
+    "Stormweaver_Charged_Bolt_spr": [40, 40],
+    "Stormweaver_Storm_spr": [44, 396],
     "Viking_Charge_Pulse_spr": [0, 0],
     "Shield_Lancer_Shield_Slam_spr": [36, 38],
     "Shield_Lancer_Glorious_Strike_spr": [105, 48],
@@ -1343,21 +1348,18 @@
     },
     "storm_cloud": {
       "Stormweaver_Storm_Cloud_obj": [
-        {
-          "sprite": "Stormweaver_Storm_Cloud_Indicator_spr",
-          "scale": [
-            1.325,
-            1.325
-          ],
-          "tint": [
-            58,
-            224,
-            255
-          ],
-          "alpha": 0.75,
-          "add": true,
-          "fades": true
-        }
+        {"sprite": "Stormweaver_Storm_Cloud_Indicator_spr", "scale": [1.325, 1.325], "tint": [58, 224, 255], "alpha": 0.75, "add": true, "fades": true},
+        {"sprite": "Stormweaver_Storm_Cloud_spr", "scale": [0.825, 0.9], "fades": true}
+      ],
+      "Stormweaver_Apocalyptic_Thunder_obj": [
+        {"sprite": "Stormweaver_Apocalyptic_Thunder_spr", "speed": 0.2833, "add": true}
+      ],
+      "ProjectileCollision22StormWeaver": [],
+      "Stormweaver_Charged_Bolts_obj": [
+        {"sprite": "Stormweaver_Charged_Bolt_spr", "speed": 0.3333, "lift": 8, "add": true}
+      ],
+      "Stormweaver_Storm_Cloud_Flames_obj": [
+        {"sprite": "Stormweaver_Storm_Cloud_Flames_spr", "speed": 0.3, "add": true, "fades": true, "from": 2}
       ]
     },
     "sand_vortex": {
@@ -2291,12 +2293,14 @@
     },
     "lightning_surge": {
       "Stormweaver_Lightning_Surge_obj": [
-        {
-          "sprite": "Stormweaver_Lightning_Surge_spr",
-          "speed": 0.3,
-          "add": true
-        }
-      ]
+        {"sprite": "Stormweaver_Lightning_Surge_spr", "speed": 0.3, "lift": 12, "add": true, "turns": true}
+      ],
+      "ProjectileCollision22StormWeaver": [],
+      "Stormweaver_Storm_Cloud_obj": [
+        {"sprite": "Stormweaver_Storm_Cloud_Indicator_spr", "scale": [1.325, 1.325], "tint": [58, 224, 255], "alpha": 0.75, "add": true, "fades": true},
+        {"sprite": "Stormweaver_Storm_Cloud_spr", "scale": [0.825, 0.9], "fades": true}
+      ],
+      "Stormweaver_Lightning_Surge_Tether_obj": []
     },
     "apocalyptic_thunder": {
       "Stormweaver_Apocalyptic_Thunder_obj": [
@@ -2305,6 +2309,9 @@
           "speed": 0.2833,
           "add": true
         }
+      ],
+      "Stormweaver_Thunder_Shockwave_New_obj": [
+        {"sprite": "Stormweaver_Lightning_Nova_spr", "speed": 0.3, "add": true, "circle": {"radius": 32, "width": 70, "fixedWidth": true}}
       ]
     },
     "storm_bolt": {
@@ -2323,6 +2330,23 @@
           "add": true,
           "lift": 8
         }
+      ],
+      "Stormweaver_Loaded_Pulse_obj": [
+        {"sprite": "Stormweaver_Pulsing_Charge_spr", "speed": 0.8333, "add": true, "from": 2}
+      ],
+      "Stormweaver_Apocalyptic_Thunder_obj": [
+        {"sprite": "Stormweaver_Apocalyptic_Thunder_spr", "speed": 0.2833, "add": true}
+      ],
+      "Stormweaver_Storm_Cloud_obj": [
+        {"sprite": "Stormweaver_Storm_Cloud_Indicator_spr", "scale": [1.325, 1.325], "tint": [58, 224, 255], "alpha": 0.75, "add": true, "fades": true},
+        {"sprite": "Stormweaver_Storm_Cloud_spr", "scale": [0.825, 0.9], "fades": true}
+      ],
+      "ProjectileCollision22StormWeaver": [],
+      "Stormweaver_Stormbolt_Surge_obj": [
+        {"sprite": "Stormweaver_Lightning_Surge_spr", "speed": 0.3, "lift": 12, "add": true, "turns": true, "from": 2}
+      ],
+      "Stormweaver_Storm_Bolt_Magnetize_obj": [
+        {"sprite": "Stormweaver_Charged_Bolt_spr", "speed": 0.3333, "lift": 8, "add": true, "from": 2}
       ]
     },
     "odins_fury": {
@@ -6296,6 +6320,18 @@
         {"sprite": "Viking_Odins_Fury_spr", "add": true, "fades": true}
       ],
       "Universal_Damage_Return_obj": []
+    },
+    "charged_bolts": {
+      "Stormweaver_Charged_Bolts_obj": [
+        {"sprite": "Stormweaver_Charged_Bolt_spr", "speed": 0.3333, "lift": 8, "add": true}
+      ],
+      "Universal_Damage_Return_obj": [],
+      "Stormweaver_Symphony_Storm_obj": [
+        {"sprite": "Stormweaver_Storm_spr", "speed": 0.5, "add": true, "from": 2}
+      ],
+      "Stormweaver_Thunder_Shockwave_New_obj": [
+        {"sprite": "Stormweaver_Lightning_Nova_spr", "speed": 0.3, "add": true, "circle": {"radius": 32, "width": 70, "fixedWidth": true}}
+      ]
     },
     "whirlwind": {
       "Viking_Whirlwind_obj": [

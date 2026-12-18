@@ -15,6 +15,7 @@ mod tornado;
 mod twisters;
 
 pub(super) use rock_fragments::casts as rock_fragments_casts;
+pub(super) use storm_totem::shockwave as storm_shockwave;
 
 pub(super) const MODELLED: &[Modelled] = &[
     ("tectonic_boulder", "shaman", tectonic_boulder::apply, &[]),

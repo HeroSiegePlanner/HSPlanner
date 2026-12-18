@@ -150,7 +150,7 @@
           "fade": 20
         }
       ],
-      "src": "gml_Script_TalentsStormWeaver 0x1d5-0x23f; Stormweaver_Storm_Cloud_obj; Player_Damage_Parent_obj Alarm_11"
+      "src": "TalentsStormWeaver#387 (Sep 16 exe 0x14680d200, L0x1d0-L0x25c) makes Stormweaver_Storm_Cloud_obj 30 px above the cursor (the dummy) with tick_frequency 0.5 s x (1 - Rapid and Intense Glaciation's %), at most every 0.1 s (L0x1d4, L0x23d), destroyTimer GetTalentInfo(387, 25) = 8 s x (1 + Supercell Storm's %) (L0x248) and scale 1, x2 with Storm Front, + Maelstorm's % (L0x226, L0x23e-L0x23f); Alarm_10 fades it out over 20 frames. 17 hits on frames 2, 35, ..., 500 = dummyHits.base. Draw_0 (0x14a0f7510) draws its stormCloudAOE ring additively at 1.325x and its cloudSprite over it at 0.825 x 0.9. The nodes are modelled in skill_mods/stormweaver/storm_cloud.rs."
     },
     "sand_vortex": {
       "dummy": 160,
@@ -2562,19 +2562,26 @@
       "src": "TalentsShieldLancer#293 (Sep 16 exe 0x146697070) L0x19b makes a Shield_Lancer_Lance_Thrust_obj (object 4485) on the player, turned to the aim, with thrustRange 4.5 x (1 + LST(2,9) + LST(9,10) + LST(11,10) + LST(12,10) %) (L0x139, L0x155-L0x18e) and its skin's sprite (L0x138-L0x140, Shield_Lancer_Lance_Thrust_spr by default). Its Step_0 holds it 8 px out along its angle and 6 px down from the player, grows it 0.85 wide and 0.2 high a frame from 1 until thrustRange (4.5 on frame 5, ~300 px), then takes 1.15 and 0.2 a frame off and destroys it at no width (frame 9); singleHit, hitting from frame 2 (Alarm_11): one hit on the dummy 160 px out = dummyHits.base. The range nodes are modelled in skill_mods/shield_lancer/lance_thrust.rs."
     },
     "lightning_surge": {
-      "dummy": 120,
+      "dummy": 160,
       "fan": 12,
       "spawn": [
         {
           "object": "Stormweaver_Lightning_Surge_obj",
-          "speed": 4.5,
-          "life": 16,
+          "speed": 5.625,
+          "life": 32,
           "activeFrom": 2,
           "offset": 8,
-          "scale": [0.2, 1.55]
+          "scale": [0.2, 1.55],
+          "shrink": 0.1,
+          "grow": {
+            "step": 0.0925,
+            "yStep": 0.0725,
+            "max": 1,
+            "thins": true
+          }
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner; xScale 0.2 / yScale 1.55 kept from params (its thinning is not simulated), in-zone dummy at 120 px (it reaches 145.8 px)"
+      "src": "TalentsStormWeaver#383 (Sep 16 exe 0x14680d200, L0xa3-L0x144) makes RESP(1) Stormweaver_Lightning_Surge_obj (4716) 8 px out along the aim, turned to it, a volley's rays 12 deg apart round the aim (L0x122-L0x125, L0xff); xScaling 0.185, yScaling 0.145 (L0xa6-L0xa7, L0x127-L0x128). Create_0 (0x14a0be8d0): deltaSpeed 6 (S11 raised the base 25 % to 7.5), xscale 0.2, yscale 1.55, maxScale 1, yy 12, singleHit; Alarm_0 (0x14a0bf760) activates it and keeps 0.75 of its speed. Step_0 (0x14a0c0e50) checks hits first (event_inherited), then while both scales are under 1 adds xScaling x 0.5 to its width and yScaling x 0.5 to its height, else takes 0.1 off its height, and destroys it once the height is gone: 1.55 thins to 0.95 by frame 6, then the two alternate until the width passes 1 on frame 21 and the height is gone on frame 32. Once 0.75 long (frame 16) it gets its full speed back. The dummy 160 px out takes 1 hit = dummyHits.base. The nodes are modelled in skill_mods/stormweaver/lightning_surge.rs."
     },
     "apocalyptic_thunder": {
       "dummy": 160,
@@ -2587,7 +2594,7 @@
           "tick": 15
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsStormWeaver#396 (Sep 16 exe 0x14680d200, L0x2f5-L0x35f) strikes Stormweaver_Apocalyptic_Thunder_obj 30 px above the cursor (the dummy), its image_xscale and image_yscale x (1 + Speed of Sound's %); its Create_0 (0x14a0af560) sets singleHit 0, tick_frequency 0.25 s and alarm 2, and Other_7 ends it with its 28-frame animation: 2 hits on frames 2 and 20 = dummyHits.base. Superstorm's shockwave, Lightning Rod's waves and Symphony of the Storm's echoes come from its Step_0 (0x14a0b3740). The nodes are modelled in skill_mods/stormweaver/apocalyptic_thunder.rs."
     },
     "storm_bolt": {
       "dummy": 160,
@@ -2601,6 +2608,9 @@
           "onEnd": [
             {
               "object": "Explosion_Item_obj",
+              "atEnemy": true,
+              "turn": 0,
+              "offset": 32,
               "activeFrom": 4,
               "life": 21,
               "scale": [1.5, 1.5]
@@ -2608,7 +2618,7 @@
           ]
         }
       ],
-      "src": "docs/skill-motion (hsextract 2026-10-29), converted by the planner"
+      "src": "TalentsStormWeaver#390 (Sep 16 exe 0x14680d200, L0x266-L0x2e9) fires Stormweaver_Storm_Bolt_obj at 8 px/frame x (1 + Beaming Cast's %), 0.75 big x (1 + Expanding Storm's %) (L0x26a, L0x2c0-L0x2c1, L0x2c8), with explosionAOE = Static Explosion's % (L0x2c6). It hits the dummy 160 px out by contact, snaps to it (rule 33) and its Destroy_0 (0x14a0dda20) makes an Explosion_Item_obj lengthdir(32, direction) ahead, image_yscale + 0.75 + explosionAOE big: 2 hits = dummyHits.base. The nodes are modelled in skill_mods/stormweaver/storm_bolt.rs."
     },
     "odins_fury": {
       "dummy": 160,
@@ -6474,6 +6484,24 @@
         }
       ],
       "src": "TalentsShieldLancer#292 (Sep 16 exe 0x146697070, L0xb2-L0x135) charges the player along the aim from playerEffect[12] = 0.75 x [13] up to [13] = 18 px a frame x (1 + Rocket Boots' %), for [22] = the cursor's distance, through enemies (skillsCharge: each move is ceil([12] + 1) px (L0xc4-L0xc5) while [22] runs down by [12] + 1, then [12] grows 2.5 % up to [13]; it ends after the move past [22]). From the start it drops a Shield_Lancer_Battle_Charge_obj (4472) on the player each time it has gone 48 px since the last, and one where it stops: Universal_Charge_Mask_spr's 80 px circle, singleHit from Alarm_0 (frame 1), Draw_0 bending Viking_Charge_Pulse_spr round myRadius 32 growing to 40 (the exe's 0x1007923 is 7 ahead of the Aug 25 data.win's index), then alpha -0.1 a frame. From 160 px the trail ring 112 px out and the end ring hit it, twice; the engine's dummyHits.base 1 is the steady state of a player already on the dummy (pinned in skill_sim_tests BASE_GAPS). Rocket Boots is modelled in skill_mods/shield_lancer/battle_charge.rs."
+    },
+    "charged_bolts": {
+      "dummy": 160,
+      "fan": 19,
+      "spawn": [
+        {
+          "object": "Stormweaver_Charged_Bolts_obj",
+          "offset": 19,
+          "speed": 3.5,
+          "scale": [0.725, 0.725],
+          "life": 120,
+          "fade": 8,
+          "shrink": 0.1,
+          "activeFrom": 2,
+          "extra": 2
+        }
+      ],
+      "src": "TalentsStormWeaver#380 (Sep 16 exe 0x14680d200, switch at L0x11 with its case table at 0x146849958, L0x14-L0xa2) makes RESP(3 + Bigger Outlet) Stormweaver_Charged_Bolts_obj (4715), the i-th turned D - (n - 1) / 2 x s + s x i off the aim with s = max(22 - n, 5) = 19 for three (L0x19, L0x70-L0x71) and made lengthdir(s, D_i) out from the player (L0x79): deltaSpeed 2.5 x (1 + Flash Bolt's and Railgun's %) (L0x18; S11 raised the base 40 % to 3.5), 0.725 big (L0x1b), destroyTimer 2 s (L0x1a, L0x83); Alarm_10 then takes 0.1 a frame off its scale until it is gone. Create_0 (0x14a0b8a40): alarm[0] = 1 activates it, singleHit, yy 8; Draw_0 draws Stormweaver_Charged_Bolt_spr (8 frames at 20 fps, unturned) additively. All bolts of a cast share the owner's singleHitPackId, so the dummy takes one hit a cast, from the middle bolt = dummyHits.base. The nodes are modelled in skill_mods/stormweaver/charged_bolts.rs."
     },
     "whirlwind": {
       "dummy": 128,

@@ -108,6 +108,7 @@ mod solar_flare;
 mod spearnage;
 mod spinal_tap;
 mod storm_dash;
+mod stormweaver;
 mod submerged_knives;
 mod supernova;
 mod temporal_heroes;
@@ -123,7 +124,7 @@ mod volcano;
 mod white_mage;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 14] = [
+const TABLES: [&[Modelled]; 15] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
@@ -136,6 +137,7 @@ const TABLES: [&[Modelled]; 14] = [
     samurai::MODELLED,
     shaman::MODELLED,
     shield_lancer::MODELLED,
+    stormweaver::MODELLED,
     viking::MODELLED,
     white_mage::MODELLED,
 ];
@@ -473,6 +475,10 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "rock_fragments" => shaman::rock_fragments_casts(mods),
         "lance_thrust" => shield_lancer::LANCE_THRUST_CASTS,
         "crushing_lance" => shield_lancer::CRUSHING_LANCE_CASTS,
+        "apocalyptic_thunder" => stormweaver::APOCALYPTIC_THUNDER_CASTS,
+        "charged_bolts" => stormweaver::charged_bolts_casts(mods),
+        "storm_cloud" => stormweaver::storm_cloud_casts(mods),
+        "storm_bolt" => stormweaver::storm_bolt_casts(mods),
         _ => pirate::casts(skill_id).unwrap_or(1),
     };
     uses.next_multiple_of(turn)
