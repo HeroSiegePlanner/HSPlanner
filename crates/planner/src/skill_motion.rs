@@ -4,35 +4,48 @@ use crate::skill_attach::Attaching;
 use crate::skill_effects::{Dice, Lunge, Orbit, Ride};
 use crate::skill_homing::Seeker;
 use crate::skill_sim::Spawn;
-use crate::skill_steer::{Steer, Steering, travel};
+use crate::skill_steer::{Steering, Turn, travel};
+use crate::skill_stick::Sticking;
 use serde::Deserialize;
 
 const FULL_TURN: f32 = 360.;
 
 /// GameMaker's deltaSpeed ramp: the object starts at `from` px a frame and after each move its
 /// speed grows by `rate` of itself plus `step`, until it reaches its spawn's speed; a negative
-/// `rate` slows it down instead, to its spawn's speed at the least.
+/// `rate` slows it down instead, to its spawn's speed at the least. A brake, a negative `step`
+/// with no `rate`, starts with the object's first hit, as Shadow Bolt's Step_0 slows it once
+/// place_meeting finds an enemy.
 #[derive(Deserialize, Clone, Copy)]
 pub(crate) struct Accel {
     pub from: f32,
     pub step: f32,
     pub rate: f32,
-    /// Turns it toward a point before each move, as a charge with no distance turns.
+    /// Turns it before each move: toward a point, as a charge with no distance turns, or one way
+    /// and back.
     #[serde(default)]
-    pub steer: Option<Steer>,
+    pub steer: Option<Turn>,
 }
 
 impl Accel {
     /// The speed of the next move after one at `speed`, capped at `max`, or kept above it.
     pub(crate) fn next(self, speed: f32, max: f32) -> f32 {
         let next = speed * (1. + self.rate) + self.step;
-        if self.rate < 0. {
+        if self.rate < 0. || self.brakes() {
             return next.max(max);
         }
         if speed >= max {
             return speed;
         }
         next.min(max)
+    }
+
+    /// Whether it changes the speed of an object that has landed `hits`.
+    pub(crate) fn ramps(self, hits: u32) -> bool {
+        !self.brakes() || hits > 0
+    }
+
+    fn brakes(self) -> bool {
+        self.step < 0. && self.rate.abs() < f32::EPSILON
     }
 }
 
@@ -56,6 +69,7 @@ pub(crate) struct Course {
     /// A late orbit's clear or wrap, forgotten in the next frame.
     held: bool,
     attaching: Attaching,
+    sticking: Sticking,
     left: u32,
     wait: u32,
     lunge: Option<Lunging>,
@@ -90,16 +104,16 @@ impl Course {
     /// one that wraps counts its turn from 0°.
     pub(crate) fn new(spawn: &Spawn, angle: f32) -> Self {
         let turn = spawn.orbit.map_or(0., |orbit| angle + orbit.at);
-        let wraps = spawn.orbit.is_some_and(|orbit| orbit.wraps);
         Self {
             turn,
-            turned: if wraps {
-                turn.rem_euclid(FULL_TURN)
-            } else {
-                0.
+            turned: match spawn.orbit {
+                Some(orbit) if orbit.resets => turn,
+                Some(orbit) if orbit.wraps => turn.rem_euclid(FULL_TURN),
+                _ => 0.,
             },
             held: false,
             attaching: Attaching::default(),
+            sticking: Sticking::of(spawn.orbit.and_then(|orbit| orbit.stick)),
             left: spawn.rebound.map_or(0, |rebound| rebound.count),
             wait: 0,
             lunge: None,
@@ -111,9 +125,20 @@ impl Course {
         }
     }
 
+    /// Frames between its hit-list clears this Step: a stuck blade's, else its spawn's.
+    pub(crate) fn tick(&self, spawn: &Spawn) -> f32 {
+        let stick = spawn.orbit.and_then(|orbit| orbit.stick);
+        (stick.and_then(|stick| self.sticking.tick(stick))).unwrap_or(spawn.tick)
+    }
+
     /// Hits its object has landed so far.
     pub(crate) fn hits(&self) -> u32 {
         self.hits
+    }
+
+    /// Counts on from `hits` its object landed before it was re-armed as this one.
+    pub(crate) fn go_on_from(&mut self, hits: u32) {
+        self.hits = hits;
     }
 
     /// The way it faces apart from its flight, once its homing left it so.
@@ -167,6 +192,13 @@ impl Course {
         angle: &mut f32,
     ) -> bool {
         let before = *pos;
+        if orbit.stick.is_some() && age > 0 {
+            *pos = self.sticking.moved(*pos);
+        }
+        if orbit.stick.is_some() && self.sticking.away() {
+            *angle = orbit.step(age, self.turn, *pos, *angle).2;
+            return std::mem::take(&mut self.held);
+        }
         let (turn, slot, facing) = orbit.step(age, self.turn, *pos, *angle);
         let slot = match orbit.ride {
             Some(ride) if age >= orbit.from && !orbit.broken(age) => ride.carry(slot, age),
@@ -184,10 +216,10 @@ impl Course {
             *pos = self.attaching.place(attach, before, *pos, turn);
         }
         // Broken out, it turns no more, but its last turn's clear still empties this check's list.
-        if !(orbit.clears || orbit.wraps) || age < orbit.from || orbit.broken(age) {
+        if !(orbit.clears || orbit.wraps || orbit.resets) || age < orbit.from || orbit.broken(age) {
             return std::mem::take(&mut self.held);
         }
-        self.turned += orbit.speed_at(age);
+        self.turned += orbit.travel_at(age);
         let forgets = if orbit.wraps {
             let past = self.turned > FULL_TURN;
             if past {
@@ -242,6 +274,9 @@ impl Course {
         if let Some(attach) = spawn.orbit.and_then(|orbit| orbit.attach) {
             self.attaching.react(attach, pos, hit, dice);
         }
+        if let Some(stick) = spawn.orbit.and_then(|orbit| orbit.stick) {
+            self.sticking.act(stick, pos, enemy);
+        }
         let lunge = spawn.orbit.and_then(|orbit| orbit.lunge);
         if let Some(lunge) = lunge.filter(|_| hit && self.lunge.is_none())
             && dice.roll(lunge.chance)
@@ -288,8 +323,10 @@ pub(crate) fn gone(speed: f32, accel: Option<Accel>) -> impl Iterator<Item = f32
 }
 
 impl Ride {
-    /// `at` moved as the charge moves in `moves` moves, along the aim or steered.
+    /// `at` moved as the charge moves in the rider's `moves` moves, along the aim or steered.
     pub(crate) fn carry(self, at: [f32; 2], moves: u32) -> [f32; 2] {
+        let moves = self.after + moves;
+        let moves = self.until.map_or(moves, |until| moves.min(until));
         let gone = travel(self.speed, self.accel, 0.).nth(moves as usize);
         let [x, y] = gone.map_or([0., 0.], |(to, _)| to);
         [at[0] + x, at[1] + y]

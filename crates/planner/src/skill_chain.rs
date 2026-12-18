@@ -28,6 +28,14 @@ const MADE_FLYING: u32 = 1;
 pub(crate) struct Chain {
     pub bounces: u32,
     pub spawn: Spawn,
+    /// Made where its carrier snapped onto the enemy, as Gunner Drone's bullet does, so it
+    /// starts on the dummy.
+    #[serde(default)]
+    pub snaps: bool,
+    /// Its carrier hits while it circles: its collision event makes the chain, where Orb of
+    /// Frost's icicle tests the touch in Step_0 before any hit check sees it.
+    #[serde(default)]
+    pub carrier_hits: bool,
 }
 
 /// Frames from its making to its end of a chain made `from` px from the dummy: its jumps, the
@@ -42,7 +50,8 @@ impl Instance<'_> {
     /// Orb of Frost's icicle Step_0 tests place_meeting right after OrbOfFrostIcicleOrbit places
     /// it (L0x20-L0x2a), so a touch ends it before the next Step's hit check sees it.
     pub(crate) fn harmless(&self) -> bool {
-        self.spawn.ability || (self.spawn.chain.is_some() && self.circling(self.age))
+        let touch_ends = (self.spawn.chain.as_deref()).is_some_and(|chain| !chain.carrier_hits);
+        self.spawn.ability || (touch_ends && self.circling(self.age))
     }
 
     fn circling(&self, age: u32) -> bool {
@@ -64,9 +73,12 @@ pub(crate) fn chained<'a>(
         .as_deref()
         .filter(|_| ended == Some(true))?;
     let mut made = child(&chain.spawn, hitbox, instance, dummy, true)?;
-    let circling = instance.circling(instance.age.saturating_sub(1));
+    let circling = !chain.carrier_hits && instance.circling(instance.age.saturating_sub(1));
     made.age = if circling { MADE_CIRCLING } else { MADE_FLYING };
-    let from = (instance.pos[0] - dummy[0]).hypot(instance.pos[1] - dummy[1]);
+    let from = match chain.snaps {
+        true => 0.,
+        false => (instance.pos[0] - dummy[0]).hypot(instance.pos[1] - dummy[1]),
+    };
     made.end = chain_end(chain.bounces, from);
     Some(made)
 }
@@ -107,6 +119,8 @@ mod tests {
             chain: Some(Box::new(Chain {
                 bounces,
                 spawn: chain,
+                snaps: false,
+                carrier_hits: false,
             })),
             ..spawn
         }

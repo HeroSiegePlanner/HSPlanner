@@ -55,7 +55,7 @@ fn odds(ranks: &[(&str, u32)], node: &str) -> f32 {
 /// lunge, which only moves its moon, is taken at its two extremes.
 pub(super) fn expected(ranks: &[(&str, u32)]) -> f32 {
     let odds = ROLLED.map(|node| odds(ranks, node));
-    let turn = crate::skill_mods::casts(SKILL, 1);
+    let turn = crate::skill_mods::casts(SKILL, &crate::skill_mods::Mods::default(), 1);
     let one = |cast: u64| {
         let corner = |up: u32| {
             let comes = |i: usize| up & (1 << i) != 0;

@@ -351,6 +351,8 @@ impl Dash<'_> {
                 ride: Some(Ride {
                     speed: mover.speed,
                     accel: mover.accel,
+                    after: 0,
+                    until: None,
                 }),
                 ..Orbit::CIRCLE
             }),

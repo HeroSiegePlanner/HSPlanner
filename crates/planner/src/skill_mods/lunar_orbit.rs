@@ -257,6 +257,9 @@ fn broken_out(moon: Spawn, tree: &Tree) -> Spawn {
             every: at,
             rate: tree.own(BREAKOUT, "cold_skill_damage") / 100.,
             from: 0,
+            cap: None,
+            linear: false,
+            first: None,
         }),
         ..moon
     }

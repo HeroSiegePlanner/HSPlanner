@@ -4,8 +4,7 @@ use super::parity::{
 use super::{CARCASS_HOOK, CHAIN, CHAIN_DOWN, CHAIN_UP, chain_turn};
 use crate::skill_mods::butcher::{HOOK, Reel};
 use crate::skill_mods::{Mods, parity_tests as parity};
-use crate::skill_sim::{DUMMY_RADIUS, Shape, Spawn, Timeline, uses};
-use std::collections::BTreeSet;
+use crate::skill_sim::{Shape, Spawn, Timeline, uses};
 
 const UNSEEN: &str = "Draw_Player_Buff_obj";
 
@@ -38,50 +37,6 @@ fn at_age(timeline: &Timeline, object: &str, age: u32) -> Option<[f32; 2]> {
 /// A cast with `ranks` on the in-zone dummy, aimed along +x, played.
 fn play(ranks: &[(&str, u32)]) -> Timeline {
     play_at(&made_at(ranks, DUMMY, 0.), DUMMY)
-}
-
-/// Whether a pixel of the dummy's disk falls in the axis-aligned box round `shape`'s turned box,
-/// as GameMaker collides a box mask (sepMasks 0) of a turned instance.
-fn aabb_meets(shape: &Shape, dummy: [f32; 2]) -> bool {
-    let object = shape.object;
-    let ([x0, y0, x1, y1], [ox, oy]) = (object.bounds.expect("a box"), object.origin);
-    let (sin, cos) = shape.angle.to_radians().sin_cos();
-    let corners = [[x0, y0], [x1 + 1., y0], [x0, y1 + 1.], [x1 + 1., y1 + 1.]];
-    let turned = corners.map(|[x, y]| {
-        let (dx, dy) = (x - ox, y - oy);
-        [dx * cos + dy * sin, dy * cos - dx * sin]
-    });
-    let span = |axis: usize| {
-        let values = turned.iter().map(|c| c[axis]);
-        (
-            values.clone().fold(f32::MAX, f32::min),
-            values.fold(f32::MIN, f32::max),
-        )
-    };
-    let ((left, right), (top, bottom)) = (span(0), span(1));
-    let r = DUMMY_RADIUS;
-    (-r..=r).any(|j| {
-        (-r..=r).any(|i| {
-            let x = dummy[0] + i as f32 - shape.pos[0];
-            let y = dummy[1] + j as f32 - shape.pos[1];
-            i * i + j * j <= r * r && (left..right).contains(&x) && (top..bottom).contains(&y)
-        })
-    })
-}
-
-/// Chains of a cast that would land a hit on the dummy `at` px out with GameMaker's boxes: each
-/// chain is told apart by the frame it is made in.
-fn aabb_hits(spawns: &[Spawn], at: f32) -> usize {
-    let timeline = play_at(spawns, at);
-    let frames = timeline.frames.iter().enumerate();
-    let made = frames.flat_map(|(frame, shapes)| {
-        let chains = shapes
-            .iter()
-            .filter(|s| s.active && s.object.name.starts_with(CHAIN));
-        let met = chains.filter(|s| aabb_meets(s, timeline.dummy));
-        met.map(move |s| frame + 1 - s.age as usize)
-    });
-    made.collect::<BTreeSet<usize>>().len()
 }
 
 #[test]
@@ -232,25 +187,15 @@ fn every_chainfueled_chain_lands_one_hit_inside_its_reach() {
 }
 
 #[test]
-fn gamemakers_axis_aligned_chain_boxes_would_land_more_hits_a_known_gap() {
-    // Butcher_Hook_spr's box is a sepMasks-0 box: GameMaker collides the axis-aligned box round
-    // the chain's turned one, where the sim turns the box itself. The engine follows the sim.
-    let fan = |aim: f32| -> Vec<usize> {
-        let ranks = 1..=top(CHAINFUELED);
-        let cast = |r| made_at(&[(CHAINFUELED, r)], DUMMY, aim);
-        ranks.map(|r| aabb_hits(&cast(r), DUMMY)).collect()
-    };
-    assert_eq!(fan(0.), [4, 8, 12, 16, 20, 21]);
-    // Aimed at the cursor above the dummy, 25 degrees up.
-    assert_eq!(fan(cursor_aim(DUMMY)), [4, 8, 10, 12, 14, 16]);
-    // An unturned box is its own axis-aligned box.
-    let hook = play(&[]);
-    let met = shapes(&hook, HOOK).into_iter().filter(|(_, s)| s.active);
-    assert!(met.clone().all(|(_, s)| s.angle == 0.));
-    let first = met
-        .filter(|(_, s)| aabb_meets(s, hook.dummy))
-        .map(|(frame, _)| frame);
-    assert_eq!(first.min(), Some(hook.hits[0] as usize));
+fn aimed_at_the_cursor_fewer_chains_pass_the_dummy() {
+    // 25 degrees up, as the game aims at the cursor above the dummy; the engine follows +x.
+    let hits: Vec<usize> = (1..=top(CHAINFUELED))
+        .map(|r| {
+            let cast = made_at(&[(CHAINFUELED, r)], DUMMY, cursor_aim(DUMMY));
+            play_at(&cast, DUMMY).hits.len()
+        })
+        .collect();
+    assert_eq!(hits, [0, 2, 4, 6, 8, 8]);
 }
 
 #[test]

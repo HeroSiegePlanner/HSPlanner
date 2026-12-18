@@ -1,5 +1,6 @@
 //! Where an orbit's circle is centred when not by the player: a centre moving in a straight line
 //! (Orb of Frost's flying orb) or circling the player (Flash Freeze's Swirling Wintershard orb).
+use crate::skill_orbit::Narrow;
 use serde::Deserialize;
 
 /// A centre at `from` at age 0 that moves `step` px a frame, as Orb of Frost carries its
@@ -21,18 +22,31 @@ impl Drift {
 }
 
 /// A centre circling the player `radius` px out, `at` degrees round at age 0 and `speed` degrees
-/// further each frame, as Swirling Wintershard's orb carries its icicles round the player.
-#[derive(Deserialize, Clone, Copy, PartialEq, Debug)]
+/// further each frame, as Swirling Wintershard's orb carries its icicles round the player; it may
+/// widen `spread` px a frame up to `widest` and narrow again, as Extended Weight's anchors ride
+/// the anchor swinging out.
+#[derive(Deserialize, Clone, Copy, PartialEq, Debug, Default)]
 pub(crate) struct Swirl {
     pub radius: f32,
     pub speed: f32,
     pub at: f32,
+    #[serde(default)]
+    pub spread: f32,
+    #[serde(default)]
+    pub widest: Option<f32>,
+    #[serde(default)]
+    pub narrow: Option<Narrow>,
 }
 
 impl Swirl {
     pub(crate) fn at(self, age: u32) -> [f32; 2] {
+        let radius = self.radius + self.spread * age as f32;
+        let radius = self.widest.map_or(radius, |widest| radius.min(widest));
+        let radius = self
+            .narrow
+            .map_or(radius, |narrow| narrow.radius(radius, age));
         let (sin, cos) = (self.at + self.speed * age as f32).to_radians().sin_cos();
-        [cos * self.radius, -sin * self.radius]
+        [cos * radius, -sin * radius]
     }
 }
 
@@ -206,6 +220,7 @@ mod tests {
             radius: 70.,
             speed: 12.,
             at: -45.,
+            ..Swirl::default()
         };
         let [x, y] = centre(None, Some(swirl), 0., 0);
         assert!(
@@ -223,5 +238,16 @@ mod tests {
         };
         assert_eq!(centre(Some(drift), None, 0., 2), [7., 2.]);
         assert_eq!(centre(None, None, 6., 9), [0., 6.]);
+        let riding = Swirl {
+            radius: 1.,
+            spread: 2.,
+            widest: Some(5.),
+            narrow: Some(crate::skill_orbit::Narrow { from: 3, step: 4. }),
+            ..Swirl::default()
+        };
+        let out: Vec<f32> = (0..5)
+            .map(|age| centre(None, Some(riding), 0., age)[0])
+            .collect();
+        assert_eq!(out, [1., 3., 5., 5., 1.]);
     }
 }

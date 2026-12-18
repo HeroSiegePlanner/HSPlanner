@@ -1,6 +1,7 @@
 //! What a simulated object does besides moving and hitting: orbits, procs, swells, frostbite,
 //! mana drain, buffs and pulls, and the record of them one use leaves.
 pub(crate) use crate::skill_centre::{Drift, Swirl};
+use crate::skill_knock::Air;
 pub(crate) use crate::skill_orbit::{Breakout, Lunge, Narrow, Orbit, Ride, Slowdown};
 use crate::skill_sim::Spawn;
 use serde::Deserialize;
@@ -58,6 +59,10 @@ pub(crate) struct Swell {
     pub step: f32,
     /// Added to the share of the skill's hit its hits deal on a successful roll.
     pub damage: f32,
+    /// Rolled on each of its hits instead, adding `step` to its scale for good (Shredder Trap's
+    /// PC11 611).
+    #[serde(default)]
+    pub on_hit: bool,
 }
 
 /// Rolled once per use: then every hit frostbites the enemy and deals `share` of itself again.
@@ -102,20 +107,36 @@ pub(crate) struct Pull {
 }
 
 /// Hits that grow while their object lives: every `every` frames they deal `rate` more,
-/// compounding, counted on from `from` frames of growth its creator already handed down.
+/// compounding or, `linear`, of their first hit, counted on from `from` frames of growth its
+/// creator already handed down, at most `cap` times.
 #[derive(Deserialize, Clone, Copy)]
 pub(crate) struct Ramp {
     pub every: u32,
     pub rate: f32,
     pub from: u32,
+    #[serde(default)]
+    pub cap: Option<u32>,
+    #[serde(default)]
+    pub linear: bool,
+    /// Frames before the first growth, as Fissures' first pulse comes 0.2 s in and the rest a
+    /// tick apart; `every` when unset.
+    #[serde(default)]
+    pub first: Option<u32>,
 }
 
 impl Ramp {
     /// The growth of a hit after `steps` frames of the object's life.
     pub(crate) fn growth(self, steps: u32) -> f32 {
         let every = self.every.max(1);
-        let grown = (self.from + steps) / every - self.from / every;
-        (1. + self.rate).powi(grown as i32)
+        let first = self.first.unwrap_or(every);
+        let count = |steps: u32| (steps + every).saturating_sub(first) / every;
+        let grown = count(self.from + steps) - count(self.from);
+        let grown = self.cap.map_or(grown, |cap| grown.min(cap));
+        if self.linear {
+            1. + self.rate * grown as f32
+        } else {
+            (1. + self.rate).powi(grown as i32)
+        }
     }
 }
 
@@ -193,6 +214,8 @@ pub(crate) struct Effects {
     pub pulls: Vec<([u32; 2], [f32; 2])>,
     /// Hits that rolled a stacking proc, each piling a stack.
     pub stacks: u32,
+    /// The dummy's height and buff 47.
+    pub air: Air,
 }
 
 impl Effects {
@@ -204,6 +227,12 @@ impl Effects {
         let stacks = procs.filter(|proc| proc.spawn.stacks.is_some() && proc.rolls_on(hits));
         self.stacks += u32::from(stacks.count() > 0);
         before
+    }
+
+    /// The record with the landing of a dummy still in the air when the use ends.
+    pub(crate) fn settled(mut self) -> Self {
+        self.air.settle(&mut self.damage);
+        self
     }
 
     pub(crate) fn frostbitten_at(&self, frame: u32) -> bool {
@@ -237,6 +266,7 @@ impl Effects {
             share,
             frost: false,
         });
+        (self.air).hit(frame, spawn.knock, base * grown, &mut self.damage);
         let Some(frostbite) = spawn.frostbite.filter(|_| frostbites) else {
             return;
         };
@@ -410,6 +440,9 @@ mod tests {
             every: 30,
             rate: 0.5,
             from: 0,
+            cap: None,
+            linear: false,
+            first: None,
         };
         let growth: Vec<f32> = [0, 29, 30, 59, 60, 95].map(|s| ramp.growth(s)).into();
         assert_eq!(growth, [1., 1., 1.5, 1.5, 2.25, 3.375]);
@@ -417,6 +450,27 @@ mod tests {
         assert_eq!(
             [0, 26, 27, 57].map(|s| handed.growth(s)),
             [1., 1., 1.5, 2.25]
+        );
+    }
+
+    #[test]
+    fn a_capped_ramp_stops_growing_after_its_cap() {
+        use super::Ramp;
+        let every_frame = |cap| Ramp {
+            every: 1,
+            rate: 1.,
+            from: 0,
+            cap: Some(cap),
+            linear: false,
+            first: None,
+        };
+        assert_eq!(
+            [0, 1, 2, 5].map(|s| every_frame(1).growth(s)),
+            [1., 2., 2., 2.]
+        );
+        assert_eq!(
+            [0, 3, 4, 9].map(|s| every_frame(4).growth(s)),
+            [1., 8., 16., 16.]
         );
     }
 

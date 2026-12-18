@@ -26,6 +26,8 @@ mod chain_rip;
 mod chain_swing;
 mod charge;
 mod comet;
+#[cfg(test)]
+mod coverage_tests;
 mod fire_nova;
 mod fireball;
 mod flash_freeze;
@@ -36,6 +38,7 @@ mod furious_strike;
 mod hydra;
 mod inferno_slash;
 mod jotunn;
+mod leap;
 mod lunar_orbit;
 mod melee;
 mod orb_of_frost;
@@ -57,6 +60,9 @@ mod tsunami;
 #[cfg(test)]
 mod use_frames_tests;
 mod volcano;
+
+/// Every modelled skill, the older classes' table first and then one table per class module.
+const TABLES: [&[Modelled]; 1] = [MODELLED];
 
 const MODELLED: &[Modelled] = &[
     ("black_hole", "exo", black_hole::apply, &[]),
@@ -201,21 +207,25 @@ pub(crate) fn models(skill_id: &str) -> bool {
 }
 
 fn modelled(skill_id: &str) -> Option<&'static Modelled> {
-    MODELLED.iter().find(|(id, ..)| *id == skill_id)
+    TABLES
+        .into_iter()
+        .flatten()
+        .find(|(id, ..)| *id == skill_id)
 }
 
-/// Frames from one use to the next of a skill its own timer repeats: an aura's pulse.
+/// Frames from one use to the next of a skill its own timer repeats, an aura's pulse, or that
+/// a channel holds until it is cast again.
 pub(crate) fn pulse_frames(skill_id: &str, mods: &Mods) -> Option<usize> {
-    let pulse = match skill_id {
-        "scorching_aura" => scorching_aura::pulse_frames,
+    let frames = match skill_id {
+        "scorching_aura" => scorching_aura::pulse_frames(&tree(skill_id, mods, 0)),
         _ => return None,
     };
-    Some(pulse(&tree(skill_id, mods, 0)) as usize)
+    Some(frames as usize)
 }
 
 /// Uses to replay, raised to whole turns of a skill whose casts carry state from one to the next
 /// or roll on their own before their objects exist.
-pub(crate) fn casts(skill_id: &str, uses: u64) -> u64 {
+pub(crate) fn casts(skill_id: &str, _mods: &Mods, uses: u64) -> u64 {
     let turn = match skill_id {
         "lunar_orbit" => lunar_orbit::CASTS,
         "solar_flare" => solar_flare::CASTS,
@@ -447,7 +457,7 @@ impl Hit {
 /// Planner damage of `skill_id`'s learned nodes whose whole-cast roll the preview draws itself
 /// although the engine averages it into the hit.
 pub(crate) fn drawn_damage(skill_id: &str, mods: &Mods) -> Pools {
-    let Some((_, class, _, drawn)) = MODELLED.iter().find(|(id, ..)| *id == skill_id) else {
+    let Some((_, class, _, drawn)) = modelled(skill_id) else {
         return Pools::default();
     };
     let skills = data::get_skills_by_class(class);
@@ -475,112 +485,5 @@ pub(crate) fn drawn_damage(skill_id: &str, mods: &Mods) -> Pools {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{Hit, Mods, Pools, drawn_damage};
-    use hsplanner_engine::calc::skills::{AttackSkillDamageBreakdown, SkillDamageBreakdown};
-    use std::collections::HashMap;
-
-    fn drawn(skill: &str, node: &str, rank: u32) -> Pools {
-        let ranks = HashMap::from([(format!("{skill}:{node}"), rank)]);
-        drawn_damage(skill, &Mods::of(skill, &ranks))
-    }
-
-    #[test]
-    fn only_whole_cast_rolls_leave_the_hit_the_engine_gives_the_preview() {
-        // Molten Aftershock: 3r% of casts gain 35r% skill damage, averaged by the engine.
-        let aftershock = Pools {
-            skill: 26.25,
-            of_total: 0.,
-        };
-        assert_eq!(drawn("comet", "molten_aftershock", 5), aftershock);
-        // The engine already keeps Too Hot to Touch's damage off the hit.
-        assert_eq!(drawn("volcano", "too_hot_to_touch", 5), Pools::default());
-    }
-
-    #[test]
-    fn a_hit_loses_only_the_drawn_part_of_each_pool() {
-        let pools = Pools {
-            skill: 100.,
-            of_total: 50.,
-        };
-        let drawn = Pools {
-            skill: 50.,
-            of_total: 25.,
-        };
-        let [skill, of_total] = pools.left(drawn);
-        assert!((skill * of_total - 0.625).abs() < 1e-9);
-        assert_eq!(pools.left(Pools::default()), [1., 1.]);
-    }
-
-    fn elemental(hit: i64, skill_pct: f64) -> SkillDamageBreakdown {
-        let mut breakdown = SkillDamageBreakdown::default();
-        (breakdown.hit_min, breakdown.hit_max) = (hit, hit);
-        breakdown.skill_damage_min_pct = skill_pct;
-        breakdown.skill_damage_max_pct = skill_pct;
-        breakdown
-    }
-
-    fn attack(full: i64, multiplier: f64) -> AttackSkillDamageBreakdown {
-        let mut breakdown = AttackSkillDamageBreakdown::default();
-        (breakdown.combined_hit_min, breakdown.combined_hit_max) = (full, full);
-        breakdown.weapon_multiplier_min = multiplier;
-        breakdown.weapon_multiplier_max = multiplier;
-        breakdown
-    }
-
-    #[test]
-    fn a_spell_starts_from_its_hit_without_the_drawn_pools() {
-        let drawn = Pools {
-            skill: 50.,
-            of_total: 0.,
-        };
-        let hit = Hit::of(Some(&elemental(100, 100.)), None, drawn);
-        assert_eq!(
-            hit,
-            Some(Hit {
-                damage: 75.,
-                elemental: 1.,
-                weapon_bonus: 0.,
-            })
-        );
-        assert_eq!(Hit::of(None, None, drawn), None);
-    }
-
-    #[test]
-    fn an_attack_starts_from_its_full_hit_and_skill_damage_leaves_only_its_elemental_part() {
-        let drawn = Pools {
-            skill: 50.,
-            of_total: 0.,
-        };
-        // 300 weapon and 100 fire with a 100 % fire pool: half the pool leaves the fire alone.
-        let hit = Hit::of(Some(&elemental(100, 100.)), Some(&attack(400, 2.5)), drawn);
-        let hit = hit.expect("an attack's hit");
-        assert!((hit.damage - 375.).abs() < 1e-9);
-        assert!((hit.elemental - 0.2).abs() < 1e-6);
-        assert!((hit.weapon_bonus - 0.6).abs() < 1e-6);
-        let weapon_only = Hit::of(None, Some(&attack(300, 1.)), Pools::default());
-        assert_eq!(
-            weapon_only,
-            Some(Hit {
-                damage: 300.,
-                elemental: 0.,
-                weapon_bonus: 0.,
-            })
-        );
-    }
-
-    #[test]
-    fn of_total_damage_leaves_every_part_of_an_attack() {
-        let pools = Pools {
-            skill: 100.,
-            of_total: 50.,
-        };
-        let drawn = Pools {
-            skill: 0.,
-            of_total: 25.,
-        };
-        let hit = Hit::split(Some(400.), Some(100.), 1., pools, drawn);
-        assert!((hit.damage - 400. * 125. / 150.).abs() < 1e-9);
-        assert!((hit.elemental - 0.25).abs() < 1e-6);
-    }
-}
+#[path = "drawn_tests.rs"]
+mod tests;

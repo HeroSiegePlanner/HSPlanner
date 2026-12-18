@@ -1,6 +1,6 @@
 //! Frame-by-frame skill simulation against a training dummy (data/skill-fx.json).
-use crate::hitbox::{self, HitObject, Mask, SkillHitbox};
-use crate::skill_chain::{Chain, chained};
+use crate::hitbox::{self, HitObject, SkillHitbox};
+use crate::skill_chain::Chain;
 use crate::skill_clock::HitClock;
 use crate::skill_effects::{
     Buff, Dice, Drain, Effects, Frostbite, Orbit, Proc, Pull, Ramp, Scatter, Stacks, Swell,
@@ -8,8 +8,10 @@ use crate::skill_effects::{
 use crate::skill_hops::{Hopping, Hops};
 use crate::skill_mods::{self, Mods};
 use crate::skill_motion::{Accel, Course, Rebound, Trail};
+pub(crate) use crate::skill_overlap::overlaps;
 use crate::skill_scale;
 pub(crate) use crate::skill_scale::Grow;
+use crate::skill_stage::Stage;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex};
@@ -19,9 +21,9 @@ pub(crate) const DUMMY_RADIUS: i32 = 12;
 /// Cursor skills appear 6 px above the cursor, which sits 24 px above the dummy.
 pub(crate) const TARGET_ABOVE: f32 = 30.;
 /// Damage objects turn deadly and start falling 2 frames after creation (parent Alarm_11).
-const ACTIVATION: u32 = 2;
+pub(crate) const ACTIVATION: u32 = 2;
 /// A destroyTimer that runs out sets alarm[10] = 1; Alarm_10 starts the fade a frame later.
-const FADE_DELAY: u32 = 2;
+pub(crate) const FADE_DELAY: u32 = 2;
 /// Life of an object whose end the game leaves to its animation.
 const ANIMATION_LIFE: u32 = 30;
 /// Safety stop for objects that end only on landing or contact.
@@ -90,13 +92,24 @@ pub(crate) struct Spawn {
     /// Distance in front of the player along the aim; made by another, out from its creator
     /// along its own direction.
     pub offset: f32,
+    /// Placed by lengthdir_x for y as well: (x + offset·cos, y + offset·cos).
+    pub cos_y: bool,
     /// Made by another: flies this many degrees from the line from the player through its creator.
     pub turn: Option<f32>,
+    /// Made by another: keeps to the line from its creator, turned from the creator to the enemy
+    /// it is made at, or as the creator is turned when it is made where the creator stands.
+    pub along: bool,
+    /// Heads this many degrees instead of along +x: made from its layout, or by another.
+    pub heading: Option<f32>,
+    /// Its mask and sprite turned this many degrees whatever way it flies (image_angle).
+    pub faces: Option<f32>,
     /// px per frame along the aim.
     pub speed: f32,
     /// Starts slower and speeds up to `speed`.
     pub accel: Option<Accel>,
     pub fall: Option<Fall>,
+    /// Height speed it loses each frame it lies over the dummy while falling.
+    pub sink: f32,
     /// Bounces off the first enemy it touches.
     pub bounce: Option<Bounce>,
     /// Bounces where it lands instead of ending there.
@@ -106,6 +119,8 @@ pub(crate) struct Spawn {
     pub rebound: Option<Rebound>,
     pub trail: Option<Box<Trail>>,
     pub scale: Option<[f32; 2]>,
+    /// Made by another: this share of its creator's scale as it is made.
+    pub of_scale: Option<f32>,
     pub grow: Option<Grow>,
     pub life: Option<u32>,
     /// Frames it lives on after `life`, losing `shrink` scale per frame.
@@ -119,23 +134,48 @@ pub(crate) struct Spawn {
     /// Age at which an alarm makes it forget whom it hit, once, before that frame's contact check
     /// (singleHitListClear).
     pub clears_at: Option<u32>,
+    /// Starts with its creator's hit map, as an object the game re-arms keeps its own until a clear.
+    pub keeps_hits: bool,
+    /// Goes on as its creator's object, counting its hits on from the creator's, so a proc that
+    /// goes off once doesn't go off again.
+    pub continues: bool,
+    /// Shares one hit map with the objects of its singleHitPackId: one hit lands between them.
+    pub pack: Option<u32>,
     /// A Player_Ability_Parent_obj: it hits only through what it creates.
     pub ability: bool,
     pub ends_on_contact: bool,
+    /// Carries the enemy it was made for and sets it down where it ends, so what it makes at its
+    /// end stands on the dummy (Viking_Monster_Throw_obj Step_0 L0x58-L0x5b).
+    pub carries: bool,
     pub on_end: Vec<Spawn>,
+    /// Made the first frame it meets the dummy, as Redneck_Pipe_Bomb_obj's Step_1 rolls
+    /// Splitting Explosive once (L0x6-L0x1e).
+    pub on_touch: Vec<Spawn>,
     /// Height under which a falling object creates `on_low`, once.
     pub low: f32,
     pub on_low: Vec<Spawn>,
     /// Circles the player instead of flying: one instance per `count`, evenly spread.
     pub orbit: Option<Orbit>,
+    /// Where its orbit's centre stands at each frame of its age, kept at the last past the end,
+    /// as Carrion Worm's objects follow the worm.
+    pub route: Vec<[f32; 2]>,
     /// Chance rolls on each of its hits that create another object.
     pub procs: Vec<Proc>,
+    /// Its hits roll `procs` only this many times, as the game counts an effect down each time it
+    /// goes off.
+    pub proc_hits: Option<u32>,
+    /// Frames after a hit that rolled its procs before its hits roll them again, as Ymir's
+    /// Champion's axe holds collateralCooldown 0.5 s (ProjectileCollision01Viking L0x128-L0x136).
+    pub proc_cooldown: u32,
     /// Chance rolls that raise its maximum scale while it lives.
     pub swell: Option<Swell>,
+    pub ascend: Option<skill_scale::Ascend>,
     /// Share of the skill's hit each of its hits deals; 1 when unset.
     pub share: Option<f32>,
     /// Grows its hits, and the hits of all it creates, while it lives.
     pub ramp: Option<Ramp>,
+    /// Made by another: deals its own share, ungrown by its creator's hits.
+    pub fixed: bool,
     /// Rolled once per use; then each of its hits frostbites the enemy.
     pub frostbite: Option<Frostbite>,
     /// Extra share of its hits on a frostbitten enemy.
@@ -148,6 +188,21 @@ pub(crate) struct Spawn {
     pub pull: Option<Pull>,
     /// Made by a proc only on the hit that finds the player's stacks full.
     pub stacks: Option<Stacks>,
+    pub knock: crate::skill_knock::Knock,
+    /// Made by a proc: more objects the same roll makes with it.
+    pub with: Vec<Spawn>,
+    /// Made by a proc: its creator ends as it is made, as the game sets the creator's alarm[10].
+    pub ends_creator: bool,
+    /// Made by another: heads this many degrees off its creator's flight.
+    pub veer: Option<f32>,
+    /// Made by another: starts at its creator's speed, as the game copies deltaSpeed.
+    pub of_speed: bool,
+    /// Made by another: its x scale reaches from where it is made to the dummy, this many px a
+    /// unit of scale.
+    pub stretch: Option<f32>,
+    /// The turnRate its homing starts from when its maker sets one, as Restless Spirits' cast
+    /// sets 5 - 2/n (TalentsWhiteMage#237 L0x157).
+    pub turn_rate: Option<f32>,
 }
 
 #[derive(Deserialize, Clone, Copy)]
@@ -181,7 +236,7 @@ pub(crate) fn skill(id: &str) -> Option<&'static SkillFx> {
 
 pub(crate) struct Instance<'a> {
     pub(crate) spawn: &'a Spawn,
-    object: &'static HitObject,
+    pub(crate) object: &'static HitObject,
     pub(crate) pos: [f32; 2],
     /// Degrees, counter-clockwise with y down, as GameMaker turns sprites.
     pub(crate) angle: f32,
@@ -189,34 +244,41 @@ pub(crate) struct Instance<'a> {
     pub(crate) speed: f32,
     /// Height above the ground, its speed and the gravity pulling it.
     pub(crate) fall: Option<[f32; 3]>,
-    bounced: bool,
+    pub(crate) bounced: bool,
+    pub(crate) touched: bool,
     pub(crate) hopping: Hopping,
     /// The scale it grows toward, raised by a swell.
-    max: Option<f32>,
+    pub(crate) max: Option<f32>,
     /// Share of the skill's hit a swell added to its hits.
-    bonus: f32,
+    pub(crate) bonus: f32,
     /// Growth its creator's hits had when it made it.
     pub(crate) carry: f32,
     /// Whether this use's frostbite roll came up.
-    frostbites: bool,
+    pub(crate) frostbites: bool,
     /// Whether it already fell under its `low` height.
-    lowered: bool,
+    pub(crate) lowered: bool,
     pub(crate) course: Course,
     pub(crate) age: u32,
     pub(crate) end: u32,
-    clock: HitClock,
+    pub(crate) clock: HitClock,
+    /// Its singleHitPackId until its first orbit clear sets it to -1 (Pirate_Anchor_obj Step_0).
+    pub(crate) pack: Option<u32>,
+    /// Its age from which its hits roll its procs again.
+    pub(crate) cooled: u32,
 }
 
-struct Frame {
-    hit: bool,
+pub(crate) struct Frame {
+    pub(crate) hit: bool,
     /// Able to hit in this frame.
-    active: bool,
+    pub(crate) active: bool,
     /// Fell under its `low` height in this frame.
-    low: bool,
+    pub(crate) low: bool,
     /// The bounce it landed in this frame and the growth its hits had before it.
-    bounce: Option<(usize, f32)>,
+    pub(crate) bounce: Option<(usize, f32)>,
     /// Gone after this frame; true when it ended on touching the dummy.
-    ended: Option<bool>,
+    pub(crate) ended: Option<bool>,
+    /// Met the dummy for the first time in this frame.
+    pub(crate) touched: bool,
 }
 
 /// One object as the preview draws it in one frame.
@@ -276,6 +338,7 @@ impl<'a> Instance<'a> {
             speed: spawn.accel.map_or(spawn.speed, |accel| accel.from),
             fall,
             bounced: false,
+            touched: false,
             hopping: Hopping::default(),
             max: spawn.grow.and_then(|grow| grow.max),
             bonus: 0.,
@@ -286,15 +349,21 @@ impl<'a> Instance<'a> {
             age: 0,
             end,
             clock: HitClock::default(),
+            pack: spawn.pack,
+            cooled: 0,
         })
     }
 
     /// GameMaker's lengthdir around the player, recomputed every frame.
     fn circle(&mut self, orbit: Orbit) {
-        let forgets = self
-            .course
-            .orbit(orbit, self.age, &mut self.pos, &mut self.angle);
+        let forgets = (self.course).orbit(orbit, self.age, &mut self.pos, &mut self.angle);
+        let route = &self.spawn.route;
+        if let Some(at) = route.get(self.age as usize).or(route.last()) {
+            self.pos = [self.pos[0] + at[0], self.pos[1] + at[1]];
+        }
         self.clock.hit_map &= !forgets;
+        self.pack = self.pack.filter(|_| !forgets);
+        self.scale = orbit.scaled(self.scale, self.age);
     }
 
     /// The growth of its hits in this step: what its creator handed down and its own ramp.
@@ -309,7 +378,7 @@ impl<'a> Instance<'a> {
             self.pos[0] + cos * self.speed,
             self.pos[1] - sin * self.speed,
         ];
-        if let Some(accel) = self.spawn.accel {
+        if let Some(accel) = self.spawn.accel.filter(|a| a.ramps(self.course.hits())) {
             self.speed = accel.next(self.speed, self.spawn.speed);
         }
         let gravity_from = if self.spawn.ability { 1 } else { ACTIVATION };
@@ -320,7 +389,11 @@ impl<'a> Instance<'a> {
             fall[0] += fall[1];
         }
         let fading = fade_from(self.spawn).is_some_and(|from| self.age >= from);
-        self.scale = skill_scale::next(self.spawn, self.scale, self.max, fading);
+        let aloft = self.fall.is_some_and(|[height, ..]| height > 0.);
+        let waits = (self.spawn.grow).is_some_and(|grow| !grow.grows_at(self.age + 1));
+        if fading || !waits {
+            self.scale = skill_scale::next(self.spawn, self.scale, self.max, fading, aloft);
+        }
     }
 
     fn step(&mut self, dummy: [f32; 2], dice: &mut Dice) -> Frame {
@@ -334,23 +407,33 @@ impl<'a> Instance<'a> {
         self.angle = self.course.home(self.pos, dummy, self.angle, &mut self.end);
         if let (Some(swell), Some(max)) = (self.spawn.swell, self.max.as_mut())
             && self.age > 0
+            && !swell.on_hit
             && self.age.is_multiple_of(swell.every.max(1))
             && dice.roll(swell.chance)
         {
             *max += swell.step;
             self.bonus += swell.damage;
         }
+        if self.spawn.ascend.is_some_and(|ascend| ascend.due(self.age)) {
+            let rise = 1. + self.spawn.ascend.map_or(0., |ascend| ascend.scale);
+            self.scale = self.scale.map(|s| s * rise);
+            self.max = self.max.map(|max| max.max(self.scale[0]));
+        }
         let spawn = self.spawn;
-        let (landed, bounce) = self.land();
+        let (landed, bounce) = self.land(dummy);
+        self.sink(dummy);
         let low = !self.lowered
             && !spawn.on_low.is_empty()
             && self.fall.is_some_and(|[height, ..]| height < spawn.low);
         self.lowered |= low;
         let active = self.age >= spawn.active_from.unwrap_or(ACTIVATION)
             && spawn.deadly.is_none_or(|deadly| self.age <= deadly + 1);
-        let looks = (active && (!spawn.ability || spawn.ends_on_contact))
-            || (spawn.bounce.is_some() && !self.bounced);
+        let feels = spawn.ends_on_contact || !spawn.on_touch.is_empty();
+        let looks =
+            (active && (!spawn.ability || feels)) || (spawn.bounce.is_some() && !self.bounced);
         let overlap = looks && overlaps(self.object, self.scale, self.pos, self.facing(), dummy);
+        let touched = overlap && !self.touched;
+        self.touched |= overlap;
         if overlap
             && !self.bounced
             && let (Some(bounce), Some(fall)) = (spawn.bounce, self.fall.as_mut())
@@ -361,8 +444,19 @@ impl<'a> Instance<'a> {
             fall[2] = bounce.gravity;
         }
         self.clock.hit_map &= spawn.clears_at != Some(self.age);
-        let hit = active && !self.harmless() && self.clock.frame(overlap, spawn.tick);
-        self.clock.hit_map &= bounce.is_none();
+        let tick = self.course.tick(spawn);
+        let tick = spawn
+            .ascend
+            .map_or(tick, |ascend| ascend.tick(tick, self.age));
+        let hit = active && !self.harmless() && self.clock.frame(overlap, tick);
+        if hit
+            && let Some(swell) = spawn.swell.filter(|swell| swell.on_hit)
+            && dice.roll(swell.chance)
+        {
+            self.scale = self.scale.map(|s| s + swell.step);
+        }
+        let keeps = spawn.hops.as_deref().is_some_and(|hops| hops.remembers);
+        self.clock.hit_map &= keeps || bounce.is_none();
         if self.course.react(spawn, self.pos, dummy, hit, dice) {
             self.angle = aim(self.pos, dummy);
             self.clock.hit_map = false;
@@ -379,6 +473,17 @@ impl<'a> Instance<'a> {
             low,
             bounce,
             ended,
+            touched,
+        }
+    }
+
+    fn sink(&mut self, dummy: [f32; 2]) {
+        let sinks = self.spawn.sink > 0. && self.age > 0;
+        if sinks
+            && overlaps(self.object, self.scale, self.pos, self.facing(), dummy)
+            && let Some(fall) = self.fall.as_mut()
+        {
+            fall[1] -= self.spawn.sink;
         }
     }
 
@@ -410,67 +515,18 @@ fn fade_from(spawn: &Spawn) -> Option<u32> {
     spawn.life.map(|life| life + delay)
 }
 
-/// Whether a pixel of the dummy's circle falls on the object's collision mask.
-fn overlaps(
-    object: &HitObject,
-    scale: [f32; 2],
-    pos: [f32; 2],
-    angle: f32,
-    dummy: [f32; 2],
-) -> bool {
-    if scale[0] <= 0. || scale[1] <= 0. {
-        return false;
-    }
-    let reach = object.reach * scale[0].max(scale[1]) + DUMMY_RADIUS as f32 + 1.;
-    if object.reach > 0. && (dummy[0] - pos[0]).hypot(dummy[1] - pos[1]) > reach {
-        return false;
-    }
-    let (sin, cos) = angle.to_radians().sin_cos();
-    let mask = object.mask.as_deref().and_then(hitbox::mask);
-    let r = DUMMY_RADIUS;
-    (-r..=r).any(|j| {
-        (-r..=r).any(|i| {
-            if i * i + j * j > r * r {
-                return false;
-            }
-            let (wx, wy) = (dummy[0] + i as f32 - pos[0], dummy[1] + j as f32 - pos[1]);
-            // Undo GameMaker's turn (counter-clockwise, y down), then the scale.
-            let x = (wx * cos - wy * sin) / scale[0] + object.origin[0];
-            let y = (wx * sin + wy * cos) / scale[1] + object.origin[1];
-            match (mask, object.bounds) {
-                (Some(mask), _) => on_mask(mask, x - object.at[0], y - object.at[1]),
-                (None, Some([x0, y0, x1, y1])) => {
-                    (x0..x1 + 1.).contains(&x) && (y0..y1 + 1.).contains(&y)
-                }
-                (None, None) => false,
-            }
-        })
-    })
-}
-
-fn on_mask(mask: &Mask, x: f32, y: f32) -> bool {
-    if x < 0. || y < 0. {
-        return false;
-    }
-    let col = x as u16;
-    mask.rows.get(y as usize).is_some_and(|runs| {
-        runs.as_chunks::<2>()
-            .0
-            .iter()
-            .any(|&[start, end]| start <= col && col < end)
-    })
-}
-
 fn known(spawns: &[Spawn], hitbox: &SkillHitbox) -> bool {
     spawns.iter().all(|spawn| {
         hitbox.objects.iter().any(|o| o.name == spawn.object)
             && known(&spawn.on_end, hitbox)
+            && known(&spawn.on_touch, hitbox)
             && known(&spawn.on_low, hitbox)
             && (spawn.hops.iter()).all(|h| h.lands.iter().all(|lands| known(lands, hitbox)))
             && spawn
                 .trail
                 .iter()
                 .all(|t| known(std::slice::from_ref(&t.spawn), hitbox))
+            && known(&spawn.with, hitbox)
             && spawn
                 .procs
                 .iter()
@@ -484,8 +540,8 @@ fn aim(from: [f32; 2], to: [f32; 2]) -> f32 {
 }
 
 /// An object another creates: at the enemy it hit or where the creator is, turned to the dummy
-/// when it aims or from the creator's throw when it turns, with the use's frostbite roll and the
-/// growth of the creator's hits.
+/// when it aims, from the creator's throw when it turns or else to its heading, with the use's
+/// frostbite roll and the growth of the creator's hits.
 pub(crate) fn child<'a>(
     spawn: &'a Spawn,
     hitbox: &'static SkillHitbox,
@@ -493,23 +549,40 @@ pub(crate) fn child<'a>(
     dummy: [f32; 2],
     on_enemy: bool,
 ) -> Option<Instance<'a>> {
-    let at = if spawn.at_enemy && on_enemy {
+    let on = spawn.at_enemy && on_enemy;
+    let at = if on {
         dummy
     } else if spawn.at_player {
         [0., 0.]
     } else {
         creator.pos
     };
-    let angle = match spawn.turn {
-        Some(turn) => aim([0., 0.], creator.pos) + turn,
-        None if spawn.aim => aim(at, dummy),
-        None => 0.,
+    let angle = match (spawn.turn, spawn.veer) {
+        (Some(turn), _) => aim([0., 0.], creator.pos) + turn,
+        (None, Some(veer)) => creator.angle + veer,
+        (None, None) if spawn.along && on => aim(creator.pos, dummy),
+        (None, None) if spawn.along => creator.angle,
+        (None, None) if spawn.aim => aim(at, dummy),
+        (None, None) => spawn.heading.unwrap_or(0.),
     };
     let (sin, cos) = angle.to_radians().sin_cos();
     let at = [at[0] + cos * spawn.offset, at[1] - sin * spawn.offset];
     let mut instance = Instance::new(spawn, hitbox, at, angle, 0)?;
     instance.frostbites = creator.frostbites;
-    instance.carry = creator.grown();
+    instance.carry = if spawn.fixed { 1. } else { creator.grown() };
+    instance.clock.hit_map = spawn.keeps_hits && creator.clock.hit_map;
+    if let Some(share) = spawn.of_scale {
+        instance.scale = creator.scale.map(|side| side * share);
+    }
+    if spawn.of_speed {
+        instance.speed = creator.speed;
+    }
+    if let Some(unit) = spawn.stretch {
+        instance.scale[0] = (dummy[0] - at[0]).hypot(dummy[1] - at[1]) / unit;
+    }
+    if spawn.continues {
+        instance.course.go_on_from(creator.course.hits());
+    }
     Some(instance)
 }
 
@@ -534,7 +607,11 @@ pub(crate) fn uses(skill_id: &str, mods: &Mods) -> Option<Arc<[Timeline]>> {
         return Some(uses.clone());
     }
     let spawns = skill_mods::apply(skill_id, &skill(skill_id)?.spawn, mods);
-    let count = skill_mods::casts(skill_id, if chancy(&spawns) { CHANCY_USES } else { 1 });
+    let count = skill_mods::casts(
+        skill_id,
+        mods,
+        if chancy(&spawns) { CHANCY_USES } else { 1 },
+    );
     let uses: Arc<[Timeline]> = (0..count)
         .map(|n| play(skill_id, mods, 1, n))
         .collect::<Option<_>>()?;
@@ -551,6 +628,7 @@ fn chancy(spawns: &[Spawn]) -> bool {
             || spawn.chance.is_some()
             || spawn.scatter.is_some()
             || chancy(&spawn.on_end)
+            || chancy(&spawn.on_touch)
             || chancy(&spawn.on_low)
     })
 }
@@ -622,7 +700,7 @@ fn place<'a>(
             let at = [base[0] + place.offset[0], base[1] + place.offset[1]];
             let at = scattered(at, spawn, dice);
             pending.extend(created(
-                Instance::new(spawn, hitbox, at, 0., i as u32),
+                Instance::new(spawn, hitbox, at, spawn.heading.unwrap_or(0.), i as u32),
                 place.frame,
             ));
         }
@@ -637,9 +715,7 @@ fn place<'a>(
             } else {
                 fx.fanned(i, count)
             };
-            let (sin, cos) = angle.to_radians().sin_cos();
-            let at = [base[0] + cos * spawn.offset, base[1] - sin * spawn.offset];
-            let at = scattered(at, spawn, dice);
+            let at = scattered(spawn.start(base, angle), spawn, dice);
             pending.extend(created(
                 Instance::new(spawn, hitbox, at, angle, i),
                 spawn.frame,
@@ -657,13 +733,7 @@ fn replay(
     dice: &mut Dice,
 ) -> Timeline {
     let (mut live, mut frames) = (Vec::new(), Vec::new());
-    let mut stage = Stage {
-        hitbox,
-        dummy,
-        dice,
-        effects: Effects::default(),
-        hits: Vec::new(),
-    };
+    let mut stage = Stage::new(hitbox, dummy, dice);
     for frame in 0..MAX_FRAMES {
         let (due, later): (Vec<_>, Vec<_>) = pending.into_iter().partition(|(at, _)| *at <= frame);
         pending = later;
@@ -677,11 +747,13 @@ fn replay(
         let mut born = Vec::new();
         let mut shapes = Vec::with_capacity(live.len());
         live.retain_mut(|instance| {
+            stage.lend(instance);
             let step = instance.step(dummy, stage.dice);
+            stage.keep(instance);
             shapes.push(instance.shape(step.active));
             stage.effects.alive(frame, instance.spawn, instance.age);
             stage.leaves(frame, instance, &step, &mut born);
-            step.ended.is_none()
+            step.ended.is_none() && instance.age < instance.end
         });
         let player = shapes.iter().find(|s| s.object.name == PLAYER);
         let anchor = player.map_or([0.; 2], |s| s.pos);
@@ -702,67 +774,7 @@ fn replay(
         dummy,
         frames,
         hits: stage.hits,
-        effects: stage.effects,
-    }
-}
-
-/// What the replay keeps while instances step: the hitboxes, the dummy, the dice and the record.
-struct Stage<'d> {
-    hitbox: &'static SkillHitbox,
-    dummy: [f32; 2],
-    dice: &'d mut Dice,
-    effects: Effects,
-    hits: Vec<u32>,
-}
-
-impl Stage<'_> {
-    /// What one step of an instance leaves: its hit with its pull and procs, then what it creates
-    /// on falling low and on ending.
-    fn leaves<'a>(
-        &mut self,
-        frame: u32,
-        instance: &Instance<'a>,
-        step: &Frame,
-        born: &mut Vec<Instance<'a>>,
-    ) {
-        let (spawn, dummy) = (instance.spawn, self.dummy);
-        if step.hit {
-            self.hits.push(frame);
-            let grown = instance.grown();
-            self.effects
-                .hit(frame, spawn, instance.bonus, grown, instance.frostbites);
-            if let Some(pull) = spawn.pull {
-                self.effects.pull(frame, pull, instance.pos, dummy);
-            }
-            let piled = self.effects.pile(spawn, instance.course.hits());
-            for proc in Proc::of_hit(&spawn.procs, instance.course.hits(), piled) {
-                if !self.dice.roll(proc.chance) {
-                    continue;
-                }
-                born.extend(child(&proc.spawn, self.hitbox, instance, dummy, true));
-                if let Some(pull) = proc.pull {
-                    self.effects.pull(frame, pull, instance.pos, dummy);
-                }
-            }
-        }
-        let moves = instance.age.saturating_sub(1);
-        if let Some(drop) = Trail::dropped(spawn, moves) {
-            born.extend(child(drop, self.hitbox, instance, dummy, false));
-        }
-        let low = spawn.on_low.iter().filter(|_| step.low);
-        born.extend(low.filter_map(|low| child(low, self.hitbox, instance, dummy, false)));
-        if let Some((bounce, carry)) = step.bounce {
-            let lands = Hops::lands(spawn, bounce);
-            let made = lands.filter_map(|land| child(land, self.hitbox, instance, dummy, false));
-            born.extend(made.map(|made| Instance { carry, ..made }));
-        }
-        if let Some(by_contact) = step.ended {
-            let ends = spawn.on_end.iter().filter(|end| self.dice.comes_up(end));
-            born.extend(
-                ends.filter_map(|end| child(end, self.hitbox, instance, dummy, by_contact)),
-            );
-        }
-        born.extend(chained(self.hitbox, instance, step.ended, dummy));
+        effects: stage.effects.settled(),
     }
 }
 

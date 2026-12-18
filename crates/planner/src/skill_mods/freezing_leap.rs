@@ -7,9 +7,10 @@
 //! echoes (L0x37d-L0x394), Frosted Territory's slab (L0x396-L0x3a2) and Superhero Landing's fans of
 //! shockwaves (L0x3a5-L0x3b8). The preview's player cannot move: an unseen mover leaps for it.
 use super::flash_freeze::Fate;
+use super::leap::Jump;
 use super::{Tree, jotunn};
-use crate::skill_effects::{Dice, Drift, Orbit, Pull};
-use crate::skill_sim::{self, Fall, Placement, Spawn, TARGET_ABOVE};
+use crate::skill_effects::{Dice, Pull};
+use crate::skill_sim::{self, Placement, Spawn, TARGET_ABOVE};
 
 const SKILL: &str = "freezing_leap";
 const GRAND: &str = "grand_impact";
@@ -28,12 +29,11 @@ const PERCENT: f64 = 0.01;
 /// skillsLeap L0x16-L0x1d: the player starts at playerEffect[146] = its height pSt[40] + 16 (case
 /// 337 L0x32d) and rises sqrt(2 g (64 + [144])) px a frame under g = the jump gravity pSt[42] (0.35)
 /// + [155]; playerJumpGravity L0x33-L0x38 lands it once its height is 0 or less.
-const TAKEOFF: f64 = 16.;
-const RISE: f64 = 64. + 32.;
-const GRAVITY: f64 = 0.35 + 0.5;
-const MAX_FLIGHT: u32 = 600;
-/// The mover, drawn as the leaping player.
-const PLAYER: &str = "Player_obj";
+pub(super) const JUMP: Jump = Jump {
+    takeoff: 16.,
+    rise: 64. + 32.,
+    gravity: 0.35 + 0.5,
+};
 /// skillsLeap L0x385: the leap object at the player's (x, y + 6). Create_0 L8-L0x10 make it
 /// singleHit and invisible until Alarm_1 shows Jotunn_Freezing_Leap_spr; Other_7 ends it with the
 /// sprite's 14 frames at 32 fps (27 frames) unless echo > 0, which restarts it with a cleared hit
@@ -90,24 +90,6 @@ pub(super) fn cast(_: &[Spawn], tree: &Tree, fate: &mut impl Fate) -> Vec<Spawn>
         .collect()
 }
 
-/// The leap's rise speed in px a frame.
-fn rise_speed() -> f64 {
-    (2. * GRAVITY * RISE).sqrt()
-}
-
-/// The player's height `frame` frames into the leap (playerJumpGravity).
-pub(super) fn leap_height(frame: u32) -> f64 {
-    let n = f64::from(frame);
-    TAKEOFF + n * rise_speed() - GRAVITY * n * (n + 1.) / 2.
-}
-
-/// The frame of the leap the player lands on; skillsLeap lands it the frame after.
-pub(super) fn landing() -> u32 {
-    (1..MAX_FLIGHT)
-        .find(|&frame| leap_height(frame) <= 0.)
-        .unwrap_or(MAX_FLIGHT)
-}
-
 /// The odds `node`'s roll for the cast came up (irandom(99) < its chance): 0 when not learned.
 fn roll(tree: &Tree, node: &str, fate: &mut impl Fate) -> f32 {
     match tree.proc(node, "") {
@@ -161,34 +143,12 @@ impl<'a> Leap<'a> {
 
     /// The frame the landing's objects are made on.
     fn landed() -> u32 {
-        landing() + 1
+        JUMP.landing() + 1
     }
 
-    /// The player in the air from the frame after the cast, a straight line to the cursor under
-    /// the leap's arc, gone as it lands.
+    /// The player in the air from the frame after the cast, a straight line to the cursor.
     fn mover(&self) -> Spawn {
-        let frames = landing() as f32;
-        let step = self.at.map(|v| v / frames);
-        let first = leap_height(1);
-        Spawn {
-            object: PLAYER.into(),
-            ability: true,
-            layout: vec![Placement {
-                frame: 1,
-                offset: step,
-            }],
-            orbit: Some(Orbit {
-                drift: Some(Drift { from: step, step }),
-                ..Orbit::CIRCLE
-            }),
-            fall: Some(Fall {
-                height: first as f32,
-                z_speed: (rise_speed() - GRAVITY) as f32,
-                gravity: GRAVITY as f32,
-                ..Fall::default()
-            }),
-            ..Spawn::default()
-        }
+        JUMP.mover(1, [0.; 2], self.at)
     }
 
     /// The leap object and its echoes, each 27 frames after the last; the lucky one at its odds.

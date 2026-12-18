@@ -33,6 +33,19 @@ fn a_ramp_already_past_its_cap_keeps_its_speed() {
 }
 
 #[test]
+fn a_brake_waits_for_the_first_hit_then_slows_to_its_spawns_speed() {
+    let brake = Accel {
+        from: 4.,
+        step: -0.1,
+        rate: 0.,
+        steer: None,
+    };
+    assert!(!brake.ramps(0) && brake.ramps(1));
+    assert!((brake.next(4., 2.) - 3.9).abs() < 1e-6);
+    assert_eq!(brake.next(2.05, 2.), 2.);
+}
+
+#[test]
 fn a_negative_rate_slows_it_down_to_its_spawns_speed() {
     let slowing = Accel {
         from: 8.,
@@ -171,6 +184,28 @@ fn a_late_clearing_orbit_forgets_a_frame_after_each_full_turn() {
         .collect();
     // The flag set after the parent's check is read only after the next one (PDP L0x67-L0x69).
     assert_eq!(forgets, [60, 120, 180]);
+}
+
+#[test]
+fn a_resetting_orbit_counts_from_its_angle_and_starts_again_from_zero() {
+    use crate::skill_effects::Orbit;
+    let orbit = Orbit {
+        speed: 13.,
+        at: 100.,
+        resets: true,
+        ..Orbit::CIRCLE
+    };
+    let spawn = crate::skill_sim::Spawn {
+        orbit: Some(orbit),
+        ..crate::skill_sim::Spawn::default()
+    };
+    let mut course = super::Course::new(&spawn, 0.);
+    let mut pos = [0., 0.];
+    let forgets: Vec<u32> = (0..80)
+        .filter(|&age| course.orbit(orbit, age, &mut pos, &mut 0.))
+        .collect();
+    // Rogue Chainsaw's spinAngle starts at the throw's angle and drops what passed 360°.
+    assert_eq!(forgets, [19, 47, 75]);
 }
 
 #[test]
@@ -412,6 +447,8 @@ fn a_riding_orbit_circles_a_centre_that_dashes_along_the_aim() {
     let ride = Ride {
         speed: 13.,
         accel: charging(None).accel,
+        after: 0,
+        until: None,
     };
     let orbit = Orbit {
         radius: 120.,

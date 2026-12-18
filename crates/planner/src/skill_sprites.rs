@@ -106,6 +106,10 @@ pub(crate) struct Layer {
     /// thrown blade whatever way it flies.
     #[serde(default)]
     pub spin: f32,
+    /// Degrees it is drawn turned when it neither turns nor lies radially, as a falling spear's
+    /// image_angle 270 points it down.
+    #[serde(default)]
+    pub angle: f32,
     /// Mirrored top to bottom while its object points left, between 90° and 270°.
     #[serde(default)]
     pub flips: bool,
@@ -160,14 +164,14 @@ impl Layer {
     }
 
     /// The turn it is drawn at for an object turned `angle` at `pos`: with its object, the way
-    /// it lies from the player, or none.
+    /// it lies from the player, or its own.
     pub(crate) fn turn(&self, angle: f32, pos: [f32; 2]) -> f32 {
         if self.turns {
             angle
         } else if self.radial {
             (-pos[1]).atan2(pos[0]).to_degrees()
         } else {
-            0.
+            self.angle
         }
     }
 
@@ -182,17 +186,22 @@ impl Layer {
 
 /// A sprite's width once round a circle and its height across the band.
 #[derive(Deserialize, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Circle {
     /// Game px from the object to the middle of the band.
     pub radius: f32,
     /// Game px across the band.
     pub width: f32,
+    /// The band keeps its width whatever the object's scale, as Astrope's Gift's pulse draws it.
+    #[serde(default)]
+    pub fixed_width: bool,
 }
 
 impl Circle {
     /// Radius and width round an object of `scale`, floored as LoadAuraTimer floors them.
     pub(crate) fn at(self, scale: f32) -> [f32; 2] {
-        [(self.radius * scale).floor(), (self.width * scale).floor()]
+        let width = if self.fixed_width { 1. } else { scale };
+        [(self.radius * scale).floor(), (self.width * width).floor()]
     }
 }
 
@@ -221,8 +230,8 @@ type Bent = (&'static str, Option<[u8; 3]>, bool, [u32; 2]);
 /// Sprite, tint, additive blend, half degrees, thousandths of scale and frame.
 type Spin = (&'static str, Option<[u8; 3]>, bool, i32, [i32; 2], usize);
 
-/// Sprite, tint, additive blend and the rings of copies.
-type Scattered = (&'static str, Option<[u8; 3]>, bool, u32);
+/// Sprite, tint, additive blend, the rings of copies and thousandths of each copy's turn and scale.
+type Scattered = (&'static str, Option<[u8; 3]>, bool, u32, [i32; 3]);
 
 /// How a skill's object is drawn, bottom layer first.
 pub(crate) fn layers(skill_id: &str, object: &str) -> Option<&'static [Layer]> {
@@ -327,14 +336,21 @@ pub(crate) fn burst(
     burst: Burst,
     rings: u32,
 ) -> Arc<Frames> {
+    let pose = [burst.angle, burst.size[0], burst.size[1]].map(|v| (v * 1000.).round() as i32);
     let mut cache = BURSTS.lock().unwrap_or_else(PoisonError::into_inner);
     cache
-        .entry((sprite, tint, add, rings))
+        .entry((sprite, tint, add, rings, pose))
         .or_insert_with(|| {
             let reach = burst.reach(rings);
-            let origin = FILE.origins[sprite];
-            let laid: Vec<_> = (bundled(sprite).iter())
-                .map(|png| burst.lay(&decode(png, tint, add), rings))
+            let posed: Vec<_> = (bundled(sprite).iter())
+                .map(|png| {
+                    let frame = decode(png, tint, add);
+                    spin(&frame, FILE.origins[sprite], burst.angle, burst.size, 1.)
+                })
+                .collect();
+            let origin = posed[0].1;
+            let laid: Vec<_> = (posed.iter())
+                .map(|(frame, ..)| burst.lay(frame, rings))
                 .collect();
             let size = [laid[0].width() as f32, laid[0].height() as f32];
             Arc::new(Frames {
@@ -588,10 +604,16 @@ mod tests {
         let circle = Circle {
             radius: 128.,
             width: 12.,
+            fixed_width: false,
         };
         assert_eq!(circle.at(1.), [128., 12.]);
         assert_eq!(circle.at(1.15), [147., 13.]);
         assert_eq!(circle.at(1.75), [224., 21.]);
+        let pulse = Circle {
+            fixed_width: true,
+            ..circle
+        };
+        assert_eq!(pulse.at(1.75), [224., 12.]);
     }
 
     #[test]
@@ -642,6 +664,8 @@ mod tests {
             30.
         );
         assert_eq!(layer(r#"{"sprite": "s"}"#).turn(30., [0., -50.]), 0.);
+        let falling = layer(r#"{"sprite": "s", "angle": 270}"#);
+        assert_eq!(falling.turn(30., [0., -50.]), 270.);
     }
 
     #[test]

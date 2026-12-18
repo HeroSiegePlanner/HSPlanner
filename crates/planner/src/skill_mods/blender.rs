@@ -328,6 +328,7 @@ impl<'a> Cast<'a> {
                             radius: NANO_RADIUS,
                             speed: NANO_TURN,
                             at,
+                            ..Swirl::default()
                         }),
                         ..orbit
                     }),

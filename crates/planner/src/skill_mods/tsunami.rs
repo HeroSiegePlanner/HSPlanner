@@ -92,6 +92,9 @@ fn ramp(tree: &Tree, from: u32) -> Option<Ramp> {
         every: RAMP_EVERY,
         rate: tree.own(RAMPING, "cold_skill_damage") / 100.,
         from,
+        cap: None,
+        linear: false,
+        first: None,
     })
 }
 

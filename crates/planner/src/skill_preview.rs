@@ -34,7 +34,7 @@ const MIN_TETHER: f32 = 0.01;
 static PLAYBACK: Mutex<Option<Playing>> = Mutex::new(None);
 
 /// Classes whose skills show a Preview: every subskill of theirs is read from the game.
-const CLASSES: [&str; 4] = ["exo", "pyromancer", "jotunn", "butcher"];
+pub(crate) const CLASSES: [&str; 4] = ["exo", "pyromancer", "jotunn", "butcher"];
 
 static PENDING: AtomicBool = AtomicBool::new(false);
 
@@ -347,7 +347,7 @@ fn reaction(hits: &[u32], tick: usize, length: usize) -> Option<usize> {
     start.filter(|&start| tick < start + length)
 }
 
-// ponytail: the game picks one of five hit animations at random; the preview always plays one.
+// The game picks one of five hit animations at random; the preview always plays one.
 fn dummy_sprite(moment: &[(&Timeline, usize)], camera: Camera) -> Option<Img> {
     let dummy = moment.first().map(|(use_, _)| use_.dummy)?;
     let look = skill_sprites::dummy();
@@ -389,7 +389,7 @@ fn sprites<'a>(
         })
 }
 
-// ponytail: sprites are drawn unturned unless their layer turns (a flying flare); masks stay unturned.
+// Sprites are drawn unturned unless their layer turns (a flying flare); masks stay unturned.
 fn sprite(shape: &Shape, layer: &'static Layer, camera: Camera, clock: usize) -> Option<Img> {
     if shape.age < layer.from || layer.until.is_some_and(|until| shape.age >= until) {
         return None;
@@ -611,7 +611,7 @@ fn paint_ring(window: &mut Window, view: &View, color: Hsla, width: f32) {
     ));
 }
 
-// ponytail: unsprited boxes are drawn unturned; masks turn with the collision.
+// Unsprited boxes are drawn unturned; masks turn with the collision.
 fn paint_shape(window: &mut Window, view: &View, shape: &Shape, color: Hsla) {
     let object = shape.object;
     let mask = object.mask.as_deref().and_then(hitbox::mask);
@@ -654,6 +654,8 @@ mod tests {
         let modelled = ["exo", "pyromancer", "jotunn", "butcher"];
         assert!(modelled.iter().all(|class| super::previews(class)));
         assert!(!super::previews("stormweaver"));
+        let mods = crate::skill_mods::Mods::of("searing_chains", &Default::default());
+        assert!(crate::skill_sim::uses("searing_chains", &mods).is_none());
     }
 
     #[test]

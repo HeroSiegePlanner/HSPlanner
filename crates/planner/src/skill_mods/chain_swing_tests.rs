@@ -8,7 +8,7 @@ use super::{
 use crate::skill_centre::Path;
 use crate::skill_mods::butcher::HOOK;
 use crate::skill_mods::{Mods, parity_tests as parity};
-use crate::skill_sim::{DUMMY_RADIUS, Shape, Spawn, Timeline, uses};
+use crate::skill_sim::{Shape, Spawn, Timeline, uses};
 
 fn shares(timeline: &Timeline) -> Vec<f32> {
     timeline.effects.damage.iter().map(|d| d.share).collect()
@@ -347,48 +347,12 @@ fn the_hook_lands_on_the_dummy_wherever_it_stands_within_its_flight() {
     assert_eq!(play_at(&made_at(&[], 560., 0.), 560.).hits.len(), 2);
 }
 
-/// Whether a pixel of the dummy's disk falls in the axis-aligned box round `shape`'s turned box,
-/// as GameMaker collides a box mask (sepMasks 0) of a turned instance.
-fn aabb_meets(shape: &Shape, dummy: [f32; 2]) -> bool {
-    let object = shape.object;
-    let ([x0, y0, x1, y1], [ox, oy]) = (object.bounds.expect("a box"), object.origin);
-    let (sin, cos) = shape.angle.to_radians().sin_cos();
-    let corners = [[x0, y0], [x1 + 1., y0], [x0, y1 + 1.], [x1 + 1., y1 + 1.]];
-    let turned = corners.map(|[x, y]| {
-        let (dx, dy) = ((x - ox) * shape.scale[0], (y - oy) * shape.scale[1]);
-        [dx * cos + dy * sin, dy * cos - dx * sin]
-    });
-    let span = |axis: usize| {
-        let values = turned.iter().map(|c| c[axis]);
-        let low = values.clone().fold(f32::MAX, f32::min);
-        (low, values.fold(f32::MIN, f32::max))
-    };
-    let ((left, right), (top, bottom)) = (span(0), span(1));
-    let r = DUMMY_RADIUS;
-    (-r..=r).any(|j| {
-        (-r..=r).any(|i| {
-            let x = dummy[0] + i as f32 - shape.pos[0];
-            let y = dummy[1] + j as f32 - shape.pos[1];
-            i * i + j * j <= r * r && (left..right).contains(&x) && (top..bottom).contains(&y)
-        })
-    })
-}
-
 #[test]
 fn at_the_cursor_aim_the_hook_flies_over_the_dummy_a_known_gap() {
     // The ray to the cursor passes 29.5 px over the dummy: the hook comes down 492 px out and
-    // its turned 2x box (14 px each side) misses. GameMaker tests the axis-aligned box round it
-    // (sepMasks 0), 22.8 px deep at 10.6 degrees, which touches the dummy; the line misses too.
+    // its turned 2x box (14 px each side) misses, and so does the line.
     let aim = cursor_aim(DUMMY);
-    let timeline = play_at(&made_at(&[], DUMMY, aim), DUMMY);
-    assert!(timeline.hits.is_empty());
-    let swing = shapes(&timeline, SWING);
-    let touches = swing.iter().filter(|(_, s)| s.active);
-    assert!(touches.clone().any(|(_, s)| aabb_meets(s, timeline.dummy)));
-    // Centrifugal Force's landed hook likewise.
-    let spun = play(&[("centrifugal_force", 1)]);
-    let landed = shapes(&spun, SWING).into_iter().filter(|(_, s)| s.active);
-    assert!(landed.clone().any(|(_, s)| aabb_meets(s, spun.dummy)));
+    assert!(play_at(&made_at(&[], DUMMY, aim), DUMMY).hits.is_empty());
 }
 
 #[test]

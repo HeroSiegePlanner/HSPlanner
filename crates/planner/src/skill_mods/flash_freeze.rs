@@ -344,6 +344,7 @@ impl<'a> Cast<'a> {
             radius: SWIRL_RADIUS,
             speed: SWIRL_TURN,
             at: SWIRL_START + SWIRL_TURN * age as f32,
+            ..Swirl::default()
         };
         let icicle = |i: u32| {
             let at = SWIRL_SALVO_TURN * n as f32 + FULL_TURN / count as f32 * i as f32;

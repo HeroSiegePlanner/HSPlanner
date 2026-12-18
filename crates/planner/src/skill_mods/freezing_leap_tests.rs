@@ -1,6 +1,7 @@
 use super::parity::{SKILL, expected, with_mods};
-use super::{ECHO, LEAP, PLAYER, SLAB, WAVE, cast, landing, leap_height};
+use super::{ECHO, JUMP, LEAP, SLAB, WAVE, cast};
 use crate::skill_mods::flash_freeze::Fate;
+use crate::skill_mods::leap::PLAYER;
 use crate::skill_mods::{Mods, parity_tests as parity};
 use crate::skill_sim::{Shape, Spawn, Timeline, uses};
 
@@ -67,7 +68,7 @@ fn distance(a: [f32; 2], b: [f32; 2]) -> f32 {
 
 #[test]
 fn the_base_leap_lands_on_the_cursor_31_frames_on_and_hits_the_dummy_once() {
-    assert_eq!(landing(), 31);
+    assert_eq!(JUMP.landing(), 31);
     let timeline = play(&spawns(&[], false));
     let leaps = births(&timeline, LEAP);
     assert_eq!(leaps.len(), 1);
@@ -83,8 +84,8 @@ fn the_base_leap_lands_on_the_cursor_31_frames_on_and_hits_the_dummy_once() {
 #[test]
 fn the_player_takes_off_16_px_up_and_comes_down_on_the_cursor() {
     // From 16 px, sqrt(2 x 0.85 x 96) = 12.775 px a frame, 0.85 less each frame.
-    assert!((leap_height(1) - 27.925).abs() < 1e-3);
-    assert!(leap_height(30) > 0. && leap_height(31) <= 0.);
+    assert!((JUMP.height(1) - 27.925).abs() < 1e-3);
+    assert!(JUMP.height(30) > 0. && JUMP.height(31) <= 0.);
     let timeline = play(&spawns(&[], false));
     let player = shapes(&timeline, PLAYER);
     let (first, last) = (player[0], player[player.len() - 1]);

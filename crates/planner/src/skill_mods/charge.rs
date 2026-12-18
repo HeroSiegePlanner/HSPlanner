@@ -2,7 +2,7 @@
 //! the steering toward the cursor and the move it stops after.
 use crate::skill_motion::{Accel, gone};
 use crate::skill_sim::Spawn;
-use crate::skill_steer::{Steer, travel};
+use crate::skill_steer::{Steer, Turn, travel};
 
 /// skillsCharge L0x6d-L0x73: each move goes one px past the charge's speed, which then grows
 /// 2.5 % a frame up to its cap.
@@ -37,9 +37,10 @@ pub(super) fn steered(accel: Accel, dummy: f32) -> Accel {
     let cursor = Steer {
         rate: TURN_RATE,
         toward: [dummy, 0.],
+        ease: None,
     };
     Accel {
-        steer: Some(cursor),
+        steer: Some(Turn::Toward(cursor)),
         ..accel
     }
 }
@@ -73,10 +74,13 @@ pub(super) fn frames(mover: &Spawn, dummy: f32, stops: Stops) -> u32 {
         let centre = [x + cos * ahead, y - sin * ahead + BELOW];
         (dummy - centre[0]).hypot(centre[1]) < PLAYER_RADIUS + DUMMY_RADIUS
     };
-    let steer = mover.accel.and_then(|accel| accel.steer);
-    let looped = steer
+    let cursor = match mover.accel.and_then(|accel| accel.steer) {
+        Some(Turn::Toward(steer)) => Some(steer.toward),
+        _ => None,
+    };
+    let looped = cursor
         .filter(|_| stops.distance.is_none())
-        .and_then(|steer| second_pass(&path, steer.toward));
+        .and_then(|cursor| second_pass(&path, cursor));
     let end = stops.distance.unwrap_or(if looped.is_some() {
         f32::INFINITY
     } else {

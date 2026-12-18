@@ -252,11 +252,15 @@ impl Cast<'_> {
                 chance: 1.,
                 step: size as f32,
                 damage: 0.,
+                on_hit: false,
             }),
             ramp: enlarges.then_some(Ramp {
                 every: ENLARGE_EVERY,
                 rate: damage as f32,
                 from: 0,
+                cap: None,
+                linear: false,
+                first: None,
             }),
             ..self.base.clone()
         }
@@ -347,7 +351,12 @@ impl Cast<'_> {
             ..Spawn::default()
         };
         let bounces = self.tree.own(CHAINING, "max_targets").round().max(0.) as u32;
-        Some(Box::new(Chain { bounces, spawn }))
+        Some(Box::new(Chain {
+            bounces,
+            spawn,
+            snaps: false,
+            carrier_hits: false,
+        }))
     }
 
     /// The orb's centre as an icicle made at `age` sees it, a frame behind: it starts 16 px out

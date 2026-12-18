@@ -22,13 +22,31 @@ pub(crate) struct Burst {
     pub turn: f32,
     /// Width of the object's sprite at scale 1, which the rings fill.
     pub width: f32,
+    /// Rounds the ring count up, as Demonspawn_Impale_Hitbox_obj's Alarm_0 does.
+    #[serde(default)]
+    pub ceil: bool,
+    /// Copies each ring adds on top of what the ring before added: ring i holds first + more·i +
+    /// accel·i(i − 1)/2, as Death from Above's spear rings grow by 1 + i.
+    #[serde(default)]
+    pub accel: u32,
+    /// Degrees each copy is turned, its own image_angle.
+    #[serde(default)]
+    pub angle: f32,
+    /// Each copy's own scale.
+    #[serde(default = "super::unscaled")]
+    pub size: [f32; 2],
 }
 
 impl Burst {
     /// Rings round an object of `scale` (round(sprite_width / gap), L10), as many as are baked.
     pub(crate) fn rings(self, scale: f32) -> u32 {
-        let rings = (self.width * scale / self.gap).round().max(0.) as u32;
-        rings.min(MAX_RINGS)
+        let rings = self.width * scale / self.gap;
+        let rings = if self.ceil {
+            rings.ceil()
+        } else {
+            rings.round()
+        };
+        (rings.max(0.) as u32).min(MAX_RINGS)
     }
 
     /// Where each copy of `rings` rings stands from the object, y down, in the order the game
@@ -36,7 +54,7 @@ impl Burst {
     pub(crate) fn spots(self, rings: u32) -> Vec<[f32; 2]> {
         (0..rings)
             .flat_map(|i| {
-                let count = self.first + self.more * i;
+                let count = self.first + self.more * i + self.accel * i * i.saturating_sub(1) / 2;
                 let out = self.gap * i as f32;
                 (0..count).map(move |j| {
                     let angle = 360. / count as f32 * j as f32 + self.turn * i as f32;
@@ -82,6 +100,23 @@ mod tests {
         more: 2,
         turn: 12.,
         width: 112.,
+        ceil: false,
+        accel: 0,
+        angle: 0.,
+        size: [1.; 2],
+    };
+
+    /// Impale's spikes: 30 px rings, 6 + 2i spikes turned 20° a ring, over half its 32 px sprite.
+    const SPIKES: Burst = Burst {
+        gap: 30.,
+        first: 6,
+        more: 2,
+        turn: 20.,
+        width: 16.,
+        ceil: true,
+        accel: 0,
+        angle: 0.,
+        size: [1.; 2],
     };
 
     #[test]
@@ -124,5 +159,14 @@ mod tests {
         assert_eq!(KNIVES.rings(1.75), 12);
         assert_eq!(KNIVES.rings(10.), 16);
         assert_eq!(KNIVES.rings(0.), 0);
+    }
+
+    #[test]
+    fn an_impale_burst_rounds_its_rings_up() {
+        assert_eq!(SPIKES.rings(1.), 1);
+        assert_eq!(SPIKES.rings(3.), 2);
+        assert_eq!(SPIKES.rings(3.75), 2);
+        assert_eq!(SPIKES.rings(4.5), 3);
+        assert_eq!(SPIKES.spots(2).len(), 6 + 8);
     }
 }

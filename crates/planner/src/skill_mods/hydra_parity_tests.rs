@@ -55,7 +55,7 @@ fn at_odds(ranks: &[(&str, u32)]) -> f32 {
         });
         weight * novas_at_odds(&made, nova)
     };
-    let turn = crate::skill_mods::casts(SKILL, 1);
+    let turn = crate::skill_mods::casts(SKILL, &crate::skill_mods::Mods::default(), 1);
     let all = (0..turn).flat_map(|cast| (0..1 << odds.len()).map(move |mask| (mask, cast)));
     all.map(|(mask, cast)| corner(mask, cast)).sum::<f32>() / turn as f32
 }

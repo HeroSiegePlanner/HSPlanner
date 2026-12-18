@@ -18,6 +18,27 @@ const FLARE: &str = "Exo_Solar_Flare_obj";
 /// A sum of shares off a whole number of hits by f32 rounding only.
 const SHARE_ROUNDING: f64 = 1e-3;
 
+/// Skills whose engine base is a mean over uses, which one replayed use cannot show; their parity
+/// tests replay the uses.
+const TURN_MEANS: [&str; 0] = [];
+
+/// Skills whose replay also holds hits the engine doesn't count; their parity tests pin those as a
+/// GAP.
+const UNCOUNTED: [&str; 0] = [];
+
+/// Skills that deal no damage, with no engine count.
+const HARMLESS: [&str; 0] = [];
+
+/// Skills whose engine base waits on the user's call, with the sim's own base held instead; their
+/// parity tests pin the gap.
+const BASE_GAPS: [(&str, f64); 0] = [];
+
+/// Attacks whose base hit splits between objects, the weapon's part on one and the lightning's on
+/// another: their shares, not their hits, add up to the engine's base.
+const SPLIT_HITS: [&str; 0] = [];
+/// Skills that play the game's objects on one spot as one, its share counting them.
+const COLLAPSED: [&str; 0] = [];
+
 /// A skill's spec, whatever its class.
 fn spec(skill: &str) -> Option<&'static SkillSpec> {
     let classes = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/skills"))
@@ -39,12 +60,13 @@ fn engine_hits(skill: &str) -> Option<f64> {
 }
 
 /// A use's hits as the engine's base counts them: one each, or each weighed by its share of the
-/// skill's hit where the base is fractional (Brutalizing Slash's blood ripple, 0.68 of the swing's
-/// physical part), an attack's hit dealt all by the weapon as the engine's build without gear
-/// deals it.
+/// skill's hit where the base is fractional or split (Brutalizing Slash's blood ripple, 0.68 of
+/// the swing's physical part), an attack's hit dealt all by the weapon as the engine's build
+/// without gear deals it.
 fn base_hits(skill: &str) -> f64 {
     let fractional = engine_hits(skill).is_some_and(|base| base.fract() != 0.);
-    if !fractional || FX.skills[skill].random {
+    let weighed = fractional || SPLIT_HITS.contains(&skill) || COLLAPSED.contains(&skill);
+    if !weighed || FX.skills[skill].random {
         return simulate(skill, 1).expect(skill).len() as f64;
     }
     let mut mods = Mods::default();
@@ -80,10 +102,15 @@ fn sorted_skills() -> Vec<&'static String> {
 fn simulated_hits_match_the_engine_dummy_counts() {
     let off: Vec<String> = sorted_skills()
         .into_iter()
+        .filter(|skill| !TURN_MEANS.contains(&skill.as_str()))
+        .filter(|skill| !UNCOUNTED.contains(&skill.as_str()))
+        .filter(|skill| !HARMLESS.contains(&skill.as_str()))
         .filter_map(|skill| {
             let got = base_hits(skill);
             let random = FX.skills[skill].random;
-            mismatch(got, engine_hits(skill), random).map(|why| format!("{skill}: {why}"))
+            let pinned = BASE_GAPS.iter().find(|(gap, _)| gap == skill);
+            let engine = pinned.map(|&(_, base)| base).or_else(|| engine_hits(skill));
+            mismatch(got, engine, random).map(|why| format!("{skill}: {why}"))
         })
         .collect();
     assert!(off.is_empty(), "{off:#?}");
@@ -361,6 +388,9 @@ fn ramp() -> Ramp {
         every: 30,
         rate: 1.,
         from: 0,
+        cap: None,
+        linear: false,
+        first: None,
     }
 }
 

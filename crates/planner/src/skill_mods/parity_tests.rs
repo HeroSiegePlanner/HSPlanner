@@ -71,7 +71,7 @@ pub(super) fn expected_over_rolls(
     hook: impl Fn(&[Spawn], &Tree, bool) -> Vec<Spawn>,
 ) -> f32 {
     let chance = cast_odds(class, skill, ranks);
-    let turn = crate::skill_mods::casts(skill, 1);
+    let turn = crate::skill_mods::casts(skill, &mods(skill, ranks), 1);
     let one = |cast: u64| {
         let at = |lucky| {
             let made = rewritten(class, skill, ranks, cast, |spawns, tree| {
@@ -97,19 +97,26 @@ pub(crate) fn weighted(timeline: &Timeline) -> f32 {
     timeline.effects.damage.iter().map(|d| d.share).sum()
 }
 
+/// `trail` and the trails after it with their spawns rolled as `rolled` rolls them.
+fn rolled_trail(trail: &crate::skill_motion::Trail, chance: f32) -> crate::skill_motion::Trail {
+    crate::skill_motion::Trail {
+        every: trail.every,
+        first: trail.first,
+        gap: trail.gap,
+        spawn: rolled(&trail.spawn, chance),
+        next: (trail.next.as_deref()).map(|next| Box::new(rolled_trail(next, chance))),
+    }
+}
+
 /// `spawn` with every creation roll and every chancy proc in it set to `chance`.
 pub(crate) fn rolled(spawn: &Spawn, chance: f32) -> Spawn {
     let all = |spawns: &[Spawn]| spawns.iter().map(|s| rolled(s, chance)).collect();
     Spawn {
         chance: spawn.chance.map(|_| chance),
         on_end: all(&spawn.on_end),
+        on_touch: all(&spawn.on_touch),
         on_low: all(&spawn.on_low),
-        trail: (spawn.trail.as_deref()).map(|trail| {
-            Box::new(crate::skill_motion::Trail {
-                spawn: rolled(&trail.spawn, chance),
-                ..trail.clone()
-            })
-        }),
+        trail: (spawn.trail.as_deref()).map(|trail| Box::new(rolled_trail(trail, chance))),
         procs: (spawn.procs.iter())
             .map(|proc| crate::skill_effects::Proc {
                 chance: if proc.chance < 1. { chance } else { 1. },
@@ -117,6 +124,12 @@ pub(crate) fn rolled(spawn: &Spawn, chance: f32) -> Spawn {
                 ..proc.clone()
             })
             .collect(),
+        chain: (spawn.chain.as_deref()).map(|chain| {
+            Box::new(crate::skill_chain::Chain {
+                spawn: rolled(&chain.spawn, chance),
+                ..chain.clone()
+            })
+        }),
         ..spawn.clone()
     }
 }
@@ -131,6 +144,7 @@ pub(crate) fn odds(spawns: &[Spawn]) -> Option<f32> {
             .chance
             .or(chancy)
             .or_else(|| odds(&spawn.on_end))
+            .or_else(|| odds(&spawn.on_touch))
             .or_else(|| odds(&spawn.on_low))
             .or_else(|| {
                 made.chain(trail)

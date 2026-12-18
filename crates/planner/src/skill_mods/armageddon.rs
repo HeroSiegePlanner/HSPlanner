@@ -47,8 +47,8 @@ const HORIZONTAL_LIFE: f32 = 180.;
 const BEHIND: f32 = 280.;
 const HORIZONTAL_BLAST: &str = "Explosion_Item_obj:Pyromancer_Explosion_spr";
 /// StepDamageParentCheckCollisions L0x62-L0x70: projType 2 stops on the enemy; alarm[10] = 3.
-const STOP_REACH: f32 = 12.;
-const DESTROY_DELAY: u32 = 2;
+pub(super) const STOP_REACH: f32 = 12.;
+pub(super) const DESTROY_DELAY: u32 = 2;
 /// A miss is followed 900 px, out of the 1280 px view; the game explodes it unseen 1800 px out.
 const SEEN: u32 = 90;
 

@@ -2,6 +2,7 @@
 //! every kind of chancy proc, told apart by the object it makes, forced on and off and weighted by
 //! its odds. A chain rolls each kind at most once, so a use is multilinear in the kinds' chances.
 use super::parity_tests as parity;
+use crate::skill_chain::Chain;
 use crate::skill_effects::Proc;
 use crate::skill_motion::Trail;
 use crate::skill_sim::Spawn;
@@ -44,9 +45,27 @@ fn chancy(spawn: &Spawn, kinds: &mut Vec<(String, f32)>) {
         }
         chancy(&proc.spawn, kinds);
     }
-    let trail = spawn.trail.as_deref().map(|trail| &trail.spawn);
-    for child in spawn.on_end.iter().chain(&spawn.on_low).chain(trail) {
+    let trails = std::iter::successors(spawn.trail.as_deref(), |trail| trail.next.as_deref());
+    let chain = spawn.chain.as_deref().map(|chain| &chain.spawn);
+    for child in spawn
+        .on_end
+        .iter()
+        .chain(&spawn.on_low)
+        .chain(trails.map(|trail| &trail.spawn))
+        .chain(chain)
+    {
         chancy(child, kinds);
+    }
+}
+
+/// `trail` and the trails after it with their spawns forced as `forced` forces them.
+fn forced_trail(trail: &Trail, made: &dyn Fn(&str) -> bool) -> Trail {
+    Trail {
+        every: trail.every,
+        first: trail.first,
+        gap: trail.gap,
+        spawn: forced(&trail.spawn, made),
+        next: (trail.next.as_deref()).map(|next| Box::new(forced_trail(next, made))),
     }
 }
 
@@ -65,13 +84,14 @@ fn forced(spawn: &Spawn, made: &dyn Fn(&str) -> bool) -> Spawn {
     Spawn {
         on_end: all(&spawn.on_end),
         on_low: all(&spawn.on_low),
-        trail: (spawn.trail.as_deref()).map(|trail| {
-            Box::new(Trail {
-                spawn: forced(&trail.spawn, made),
-                ..trail.clone()
+        trail: (spawn.trail.as_deref()).map(|trail| Box::new(forced_trail(trail, made))),
+        procs: spawn.procs.iter().map(proc).collect(),
+        chain: (spawn.chain.as_deref()).map(|chain| {
+            Box::new(Chain {
+                spawn: forced(&chain.spawn, made),
+                ..chain.clone()
             })
         }),
-        procs: spawn.procs.iter().map(proc).collect(),
         ..spawn.clone()
     }
 }
