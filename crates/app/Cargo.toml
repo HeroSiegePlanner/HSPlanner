@@ -8,6 +8,10 @@ publish.workspace = true
 name = "hsplanner"
 path = "src/main.rs"
 
+[features]
+# Debug builds only: GPUI_KIT_DRIVER=stdin or socket:<path> drives the app's windows.
+driver = ["gpui-kit/driver"]
+
 [dependencies]
 hsplanner-planner.workspace = true
 
