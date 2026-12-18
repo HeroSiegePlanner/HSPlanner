@@ -482,7 +482,7 @@
     "position": { "row": 1, "col": 1 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
     "attackKind": "attack",
-    "damageFormula": { "base": 0, "perLevel": 14 },
+    "damageFormula": { "base": 0, "perLevel": 16 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "attackScaling": {
       "weaponBonusScaling": true,
@@ -495,8 +495,8 @@
     "bonusSources": [
       { "source": "Fire Enchant", "stat": "fire_skill_damage", "value": 20, "per": "skill_level" },
       { "source": "Ignite", "stat": "fire_skill_damage", "value": 15, "per": "skill_level" },
-      { "source": "Avatar of Fire", "stat": "attack_damage", "value": 8, "per": "skill_level" },
-      { "source": "Intelligence", "stat": "fire_skill_damage", "value": 7.15, "per": "attribute_point" }
+      { "source": "Searing Chains", "stat": "fire_skill_damage", "value": 8, "per": "skill_level" },
+      { "source": "Intelligence", "stat": "fire_skill_damage", "value": 8, "per": "attribute_point" }
     ],
     "subskills": [
       {
@@ -1527,7 +1527,7 @@
         "maxRank": 3,
         "effects": {
           "base": {"fire_skill_damage": 0, "life_steal": 0},
-          "perRank": {"fire_skill_damage": 20, "life_steal": 1.5}
+          "perRank": {"fire_skill_damage": 20, "life_steal": 0.75}
         }
       },
       {

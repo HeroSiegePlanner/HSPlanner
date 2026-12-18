@@ -714,7 +714,7 @@
     "position": { "row": 1, "col": 2 },
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
-      "base": { "enhanced_defense": 2.5, "movement_speed": 2 },
+      "base": { "enhanced_defense": 2.5, "movement_speed": 25 },
       "perRank": { "enhanced_defense": 2.5, "movement_speed": 2 }
     }
   },

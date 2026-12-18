@@ -1521,7 +1521,7 @@
         "maxRank": 3,
         "effects": {
           "base": {"projectile_count": 0, "retained_damage_percent": 0},
-          "perRank": {"projectile_count": 5, "retained_damage_percent": 35}
+          "perRank": {"projectile_count": 5, "retained_damage_percent": 45}
         }
       },
       {

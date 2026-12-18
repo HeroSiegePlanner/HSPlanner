@@ -1788,17 +1788,17 @@
     "grade": "C",
     "requiresLevel": 21,
     "implicit": {
-      "life_replenish_pct": 200,
-      "mana_replenish_pct": 200,
-      "all_resistances": 25,
-      "increased_energy": [
-        1,
-        8
+      "life_replenish_pct": [
+        70,
+        100
       ],
-      "increased_vitality": [
-        1,
-        8
-      ]
+      "mana_replenish_pct": [
+        70,
+        100
+      ],
+      "all_resistances": 25,
+      "increased_energy": 3,
+      "increased_vitality": 3
     },
     "sockets": 0,
     "maxSockets": 0

@@ -393,13 +393,13 @@
       {
         "id": "multivault",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 45, "note": "LSSD +45 %/r"}, {"kind": "projectiles", "base": 0, "perRank": 2}, {"kind": "set_hits", "byRank": [8, 11, 14, 16, 17, 18], "requires": "!leaping_cyclone", "note": "[166] = 1 + 2r arrows per salvo, 8 deg apart round the enemy; the preview sim's 3 salvos, each arrow colliding as its turned box, land 8 / 11 / 14 / 16 / 17 / 18 of them at r1-r6, which Rapidshot's rows repeat; with Leaping Cyclone a salvo's cyclones share one pack instead"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); N_s = 3 salvos] Follows the preview sim (skill_mods/marksman/vault.rs). LSSD 45 %/r kept.", "plannerFix": "planner adds projectile_count 2/r as a plain hit count; game: arrows fan 8 deg and the outer ones miss the dummy (8 / 11 / 14 per cast at r1-r3)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 30, "note": "LSSD +30 %/r (S11)"}, {"kind": "projectiles", "base": 0, "perRank": 2}, {"kind": "set_hits", "byRank": [8, 11, 14, 16, 17, 18], "requires": "!leaping_cyclone", "note": "[166] = 1 + 2r arrows per salvo, 8 deg apart round the enemy; the preview sim's 3 salvos, each arrow colliding as its turned box, land 8 / 11 / 14 / 16 / 17 / 18 of them at r1-r6, which Rapidshot's rows repeat; with Leaping Cyclone a salvo's cyclones share one pack instead"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); N_s = 3 salvos] Follows the preview sim (skill_mods/marksman/vault.rs). LSSD 30 %/r (S11).", "plannerFix": "planner adds projectile_count 2/r as a plain hit count; game: arrows fan 8 deg and the outer ones miss the dummy (8 / 11 / 14 per cast at r1-r3)"},
         "name": "Multivault",
         "description": "Vault now fires multiple projectiles in an arc.",
         "maxRank": 3,
         "effects": {
           "base": {"projectile_count": 0, "subtree_damage": 0},
-          "perRank": {"projectile_count": 2, "subtree_damage": 45}
+          "perRank": {"projectile_count": 2, "subtree_damage": 30}
         }
       },
       {
@@ -1573,13 +1573,13 @@
       {
         "id": "flash_bang",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "stun 1 s per rank on hit ([51]); enables p8"}], "confidence": "C", "note": "Flash Bang, card table p7."},
+        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "stun 0.5 s per rank on hit ([51], S11); enables p8"}], "confidence": "C", "note": "Flash Bang, card table p7."},
         "name": "Flash Bang",
         "description": "Stun monsters on hit.",
         "maxRank": 5,
         "effects": {
           "base": {"stun_duration_pct": 0},
-          "perRank": {"stun_duration_pct": 1}
+          "perRank": {"stun_duration_pct": 0.5}
         }
       },
       {

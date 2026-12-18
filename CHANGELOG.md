@@ -15,6 +15,7 @@
 - "Ailment Damage increased by" is offered only on the bases that roll it in the game: boots, chests, helmets, shields and weapons.
 - St. Hallgar's Bloodforged Aegis shows its own shield icon instead of the Soulforged Ring's.
 - Emblem of the Daemon, The Hope Ender and the other gear whose procs cast a buff list that buff in Config's Item Blessings, off until you turn it on.
+- Soulreplenish Pendant, Thor's Battle Sword, Jar of Parasites, Fury of Tarethiel, ten more items and the Justice and Lone Mystic runewords take the newer Season 11 patch notes' stats.
 
 ## Calculations
 
@@ -70,3 +71,5 @@
 - Energy Charges, Amplified Magic, Dark Gathering and Flame of the Heavens follow a replay of their skills, so Mana Orb counts only the pulses its orb lives to make, Dark Gathering's extra waves add their hits and Flame of the Heavens adds none until Word of God's second rank lets the flame reach the dummy.
 - Viking's dummy hits follow a replay of each skill's objects as the game makes them, so Shockwave lands 10 hits a use instead of 2 and 160 with Trembling Trail instead of 4, while Ragesling, Dimensional Pitch, Sharpened Blades, Chainslicing Tomahawk and Collateral Damage add fewer.
 - Redneck's dummy hits follow a replay of each skill's objects as the game makes them, so Tire Fire lands 1 hit a use instead of 2, Pickup Raid 3.4 instead of 4 and Chainsaw Massacre 12 instead of 8.9, while Drunken Air Raid and Moonshine Miles add about four times as many and Falling Forest and Shredding Squad far fewer.
+- Inferno Slash, Explosive Bullets, Anchor Swing, Multivault, Envenova, Sky Bulwark, Swift Striking, Ossification, Skinwalker and four more skills and subskills take the newer Season 11 patch notes' values.
+- Six Incarnation nodes, such as Trembling Headshot, Colossus of Staves and Sand Beam, and the 0.75 diminishing power of physical and magic damage reduction follow the newer Season 11 patch notes.

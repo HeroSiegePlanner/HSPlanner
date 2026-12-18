@@ -467,7 +467,8 @@
         10,
         15
       ],
-      "attack_damage": -25
+      "attack_damage": -25,
+      "ignore_all_res": 66
     },
     "sockets": 4,
     "maxSockets": 4,
@@ -556,12 +557,13 @@
         65,
         75
       ],
-      "to_vitality": 55,
+      "to_vitality": 30,
       "deadly_blow": [
         30,
         50
       ],
-      "to_armor": 55
+      "to_strength": 35,
+      "defense_ignored": 25
     },
     "skillBonuses": {
       "Crushing Lance": 20,
@@ -2161,7 +2163,8 @@
       "ailment_damage_all": [
         20,
         30
-      ]
+      ],
+      "ignore_arcane_res": 35
     },
     "skillBonuses": {
       "Blood Surge": [
@@ -2382,7 +2385,11 @@
         25,
         60
       ],
-      "ignore_all_res": 35
+      "ignore_all_res": 35,
+      "sentry_max_amount": [
+        1,
+        2
+      ]
     },
     "skillBonuses": {
       "Celestial Creation": [
@@ -2474,7 +2481,12 @@
       "increased_stasis_damage": [
         25,
         35
-      ]
+      ],
+      "extra_damage_stasis": [
+        30,
+        40
+      ],
+      "increased_stasis_frequency": 15
     },
     "sockets": 5,
     "maxSockets": 6,
@@ -2522,6 +2534,10 @@
       "ignore_all_res": [
         25,
         35
+      ],
+      "phys_dmg_taken_as_arcane": [
+        10,
+        20
       ]
     },
     "sockets": 4,
@@ -9690,13 +9706,13 @@
       ],
       "arcane_skills": [
         2,
-        4
+        3
       ],
       "to_energy": 25,
       "all_attributes": 15,
       "arcane_skill_damage": [
         20,
-        35
+        30
       ],
       "mana_replenish_pct": 30,
       "mana_per_kill": [
@@ -9706,8 +9722,8 @@
       "arcane_resistance": 75
     },
     "setId": "thor_s_thunder_hammer",
-    "sockets": 3,
-    "maxSockets": 5,
+    "sockets": 2,
+    "maxSockets": 4,
     "damageMin": 48,
     "damageMax": 54,
     "attackSpeed": 1.5

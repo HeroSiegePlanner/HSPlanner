@@ -1939,7 +1939,7 @@
     ],
     "passiveStats": {
       "base": { "life": 100, "attack_damage": 1 },
-      "perRank": { "life": 8, "attack_damage": 0.2 }
+      "perRank": { "life": 6, "attack_damage": 0.2 }
     }
   },
   {

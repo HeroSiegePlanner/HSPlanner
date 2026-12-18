@@ -232,7 +232,7 @@ fn amazon_envenova_keeps_its_retained_damage_in_own_proc_scope() {
     let owner = crate::calc::stats::skill_spec_to_subskill_owner(spec);
     let ranks = HashMap::from([(subskill_key("envenom", "envenova"), 2)]);
     let agg = crate::calc::subskill::aggregate_subskill_stats(&owner, &ranks, None);
-    assert_eq!(agg.stats.get("retained_damage_percent"), Some(&70.0));
+    assert_eq!(agg.stats.get("retained_damage_percent"), Some(&90.0));
     assert!(!agg.stats.contains_key("of_total_damage"));
     let scoped = agg.stats.into_iter().map(|(k, v)| (k, (v, v))).collect();
     let skill = skill_spec_to_calc_skill(spec);
@@ -253,7 +253,7 @@ fn amazon_envenova_keeps_its_retained_damage_in_own_proc_scope() {
         conversion_skill_damage_pct: 0.0,
     })
     .unwrap();
-    assert_eq!(damage.hit_max, 196); // 28*10*0.70, not 28*10*1.70.
+    assert_eq!(damage.hit_max, 252); // 28*10*0.90, not 28*10*1.90.
 }
 
 #[test]

@@ -19,8 +19,8 @@
       "crushing_blow_chance": 20,
       "defense_ignored": 25,
       "max_crushing_blow_stacks": [
-        3,
-        4
+        2,
+        3
       ]
     },
     "sockets": 0,

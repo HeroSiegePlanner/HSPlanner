@@ -2329,7 +2329,8 @@
       "summon_damage": [
         20,
         40
-      ]
+      ],
+      "summon_attack_speed": 20
     },
     "skillBonuses": {
       "Summon Heretic": 1

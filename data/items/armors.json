@@ -484,7 +484,8 @@
       "extra_fire_dmg_to_burning": [
         15,
         25
-      ]
+      ],
+      "defense_ignored": 25
     },
     "sockets": 3,
     "maxSockets": 6,

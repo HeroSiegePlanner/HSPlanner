@@ -886,11 +886,11 @@
     "damageType": "fire",
     "attackKind": "attack",
     "movementDuringUse": 65,
-    "damageFormula": { "base": 0, "perLevel": 12.5 },
+    "damageFormula": { "base": 0, "perLevel": 15 },
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
-      "weaponDamagePct": { "base": 100, "perLevel": 20 },
+      "weaponDamagePct": { "base": 100, "perLevel": 25 },
       "flatPhysicalMin": {
         "base": 2,
         "perLevel": 0
@@ -931,7 +931,7 @@
       {
         "source": "Intelligence",
         "stat": "fire_skill_damage",
-        "value": 7.45,
+        "value": 8.45,
         "per": "attribute_point"
       }
     ],
@@ -2674,7 +2674,7 @@
       {
         "source": "Intelligence",
         "stat": "cold_skill_damage",
-        "value": 8.25,
+        "value": 9.25,
         "per": "attribute_point"
       }
     ],
@@ -2701,19 +2701,19 @@
       {
         "id": "rusted_chain",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.15, 1.3, 1.45, 1.6, 1.75]}], "confidence": "C", "note": "card p2: cold break [973] = 15%/r, 5 s, on hit"},
+        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.2, 1.4, 1.6, 1.8, 2.0]}], "confidence": "C", "note": "card p2: cold break [973] = 15%/r, 5 s, on hit; S11: 20%/r"},
         "name": "Rusted Chain",
         "description": "Inflicts cold break on hit.",
         "maxRank": 5,
         "effects": {
           "base": {"cold_break": 0},
-          "perRank": {"cold_break": 15}
+          "perRank": {"cold_break": 20}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "cold_break", "amount": { "base": 0, "perRank": 15 } }
+            { "state": "cold_break", "amount": { "base": 0, "perRank": 20 } }
           ]
         }
       },
@@ -2853,13 +2853,13 @@
       {
         "id": "trembling_smash",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [7.92, 14.83, 21.75, 28.67, 35.54, 42.5], "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the augment once, then ray markers k = 0 always and k = 1 on about 0.38 of the rays"}, {"kind": "damage_pct", "byRank": [35, 70, 105]}, {"kind": "cooldown_s", "byRank": [2, 2, 2]}], "confidence": "I", "note": "Augment Step_0 L0x36-L0x40 (Sep 16 exe): on landing 5r Pirate_Torrent_obj start 48 px out at the augment's direction + 360/(5r) i, each making the next 50 px on 13, 13, then 31 frames later, 8 more; each marker explodes at 2.5 (r 80 + 12 px); the augment hits once on its way (Player_Damage_Parent_obj Step_0 never reads active); cooldown +2 s. Replaces the whole anchor pattern (set_hits)", "plannerFix": "transformation into torrent rays on landing (5r rays of Pirate_Torrent_obj, 8 torrents each, 12 frames apart, 50 px steps); cooldown +2 s missing in planner"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [7.92, 14.83, 21.75, 28.67, 35.54, 42.5], "note": "preview sim (skill_mods/pirate/anchor_swing.rs) averaged over 24 aims: the augment once, then ray markers k = 0 always and k = 1 on about 0.38 of the rays"}, {"kind": "damage_pct", "byRank": [45, 90, 135]}, {"kind": "cooldown_s", "byRank": [2, 2, 2]}], "confidence": "I", "note": "Augment Step_0 L0x36-L0x40 (Sep 16 exe): on landing 5r Pirate_Torrent_obj start 48 px out at the augment's direction + 360/(5r) i, each making the next 50 px on 13, 13, then 31 frames later, 8 more; each marker explodes at 2.5 (r 80 + 12 px); the augment hits once on its way (Player_Damage_Parent_obj Step_0 never reads active); cooldown +2 s. Replaces the whole anchor pattern (set_hits)", "plannerFix": "transformation into torrent rays on landing (5r rays of Pirate_Torrent_obj, 8 torrents each, 12 frames apart, 50 px steps); cooldown +2 s missing in planner"},
         "name": "Trembling Smash",
         "description": "Send the anchor forward unleashing a shockwave of torrents to all directions when hitting terrain.",
         "maxRank": 3,
         "effects": {
           "base": {"projectile_count": 0, "cooldown_added": 2, "subtree_damage": 0},
-          "perRank": {"projectile_count": 5, "cooldown_added": 0, "subtree_damage": 35}
+          "perRank": {"projectile_count": 5, "cooldown_added": 0, "subtree_damage": 45}
         }
       }
     ]
