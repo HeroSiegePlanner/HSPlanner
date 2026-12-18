@@ -908,6 +908,10 @@
         "trigger": "on_kill",
         "chance": 4,
         "description": "cast Set Sail Level 30",
+        "grantedSkill": {
+          "name": "Set Sail",
+          "rank": 30
+        },
         "details": "Temporarily increases your cold skill damage and mana replenish.       "
       },
       {

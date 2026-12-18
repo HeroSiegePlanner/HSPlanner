@@ -462,6 +462,33 @@ mod tests {
     }
 
     #[test]
+    fn procs_casting_a_blessing_grant_it_to_config() {
+        for item in data().items.values() {
+            for proc in item.procs.iter().flatten() {
+                let Some((name, _)) = proc
+                    .description
+                    .as_deref()
+                    .and_then(|text| text.strip_prefix("cast "))
+                    .and_then(|text| text.split_once(" Level"))
+                else {
+                    continue;
+                };
+                let is_blessing = get_item_granted_skill_by_name(name)
+                    .is_some_and(|skill| skill.condition.is_some());
+                let is_granted = proc
+                    .granted_skill
+                    .as_ref()
+                    .is_some_and(|grant| grant.name.eq_ignore_ascii_case(name));
+                assert!(
+                    !is_blessing || is_granted,
+                    "{}'s {name} proc has no grantedSkill",
+                    item.name
+                );
+            }
+        }
+    }
+
+    #[test]
     fn grimwalkers_matches_the_game() {
         let rw = data()
             .runewords

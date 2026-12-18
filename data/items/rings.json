@@ -583,6 +583,13 @@
         "trigger": "on_attack",
         "chance": 1,
         "description": "cast Demon Form Level [14-20]",
+        "grantedSkill": {
+          "name": "Demon Form",
+          "rank": [
+            14,
+            20
+          ]
+        },
         "details": "Chance: 1-3%. Temporarily turn into a demon gaining increased attack damage and attack speed."
       }
     ],
@@ -1076,6 +1083,13 @@
         "trigger": "on_hit",
         "chance": 6,
         "description": "cast Revved Up Level [5-10]",
+        "grantedSkill": {
+          "name": "Revved Up",
+          "rank": [
+            5,
+            10
+          ]
+        },
         "details": "Temporarily increases your attack speed and damage."
       }
     ],

@@ -2871,6 +2871,10 @@
         "trigger": "on_attack",
         "chance": 4,
         "description": "cast Revved Up Level 15",
+        "grantedSkill": {
+          "name": "Revved Up",
+          "rank": 15
+        },
         "details": "Chance: 4-7%. "
       }
     ]
@@ -2979,6 +2983,13 @@
         "trigger": "on_cast",
         "chance": 15,
         "description": "cast Sands of Time Level [15-30]",
+        "grantedSkill": {
+          "name": "Sands of Time",
+          "rank": [
+            15,
+            30
+          ]
+        },
         "details": "Temporarily increase your arcane skill damage and cast rate."
       }
     ]
@@ -3623,6 +3634,10 @@
         "trigger": "when_struck",
         "chance": 20,
         "description": "cast Teleport Level 1",
+        "grantedSkill": {
+          "name": "Teleport",
+          "rank": 1
+        },
         "details": "Move through the ether for a short distance instantaneously"
       }
     ]
@@ -4488,6 +4503,10 @@
         "trigger": "when_struck",
         "chance": 5,
         "description": "cast Demon Form Level 40",
+        "grantedSkill": {
+          "name": "Demon Form",
+          "rank": 40
+        },
         "details": "Temporarily turn into a demon gaining increased attack damage and attack speed."
       }
     ],
@@ -6146,6 +6165,13 @@
         "trigger": "on_hit",
         "chance": 10,
         "description": "cast Revved Up Level [8-12]",
+        "grantedSkill": {
+          "name": "Revved Up",
+          "rank": [
+            8,
+            12
+          ]
+        },
         "details": "Temporarily increases your attack speed and damage."
       }
     ],
@@ -7582,6 +7608,10 @@
         "trigger": "when_struck",
         "chance": 12,
         "description": "cast Combat Orders Level 10",
+        "grantedSkill": {
+          "name": "Combat Orders",
+          "rank": 10
+        },
         "details": "Powerful warcry which buffs your and your party members maximum life and mana."
       }
     ],
@@ -8589,6 +8619,13 @@
         "trigger": "on_attack",
         "chance": 20,
         "description": "cast Symphony of Thunder Level [20-25]",
+        "grantedSkill": {
+          "name": "Symphony of Thunder",
+          "rank": [
+            20,
+            25
+          ]
+        },
         "details": "Gain increased lightning damage for a short period of time also zapping all monsters with thunderbolts when hit by a lightning skill."
       }
     ],

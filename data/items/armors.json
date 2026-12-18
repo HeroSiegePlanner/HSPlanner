@@ -425,6 +425,13 @@
         "trigger": "when_struck",
         "chance": 5,
         "description": "cast Combat Orders Level [25-45]",
+        "grantedSkill": {
+          "name": "Combat Orders",
+          "rank": [
+            25,
+            45
+          ]
+        },
         "details": "Powerful warcry which buffs your and your party members maximum life and mana."
       }
     ],
@@ -585,6 +592,13 @@
         "trigger": "on_hit",
         "chance": 15,
         "description": "cast Symphony of Thunder Level [25-35]",
+        "grantedSkill": {
+          "name": "Symphony of Thunder",
+          "rank": [
+            25,
+            35
+          ]
+        },
         "details": "Gain increased lightning damage for a short period of time also zapping all monsters with thunderbolts when hit by a lightning skill."
       }
     ]

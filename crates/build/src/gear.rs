@@ -120,7 +120,7 @@ fn relic_ranges(base: &ItemBase) -> Vec<(bool, String, (f64, f64))> {
         .collect()
 }
 
-// ponytail: tier interpolates linearly between the data range ends; swap for per-tier tables if the game exposes them.
+// Tier interpolates linearly between the data range ends; swap for per-tier tables if the game exposes them.
 fn relic_tier_value((lo, hi): (f64, f64), tier: u32) -> f64 {
     let step = (tier.clamp(1, RELIC_MAX_TIER) - 1) as f64 / (RELIC_MAX_TIER - 1) as f64;
     lo + (hi - lo) * step
@@ -358,6 +358,9 @@ pub fn commit(
 
 /// A relic's proc buff starts enabled in Config when the relic is equipped.
 fn enable_proc_buffs(snapshot: &mut BuildSnapshot, base: &ItemBase) {
+    if !is_relic(base) {
+        return;
+    }
     for grant in data::proc_skill_grants(base) {
         if let Some(condition) = data::get_item_granted_skill_by_name(&grant.name)
             .and_then(|skill| skill.condition.clone())
@@ -593,6 +596,14 @@ mod layout_tests {
             snapshot.player_conditions.get("live_by_the_sword_buff"),
             Some(&false)
         );
+    }
+
+    #[test]
+    fn equipping_gear_with_a_buff_proc_leaves_its_blessing_off() {
+        let mut snapshot = BuildSnapshot::default();
+        let emblem = make_item("ring_heroic_emblem_of_the_daemon").unwrap();
+        commit(&mut snapshot, "ring_1", Some(emblem), false, false).unwrap();
+        assert_eq!(snapshot.player_conditions.get("demon_form_buff"), None);
     }
 
     #[test]
