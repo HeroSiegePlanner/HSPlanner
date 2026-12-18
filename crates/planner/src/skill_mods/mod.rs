@@ -85,6 +85,7 @@ mod possessed_bullet;
 #[cfg(test)]
 mod proc_odds;
 mod progenies_of_the_great_cataclysm;
+mod prophet;
 mod pyro;
 mod pyro_technician;
 mod rebound;
@@ -116,7 +117,7 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 7] = [
+const TABLES: [&[Modelled]; 8] = [
     MODELLED,
     marksman::MODELLED,
     necromancer::MODELLED,
@@ -124,6 +125,7 @@ const TABLES: [&[Modelled]; 7] = [
     paladin::MODELLED,
     pirate::MODELLED,
     plague_doctor::MODELLED,
+    prophet::MODELLED,
 ];
 
 const MODELLED: &[Modelled] = &[
@@ -449,6 +451,8 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "vengeance" => paladin::VENGEANCE_CASTS,
         "lightning_fury" => paladin::LIGHTNING_FURY_CASTS,
         "crematus" => plague_doctor::CREMATUS_CASTS,
+        "carrion_worm" => prophet::CARRION_WORM_CASTS,
+        "thorned_branch" => prophet::THORNED_BRANCH_CASTS,
         _ => pirate::casts(skill_id).unwrap_or(1),
     };
     uses.next_multiple_of(turn)

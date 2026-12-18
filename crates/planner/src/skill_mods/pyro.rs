@@ -320,6 +320,17 @@ pub(super) fn toward(from: [f32; 2], to: [f32; 2]) -> f32 {
     (from[1] - to[1]).atan2(to[0] - from[0]).to_degrees()
 }
 
+/// A cascade segment made at `frame`, `k` steps on with `numb` left, and all it makes, as
+/// (frame, steps): from age `next` its Step makes one more a step on with one numb fewer, Step
+/// after Step until its numb runs out, so the line doubles into 2^numb segments.
+pub(super) fn cascade(frame: u32, k: u32, numb: u32, next: u32) -> Vec<(u32, u32)> {
+    let made = (0..numb)
+        .rev()
+        .enumerate()
+        .flat_map(|(j, left)| cascade(frame + next + j as u32, k + 1, left, next));
+    std::iter::once((frame, k)).chain(made).collect()
+}
+
 /// GameMaker's irandom(n): a whole number from 0 to n.
 pub(super) fn irandom(dice: &mut Dice, n: u32) -> f32 {
     (dice.unit() * (n + 1) as f32).floor().min(n as f32)

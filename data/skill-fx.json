@@ -4717,6 +4717,305 @@
       ],
       "src": "TalentsPlagueDoctor#287 (Sep 16 exe, L0x3d2-L0x402) lobs XSP(1) Plague_Doctor_Jar_Leech_obj 10 degrees apart from 8 px in front onto the cursor (yy 12, zSpeed 3, gravity 0.175, landing ~38 frames after Alarm_0); the landed jar (Step_0 L0x3b-L0x46) rings 1 + Leech Swarm's r Plague_Doctor_Leech_obj 16 px out, 360/n degrees apart (Step_0 L0x3b-L0x3d), to crawl to the dummy at 3 px a frame, each bursting into an Explosion_Item_obj 1.5 big when it reaches it. The nodes are modelled in skill_mods/plague_doctor/jar_of_leeches.rs."
     },
+    "summon_raven": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Prophet_Raven_obj",
+          "ability": true,
+          "target": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [32, 30]
+            }
+          ],
+          "life": 91
+        },
+        {
+          "object": "Hitbox_Summon_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 25,
+              "offset": [24, 30]
+            }
+          ],
+          "heading": 180,
+          "activeFrom": 2,
+          "life": 5
+        }
+      ],
+      "src": "Prophet_Raven_obj (flying, attackRangeMin 24) attacks every 1.5 s + 1 frame (91) within attackRangeMin of its target; its attack sprite reaches attack_frame after 24 frames and SummonAttackScript makes a Hitbox_Summon_obj (Hitbox_Minion_Melee_spr, 80 x 42, origin 0 21) 8 px toward the target, singleHit, alive 0.075 s. One summon's attack is replayed, as the engine counts per entity action. The nodes are modelled in skill_mods/prophet/summon_raven.rs."
+    },
+    "summon_ent": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Prophet_Ent_obj",
+          "ability": true,
+          "target": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [32, 30]
+            }
+          ],
+          "life": 67
+        },
+        {
+          "object": "Hitbox_Summon_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 31,
+              "offset": [24, 30]
+            }
+          ],
+          "heading": 180,
+          "activeFrom": 2,
+          "life": 5
+        }
+      ],
+      "src": "Prophet_Ent_obj (minionType 42, attackRangeMin 24) attacks every 1.1 s + 1 frame (67) within attackRangeMin of its target; its attack sprite reaches attack_frame after 30 frames and SummonAttackScript makes a Hitbox_Summon_obj (Hitbox_Minion_Melee_spr, 80 x 42, origin 0 21) 8 px toward the target, singleHit, alive 0.075 s. One summon's attack is replayed, as the engine counts per entity action. The nodes are modelled in skill_mods/prophet/summon_ent.rs."
+    },
+    "summon_ent_colossus": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Prophet_Ent_Colossus_obj",
+          "ability": true,
+          "target": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [70, 30]
+            }
+          ],
+          "life": 67,
+          "scale": [2.0, 2.0]
+        },
+        {
+          "object": "Hitbox_Summon_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 25,
+              "offset": [62, 30]
+            }
+          ],
+          "heading": 180,
+          "activeFrom": 2,
+          "life": 5
+        }
+      ],
+      "src": "Prophet_Ent_Colossus_obj (minionType 44, image scale 2, reach 62 px) attacks every 1.1 s + 1 frame (67) within attackRangeMin of its target; its attack sprite reaches attack_frame after 24 frames and SummonAttackScript makes a Hitbox_Summon_obj (Hitbox_Minion_Melee_spr, 80 x 42, origin 0 21) 8 px toward the target, singleHit, alive 0.075 s. One summon's attack is replayed, as the engine counts per entity action. The nodes are modelled in skill_mods/prophet/summon_ent_colossus.rs."
+    },
+    "carrion_worm": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Prophet_Worm_obj",
+          "ability": true,
+          "target": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [0, 30]
+            }
+          ],
+          "life": 38
+        },
+        {
+          "object": "Explosion_Item_obj",
+          "target": true,
+          "layout": [
+            {
+              "frame": 20,
+              "offset": [0, 30]
+            }
+          ],
+          "activeFrom": 4,
+          "life": 50
+        }
+      ],
+      "src": "TalentsProphet: the permanent Prophet_Worm_obj burrows at 6.5 px a frame to the nearest enemy and stops once position_meeting holds; its Prophet_Worm_Attack_spr (16 fps) reaches image_index 5 about 19 frames on and makes one Explosion_Item_obj on the enemy, active after 4 frames. One attack is replayed, as the engine counts per entity action. The nodes are modelled in skill_mods/prophet/carrion_worm.rs."
+    },
+    "summon_spirit_of_the_forest": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Prophet_Spirit_obj",
+          "ability": true,
+          "target": true,
+          "layout": [
+            {
+              "frame": 1,
+              "offset": [100, 30]
+            }
+          ],
+          "life": 76
+        },
+        {
+          "object": "Summon_Chain_Lightning_obj:Spirit",
+          "atEnemy": true,
+          "target": true,
+          "layout": [
+            {
+              "frame": 31,
+              "offset": [0, 30]
+            }
+          ],
+          "activeFrom": 2,
+          "life": 13
+        }
+      ],
+      "src": "TalentsProphet: the Prophet_Spirit_obj (ranged summon, minionType 43, range 340 px) shoots every 1.25 s + 1 frame (76); 30 frames into its attack SummonAttackScript makes a Summon_Chain_Lightning_obj, which moves onto its target with mask_index Mask_Circle_44x_spr (r 22) and, finding no other enemy (chainType -1), hits it once on frame 2 and ends 13 frames on. One shot is replayed, as the engine counts per entity action. The nodes are modelled in skill_mods/prophet/summon_spirit_of_the_forest.rs."
+    },
+    "thorned_branch": {
+      "dummy": 160,
+      "fan": 15,
+      "spawn": [
+        {
+          "object": "Prophet_Branch_obj",
+          "activeFrom": 1,
+          "life": 47,
+          "clearsAt": 33,
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0,
+            "drift": {
+              "from": [12, 0],
+              "step": [3.75, 0]
+            },
+            "spin": 12,
+            "spindown": {
+              "rate": 0.05,
+              "floor": 2
+            }
+          }
+        }
+      ],
+      "src": "TalentsProphet#421 (Aug 25 exe) throws 1 + RSS311 Prophet_Branch_obj 15 degrees apart from 12 px in front at 3.75 px a frame for 45 Steps (yy 26, zSpeed 3.5, gravity 0.175), image_angle from 0 spinning 12 degrees a frame, 0.05 less a frame down to 2; it forgets whom it hit every 360 degrees of spin (age 33). The nodes are modelled in skill_mods/prophet/thorned_branch.rs."
+    },
+    "thorned_roots": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Prophet_Roots_obj",
+          "layout": [
+            {
+              "frame": 0,
+              "offset": [64, 0]
+            },
+            {
+              "frame": 8,
+              "offset": [118, 0]
+            },
+            {
+              "frame": 16,
+              "offset": [172, 0]
+            },
+            {
+              "frame": 24,
+              "offset": [226, 0]
+            },
+            {
+              "frame": 32,
+              "offset": [280, 0]
+            },
+            {
+              "frame": 40,
+              "offset": [334, 0]
+            }
+          ],
+          "scale": [0.75, 0.75],
+          "activeFrom": 2,
+          "life": 57
+        }
+      ],
+      "src": "Talents_24_Prophet case 417 (Aug 25 exe) grows a path of ceil(5 (1 + Extended Roots)) + 1 = 6 Prophet_Roots_obj along the aim, one every 8 frames, the first 64 px out and floor(133 x 0.75 x 0.55) = 54 px apart, each 0.75 big (image scale set after Create), turned along the path and hitting once. The nodes are modelled in skill_mods/prophet/thorned_roots.rs."
+    },
+    "wounding_paw": {
+      "dummy": 64,
+      "spawn": [
+        {
+          "object": "Projectile_Player_obj",
+          "frame": 1,
+          "activeFrom": 1,
+          "life": 3,
+          "procs": [
+            {
+              "chance": 1,
+              "once": true,
+              "spawn": {
+                "object": "Prophet_Wounding_Paw_Ripple_obj",
+                "offset": 70,
+                "activeFrom": 1,
+                "life": 15,
+                "scale": [0.5, 0.5],
+                "share": 0.18
+              }
+            }
+          ]
+        }
+      ],
+      "src": "Talents_24_Prophet case 426 (Aug 25 exe) swings the weapon (a Projectile_Player_obj a frame into the attack) and, on GetTalentInfo(426, 8) = 18 % of uses, makes a Prophet_Wounding_Paw_Ripple_obj 70 px in front (the sim makes it on every swing's hit at an 0.18 share of the damage, its expected worth) along the aim, 0.5 big, deadly 0.25 s and hitting once. The nodes are modelled in skill_mods/prophet/wounding_paw.rs."
+    },
+    "maelstrom_of_frost": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Prophet_Maelstrom_obj",
+          "activeFrom": 2,
+          "life": 1800,
+          "tick": 48,
+          "scale": [0.1, 0.1],
+          "grow": {
+            "step": 0.05,
+            "max": 3.5
+          },
+          "orbit": {
+            "radius": 0,
+            "speed": 0,
+            "count": 1,
+            "below": 0
+          }
+        }
+      ],
+      "src": "Talents_24_Prophet (Aug 25 exe) makes one Prophet_Maelstrom_obj glued to the player for 30 s, growing 0.05 a frame from 0.1 to 3.5 and forgetting whom it hit every 0.8 s (S11; FPS x (1 - Intense Temperature's 10r %)). The nodes are modelled in skill_mods/prophet/maelstrom_of_frost.rs."
+    },
+    "leaping_charge": {
+      "dummy": 160,
+      "spawn": [
+        {
+          "object": "Explosion_Item_obj",
+          "layout": [
+            {
+              "frame": 2,
+              "offset": [46.9, 6]
+            },
+            {
+              "frame": 4,
+              "offset": [85.8, 6]
+            },
+            {
+              "frame": 6,
+              "offset": [124.7, 6]
+            },
+            {
+              "frame": 8,
+              "offset": [163.6, 6]
+            }
+          ],
+          "activeFrom": 4,
+          "life": 22
+        }
+      ],
+      "src": "Talents_24_Prophet case 428 (Aug 25 exe) leaps onto the cursor in 8.32 frames at 19.45 px a frame; skillsLeap (0x1460fb0ad-0x1460fb28f) makes an Explosion_Item_obj every 32 px of flight, i.e. every 2nd frame, at (x + lengthdir_x(8, a), y + 6 + lengthdir_y(8, a)), active after 4 frames. The nodes are modelled in skill_mods/prophet/leaping_charge.rs."
+    },
     "randy_the_rancid_rat": {
       "dummy": 160,
       "spawn": [

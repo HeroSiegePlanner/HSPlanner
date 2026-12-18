@@ -1619,47 +1619,12 @@
     },
     "carrion_worm": {
       "objects": [
-        {
-          "name": "Prophet_Worm_obj",
-          "origin": [48, 49],
-          "scale": [1.0, 1.0],
-          "mask": "17396",
-          "at": [34, 9],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 40.9
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [3.0, 3.0],
-          "mask": "12813",
-          "at": [0, 0],
-          "bonus": 0.7,
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Prophet_Worm_Branch_obj",
-          "origin": [13, 56],
-          "scale": [0.5, 0.5],
-          "box": [0, 0, 25, 111],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 57.5,
-          "spins": true
-        },
-        {
-          "name": "Prophet_Worm_Parasitic_Aura_obj",
-          "origin": [50, 49],
-          "scale": [1.0, 1.0],
-          "mask": "17402",
-          "at": [0, 0],
-          "bonus": 1.25,
-          "growth": "add",
-          "reach": 50.2
-        }
+        {"name": "Prophet_Worm_obj", "origin": [48, 49], "scale": [1.0, 1.0], "mask": "17396", "at": [34, 9], "bonus": 1.0, "growth": "add", "reach": 40.9},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [3.0, 3.0], "mask": "12813", "at": [0, 0], "bonus": 0.7, "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Prophet_Worm_Branch_obj", "origin": [13, 56], "scale": [0.5, 0.5], "box": [0, 0, 25, 111], "bonus": 1.0, "growth": "add", "reach": 57.5, "spins": true},
+        {"name": "Prophet_Worm_Parasitic_Aura_obj", "origin": [50, 49], "scale": [1.0, 1.0], "mask": "17402", "at": [0, 0], "bonus": 1.25, "growth": "add", "reach": 50.2},
+        {"name": "Prophet_Worm_Branch_obj:Orbit", "origin": [13, 56], "scale": [0.5, 0.5], "box": [0, 0, 25, 111], "bonus": 1.0, "growth": "add", "reach": 57.5, "spins": true, "subskill": "conjured_branches"},
+        {"name": "Prophet_Worm_Linked_obj:Hit", "origin": [22, 22], "scale": [1.0, 1.0], "mask": "12800", "at": [0, 0], "reach": 21.8, "subskill": "linked_nervous_systems"}
       ]
     },
     "chain_of_holy_lightning": {
@@ -3645,24 +3610,10 @@
     },
     "leaping_charge": {
       "objects": [
-        {
-          "name": "Prophet_Leaping_Charge_Shuriken_obj",
-          "origin": [22, 22],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 44, 44],
-          "reach": 32.5,
-          "spins": true
-        },
-        {
-          "name": "Prophet_Leaping_Charge_Claw_obj",
-          "origin": [17, 17],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 30, 31],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 24.0,
-          "spins": true
-        }
+        {"name": "Prophet_Leaping_Charge_Shuriken_obj", "origin": [22, 22], "scale": [1.0, 1.0], "box": [0, 0, 44, 44], "reach": 32.5, "spins": true},
+        {"name": "Prophet_Leaping_Charge_Claw_obj", "origin": [17, 17], "scale": [1.0, 1.0], "box": [0, 0, 30, 31], "bonus": 1.0, "growth": "add", "reach": 24.0, "spins": true},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Prophet_Leaping_Charge_Trail_obj", "origin": [35, 31], "scale": [1.0, 1.0], "mask": "17251", "at": [0, 0], "reach": 36.5, "subskill": "trail_of_agony"}
       ]
     },
     "life_tap": {
@@ -3785,25 +3736,10 @@
     },
     "maelstrom_of_frost": {
       "objects": [
-        {
-          "name": "Prophet_Maelstrom_obj",
-          "origin": [67, 67],
-          "scale": [3.5, 3.5],
-          "mask": "17269",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "max",
-          "reach": 67.2
-        },
-        {
-          "name": "Prophet_Maelstrom_Storm_obj",
-          "origin": [10, 27],
-          "scale": [3.5, 3.5],
-          "box": [0, 0, 21, 32],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 29.5
-        }
+        {"name": "Prophet_Maelstrom_obj", "origin": [67, 67], "scale": [3.5, 3.5], "mask": "17269", "at": [0, 0], "bonus": 1.0, "growth": "max", "reach": 67.2},
+        {"name": "Prophet_Maelstrom_Storm_obj", "origin": [10, 27], "scale": [3.5, 3.5], "box": [0, 0, 21, 32], "bonus": 1.0, "growth": "add", "reach": 29.5},
+        {"name": "Prophet_Maelstrom_Meteor_obj", "origin": [33, 33], "scale": [1.0, 1.0], "box": [0, 0, 65, 66], "reach": 47.4, "subskill": "meteor_of_ice"},
+        {"name": "Explosion_Item_obj:Prophet_Explosion_spr", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1, "subskill": "meteor_of_ice"}
       ]
     },
     "malediction": {
@@ -6764,106 +6700,43 @@
     },
     "summon_ent": {
       "objects": [
-        {
-          "name": "Prophet_Branch_obj",
-          "origin": [13, 56],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 25, 111],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 57.5,
-          "spins": true
-        },
-        {
-          "name": "Prophet_Branch_Splinter_obj",
-          "origin": [38, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 76, 15],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 39.8
-        },
-        {
-          "name": "Hitbox_obj",
-          "origin": [29, 41],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 289, 81],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 264.2
-        },
-        {
-          "name": "Prophet_Ent_Charge_obj",
-          "origin": [106, 106],
-          "scale": [1.5, 1.5],
-          "mask": "17128",
-          "at": [0, 0],
-          "reach": 107.1
-        }
+        {"name": "Prophet_Branch_obj", "origin": [13, 56], "scale": [1.0, 1.0], "box": [0, 0, 25, 111], "bonus": 1.0, "growth": "add", "reach": 57.5, "spins": true},
+        {"name": "Prophet_Branch_Splinter_obj", "origin": [38, 8], "scale": [1.0, 1.0], "box": [0, 0, 76, 15], "bonus": 2.0, "growth": "add", "reach": 39.8},
+        {"name": "Hitbox_obj", "origin": [29, 41], "scale": [1.0, 1.0], "box": [0, 0, 289, 81], "bonus": 2.0, "growth": "add", "reach": 264.2},
+        {"name": "Prophet_Ent_Charge_obj", "origin": [106, 106], "scale": [1.5, 1.5], "mask": "17128", "at": [0, 0], "reach": 107.1},
+        {"name": "Prophet_Ent_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Hitbox_Summon_obj", "origin": [0, 21], "scale": [1.0, 1.0], "box": [0, 0, 79, 41], "reach": 82.7},
+        {"name": "Prophet_Ent_Fiery_Pulse_obj", "origin": [50, 49], "scale": [2.0, 2.0], "box": [0, 0, 99, 98], "growth": "add", "reach": 70.0, "subskill": "flaming_branch"}
       ]
     },
     "summon_ent_colossus": {
       "objects": [
-        {
-          "name": "Prophet_Ent_Colossus_Blood_Roots_obj",
-          "origin": [66, 46],
-          "scale": [0.5, 0.5],
-          "mask": "17329",
-          "at": [21, 13],
-          "reach": 46.5
-        }
+        {"name": "Prophet_Ent_Colossus_Blood_Roots_obj", "origin": [66, 46], "scale": [0.5, 0.5], "mask": "17329", "at": [21, 13], "reach": 46.5},
+        {"name": "Prophet_Ent_Colossus_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Hitbox_Summon_obj", "origin": [0, 21], "scale": [1.0, 1.0], "box": [0, 0, 79, 41], "reach": 82.7},
+        {"name": "Prophet_Ent_Colossus_Shockwave_obj", "origin": [32, 32], "scale": [1.25, 1.25], "mask": "31064", "at": [0, 0], "reach": 32.1, "subskill": "loaded_branch"},
+        {"name": "Prophet_Roots_obj", "origin": [66, 46], "scale": [0.75, 0.75], "mask": "17329", "at": [21, 13], "bonus": 2.0, "growth": "add", "reach": 46.5, "subskill": "unleash_the_roots"},
+        {"name": "Prophet_Ent_Colossus_Branchsmash_obj", "origin": [64, 64], "scale": [1.0, 1.0], "mask": "8551", "at": [0, 0], "reach": 64.1, "subskill": "scorched_branchsmash"},
+        {"name": "Prophet_Ent_Colossus_Branch_obj", "origin": [13, 56], "scale": [0.66, 0.66], "box": [0, 0, 25, 111], "reach": 57.5, "spins": true, "subskill": "center_of_the_forest"}
       ]
     },
     "summon_raven": {
       "objects": [
-        {
-          "name": "Prophet_Branch_obj",
-          "origin": [13, 56],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 25, 111],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 57.5,
-          "spins": true
-        },
-        {
-          "name": "Prophet_Branch_Splinter_obj",
-          "origin": [38, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 76, 15],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 39.8
-        },
-        {
-          "name": "Hitbox_obj",
-          "origin": [29, 41],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 289, 81],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 264.2
-        },
-        {
-          "name": "Prophet_Raven_Wasp_Projectile_obj",
-          "origin": [7, 3],
-          "scale": [1.2, 1.2],
-          "box": [-1, -2, 9, 8],
-          "reach": 10.0
-        }
+        {"name": "Prophet_Branch_obj", "origin": [13, 56], "scale": [1.0, 1.0], "box": [0, 0, 25, 111], "bonus": 1.0, "growth": "add", "reach": 57.5, "spins": true},
+        {"name": "Prophet_Branch_Splinter_obj", "origin": [38, 8], "scale": [1.0, 1.0], "box": [0, 0, 76, 15], "bonus": 2.0, "growth": "add", "reach": 39.8},
+        {"name": "Hitbox_obj", "origin": [29, 41], "scale": [1.0, 1.0], "box": [0, 0, 289, 81], "bonus": 2.0, "growth": "add", "reach": 264.2},
+        {"name": "Prophet_Raven_Wasp_Projectile_obj", "origin": [7, 3], "scale": [1.2, 1.2], "box": [-1, -2, 9, 8], "reach": 10.0},
+        {"name": "Prophet_Raven_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Hitbox_Summon_obj", "origin": [0, 21], "scale": [1.0, 1.0], "box": [0, 0, 79, 41], "reach": 82.7},
+        {"name": "Prophet_Raven_Screech_obj", "origin": [4, 84], "scale": [0.5, 0.5], "box": [0, 0, 122, 169], "growth": "add", "reach": 145.4, "subskill": "battle_screech"},
+        {"name": "Prophet_Raven_Orbit_obj", "origin": [13, 56], "scale": [1.0, 1.0], "box": [0, 0, 25, 111], "reach": 57.5, "subskill": "tempest_of_ravens"}
       ]
     },
     "summon_spirit_of_the_forest": {
       "objects": [
-        {
-          "name": "Summon_Chain_Lightning_obj",
-          "origin": [212, 39],
-          "scale": [1.0, 1.0],
-          "box": [181, 8, 201, 26],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 43.8
-        }
+        {"name": "Summon_Chain_Lightning_obj", "origin": [212, 39], "scale": [1.0, 1.0], "box": [181, 8, 201, 26], "bonus": 1.0, "growth": "add", "reach": 43.8},
+        {"name": "Prophet_Spirit_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Summon_Chain_Lightning_obj:Spirit", "origin": [22, 22], "scale": [1.0, 1.0], "mask": "12800", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 21.8}
       ]
     },
     "summon_vengeful_spirit": {
@@ -6990,57 +6863,19 @@
     },
     "thorned_branch": {
       "objects": [
-        {
-          "name": "Prophet_Branch_obj",
-          "origin": [13, 56],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 25, 111],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 57.5,
-          "spins": true
-        },
-        {
-          "name": "Prophet_Branch_Splinter_obj",
-          "origin": [38, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 76, 15],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 39.8
-        },
-        {
-          "name": "Hitbox_obj",
-          "origin": [29, 41],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 289, 81],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 264.2
-        }
+        {"name": "Prophet_Branch_obj", "origin": [13, 56], "scale": [1.0, 1.0], "box": [0, 0, 25, 111], "bonus": 1.0, "growth": "add", "reach": 57.5, "spins": true},
+        {"name": "Prophet_Branch_Splinter_obj", "origin": [38, 8], "scale": [1.0, 1.0], "box": [0, 0, 76, 15], "bonus": 2.0, "growth": "add", "reach": 39.8},
+        {"name": "Hitbox_obj", "origin": [29, 41], "scale": [1.0, 1.0], "box": [0, 0, 289, 81], "bonus": 2.0, "growth": "add", "reach": 264.2},
+        {"name": "Prophet_Thorned_Branch_Falling_Branch_obj", "origin": [27, 194], "scale": [1.0, 1.0], "box": [0, 0, 49, 424], "reach": 231.6, "subskill": "falling_branches"},
+        {"name": "Prophet_Thorned_Branch_Growth_obj", "origin": [27, 194], "scale": [1.0, 1.0], "box": [0, 0, 49, 424], "reach": 231.6, "subskill": "growth_of_death"}
       ]
     },
     "thorned_roots": {
       "objects": [
-        {
-          "name": "Prophet_Thorned_Roots_Gigathorn_obj",
-          "origin": [13, 56],
-          "scale": [0.75, 0.75],
-          "box": [0, 0, 25, 111],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 57.5
-        },
-        {
-          "name": "Prophet_Roots_obj",
-          "origin": [66, 46],
-          "scale": [1.25, 1.25],
-          "mask": "17329",
-          "at": [21, 13],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 46.5
-        }
+        {"name": "Prophet_Thorned_Roots_Gigathorn_obj", "origin": [13, 56], "scale": [0.75, 0.75], "box": [0, 0, 25, 111], "bonus": 1.0, "growth": "add", "reach": 57.5},
+        {"name": "Prophet_Roots_obj", "origin": [66, 46], "scale": [1.25, 1.25], "mask": "17329", "at": [21, 13], "bonus": 2.0, "growth": "add", "reach": 46.5},
+        {"name": "Prophet_Thorned_Roots_Gigathorn_obj:Thrown", "origin": [56, 13], "scale": [1.0, 1.0], "box": [0, 0, 111, 25], "bonus": 1.0, "growth": "add", "reach": 57.5, "subskill": "gigathorn"},
+        {"name": "Explosion_Item_obj:Prophet_Worm_Hitbox_spr", "origin": [142, 118], "scale": [1.0, 1.0], "box": [0, 0, 283, 236], "growth": "add", "explosion": true, "reach": 184.6, "subskill": "hungering_hive_mind"}
       ]
     },
     "throw": {
@@ -7613,16 +7448,8 @@
     },
     "wounding_paw": {
       "objects": [
-        {
-          "name": "Prophet_Wounding_Paw_Ripple_obj",
-          "origin": [160, 160],
-          "scale": [0.5, 0.5],
-          "mask": "17405",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 160.2
-        }
+        {"name": "Prophet_Wounding_Paw_Ripple_obj", "origin": [160, 160], "scale": [0.5, 0.5], "mask": "17405", "at": [0, 0], "bonus": 1.0, "growth": "add", "reach": 160.2},
+        {"name": "Projectile_Player_obj", "origin": [0, 21], "scale": [1.0, 1.0], "box": [0, 0, 79, 41], "bonus": 1.0, "growth": "add", "reach": 82.7}
       ]
     },
     "ymirs_champion": {
@@ -8063,6 +7890,7 @@
     "14830": {"w": 43, "h": 40, "rows": [[17, 26],[13, 30],[11, 32],[9, 34],[8, 35],[7, 36],[5, 38],[5, 38],[4, 39],[3, 40],[2, 41],[2, 41],[1, 42],[1, 42],[1, 42],[0, 43],[0, 43],[0, 43],[0, 43],[0, 43],[0, 43],[0, 43],[0, 43],[0, 43],[1, 42],[1, 42],[1, 42],[2, 41],[2, 41],[3, 40],[4, 39],[5, 38],[5, 38],[7, 36],[8, 35],[9, 34],[11, 32],[13, 30],[17, 26],[]]},
     "14805": {"w": 26, "h": 25, "rows": [[8, 16],[2, 3, 7, 18, 19, 21],[0, 3, 5, 23],[0, 3, 4, 24],[0, 24],[0, 24],[0, 24],[0, 24],[0, 24],[0, 25],[0, 25],[0, 25],[0, 25],[0, 25],[0, 25],[0, 25],[0, 24],[0, 24],[0, 24],[0, 24],[0, 24],[0, 3, 4, 24],[0, 3, 5, 23],[2, 3, 7, 18, 19, 21],[8, 16]]},
     "14876": {"w": 146, "h": 145, "rows": [[64, 81],[58, 87],[54, 91],[50, 95],[47, 98],[45, 100],[42, 103],[40, 105],[38, 107],[37, 108],[35, 110],[33, 112],[32, 113],[30, 115],[29, 116],[28, 117],[26, 119],[25, 120],[24, 121],[23, 122],[22, 123],[21, 124],[20, 125],[19, 126],[18, 127],[17, 128],[16, 129],[16, 129],[15, 130],[14, 131],[13, 132],[13, 132],[12, 133],[11, 134],[11, 134],[10, 135],[10, 135],[9, 136],[8, 137],[8, 137],[7, 138],[7, 138],[6, 139],[6, 139],[6, 139],[5, 140],[5, 140],[4, 141],[4, 141],[4, 141],[3, 142],[3, 142],[3, 142],[3, 142],[2, 143],[2, 143],[2, 143],[2, 143],[1, 144],[1, 144],[1, 144],[1, 144],[1, 144],[1, 144],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[0, 145],[1, 144],[1, 144],[1, 144],[1, 144],[1, 144],[1, 144],[2, 143],[2, 143],[2, 143],[2, 143],[3, 142],[3, 142],[3, 142],[3, 142],[4, 141],[4, 141],[4, 141],[5, 140],[5, 140],[6, 139],[6, 139],[6, 139],[7, 138],[7, 138],[8, 137],[8, 137],[9, 136],[10, 135],[10, 135],[11, 134],[11, 134],[12, 133],[13, 132],[13, 132],[14, 131],[15, 130],[16, 129],[16, 129],[17, 128],[18, 127],[19, 126],[20, 125],[21, 124],[22, 123],[23, 122],[24, 121],[25, 120],[26, 119],[28, 117],[29, 116],[30, 115],[32, 113],[33, 112],[35, 110],[37, 108],[38, 107],[40, 105],[42, 103],[45, 100],[47, 98],[50, 95],[54, 91],[58, 87],[64, 81]]},
+    "17251": {"w": 71, "h": 62, "rows": [[29, 42],[25, 46],[21, 50],[19, 52],[17, 54],[15, 56],[14, 57],[12, 59],[11, 60],[10, 61],[9, 62],[8, 63],[7, 64],[6, 65],[5, 66],[5, 66],[4, 67],[3, 68],[3, 68],[2, 69],[2, 69],[2, 69],[1, 70],[1, 70],[1, 70],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[0, 71],[1, 70],[1, 70],[1, 70],[2, 69],[2, 69],[2, 69],[3, 68],[3, 68],[4, 67],[5, 66],[5, 66],[6, 65],[7, 64],[8, 63],[9, 62],[10, 61],[11, 60],[12, 59],[14, 57],[15, 56],[17, 54],[19, 52],[21, 50],[25, 46],[29, 42],[]]},
     "14879": {"w": 25, "h": 25, "rows": [[8, 16],[2, 3, 7, 18, 19, 21],[0, 3, 5, 23],[0, 3, 4, 24],[0, 24],[0, 24],[0, 24],[0, 24],[0, 24],[0, 25],[0, 25],[0, 25],[0, 25],[0, 25],[0, 25],[0, 25],[0, 24],[0, 24],[0, 24],[0, 24],[0, 24],[0, 3, 4, 24],[0, 3, 5, 23],[2, 3, 7, 18, 19, 21],[8, 16]]},
     "6693": {"w": 300, "h": 77, "rows": [[286, 300],[285, 300],[283, 300],[282, 300],[280, 300],[278, 300],[276, 300],[274, 300],[272, 300],[270, 300],[268, 300],[266, 300],[264, 300],[262, 300],[260, 300],[258, 300],[255, 300],[253, 300],[251, 300],[249, 300],[247, 300],[245, 299],[243, 297],[241, 296],[239, 294],[237, 292],[234, 290],[231, 289],[228, 287],[226, 285],[223, 284],[220, 282],[217, 280],[214, 279],[211, 277],[208, 275],[206, 274],[203, 272],[200, 270],[197, 268],[192, 267],[187, 265],[183, 263],[178, 261],[173, 259],[168, 256],[163, 254],[158, 251],[154, 249],[149, 247],[144, 244],[136, 242],[126, 239],[116, 237],[106, 234],[96, 232],[86, 229],[60, 227],[20, 225],[0, 222],[0, 220],[0, 216],[0, 212],[0, 208],[0, 204],[0, 200],[0, 195],[0, 191],[0, 187],[0, 183],[0, 179],[0, 174],[0, 168],[0, 162],[0, 156],[0, 150],[0, 143]]},
     "6695": {"w": 224, "h": 224, "rows": [[101, 122],[93, 130],[88, 135],[84, 139],[80, 143],[77, 146],[74, 149],[71, 152],[69, 154],[66, 157],[64, 159],[62, 161],[60, 163],[58, 165],[57, 166],[55, 168],[53, 170],[52, 171],[50, 173],[49, 174],[47, 176],[46, 177],[44, 179],[43, 180],[42, 181],[41, 182],[39, 184],[38, 185],[37, 186],[36, 187],[35, 188],[34, 189],[33, 190],[32, 191],[31, 192],[30, 193],[29, 194],[28, 195],[27, 196],[26, 197],[26, 197],[25, 198],[24, 199],[23, 200],[22, 201],[22, 201],[21, 202],[20, 203],[20, 203],[19, 204],[18, 205],[18, 205],[17, 206],[16, 207],[16, 207],[15, 208],[15, 208],[14, 209],[13, 210],[13, 210],[12, 211],[12, 211],[11, 212],[11, 212],[10, 213],[10, 213],[9, 214],[9, 214],[9, 214],[8, 215],[8, 215],[7, 216],[7, 216],[7, 216],[6, 217],[6, 217],[6, 217],[5, 218],[5, 218],[5, 218],[4, 219],[4, 219],[4, 219],[4, 219],[3, 220],[3, 220],[3, 220],[3, 220],[2, 221],[2, 221],[2, 221],[2, 221],[2, 221],[1, 222],[1, 222],[1, 222],[1, 222],[1, 222],[1, 222],[1, 222],[1, 222],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[0, 223],[1, 222],[1, 222],[1, 222],[1, 222],[1, 222],[1, 222],[1, 222],[1, 222],[2, 221],[2, 221],[2, 221],[2, 221],[2, 221],[3, 220],[3, 220],[3, 220],[3, 220],[4, 219],[4, 219],[4, 219],[4, 219],[5, 218],[5, 218],[5, 218],[6, 217],[6, 217],[6, 217],[7, 216],[7, 216],[7, 216],[8, 215],[8, 215],[9, 214],[9, 214],[9, 214],[10, 213],[10, 213],[11, 212],[11, 212],[12, 211],[12, 211],[13, 210],[13, 210],[14, 209],[15, 208],[15, 208],[16, 207],[16, 207],[17, 206],[18, 205],[18, 205],[19, 204],[20, 203],[20, 203],[21, 202],[22, 201],[22, 201],[23, 200],[24, 199],[25, 198],[26, 197],[26, 197],[27, 196],[28, 195],[29, 194],[30, 193],[31, 192],[32, 191],[33, 190],[34, 189],[35, 188],[36, 187],[37, 186],[38, 185],[39, 184],[41, 182],[42, 181],[43, 180],[44, 179],[46, 177],[47, 176],[49, 174],[50, 173],[52, 171],[53, 170],[55, 168],[57, 166],[58, 165],[60, 163],[62, 161],[64, 159],[66, 157],[69, 154],[71, 152],[74, 149],[77, 146],[80, 143],[84, 139],[88, 135],[93, 130],[101, 122],[]]},

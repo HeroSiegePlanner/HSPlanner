@@ -10,11 +10,39 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Prophet_Raven_Wasp_Projectile_spr": [7, 3],
+    "Prophet_Raven_Screech_spr": [4, 84],
+    "Prophet_Ent_Fiery_Pulse_spr": [50, 49],
+    "Prophet_Ent_Colossus_Shockwave_spr": [35, 46],
+    "Prophet_Ent_Colossus_Branchsmash_spr": [37, 124],
     "Plague_Doctor_Surgical_Sanguine_Eruption_spr": [50, 49],
     "Plague_Doctor_Comet_spr": [33, 33],
     "Plague_Doctor_Miasma_Meteor_Fireball_spr": [60, 16],
     "Plague_Doctor_Randy_Attack_Left_spr": [47, 33],
     "Plague_Doctor_Randy_Idle_Left_spr": [40, 31],
+    "Prophet_Maelstrom_Effect_spr": [67, 67],
+    "Prophet_Wounding_Paw_Ripple_spr": [160, 160],
+    "Prophet_Roots_spr": [66, 46],
+    "Prophet_Thorned_Roots_Gigathorn_spr": [56, 13],
+    "Prophet_Worm_Hitbox_spr": [142, 118],
+    "Prophet_Leaping_Charge_Claw_spr": [17, 17],
+    "Prophet_Leaping_Charge_Shuriken_spr": [22, 22],
+    "Prophet_Leaping_Charge_Trail_spr": [35, 31],
+    "Prophet_Leaping_Charge_Slices_spr": [47, 70],
+    "Prophet_Maelstrom_Comet_spr": [33, 33],
+    "Prophet_Explosion_spr": [74, 67],
+    "Prophet_Branch_spr": [13, 56],
+    "Prophet_Branch_Splinters_spr": [38, 8],
+    "Prophet_Branch_Growth_Down_spr": [27, 194],
+    "Prophet_Spirit_Attack_Left_spr": [45, 87],
+    "Prophet_Spirit_Idle_Left_spr": [33, 87],
+    "Prophet_Worm_Attack_spr": [16, 63],
+    "Prophet_Ent_Colossus_Attack_Left_spr": [45, 73],
+    "Prophet_Ent_Colossus_Idle_Left_spr": [28, 72],
+    "Prophet_Ent_Attack_Left_spr": [21, 38],
+    "Prophet_Ent_Idle_Left_spr": [17, 37],
+    "Prophet_Raven_Attack_Left_spr": [32, 36],
+    "Prophet_Raven_Left_spr": [21, 32],
     "Plague_Doctor_Jar_of_Leeches_spr": [15, 26],
     "Plague_Doctor_Leech_Right_spr": [9, 4],
     "Plague_Doctor_Leech_Explosion_spr": [74, 68],
@@ -5595,6 +5623,113 @@
       ],
       "Plague_Doctor_Leech_Toxicophile_obj": [
         {"sprite": "Plague_Doctor_Leech_Toxicophile_spr", "speed": 0.2667}
+      ]
+    },
+    "summon_raven": {
+      "Prophet_Raven_Orbit_obj": [{"sprite": "Prophet_Raven_Left_spr", "speed": 0.2667}],
+      "Prophet_Raven_Wasp_Projectile_obj": [{"sprite": "Prophet_Raven_Wasp_Projectile_spr", "speed": 0.1}],
+      "Prophet_Raven_Screech_obj": [{"sprite": "Prophet_Raven_Screech_spr", "speed": 0.6667}],
+      "Prophet_Raven_obj": [
+        {"sprite": "Prophet_Raven_Attack_Left_spr", "speed": 0.1667, "from": 1, "until": 55},
+        {"sprite": "Prophet_Raven_Left_spr", "speed": 0.2667, "from": 55}
+      ],
+      "Hitbox_Summon_obj": []
+    },
+    "summon_ent": {
+      "Prophet_Branch_obj": [{"sprite": "Prophet_Branch_spr", "speed": 0, "turns": true}],
+      "Prophet_Ent_Fiery_Pulse_obj": [{"sprite": "Prophet_Ent_Fiery_Pulse_spr", "speed": 1}],
+      "Prophet_Ent_obj": [
+        {"sprite": "Prophet_Ent_Attack_Left_spr", "speed": 0.1667, "from": 1, "until": 37},
+        {"sprite": "Prophet_Ent_Idle_Left_spr", "speed": 0.1667, "from": 37}
+      ],
+      "Hitbox_Summon_obj": []
+    },
+    "summon_ent_colossus": {
+      "Prophet_Ent_Colossus_obj": [
+        {"sprite": "Prophet_Ent_Colossus_Attack_Left_spr", "speed": 0.2167, "from": 1, "until": 38},
+        {"sprite": "Prophet_Ent_Colossus_Idle_Left_spr", "speed": 0.1667, "from": 38}
+      ],
+      "Hitbox_Summon_obj": [],
+      "Prophet_Ent_Colossus_Shockwave_obj": [{"sprite": "Prophet_Ent_Colossus_Shockwave_spr", "speed": 0.5, "from": 1}],
+      "Prophet_Roots_obj": [{"sprite": "Prophet_Roots_spr", "speed": 0.4333}],
+      "Prophet_Ent_Colossus_Branchsmash_obj": [{"sprite": "Prophet_Ent_Colossus_Branchsmash_spr", "speed": 0.5}],
+      "Prophet_Ent_Colossus_Branch_obj": [{"sprite": "Prophet_Branch_spr", "speed": 0, "turns": true}],
+      "Prophet_Ent_Colossus_Blood_Roots_obj": [{"sprite": "Prophet_Roots_spr", "speed": 0.4333, "from": 1}]
+    },
+    "carrion_worm": {
+      "Prophet_Worm_obj": [
+        {"sprite": "Prophet_Worm_Attack_spr", "speed": 0.2667}
+      ],
+      "Explosion_Item_obj": [],
+      "Prophet_Worm_Parasitic_Aura_obj": [],
+      "Prophet_Worm_Branch_obj:Orbit": [
+        {"sprite": "Prophet_Branch_spr", "speed": 0, "turns": true}
+      ],
+      "Prophet_Worm_Linked_obj:Hit": []
+    },
+    "summon_spirit_of_the_forest": {
+      "Prophet_Spirit_obj": [
+        {"sprite": "Prophet_Spirit_Attack_Left_spr", "speed": 0.1667, "from": 1, "until": 37},
+        {"sprite": "Prophet_Spirit_Idle_Left_spr", "speed": 0.1667, "from": 37}
+      ],
+      "Summon_Chain_Lightning_obj:Spirit": [
+        {"sprite": "Necromancer_Chain_Lightning_spr", "speed": 0.3, "add": true}
+      ]
+    },
+    "thorned_branch": {
+      "Prophet_Branch_obj": [
+        {"sprite": "Prophet_Branch_spr", "speed": 0, "turns": true}
+      ],
+      "Prophet_Branch_Splinter_obj": [
+        {"sprite": "Prophet_Branch_Splinters_spr", "speed": 0, "turns": true}
+      ],
+      "Prophet_Thorned_Branch_Falling_Branch_obj": [
+        {"sprite": "Prophet_Branch_Growth_Down_spr", "speed": 0}
+      ],
+      "Prophet_Thorned_Branch_Growth_obj": [
+        {"sprite": "Prophet_Branch_Growth_Down_spr", "speed": 0}
+      ],
+      "Hitbox_obj": []
+    },
+    "thorned_roots": {
+      "Prophet_Roots_obj": [
+        {"sprite": "Prophet_Roots_spr", "speed": 0.4333}
+      ],
+      "Prophet_Thorned_Roots_Gigathorn_obj:Thrown": [
+        {"sprite": "Prophet_Thorned_Roots_Gigathorn_spr", "speed": 0, "turns": true}
+      ],
+      "Explosion_Item_obj:Prophet_Worm_Hitbox_spr": [
+        {"sprite": "Prophet_Worm_Hitbox_spr", "speed": 0.4, "add": true}
+      ]
+    },
+    "wounding_paw": {
+      "Prophet_Wounding_Paw_Ripple_obj": [
+        {"sprite": "Prophet_Wounding_Paw_Ripple_spr", "speed": 1.0, "add": true}
+      ]
+    },
+    "maelstrom_of_frost": {
+      "Prophet_Maelstrom_obj": [
+        {"sprite": "Prophet_Maelstrom_Effect_spr", "speed": 0, "add": true}
+      ],
+      "Prophet_Maelstrom_Meteor_obj": [
+        {"sprite": "Prophet_Maelstrom_Comet_spr", "speed": 0.25, "from": 2}
+      ],
+      "Explosion_Item_obj:Prophet_Explosion_spr": [
+        {"sprite": "Prophet_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "leaping_charge": {
+      "Explosion_Item_obj": [
+        {"sprite": "Prophet_Leaping_Charge_Slices_spr", "speed": 0.5, "turns": true}
+      ],
+      "Prophet_Leaping_Charge_Claw_obj": [
+        {"sprite": "Prophet_Leaping_Charge_Claw_spr", "speed": 0, "spin": 18}
+      ],
+      "Prophet_Leaping_Charge_Shuriken_obj": [
+        {"sprite": "Prophet_Leaping_Charge_Shuriken_spr", "speed": 0, "spin": 22}
+      ],
+      "Prophet_Leaping_Charge_Trail_obj": [
+        {"sprite": "Prophet_Leaping_Charge_Trail_spr", "speed": 0.25, "add": true}
       ]
     },
     "randy_the_rancid_rat": {
