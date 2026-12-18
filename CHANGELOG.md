@@ -50,3 +50,7 @@
 - iArrow, Explosive Trail, Looping Shot and Exploding Arrowhead raise only their own hits instead of the whole skill.
 - Rapidshot repeats Multivault's whole fan and Bigger is Better's extra hitting arrows carry Arrow Rampage's procs, so their combos multiply instead of adding up.
 - With Sharpened Spikes raised to ranks 4 to 6 by gear, Heavy Ball lands the 4, 3 and 4 balls that reach the dummy instead of 3.
+- Necromancer's dummy hits follow a replay of each skill's objects as the game makes them, so Hollow Fangs, Poison Cloud, Shattering Carcass, Skeletal Split, Dark Bolts and Ghouls of Agony change the most.
+- Bone Nova's, Ghouls of Agony's, Chaining Scorn's, Colossal Carcass' and Fleshy Leftovers' damage stays on their own novas, ghouls, chains, landings and leftovers instead of also raising every hit of their skill.
+- Spirit Festival no longer raises Bone Spirit's damage, as the game spends its value on the corpse search radius.
+- Necromancer's subskill values, Intelligence scaling and Raise Skeleton Mage's first synergy follow the newer Season 11 patch notes.

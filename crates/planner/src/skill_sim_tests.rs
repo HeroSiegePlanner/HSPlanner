@@ -22,15 +22,16 @@ const SHARE_ROUNDING: f64 = 1e-3;
 /// Strike's whole turn at the engine's own poison share, Slaying Riffs' sweep places, Sacrilegious
 /// Symphony's notes in random directions, Temporal Heroes' three heroes weighed by their attack
 /// rates, Bouncing Grenade's shrapnel over 72 aims, Arrow Rampage's arrows over their random
-/// offsets, Circle of Guardians' strike over the dummy's places on the ring, Fast Slices' three
-/// stages); their parity tests replay the uses.
-const TURN_MEANS: [&str; 8] = [
+/// offsets, Corpse Explosion's corpse over the bomb's aims, Circle of Guardians' strike over the
+/// dummy's places on the ring, Fast Slices' three stages); their parity tests replay the uses.
+const TURN_MEANS: [&str; 9] = [
     "noxious_strike",
     "slaying_riffs",
     "sacrilegious_symphony",
     "temporal_heroes",
     "bouncing_grenade",
     "arrow_rampage",
+    "corpse_explosion",
     "circle_of_guardians",
     "fast_slices",
 ];

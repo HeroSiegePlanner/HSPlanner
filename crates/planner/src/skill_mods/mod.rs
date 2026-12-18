@@ -70,6 +70,7 @@ mod madness_control;
 mod marksman;
 mod melee;
 mod moshpit_massacre;
+mod necromancer;
 mod noxious_strike;
 mod orb_of_frost;
 #[cfg(test)]
@@ -111,7 +112,7 @@ mod visceral_growl;
 mod volcano;
 
 /// Every modelled skill, the older classes' table first and then one table per class module.
-const TABLES: [&[Modelled]; 2] = [MODELLED, marksman::MODELLED];
+const TABLES: [&[Modelled]; 3] = [MODELLED, marksman::MODELLED, necromancer::MODELLED];
 
 const MODELLED: &[Modelled] = &[
     ("black_hole", "exo", black_hole::apply, &[]),
@@ -411,6 +412,14 @@ pub(crate) fn casts(skill_id: &str, mods: &Mods, uses: u64) -> u64 {
         "temporal_heroes" => temporal_heroes::CASTS,
         "circle_of_guardians" => circle_of_guardians::CASTS,
         "arrow_rampage" => marksman::RAMPAGE_CASTS,
+        "bone_shred" => necromancer::BONE_SHRED_CASTS,
+        "meat_bomb" => necromancer::MEAT_BOMB_CASTS,
+        "corpse_explosion" => necromancer::CORPSE_EXPLOSION_CASTS,
+        "poison_breath" => necromancer::POISON_BREATH_CASTS,
+        "raise_skeleton" => necromancer::RAISE_SKELETON_CASTS,
+        "raise_skeleton_mage" => necromancer::RAISE_SKELETON_MAGE_CASTS,
+        "summon_damned_legion" => necromancer::SUMMON_DAMNED_LEGION_CASTS,
+        "summon_vengeful_spirit" => necromancer::SUMMON_VENGEFUL_SPIRIT_CASTS,
         _ => 1,
     };
     uses.next_multiple_of(turn)

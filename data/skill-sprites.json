@@ -10,6 +10,36 @@
     "Demon_Slayer_Fast_Slices_03_spr": [112, 112],
     "Demon_Slayer_Fast_Slices_Wave_spr": [48, 61],
     "Demon_Slayer_Fast_Slices_Shadow_spr": [8, 4],
+    "Necro_Vengeful_Spirit_Attack_Left_spr": [18, 79],
+    "Necro_Vengeful_Spirit_Left_spr": [17, 79],
+    "Necromancer_Chain_Lightning_spr": [212, 39],
+    "Chainlightning_Poison_spr": [212, 39],
+    "Necromancer_Vacuuming_Apparation_spr": [95, 95],
+    "Necromancer_Poltergeist_Tornado_spr": [33, 34],
+    "Necro_Legion_Left_Attack_spr": [38, 65],
+    "Necro_Legion_Left_Idle_spr": [39, 63],
+    "Necromancer_Damned_Legion_Bolt_spr": [17, 6],
+    "Necro_Skeleton_Mage_Attack_Left_spr": [32, 35],
+    "Necro_Skeleton_Mage_Left_Idle_spr": [12, 35],
+    "Necromancer_Mage_Projectile_spr": [39, 17],
+    "Necromancer_Unholy_Lightning_spr": [23, 39],
+    "Necro_Skeleton_Warrior_Left_Attack_spr": [34, 47],
+    "Necro_Skeleton_Warrior_Left_Idle_spr": [18, 54],
+    "Necromancer_Whirlwind_Effect_spr": [64, 64],
+    "Necromancer_Poison_Breath_spr": [19, 43],
+    "Necromancer_Poison_Nova_spr": [13, 5],
+    "Necromancer_Nova_Dissolve_Effect_spr": [115, 115],
+    "Necromancer_Necrotic_Ward_spr": [11, 39],
+    "Necromancer_Corpse_Explosion_spr": [71, 69],
+    "Necromancer_Corpse_Explosion_Flames_spr": [58, 109],
+    "Necromancer_Meat_Bomb_spr": [21, 21],
+    "Necromancer_Meat_Bomb_Leftovers_spr": [11, 14],
+    "Necromancer_Bone_Spear_Nova_spr": [0, 0],
+    "Necromancer_Bone_Spirit_spr": [52, 24],
+    "Necromancer_Bone_Spirit_Shred_spr": [52, 23],
+    "Necromancer_Explosion_spr": [71, 69],
+    "Necromancer_Bone_Shred_spr": [7, 9],
+    "Necromancer_Meat_Bomb_Shred_spr": [21, 20],
     "Marksman_Rampage_spr": [12, 16],
     "Marksman_Drone_Down_spr": [10, 14],
     "Marksman_Drone_Bullet_spr": [5, 3],
@@ -233,6 +263,10 @@
     "Hit_Impact_Arcane_spr": [
       20,
       21
+    ],
+    "Hit_Impact_Magic_spr": [
+      32,
+      34
     ],
     "Exo_Explosion_spr": [
       74,
@@ -1894,11 +1928,19 @@
     },
     "bone_spear": {
       "Necromancer_Bone_Spear_obj": [
-        {
-          "sprite": "Necromancer_Bone_Spear_spr",
-          "speed": 0.4,
-          "lift": 20
-        }
+        {"sprite": "Necromancer_Bone_Spear_spr", "speed": 0.4, "lift": 20, "turns": true, "from": 2}
+      ],
+      "Necromancer_Bone_Spear_obj:Splinter": [
+        {"sprite": "Necromancer_Bone_Spear_spr", "speed": 0.4, "lift": 20, "turns": true}
+      ],
+      "Necromancer_Bone_Spear_Nova_obj": [
+        {"sprite": "Necromancer_Bone_Spear_Nova_spr", "speed": 0.4, "fades": true, "circle": {"radius": 32, "width": 28, "fixedWidth": true}}
+      ],
+      "Necromancer_Bone_Spirit_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_spr", "speed": 0.3333, "turns": true, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
       ]
     },
     "holy_bolt": {
@@ -4826,6 +4868,172 @@
       ],
       "Marksman_Raining_Arrow_obj": [
         {"sprite": "Marksman_Raining_Arrow_spr", "speed": 0.35, "turns": true, "from": 2}
+      ]
+    },
+    "bone_spirit": {
+      "Necromancer_Bone_Spirit_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ],
+      "Necromancer_Bone_Spirit_Shred_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_Shred_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ],
+      "Necromancer_Bone_Spirit_Shred_obj:Ghoul": [
+        {"sprite": "Necromancer_Bone_Spirit_Shred_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ]
+    },
+    "bone_shred": {
+      "Necromancer_Bone_Shred_obj": [
+        {"sprite": "Necromancer_Bone_Shred_spr", "speed": 0, "spin": 10, "from": 1}
+      ],
+      "Necromancer_Bone_Shred_obj:Carcass": [
+        {"sprite": "Necromancer_Bone_Shred_spr", "speed": 0, "spin": 10}
+      ],
+      "Necromancer_Bone_Shred_obj:Split": [
+        {"sprite": "Necromancer_Bone_Shred_spr", "speed": 0, "spin": 10}
+      ],
+      "Necromancer_Bone_Shred_obj:Ring": [
+        {"sprite": "Necromancer_Bone_Shred_spr", "speed": 0, "spin": 10}
+      ],
+      "Necromancer_Bone_Shred_Bomb_obj": [
+        {"sprite": "Necromancer_Meat_Bomb_Shred_spr", "speed": 0, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "meat_bomb": {
+      "Necromancer_Meat_Bomb_obj": [
+        {"sprite": "Necromancer_Meat_Bomb_spr", "speed": 0, "spin": 8, "from": 1}
+      ],
+      "Necromancer_Meat_Bomb_Leftovers_obj": [
+        {"sprite": "Necromancer_Meat_Bomb_Leftovers_spr", "speed": 0, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ],
+      "Explosion_Item_obj:Leftovers": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "corpse_explosion": {
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Corpse_Explosion_spr", "speed": 0.375, "add": true}
+      ],
+      "Necromancer_Corpse_Explosion_Fire_obj": [
+        {"sprite": "Necromancer_Corpse_Explosion_Flames_spr", "speed": 0.26667, "from": 1, "add": true}
+      ]
+    },
+    "poison_breath": {
+      "Necromancer_Poison_Breath_obj": [
+        {"sprite": "Necromancer_Poison_Breath_spr", "speed": 0.25, "lift": 12, "add": true, "fades": true, "turns": true, "from": 1}
+      ],
+      "Necromancer_Poison_Breath_Acid_obj": [
+        {"sprite": "Necromancer_Poison_Nova_spr", "speed": 0.25, "lift": 20, "turns": true}
+      ],
+      "Necromancer_Poison_Nova_Cloud_obj": [
+        {"sprite": "Necromancer_Nova_Dissolve_Effect_spr", "speed": 0, "alpha": 0.6, "add": true, "fades": true}
+      ],
+      "Necromancer_Necrotic_Ward_obj": [
+        {"sprite": "Necromancer_Necrotic_Ward_spr", "speed": 0.2}
+      ]
+    },
+    "poison_nova": {
+      "Necromancer_Poison_Nova_obj": [
+        {"sprite": "Necromancer_Poison_Nova_spr", "speed": 0.25, "lift": 20, "turns": true, "from": 2}
+      ],
+      "Necromancer_Poison_Nova_Cloud_obj": [
+        {"sprite": "Necromancer_Nova_Dissolve_Effect_spr", "speed": 0, "alpha": 0.6, "add": true, "fades": true}
+      ]
+    },
+    "raise_skeleton": {
+      "Summon_Skeleton_Warrior_obj": [
+        {"sprite": "Necro_Skeleton_Warrior_Left_Attack_spr", "speed": 0.2, "from": 1, "until": 31},
+        {"sprite": "Necro_Skeleton_Warrior_Left_Idle_spr", "speed": 0.2, "from": 31}
+      ],
+      "Hitbox_Summon_obj": [],
+      "Hitbox_Summon_obj:Winds": [],
+      "Whirlwind_Effect_obj": [
+        {"sprite": "Necromancer_Whirlwind_Effect_spr", "speed": 0, "lift": 8, "spin": -20, "add": true, "fades": true}
+      ]
+    },
+    "raise_skeleton_mage": {
+      "Summon_Skeleton_Mage_obj": [
+        {"sprite": "Necro_Skeleton_Mage_Attack_Left_spr", "speed": 0.2, "from": 1, "until": 41},
+        {"sprite": "Necro_Skeleton_Mage_Left_Idle_spr", "speed": 0.2, "from": 41}
+      ],
+      "Necromancer_Summon_Skeleton_Mage_Projectile_obj": [
+        {"sprite": "Necromancer_Mage_Projectile_spr", "speed": 0.25, "lift": 14, "turns": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Hit_Impact_Magic_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Necromancer_Cursed_Blast_obj": [
+        {"sprite": "Necromancer_Bone_Spear_Nova_spr", "speed": 0.4, "fades": true, "circle": {"radius": 32, "width": 28, "fixedWidth": true}}
+      ],
+      "Necromancer_Chaining_Scorn_obj": [
+        {"sprite": "Necromancer_Mage_Projectile_spr", "speed": 0.25, "lift": 14, "add": true}
+      ],
+      "Necromancer_Unholy_Lightning_obj": [
+        {"sprite": "Necromancer_Unholy_Lightning_spr", "speed": 0.3, "lift": 14, "turns": true, "add": true}
+      ]
+    },
+    "summon_damned_legion": {
+      "Summon_Damned_Legion_obj": [
+        {"sprite": "Necro_Legion_Left_Attack_spr", "speed": 0.2, "from": 1, "until": 31},
+        {"sprite": "Necro_Legion_Left_Idle_spr", "speed": 0.2, "from": 31}
+      ],
+      "Summon_Damned_Legion_Abomination_obj": [],
+      "Hitbox_Summon_obj": [],
+      "Hitbox_Summon_obj:Abomination": [],
+      "Necromancer_Vile_Shock_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.5, "add": true, "from": 1}
+      ],
+      "Necromancer_Crimson_Aura_obj": [],
+      "Necromancer_Damned_Bolt_obj": [
+        {"sprite": "Necromancer_Damned_Legion_Bolt_spr", "speed": 0.25, "lift": 20, "turns": true, "from": 1}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Explosion_New_spr", "speed": 0.375, "add": true, "lift": 8}
+      ],
+      "Explosion_Item_obj:Abomination": [
+        {"sprite": "Enemy_Explosion_spr", "speed": 0.375, "add": true}
+      ]
+    },
+    "summon_vengeful_spirit": {
+      "Summon_Vengeful_Spirit_obj": [
+        {"sprite": "Necro_Vengeful_Spirit_Attack_Left_spr", "speed": 0.2, "from": 1, "until": 41},
+        {"sprite": "Necro_Vengeful_Spirit_Left_spr", "speed": 0.2, "from": 41}
+      ],
+      "Summon_Chain_Lightning_obj:Necromancer_Chain_Lightning_spr": [
+        {"sprite": "Necromancer_Chain_Lightning_spr", "speed": 0.3, "lift": 26, "turns": true, "add": true, "from": 3}
+      ],
+      "Summon_Chain_Lightning_obj:Hit": [],
+      "Summon_Chain_Lightning_Green_obj:Chainlightning_Poison_spr": [
+        {"sprite": "Chainlightning_Poison_spr", "speed": 0.25, "lift": 26, "turns": true, "add": true, "from": 3}
+      ],
+      "Summon_Chain_Lightning_Green_obj:Hit": [],
+      "Summon_Chain_Lightning_obj:Fork": [],
+      "Universal_Damage_Return_obj": [],
+      "Necromancer_Vacuuming_Apparation_obj": [
+        {"sprite": "Necromancer_Vacuuming_Apparation_spr", "speed": 0.1667, "fades": true, "from": 1}
+      ],
+      "Necromancer_Poison_Nova_obj": [
+        {"sprite": "Necromancer_Poison_Nova_spr", "speed": 0.25, "lift": 20, "turns": true, "from": 2}
+      ],
+      "Necromancer_Bone_Spirit_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ],
+      "Necromancer_Bone_Spirit_Shred_obj": [
+        {"sprite": "Necromancer_Bone_Spirit_Shred_spr", "speed": 0.3333, "turns": true, "from": 2, "add": true}
+      ],
+      "Explosion_Item_obj": [
+        {"sprite": "Necromancer_Explosion_spr", "speed": 0.375, "add": true}
+      ],
+      "Necromancer_Poltergeist_Tornado_obj": [
+        {"sprite": "Necromancer_Poltergeist_Tornado_spr", "speed": 0.25, "lift": 24, "alpha": 0.5, "add": true, "from": 1}
       ]
     }
   }

@@ -1292,72 +1292,30 @@
     },
     "bone_shred": {
       "objects": [
-        {
-          "name": "Necromancer_Bone_Shred_obj",
-          "origin": [7, 9],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 14, 17],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 12.0,
-          "spins": true
-        }
+        {"name": "Necromancer_Bone_Shred_obj", "origin": [7, 9], "scale": [1.0, 1.0], "box": [0, 0, 14, 17], "bonus": 1.0, "growth": "add", "reach": 12.0, "spins": true},
+        {"name": "Necromancer_Bone_Shred_obj:Carcass", "origin": [7, 9], "scale": [1.0, 1.0], "box": [0, 0, 14, 17], "bonus": 1.0, "growth": "add", "reach": 12.0, "spins": true, "subskill": "shattering_carcass"},
+        {"name": "Necromancer_Bone_Shred_obj:Split", "origin": [7, 9], "scale": [1.0, 1.0], "box": [0, 0, 14, 17], "bonus": 1.0, "growth": "add", "reach": 12.0, "spins": true, "subskill": "skeletal_split"},
+        {"name": "Necromancer_Bone_Shred_obj:Ring", "origin": [7, 9], "scale": [1.0, 1.0], "box": [0, 0, 14, 17], "bonus": 1.0, "growth": "add", "reach": 12.0, "spins": true, "subskill": "bomb_of_bones"},
+        {"name": "Necromancer_Bone_Shred_Bomb_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0, "subskill": "bomb_of_bones"},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.5, 1.5], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1, "subskill": "bomb_of_bones"}
       ]
     },
     "bone_spear": {
       "objects": [
-        {
-          "name": "Necromancer_Bone_Spear_obj",
-          "origin": [0, 6],
-          "scale": [1.0, 1.0],
-          "mask": "13784",
-          "at": [0, -12],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 56.6
-        },
-        {
-          "name": "Necromancer_Cursed_Ground_obj",
-          "origin": [85, 76],
-          "scale": [2.0, 2.0],
-          "mask": "13794",
-          "at": [0, 0],
-          "reach": 84.9
-        }
+        {"name": "Necromancer_Bone_Spear_obj", "origin": [0, 6], "scale": [1.0, 1.0], "mask": "13784", "at": [0, -12], "bonus": 1.0, "growth": "add", "reach": 56.6},
+        {"name": "Necromancer_Cursed_Ground_obj", "origin": [85, 76], "scale": [2.0, 2.0], "mask": "13794", "at": [0, 0], "reach": 84.9},
+        {"name": "Necromancer_Bone_Spear_obj:Splinter", "origin": [0, 6], "scale": [1.0, 1.0], "mask": "13784", "at": [0, -12], "bonus": 1.0, "growth": "add", "reach": 56.6, "subskill": "bone_splinters"},
+        {"name": "Necromancer_Bone_Spear_Nova_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "27061", "at": [0, 0], "growth": "add", "reach": 32.0, "subskill": "bone_nova"},
+        {"name": "Necromancer_Bone_Spirit_obj", "origin": [52, 24], "scale": [0.85, 0.85], "mask": "13786", "at": [40, 13], "bonus": 1.0, "growth": "add", "reach": 12.0, "subskill": "raising_spirits"},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1, "subskill": "raising_spirits"}
       ]
     },
     "bone_spirit": {
       "objects": [
-        {
-          "name": "Necromancer_Bone_Spirit_obj",
-          "origin": [52, 24],
-          "scale": [0.85, 0.85],
-          "mask": "13786",
-          "at": [40, 13],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 12.0
-        },
-        {
-          "name": "Necromancer_Bone_Spirit_Shred_obj",
-          "origin": [52, 24],
-          "scale": [0.65, 0.65],
-          "mask": "13786",
-          "at": [40, 13],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 12.0
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [2.0, 2.0],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        }
+        {"name": "Necromancer_Bone_Spirit_obj", "origin": [52, 24], "scale": [0.85, 0.85], "mask": "13786", "at": [40, 13], "bonus": 1.0, "growth": "add", "reach": 12.0},
+        {"name": "Necromancer_Bone_Spirit_Shred_obj", "origin": [52, 24], "scale": [0.65, 0.65], "mask": "13786", "at": [40, 13], "bonus": 2.0, "growth": "add", "reach": 12.0},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [2.0, 2.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Necromancer_Bone_Spirit_Shred_obj:Ghoul", "origin": [52, 24], "scale": [0.85, 0.85], "mask": "13786", "at": [40, 13], "bonus": 2.0, "growth": "add", "reach": 12.0, "subskill": "ghouls_of_agony"}
       ]
     },
     "bone_storm": {
@@ -4144,66 +4102,13 @@
     },
     "meat_bomb": {
       "objects": [
-        {
-          "name": "Necromancer_Meat_Bomb_obj",
-          "origin": [21, 21],
-          "scale": [1.0, 1.0],
-          "mask": "13825",
-          "at": [10, 12],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 41.3,
-          "spins": true
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [2.5, 2.5],
-          "mask": "12813",
-          "at": [0, 0],
-          "bonus": 1.0,
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Necromancer_Meat_Bomb_Leftovers_obj",
-          "origin": [11, 14],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 22, 26],
-          "bonus": 2.0,
-          "growth": "add",
-          "reach": 18.4
-        },
-        {
-          "name": "Necromancer_Poison_Breath_obj",
-          "origin": [19, 43],
-          "scale": [1.0, 1.0],
-          "mask": "13835",
-          "at": [7, 10],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 116.7,
-          "spins": true
-        },
-        {
-          "name": "Necromancer_Bone_Spear_obj",
-          "origin": [0, 6],
-          "scale": [1.0, 1.0],
-          "mask": "13784",
-          "at": [0, -12],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 56.6
-        },
-        {
-          "name": "Necromancer_Cursed_Ground_obj",
-          "origin": [85, 76],
-          "scale": [2.0, 2.0],
-          "mask": "13794",
-          "at": [0, 0],
-          "reach": 84.9
-        }
+        {"name": "Necromancer_Meat_Bomb_obj", "origin": [21, 21], "scale": [1.0, 1.0], "mask": "13825", "at": [10, 12], "bonus": 1.0, "growth": "add", "reach": 41.3, "spins": true},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [2.5, 2.5], "mask": "12813", "at": [0, 0], "bonus": 1.0, "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Necromancer_Meat_Bomb_Leftovers_obj", "origin": [11, 14], "scale": [1.0, 1.0], "box": [0, 0, 22, 26], "bonus": 2.0, "growth": "add", "reach": 18.4},
+        {"name": "Necromancer_Poison_Breath_obj", "origin": [19, 43], "scale": [1.0, 1.0], "mask": "13835", "at": [7, 10], "bonus": 1.0, "growth": "add", "reach": 116.7, "spins": true},
+        {"name": "Necromancer_Bone_Spear_obj", "origin": [0, 6], "scale": [1.0, 1.0], "mask": "13784", "at": [0, -12], "bonus": 1.0, "growth": "add", "reach": 56.6},
+        {"name": "Necromancer_Cursed_Ground_obj", "origin": [85, 76], "scale": [2.0, 2.0], "mask": "13794", "at": [0, 0], "reach": 84.9},
+        {"name": "Explosion_Item_obj:Leftovers", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "bonus": 1.0, "growth": "add", "explosion": true, "reach": 32.1, "subskill": "fleshy_leftovers"}
       ]
     },
     "meteor": {
@@ -4856,49 +4761,18 @@
     },
     "poison_breath": {
       "objects": [
-        {
-          "name": "Necromancer_Poison_Breath_obj",
-          "origin": [19, 43],
-          "scale": [1.0, 1.0],
-          "mask": "13835",
-          "at": [7, 10],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 116.7,
-          "spins": true
-        },
-        {
-          "name": "Necromancer_Bone_Spear_obj",
-          "origin": [0, 6],
-          "scale": [1.0, 1.0],
-          "mask": "13784",
-          "at": [0, -12],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 56.6
-        },
-        {
-          "name": "Necromancer_Cursed_Ground_obj",
-          "origin": [85, 76],
-          "scale": [2.0, 2.0],
-          "mask": "13794",
-          "at": [0, 0],
-          "reach": 84.9
-        }
+        {"name": "Necromancer_Poison_Breath_obj", "origin": [19, 43], "scale": [1.0, 1.0], "mask": "13835", "at": [7, 10], "bonus": 1.0, "growth": "add", "reach": 116.7, "spins": true},
+        {"name": "Necromancer_Bone_Spear_obj", "origin": [0, 6], "scale": [1.0, 1.0], "mask": "13784", "at": [0, -12], "bonus": 1.0, "growth": "add", "reach": 56.6},
+        {"name": "Necromancer_Cursed_Ground_obj", "origin": [85, 76], "scale": [2.0, 2.0], "mask": "13794", "at": [0, 0], "reach": 84.9},
+        {"name": "Necromancer_Poison_Breath_Acid_obj", "origin": [13, 5], "scale": [1.0, 1.0], "box": [1, 1, 25, 9], "bonus": 1.0, "growth": "add", "reach": 13.9, "subskill": "acid_spit"},
+        {"name": "Necromancer_Poison_Nova_Cloud_obj", "origin": [115, 115], "scale": [0.7, 0.7], "mask": "11434", "at": [0, 1], "growth": "max", "reach": 115.0, "spins": true, "subskill": "acid_spit"},
+        {"name": "Necromancer_Necrotic_Ward_obj", "origin": [11, 39], "scale": [1.0, 1.0], "box": [2, 29, 21, 45], "reach": 14.9, "subskill": "necrotic_ward"}
       ]
     },
     "poison_nova": {
       "objects": [
-        {
-          "name": "Necromancer_Poison_Nova_obj",
-          "origin": [13, 5],
-          "scale": [1.0, 1.0],
-          "box": [1, 1, 25, 9],
-          "bonus": 1.0,
-          "growth": "add",
-          "reach": 13.9,
-          "spins": true
-        }
+        {"name": "Necromancer_Poison_Nova_obj", "origin": [13, 5], "scale": [1.0, 1.0], "box": [1, 1, 25, 9], "bonus": 1.0, "growth": "add", "reach": 13.9, "spins": true},
+        {"name": "Necromancer_Poison_Nova_Cloud_obj", "origin": [115, 115], "scale": [0.7, 0.7], "mask": "11434", "at": [0, 1], "growth": "max", "reach": 115.0, "spins": true, "subskill": "poison_cloud"}
       ]
     },
     "portal_of_ice": {
@@ -5183,60 +5057,23 @@
     },
     "raise_skeleton": {
       "objects": [
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [2.25, 2.25],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Necromancer_Bone_Shred_obj",
-          "origin": [7, 9],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 14, 17],
-          "reach": 12.0,
-          "spins": true
-        }
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [2.25, 2.25], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Necromancer_Bone_Shred_obj", "origin": [7, 9], "scale": [1.0, 1.0], "box": [0, 0, 14, 17], "reach": 12.0, "spins": true},
+        {"name": "Summon_Skeleton_Warrior_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Hitbox_Summon_obj", "origin": [0, 21], "scale": [1.0, 1.0], "box": [0, 0, 79, 41], "reach": 82.7},
+        {"name": "Hitbox_Summon_obj:Winds", "origin": [64, 64], "scale": [1.0, 1.0], "mask": "1319", "at": [0, 0], "reach": 64.1, "subskill": "winds_of_the_dead"},
+        {"name": "Whirlwind_Effect_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0, "subskill": "winds_of_the_dead"}
       ]
     },
     "raise_skeleton_mage": {
       "objects": [
-        {
-          "name": "Necromancer_Unholy_Lightning_obj",
-          "origin": [23, 39],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 423, 77],
-          "reach": 402.9
-        },
-        {
-          "name": "Necromancer_Summon_Skeleton_Mage_Projectile_obj",
-          "origin": [39, 17],
-          "scale": [0.66, 0.66],
-          "box": [0, 0, 58, 34],
-          "reach": 43.0
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [1.32, 1.32],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Necromancer_Summon_Skeleton_Mage_Projectile_Chain_obj",
-          "origin": [4, 4],
-          "scale": [0.66, 0.66],
-          "mask": "14347",
-          "at": [0, 0],
-          "reach": 3.8
-        }
+        {"name": "Necromancer_Unholy_Lightning_obj", "origin": [23, 39], "scale": [1.0, 1.0], "box": [0, 0, 423, 77], "reach": 402.9},
+        {"name": "Necromancer_Summon_Skeleton_Mage_Projectile_obj", "origin": [39, 17], "scale": [0.66, 0.66], "box": [0, 0, 58, 34], "reach": 43.0},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.32, 1.32], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Necromancer_Summon_Skeleton_Mage_Projectile_Chain_obj", "origin": [4, 4], "scale": [0.66, 0.66], "mask": "14347", "at": [0, 0], "reach": 3.8},
+        {"name": "Summon_Skeleton_Mage_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Necromancer_Cursed_Blast_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "27061", "at": [0, 0], "growth": "add", "reach": 32.0, "subskill": "cursed_blast"},
+        {"name": "Necromancer_Chaining_Scorn_obj", "origin": [4, 4], "scale": [1.0, 1.0], "mask": "14347", "at": [0, 0], "reach": 3.8, "subskill": "chaining_scorn"}
       ]
     },
     "randy_the_rancid_rat": {
@@ -7313,31 +7150,15 @@
     },
     "summon_damned_legion": {
       "objects": [
-        {
-          "name": "Necromancer_Damned_Bolt_obj",
-          "origin": [0, 8],
-          "scale": [1.0, 1.0],
-          "box": [0, 0, 15, 15],
-          "reach": 17.9
-        },
-        {
-          "name": "Explosion_Item_obj",
-          "origin": [32, 32],
-          "scale": [1.75, 1.75],
-          "mask": "12813",
-          "at": [0, 0],
-          "growth": "add",
-          "explosion": true,
-          "reach": 32.1
-        },
-        {
-          "name": "Necromancer_Crimson_Aura_obj",
-          "origin": [64, 64],
-          "scale": [3.0, 3.0],
-          "mask": "1319",
-          "at": [0, 0],
-          "reach": 64.1
-        }
+        {"name": "Necromancer_Damned_Bolt_obj", "origin": [0, 8], "scale": [1.0, 1.0], "box": [0, 0, 15, 15], "reach": 17.9},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.75, 1.75], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1},
+        {"name": "Necromancer_Crimson_Aura_obj", "origin": [64, 64], "scale": [3.0, 3.0], "mask": "1319", "at": [0, 0], "reach": 64.1},
+        {"name": "Summon_Damned_Legion_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Summon_Damned_Legion_Abomination_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0, "subskill": "abombination"},
+        {"name": "Hitbox_Summon_obj", "origin": [1, 34], "scale": [1.0, 1.0], "box": [0, 0, 79, 67], "reach": 85.1},
+        {"name": "Hitbox_Summon_obj:Abomination", "origin": [0, 19], "scale": [1.0, 1.0], "box": [0, 0, 151, 38], "reach": 152.2, "subskill": "abombination"},
+        {"name": "Necromancer_Vile_Shock_obj", "origin": [32, 32], "scale": [1.25, 1.25], "mask": "31064", "at": [0, 0], "reach": 32.1, "subskill": "vile_shock"},
+        {"name": "Explosion_Item_obj:Abomination", "origin": [32, 32], "scale": [2.0, 2.0], "mask": "12813", "at": [0, 0], "growth": "add", "explosion": true, "reach": 32.1, "subskill": "abombination"}
       ]
     },
     "summon_ent": {
@@ -7446,28 +7267,22 @@
     },
     "summon_vengeful_spirit": {
       "objects": [
-        {
-          "name": "Summon_Chain_Lightning_Green_obj",
-          "origin": [212, 39],
-          "scale": [1.0, 1.0],
-          "box": [181, 8, 201, 26],
-          "reach": 43.8
-        },
-        {
-          "name": "Summon_Chain_Lightning_obj",
-          "origin": [212, 39],
-          "scale": [1.0, 1.0],
-          "box": [181, 8, 201, 26],
-          "reach": 43.8
-        },
-        {
-          "name": "Necromancer_Retaliatory_Transfusion_obj",
-          "origin": [64, 64],
-          "scale": [3.0, 3.0],
-          "mask": "1319",
-          "at": [0, 0],
-          "reach": 64.1
-        }
+        {"name": "Summon_Chain_Lightning_Green_obj", "origin": [212, 39], "scale": [1.0, 1.0], "box": [181, 8, 201, 26], "reach": 43.8},
+        {"name": "Summon_Chain_Lightning_obj", "origin": [212, 39], "scale": [1.0, 1.0], "box": [181, 8, 201, 26], "reach": 43.8},
+        {"name": "Necromancer_Retaliatory_Transfusion_obj", "origin": [64, 64], "scale": [3.0, 3.0], "mask": "1319", "at": [0, 0], "reach": 64.1},
+        {"name": "Summon_Vengeful_Spirit_obj", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Summon_Chain_Lightning_obj:Necromancer_Chain_Lightning_spr", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0},
+        {"name": "Summon_Chain_Lightning_Green_obj:Chainlightning_Poison_spr", "origin": [0, 0], "scale": [1.0, 1.0], "box": [0, 0, 0, 0], "reach": 1.0, "subskill": "contaminated_spirit"},
+        {"name": "Summon_Chain_Lightning_obj:Hit", "origin": [22, 22], "scale": [1.0, 1.0], "mask": "12800", "at": [0, 0], "reach": 21.8},
+        {"name": "Summon_Chain_Lightning_Green_obj:Hit", "origin": [22, 22], "scale": [1.0, 1.0], "mask": "12800", "at": [0, 0], "reach": 21.8, "subskill": "contaminated_spirit"},
+        {"name": "Summon_Chain_Lightning_obj:Fork", "origin": [22, 22], "scale": [1.0, 1.0], "mask": "12800", "at": [0, 0], "reach": 21.8, "subskill": "forking_bolts"},
+        {"name": "Universal_Damage_Return_obj", "origin": [7, 7], "scale": [1.0, 1.0], "box": [0, 0, 14, 14], "reach": 9.9, "subskill": "critical_wrath"},
+        {"name": "Necromancer_Vacuuming_Apparation_obj", "origin": [95, 95], "scale": [0.75, 0.75], "box": [8, 15, 178, 185], "reach": 125.2, "subskill": "vacuuming_apparation"},
+        {"name": "Necromancer_Poison_Nova_obj", "origin": [13, 5], "scale": [1.0, 1.0], "box": [1, 1, 25, 9], "reach": 13.9, "subskill": "contaminated_spirit"},
+        {"name": "Necromancer_Bone_Spirit_obj", "origin": [52, 24], "scale": [0.85, 0.85], "mask": "13786", "at": [40, 13], "reach": 12.0, "subskill": "vengeful_poltergeist"},
+        {"name": "Necromancer_Bone_Spirit_Shred_obj", "origin": [52, 24], "scale": [0.85, 0.85], "mask": "13786", "at": [40, 13], "reach": 12.0, "subskill": "vengeful_poltergeist"},
+        {"name": "Explosion_Item_obj", "origin": [32, 32], "scale": [1.0, 1.0], "mask": "12813", "at": [0, 0], "explosion": true, "reach": 32.1, "subskill": "vengeful_poltergeist"},
+        {"name": "Necromancer_Poltergeist_Tornado_obj", "origin": [40, 40], "scale": [1.0, 1.0], "mask": "19941", "at": [0, 0], "reach": 40.1, "subskill": "vengeful_poltergeist"}
       ]
     },
     "supernova": {
