@@ -259,6 +259,20 @@ fn each_entity_kind_reads_its_own_rate() {
 }
 
 #[test]
+fn spirit_wolves_attack_at_the_summon_rate_not_the_cast_cooldown() {
+    let dps = |rate: f64| {
+        perf_with_stats("shaman", "spirit_wolves", 10, &[], &[], rate)
+            .avg_hit_dps_max
+            .expect("expected dps for spirit_wolves")
+    };
+    let ratio = dps(3.0) / dps(1.0);
+    assert!(
+        (ratio - 3.0).abs() < 1e-9,
+        "summon rate 3/s should triple wolf dps, got x{ratio}"
+    );
+}
+
+#[test]
 fn entity_rate_config_scales_dps_and_player_fcr_does_not() {
     let base = perf("marksman", "gunner_drone", 10, &[], &[]);
 

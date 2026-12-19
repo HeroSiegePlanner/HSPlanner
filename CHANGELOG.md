@@ -44,3 +44,4 @@
 - Spirit Festival no longer raises Bone Spirit's damage, as the game spends its value on the corpse search radius.
 - Engine Gone Wild raises only Rogue Chainsaw's flight after the saw's time runs out, not its spinning hits.
 - Veil of Sand raises damage against stunned monsters instead of Sand Vortex's duration, as in the game.
+- Spirit Wolves carry the game's Spell and Summon tags, so their DPS counts every wolf attack instead of one cast per 120 s cooldown.
