@@ -408,8 +408,19 @@ struct EtherNode {
 #[derive(Deserialize)]
 struct EtherStat {
     label: String,
-    desc: String,
+    #[serde(flatten)]
+    first: EtherLine,
+    #[serde(default)]
+    more: Vec<EtherLine>,
+}
+#[derive(Deserialize)]
+struct EtherLine {
     value: String,
+    desc: String,
+}
+
+fn ether_number(value: &str) -> Option<f64> {
+    value.trim().trim_end_matches('%').parse().ok()
 }
 
 pub fn summarize_ether(ids: &[u32]) -> Vec<EtherSummary> {
@@ -422,23 +433,26 @@ pub fn summarize_ether(ids: &[u32]) -> Vec<EtherSummary> {
     }
     let mut out: Vec<_> = counts
         .into_iter()
-        .filter_map(|(key, count)| {
-            let stat = ETHER.stats.get(key)?;
-            let number = stat
-                .value
-                .trim()
-                .trim_end_matches('%')
-                .parse::<f64>()
-                .unwrap_or(0.);
-            Some(EtherSummary {
-                key: key.into(),
-                label: stat.label.clone(),
-                description: stat.desc.clone(),
-                count,
-                value_per: number,
-                total: (number * f64::from(count) * 100.).round() / 100.,
-                is_percent: stat.value.ends_with('%'),
-            })
+        .filter_map(|(key, count)| Some((key, count, ETHER.stats.get(key)?)))
+        .flat_map(|(key, count, stat)| {
+            std::iter::once(&stat.first)
+                .chain(&stat.more)
+                .enumerate()
+                .map(move |(i, line)| {
+                    let number = ether_number(&line.value).unwrap_or(0.);
+                    EtherSummary {
+                        key: match i {
+                            0 => key.into(),
+                            _ => format!("{key}_{:02}", i + 1),
+                        },
+                        label: stat.label.clone(),
+                        description: line.desc.clone(),
+                        count,
+                        value_per: number,
+                        total: (number * f64::from(count) * 100.).round() / 100.,
+                        is_percent: line.value.ends_with('%'),
+                    }
+                })
         })
         .collect();
     out.sort_by(|a, b| b.count.cmp(&a.count).then(a.label.cmp(&b.label)));
@@ -618,6 +632,54 @@ mod tests {
                 .player_conditions
                 .get("conjured_replenishment_buff"),
             Some(&true)
+        );
+    }
+
+    #[test]
+    fn every_ether_line_parses_and_matches_the_game() {
+        let keys: std::collections::BTreeSet<_> =
+            ETHER.nodes.iter().map(|node| &node.key).collect();
+        for key in &keys {
+            let stat = &ETHER.stats[*key];
+            for line in std::iter::once(&stat.first).chain(&stat.more) {
+                assert!(
+                    line.value.is_empty() || ether_number(&line.value).is_some(),
+                    "{key}: {:?}",
+                    line.value
+                );
+            }
+        }
+        let all: Vec<_> = ETHER.nodes.iter().map(|node| node.id).collect();
+        let rows = summarize_ether(&all);
+        let lines: usize = keys
+            .iter()
+            .map(|key| 1 + ETHER.stats[*key].more.len())
+            .sum();
+        assert_eq!(rows.len(), lines);
+        let row = |key: &str| rows.iter().find(|row| row.key == key).expect(key);
+        for (key, value) in [
+            ("etherOwBig04", 30.),
+            ("etherSRBig07", -85.),
+            ("etherSRBig07_02", 35.),
+            ("etherMinBig07_02", 1.),
+            ("etherOwBig06_02", 40.),
+            ("etherCSBig01", 25.),
+            ("etherDngBig06", 200.),
+            ("etherRgSmall06", 0.15),
+            ("etherCpBig09", 0.5),
+        ] {
+            assert_eq!((row(key).value_per, row(key).is_percent), (value, true));
+        }
+        let mf = row("etherUnSmall01");
+        assert_eq!((mf.count, mf.total), (60, 120.));
+
+        let input = PlannerInput {
+            allocated_ether_nodes: all,
+            ..Default::default()
+        };
+        assert_eq!(
+            evaluate(&input).computed.stats["magic_find_more"],
+            (120., 120.)
         );
     }
 }

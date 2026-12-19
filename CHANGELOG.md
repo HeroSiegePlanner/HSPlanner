@@ -50,3 +50,4 @@
 - Static Shock's curse now deals its damage every second, faster with Storm Infused Vains, and Initial Zap adds only its own hit.
 - Seven subskill pairs no longer drop their skill to 0 hits, such as Warlock's Might with Shadow Flame or Expanded Flames with Detonation Field, and Eviscerate's first two ranks keep Sand Carver's weapon strike.
 - Expanded Flames with Detonation Field now lands the game's mine hits at every Circle of Fire rank.
+- The Ether tree follows the game: Magic Find nodes give 2% each, 22 other nodes such as Unstable Alchemy and Cursed Swarm take the game's values, 49’er, Pilfering Damned and Reaper’s Toll show their second line, and the eight newest nodes, such as Whispering Prophet, sit where the game places them, and the nodes show the game's current icons.
