@@ -272,6 +272,25 @@ fn spirit_wolves_attack_at_the_summon_rate_not_the_cast_cooldown() {
     );
 }
 
+#[test]
+fn shaman_spells_and_viking_melee_skills_take_the_bonuses_of_their_game_tags() {
+    for (class_id, skill_id, stat) in [
+        ("shaman", "tectonic_boulder", "spell_projectile_damage"),
+        ("viking", "zeal", "melee_damage"),
+    ] {
+        let dps = |custom: &[(&str, &str)]| {
+            perf_with_stats(class_id, skill_id, 10, &[], custom, 1.0)
+                .avg_hit_dps_max
+                .unwrap_or(0.0)
+        };
+        let (plain, boosted) = (dps(&[]), dps(&[(stat, "100")]));
+        assert!(
+            plain > 0.0 && boosted > plain,
+            "{skill_id} should take {stat}: {plain} -> {boosted}"
+        );
+    }
+}
+
 fn berserk_swing(subskills: &[(&str, u32)], zeal: u32) -> f64 {
     let allocated = HashMap::new();
     let inventory = HashMap::new();

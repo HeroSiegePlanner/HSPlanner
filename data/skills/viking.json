@@ -52,7 +52,10 @@
     ],
     "tags": [
       "Active",
-      "Movement"
+      "Movement",
+      "Area of Effect",
+      "Spell",
+      "Charge"
     ],
     "tree": "Shield Bearer",
     "position": {
@@ -325,7 +328,8 @@
       }
     ],
     "tags": [
-      "Passive"
+      "Passive",
+      "Area of Effect"
     ],
     "tree": "Shield Bearer",
     "position": {
@@ -391,6 +395,8 @@
       }
     ],
     "tags": [
+      "Active",
+      "Area of Effect",
       "Buff"
     ],
     "tree": "Shield Bearer",
@@ -432,7 +438,9 @@
       }
     ],
     "tags": [
-      "Active"
+      "Active",
+      "Area of Effect",
+      "Spell"
     ],
     "tree": "Shield Bearer",
     "position": {
@@ -721,6 +729,8 @@
       }
     ],
     "tags": [
+      "Active",
+      "Area of Effect",
       "Buff"
     ],
     "tree": "Shield Bearer",
@@ -766,7 +776,10 @@
       }
     ],
     "tags": [
-      "Active"
+      "Active",
+      "Area of Effect",
+      "Melee",
+      "Strike"
     ],
     "tree": "Berserker",
     "position": {
@@ -1059,6 +1072,8 @@
     ],
     "tags": [
       "Active",
+      "Explosion",
+      "Melee",
       "Spell"
     ],
     "tree": "Berserker",
@@ -1305,7 +1320,9 @@
       }
     ],
     "tags": [
-      "Active"
+      "Active",
+      "Melee",
+      "Strike"
     ],
     "tree": "Berserker",
     "position": {
@@ -1568,6 +1585,8 @@
     ],
     "tags": [
       "Active",
+      "Melee",
+      "Strike",
       "Hybrid"
     ],
     "tree": "Berserker",
@@ -1820,7 +1839,10 @@
       }
     ],
     "tags": [
-      "Active"
+      "Active",
+      "Area of Effect",
+      "Melee",
+      "Strike"
     ],
     "tree": "Berserker",
     "position": {
@@ -2083,7 +2105,9 @@
       }
     ],
     "tags": [
-      "Active"
+      "Active",
+      "Area of Effect",
+      "Melee"
     ],
     "tree": "Berserker",
     "position": {
@@ -2350,7 +2374,9 @@
       }
     ],
     "tags": [
-      "Active"
+      "Active",
+      "Melee",
+      "Strike"
     ],
     "tree": "Berserker",
     "position": {
@@ -2615,7 +2641,8 @@
       }
     ],
     "tags": [
-      "Passive"
+      "Passive",
+      "Projectile"
     ],
     "tree": "Berserker",
     "position": {

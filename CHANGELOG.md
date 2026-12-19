@@ -45,6 +45,7 @@
 - Engine Gone Wild raises only Rogue Chainsaw's flight after the saw's time runs out, not its spinning hits.
 - Veil of Sand raises damage against stunned monsters instead of Sand Vortex's duration, as in the game.
 - Spirit Wolves carry the game's Spell and Summon tags, so their DPS counts every wolf attack instead of one cast per 120 s cooldown.
+- Shaman and Viking skills carry the game's tags, so Shaman's spells take Spell, Projectile, Area of Effect and Explosion bonuses, Viking's skills take Melee and Area of Effect bonuses, and Natural Disaster removes Fissures' Area of Effect tag as in the Season 11 notes.
 - Berserk hits with all its stacks as in the game (8, more with Berserker's Insanity), each carrying the skill's attack damage and synergies, and Deadly Advantage adds to the stacks' skill damage.
 - Static Shock's curse now deals its damage every second, faster with Storm Infused Vains, and Initial Zap adds only its own hit.
 - Seven subskill pairs no longer drop their skill to 0 hits, such as Warlock's Might with Shadow Flame or Expanded Flames with Detonation Field, and Eviscerate's first two ranks keep Sand Carver's weapon strike.
