@@ -677,13 +677,13 @@
       {
         "id": "everlasting_storm",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "note": "permanent storm (destroyTimer -1); a recast destroys the player's storms and controllers and ends there (L0x16a-L0x173, L0x18a): a toggle. Each hit deals floor(LTD x 30r% x (1 + LSSD)). The preview holds the storm as an 8 s cast without Skill Duration, so its hits a use are the storm's (skill_mods/bone_storm.rs); Bone Tornado's and Bone Devils' rings keep their 2 s"}], "confidence": "C", "note": "table row 13 (L362-394) + PoR4 (e) Bone Storm p13 (LoadSubSkillDamage override)", "plannerFix": "planner gives of_total_damage -30/r per cast; game is a permanent storm with 6.67 hits/s at 30r% damage per hit (no cast cadence), LSSD per the p12/p14/p5 rule above"},
+        "dummy": {"effects": [{"kind": "other", "note": "permanent storm (destroyTimer -1); a recast destroys the player's storms and controllers and ends there (L0x16a-L0x173, L0x18a): a toggle. Each hit deals floor(LTD x 30r% x (1 + LSSD)). The preview holds the storm as an 8 s cast without Skill Duration, so its hits a use are the storm's (skill_mods/bone_storm.rs); Bone Tornado's and Bone Devils' rings keep their 2 s"}], "confidence": "C", "note": "table row 13 (L362-394) + case 204 L0x178 (Sep 16 exe): the storm's damage x= LST(13,9) x global.zpm1 (0.01) before L0x181 adds LSSD, so each hit is floor(LTD x 30r% x (1 + LSSD))", "plannerFix": "planner keeps 30r% of the hit (retained_damage_percent, before the subtree multiplier) at the cast cadence; game is a permanent storm with 6.67 hits/s at 30r% damage per hit (no cast cadence), LSSD per the p12/p14/p5 rule above"},
         "name": "Everlasting Storm",
         "description": "Bone storm no longer expires but it only deals a portion of its damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0},
-          "perRank": {"of_total_damage": -30}
+          "base": {"retained_damage_percent": 0},
+          "perRank": {"retained_damage_percent": 30}
         }
       },
       {

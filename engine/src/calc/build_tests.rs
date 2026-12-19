@@ -355,6 +355,33 @@ fn berserk_multiplies_its_per_stack_bonus_by_eight_stacks() {
     );
 }
 
+// Case 204 L0x178: the storm's damage × p13.s9 (30 a rank) × 0.01, before the subtree damage.
+#[test]
+fn everlasting_storm_hits_for_thirty_percent_of_bone_storm_a_rank() {
+    let hit = |subskills: &[(&str, u32)]| {
+        perf("demonspawn", "bone_storm", 20, subskills, &[])
+            .damage
+            .expect("bone storm hit")
+            .hit_max
+    };
+    let full = hit(&[]);
+    assert!(full > 0, "Bone Storm hits for {full}");
+    for rank in 1..=3 {
+        let held = hit(&[("everlasting_storm", rank)]);
+        let share = full * i64::from(30 * rank) / 100;
+        assert!(
+            (held - share).abs() <= 1,
+            "rank {rank}: {held}, expected {share} of {full}"
+        );
+    }
+    let devils = hit(&[("bone_devils", 3)]);
+    let held = hit(&[("bone_devils", 3), ("everlasting_storm", 1)]);
+    assert!(
+        (held - devils * 30 / 100).abs() <= 1,
+        "with Bone Devils: {held} of {devils}"
+    );
+}
+
 #[test]
 fn static_shock_curse_ticks_once_a_second_while_recasts_only_refresh_it() {
     let run = |subskills: &[(&str, u32)], custom: &[(&str, &str)]| {

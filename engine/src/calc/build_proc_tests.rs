@@ -317,7 +317,7 @@ fn proc_target_resolves_its_own_conversion_crit_and_projectiles() {
 }
 
 #[test]
-fn proc_target_retains_signed_total_damage_penalties() {
+fn proc_target_keeps_its_subtree_share_of_the_hit() {
     let (base, _) = target_and_direct("demonspawn", "bone_fragments", "bone_storm", &[], &[], None);
     let (proc, direct) = target_and_direct(
         "demonspawn",
@@ -328,8 +328,12 @@ fn proc_target_retains_signed_total_damage_penalties() {
         None,
     );
     same_damage(&proc, &direct);
-    assert_eq!(proc.extra_damage_pct, -60.0);
-    assert!(proc.hit_max < base.hit_max);
+    assert!(
+        (proc.hit_max - base.hit_max * 60 / 100).abs() <= 1,
+        "{} of {}",
+        proc.hit_max,
+        base.hit_max
+    );
 }
 
 #[test]
