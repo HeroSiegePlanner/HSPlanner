@@ -48,3 +48,4 @@
 - Berserk hits with all its stacks as in the game (8, more with Berserker's Insanity), each carrying the skill's attack damage and synergies, and Deadly Advantage adds to the stacks' skill damage.
 - Static Shock's curse now deals its damage every second, faster with Storm Infused Vains, and Initial Zap adds only its own hit.
 - Seven subskill pairs no longer drop their skill to 0 hits, such as Warlock's Might with Shadow Flame or Expanded Flames with Detonation Field, and Eviscerate's first two ranks keep Sand Carver's weapon strike.
+- Expanded Flames with Detonation Field now lands the game's mine hits at every Circle of Fire rank.
