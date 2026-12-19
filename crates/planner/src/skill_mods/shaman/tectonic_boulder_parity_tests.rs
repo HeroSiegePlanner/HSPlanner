@@ -21,14 +21,15 @@ const SHAPING: [&str; 7] = [
 
 /// Ranks, the sim's hits and the engine's, for the user to decide. The dummy stands midway
 /// between the boulder's first two landings, where its 3 hits need the third segment to start
-/// within reach: a faster boulder lands past it (the engine keeps 3 to Boulder Momentum's r4);
-/// Tiny Stones' half-size boulders reach it on one segment where the engine counts 2 hits a
-/// boulder at 160 px; Molten Boulder's patches fall every 32 px of the way, 4 within reach.
+/// within reach: a faster boulder lands past it (the engine keeps 3 to Boulder Momentum's r4, and
+/// Stone Slinger's own count under Stone Slinger); Tiny Stones' half-size boulders reach it on one
+/// segment where the engine counts 2 hits a boulder at 160 px; Molten Boulder's patches fall every
+/// 32 px of the way, 4 within reach.
 /// Chunky Stone's and Colossal Boulder's bigger boulder, which the engine does not read, reaches
 /// the dummy on more of its segments once it bounces more or splits into Tiny Stones.
 type Gap = (&'static [(&'static str, u32)], f32, f32);
 
-const GAPS: [Gap; 81] = [
+const GAPS: [Gap; 80] = [
     (&[("boulder_momentum", 1)], 2.0000, 3.0000),
     (&[("boulder_momentum", 2)], 2.0000, 3.0000),
     (&[("boulder_momentum", 3)], 2.0000, 3.0000),
@@ -110,12 +111,7 @@ const GAPS: [Gap; 81] = [
     (
         &[("boulder_momentum", 8), ("stone_slinger", 1)],
         1.0000,
-        0.5000,
-    ),
-    (
-        &[("boulder_momentum", 8), ("stone_slinger", 6)],
-        1.0000,
-        0.0000,
+        1.5000,
     ),
     (
         &[("boulder_momentum", 1), ("tiny_stones", 1)],

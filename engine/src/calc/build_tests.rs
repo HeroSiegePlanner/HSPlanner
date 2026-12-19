@@ -380,6 +380,72 @@ fn static_shock_curse_ticks_once_a_second_while_recasts_only_refresh_it() {
     assert_eq!(immune.ailment_dps_max.unwrap_or(0.0), 0.0);
 }
 
+fn dummy_hits(class_id: &str, skill_id: &str, subskills: &[(&str, u32)]) -> f64 {
+    let perf = perf(class_id, skill_id, 20, subskills, &[]);
+    perf.hits_per_cast.map_or(0.0, |hits| hits.1)
+}
+
+#[test]
+fn a_node_that_reshapes_the_use_keeps_its_hits_with_the_partner_it_replaces() {
+    type Pair<'a> = (&'a str, &'a str, &'a [(&'a str, u32)], (&'a str, u32));
+    let pairs: [Pair; 6] = [
+        (
+            "white_mage",
+            "shadow_bolt",
+            &[("warlocks_might", 5)],
+            ("shadow_flame", 3),
+        ),
+        (
+            "white_mage",
+            "shadow_bolt",
+            &[("warlocks_might", 5)],
+            ("shadows_grasp", 3),
+        ),
+        (
+            "shaman",
+            "tectonic_boulder",
+            &[("boulder_momentum", 5)],
+            ("stone_slinger", 3),
+        ),
+        (
+            "marauder",
+            "the_big_boom",
+            &[("double_charges", 1)],
+            ("crashboom", 1),
+        ),
+        (
+            "marksman",
+            "frag_grenade",
+            &[("cluster_bomb", 1)],
+            ("grenadier", 1),
+        ),
+        (
+            "redneck",
+            "chainsaw_slash",
+            &[("sawing_momentum", 1)],
+            ("gas_to_the_chainsaws", 1),
+        ),
+    ];
+    for (class_id, skill_id, dropped, kept) in pairs {
+        let alone = dummy_hits(class_id, skill_id, &[kept]);
+        let both = dummy_hits(class_id, skill_id, &[dropped, &[kept]].concat());
+        assert!(
+            alone > 0.0 && (both - alone).abs() < 1e-9,
+            "{skill_id} {dropped:?} + {kept:?}: {both}, alone {alone}"
+        );
+    }
+    let mined = |rank| {
+        let ranks = [("expanded_flames", rank), ("detonation_field", 3)];
+        dummy_hits("pyromancer", "blazing_trail", &ranks)
+    };
+    assert_eq!([1, 2, 4, 6].map(mined), [6.0, 5.0, 4.0, 3.0]);
+    let carved = dummy_hits("nomad", "sand_carver", &[("eviscerate", 1)]);
+    assert!(
+        carved > 1.0,
+        "Eviscerate r1 keeps the weapon strike: {carved}"
+    );
+}
+
 #[test]
 fn entity_rate_config_scales_dps_and_player_fcr_does_not() {
     let base = perf("marksman", "gunner_drone", 10, &[], &[]);

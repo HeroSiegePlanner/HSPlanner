@@ -62,7 +62,7 @@
       {
         "id": "boulder_momentum",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0, 0, 0, -1], "per": "use", "note": "speed x(1+8%/r) moves landings to 142.7 x v/3 px; hits vs base 3 (midpoint): 0 for r1-r4, r5 (v=4.2, first landing ~200 px) 1-2 hits (central -1)"}], "confidence": "I", "note": "card table p3 + Zmiany 9", "plannerFix": "projectile_speed 8/r matches the code, but the planner has no hit-count change: at high speed the landings leave the contact window (r5: 1-2 hits instead of 3)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0, 0, 0, -1], "per": "use", "requires": "!stone_slinger", "note": "speed x(1+8%/r) moves landings to 142.7 x v/3 px; hits vs base 3 (midpoint): 0 for r1-r4, r5 (v=4.2, first landing ~200 px) 1-2 hits (central -1). Not with Stone Slinger, whose bouncing boulder sets the hits whatever this rank (sim: 1 a use from its rank 2)"}], "confidence": "I", "note": "card table p3 + Zmiany 9", "plannerFix": "projectile_speed 8/r matches the code, but the planner has no hit-count change: at high speed the landings leave the contact window (r5: 1-2 hits instead of 3)"},
         "name": "Boulder Momentum",
         "description": "Increases the projectile speed of tectonic boulder.",
         "maxRank": 5,

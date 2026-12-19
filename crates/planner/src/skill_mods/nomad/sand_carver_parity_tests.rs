@@ -27,15 +27,15 @@ const SHAPING: [&str; 6] = [
 /// Nodes that change the grains that land or what each deals, so that the others' rows, counted
 /// for three grains, miss together.
 const GRAINED: [&str; 4] = [DESERT_MIX, CONCENTRATED, EVISCERATE, PARASITICAL];
-/// Eviscerate's ranks whose row takes more than the engine's 1.86 base holds: the engine stops at
-/// no hits, 0.14 short of the sim's drop.
+/// Eviscerate's ranks whose two lost grains the engine takes from its own 0.86 grains, not the
+/// sim's 3: two thirds of them, so the weapon strike stays.
 const SHORT: [(&str, u32); 2] = [(EVISCERATE, 1), (EVISCERATE, 2)];
 /// Ranks, the sim's hits over its base and the engine's over its own: Eviscerate's short ranks
 /// and the grained pairs.
 type Gap = (&'static [(&'static str, u32)], f32, f32);
 const GAPS: [Gap; 8] = [
-    (&[(EVISCERATE, 1)], -2., -1.86),
-    (&[(EVISCERATE, 2)], -2., -1.86),
+    (&[(EVISCERATE, 1)], -2., -0.5733),
+    (&[(EVISCERATE, 2)], -2., -0.5733),
     (&[(DESERT_MIX, 4), (CONCENTRATED, 5)], 5.75, 4.25),
     (&[(DESERT_MIX, 4), (EVISCERATE, 3)], 0., 2.),
     (&[(DESERT_MIX, 4), (PARASITICAL, 3)], 52.4, 35.6),

@@ -179,7 +179,7 @@
       {
         "id": "eviscerate",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135], "note": "LSSD += 45%/r (unconditional)"}, {"kind": "extra_hits", "byRank": [-2, -2, 0, 0, 0, 2], "per": "use", "note": "sim, every strike a crit: the 3 + 5r grains go evenly round the player instead of the fan, so 1 / 1 / 3 / 3 / 3 / 5 land on the dummy 64 px out instead of 3; with no crit the node adds none"}], "confidence": "I", "note": "card row p11 + grain E", "plannerFix": "planner gives 5r projectile grains unconditionally; card: extra grains only on a critical strike"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135], "note": "LSSD += 45%/r (unconditional)"}, {"kind": "extra_hits", "byRank": [-0.5733, -0.5733, 0, 0, 0, 2], "per": "use", "note": "sim, every strike a crit: the 3 + 5r grains go evenly round the player instead of the fan, so 1 / 1 / 3 / 3 / 3 / 5 land on the dummy 64 px out instead of 3; with no crit the node adds none. The engine's base holds 0.86 grains, not the sim's 3, so r1-r2 take two thirds of them and the weapon strike stays"}], "confidence": "I", "note": "card row p11 + grain E", "plannerFix": "planner gives 5r projectile grains unconditionally; card: extra grains only on a critical strike"},
         "name": "Eviscerate",
         "description": "Critical strikes cause the nomad to throw sand in a circle around him stunning and dealing additional damage.",
         "maxRank": 3,

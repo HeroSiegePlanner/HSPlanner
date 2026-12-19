@@ -548,7 +548,7 @@
       {
         "id": "double_charges",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1.8, -1.8, -1.8, -1.8, -1.8], "per": "use", "note": "double charges: the bomb bounces once more (second landing ~117 px beyond the first blast), the shards spawn at the second landing and miss, so only the first explosion hits: the whole base E[k_odl] = 1.8 is lost (the card p5 row still says 2.0 -> 0)"}], "confidence": "I", "note": "card p5 row (C/I) with the base E of Resztki E (1.8); was -2.0", "plannerFix": "planner fire_skill_damage 8/rank; game bounces the bomb once more and loses all shard hits on dummy"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1.8, -1.8, -1.8, -1.8, -1.8], "per": "use", "requires": "!crashboom", "note": "double charges: the bomb bounces once more (second landing ~117 px beyond the first blast), the shards spawn at the second landing and miss, so only the first explosion hits: the whole base E[k_odl] = 1.8 is lost (the card p5 row still says 2.0 -> 0). Not with Crashboom: the bomb splits into its ring at the apex and vanishes (Step_0 L43-68) before the landing this bounce follows, and Crashboom's row already drops the base blast and its shards"}], "confidence": "I", "note": "card p5 row (C/I) with the base E of Resztki E (1.8); was -2.0", "plannerFix": "planner fire_skill_damage 8/rank; game bounces the bomb once more and loses all shard hits on dummy"},
         "name": "Double Charges!",
         "description": "Big bo-om bounces once when hitting the ground dealing increased damage.",
         "maxRank": 5,

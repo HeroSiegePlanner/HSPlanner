@@ -27,10 +27,10 @@ type Gap = (&'static [(&'static str, u32)], f32, f32);
 /// Sets where the sim's hits (second) and the engine's (third) part: a faster bolt (Warlock's
 /// Might) lands 1 or 2 hits as its frames fall against the 15-frame clears, not the row's fixed
 /// drop; Shadow Flame's nova hits once and lays no beam; the hands (Shadows Grasp) land 1 or 2
-/// hits as their steps fall, not 1.6; cascade bolts start on the dummy, and those a hand makes
-/// stand still (deltaSpeed 0) and hit every 15 frames, so with the hands the cascade runs far
-/// past the row.
-const GAPS: [Gap; 69] = [
+/// hits as their steps fall, not 1.6, whatever Warlock's Might's rank; cascade bolts start on the
+/// dummy, and those a hand makes stand still (deltaSpeed 0) and hit every 15 frames, so with the
+/// hands the cascade runs far past the row.
+const GAPS: [Gap; 65] = [
     (&[("inner_corruption", 4)], 3.0000, 4.0000),
     (&[("warlocks_might", 3)], 1.0000, 2.0000),
     (&[("warlocks_might", 5)], 2.0000, 1.0000),
@@ -109,26 +109,6 @@ const GAPS: [Gap; 69] = [
         7.1700,
     ),
     (
-        &[("warlocks_might", 1), ("shadow_flame", 1)],
-        2.0000,
-        1.0000,
-    ),
-    (
-        &[("warlocks_might", 1), ("shadow_flame", 6)],
-        2.0000,
-        1.0000,
-    ),
-    (
-        &[("warlocks_might", 8), ("shadow_flame", 1)],
-        2.0000,
-        0.0000,
-    ),
-    (
-        &[("warlocks_might", 8), ("shadow_flame", 6)],
-        2.0000,
-        0.0000,
-    ),
-    (
         &[("warlocks_might", 1), ("shadow_beams", 1)],
         3.0000,
         3.5000,
@@ -151,22 +131,22 @@ const GAPS: [Gap; 69] = [
     (
         &[("warlocks_might", 1), ("shadows_grasp", 1)],
         1.0000,
-        0.6000,
+        1.6000,
     ),
     (
         &[("warlocks_might", 1), ("shadows_grasp", 6)],
         1.0000,
-        0.6000,
+        1.6000,
     ),
     (
         &[("warlocks_might", 8), ("shadows_grasp", 1)],
         1.0000,
-        0.0000,
+        1.6000,
     ),
     (
         &[("warlocks_might", 8), ("shadows_grasp", 6)],
         1.0000,
-        0.0000,
+        1.6000,
     ),
     (
         &[("warlocks_might", 1), ("shadow_cascade", 1)],

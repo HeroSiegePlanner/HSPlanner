@@ -236,7 +236,7 @@
       {
         "id": "warlocks_might",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1, -1, -1, -2, -2], "per": "use", "note": "hits per bolt r0..5 = 3, 2, 2, 2, 1, 1 vs base 3 (Po R4 (a), confirmed Resztki B; faster bolt = shorter contact); delta per bolt, extra bolts get the same delta; cursor (x, y-24) variant: 2, 2, 2, 1, 1, 1"}], "confidence": "C", "note": "Po R4 (a) + Resztki B (sb2.py), rule 38; hits relative to base 3.0 per bolt; delta is per bolt - the engine should scale it with the bolt count", "plannerFix": "planner projectile_speed 15 %/r without hit change; card: faster bolt gives fewer dummy hits (3 -> 2 -> 1)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1, -1, -1, -2, -2], "per": "use", "requires": "!shadow_flame&!shadows_grasp", "note": "hits per bolt r0..5 = 3, 2, 2, 2, 1, 1 vs base 3 (Po R4 (a), confirmed Resztki B; faster bolt = shorter contact); delta per bolt, extra bolts get the same delta; cursor (x, y-24) variant: 2, 2, 2, 1, 1, 1. Not with Shadow Flame's nova or Shadows Grasp's hands, which replace the bolt's hits whatever its speed (sim: 2 and 1 at every rank)"}], "confidence": "C", "note": "Po R4 (a) + Resztki B (sb2.py), rule 38; hits relative to base 3.0 per bolt; delta is per bolt - the engine should scale it with the bolt count", "plannerFix": "planner projectile_speed 15 %/r without hit change; card: faster bolt gives fewer dummy hits (3 -> 2 -> 1)"},
         "name": "Warlocks Might",
         "description": "Increases the projectile speed of shadow bolt.",
         "maxRank": 5,
