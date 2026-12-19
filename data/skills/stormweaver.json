@@ -598,6 +598,7 @@
     "range": 320,
     "baseCastRate": 1.75,
     "baseCooldown": 3,
+    "dotTickSeconds": 1,
     "effectDuration": 5,
     "maxRank": 20,
     "tree": "Storm Conjurer",
@@ -668,16 +669,12 @@
         "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8], "per": "use", "note": "one zap hit per cast with damage floor(D_ss*(1+0.1r)); base has 0 hits, so the unit here is D_ss (the DoT damage), not a main hit. Engine must read value in D_ss units"}], "confidence": "C", "note": "card table p4 (zap damage R4 386#0)", "plannerFix": "planner models initial zap as lightning_skill_damage (LSSD); game gives one extra zap hit with damage D_ss*(1+0.1r) per cast"},
         "name": "Initial Zap",
         "description": "Static shock shocks monsters with an initial hit dealing increased damage.",
-        "maxRank": 5,
-        "effects": {
-          "base": {"lightning_skill_damage": 0},
-          "perRank": {"lightning_skill_damage": 10}
-        }
+        "maxRank": 5
       },
       {
         "id": "multishock",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "per": "use", "note": "chance 3r% per cast for a second set; the DoT buff only refreshes (no stacking); extra value is only the zap hit 0.03r, which exists only with p4 ranks (zap damage 0 without p4); unit D_ss"}], "confidence": "C", "note": "card table p5", "plannerFix": "planner adds a full extra static shock (of_total_damage 100); in game the DoT buff does not stack (refresh only), only the zap hit adds 0.03r with p4"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "per": "use", "requires": "initial_zap", "note": "chance 3r% per cast for a second set; the DoT buff only refreshes (no stacking); extra value is only the zap hit 0.03r, which exists only with p4 ranks (zap damage 0 without p4); unit D_ss"}], "confidence": "C", "note": "card table p5", "plannerFix": "planner adds a full extra static shock (of_total_damage 100); in game the DoT buff does not stack (refresh only), only the zap hit adds 0.03r with p4"},
         "name": "Multishock",
         "description": "Chance on cast to unleash an additional static shock.",
         "maxRank": 5,
@@ -710,8 +707,8 @@
         "description": "Increases the tick frequency of static shock.",
         "maxRank": 5,
         "effects": {
-          "base": {"faster_cast_rate": 0},
-          "perRank": {"faster_cast_rate": 8}
+          "base": {"aura_pulse_speed": 0},
+          "perRank": {"aura_pulse_speed": 8}
         }
       },
       {

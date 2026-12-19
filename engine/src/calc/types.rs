@@ -1086,6 +1086,9 @@ pub struct SkillSpec {
     /// ceil(frames · (1 − aura_pulse_speed%)) + 1 frames, whatever the cast speed.
     #[serde(default)]
     pub pulse_frames: Option<f64>,
+    /// A refreshing curse: the skill's hit every this many seconds for `effect_duration`.
+    #[serde(default)]
+    pub dot_tick_seconds: Option<f64>,
     #[serde(default)]
     pub base_cooldown: Option<f64>,
     #[serde(default)]

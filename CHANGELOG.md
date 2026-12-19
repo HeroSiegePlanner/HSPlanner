@@ -46,3 +46,4 @@
 - Veil of Sand raises damage against stunned monsters instead of Sand Vortex's duration, as in the game.
 - Spirit Wolves carry the game's Spell and Summon tags, so their DPS counts every wolf attack instead of one cast per 120 s cooldown.
 - Berserk hits with all its stacks as in the game (8, more with Berserker's Insanity), each carrying the skill's attack damage and synergies, and Deadly Advantage adds to the stacks' skill damage.
+- Static Shock's curse now deals its damage every second, faster with Storm Infused Vains, and Initial Zap adds only its own hit.

@@ -31,6 +31,9 @@ const EXECUTE_MAX_PCT: f64 = 90.0;
 /// Item and augment procs fire on this ICD even when their listed cooldown is shorter.
 const ITEM_PROC_ICD_SECS: f64 = 1.5;
 
+/// One game frame: a curse never ticks faster.
+const FRAME_SECS: f64 = 1.0 / 60.0;
+
 /// Config default when a build predates the per-kind rate knobs.
 pub const DEFAULT_ENTITY_RATE: f64 = 1.0;
 
@@ -528,6 +531,41 @@ fn hits_per_cast(spec: Option<&SkillSpec>, duration_bonus: Ranged) -> Ranged {
         (tick_hits(active, tick * 60.0, 0, 0) as f64).max(1.0)
     };
     (hits(duration_bonus.0), hits(duration_bonus.1))
+}
+
+/// A refreshing curse (Static Shock): ticks per second × the uptime recasts keep; copies only refresh it.
+fn curse_dps(
+    spec: &SkillSpec,
+    scoped: &StatMap,
+    duration_bonus: Ranged,
+    tick: Ranged,
+    uses: Ranged,
+) -> Option<(Ranged, CalculationStep)> {
+    let (every, lasts) = spec.dot_tick_seconds.zip(spec.effect_duration)?;
+    let pulse = rg(scoped, "aura_pulse_speed");
+    let dps = |tick: f64, pulse: f64, bonus: f64, uses: f64| {
+        let period = (every * (1.0 - pulse / 100.0)).max(FRAME_SECS);
+        let uptime = (lasts * (1.0 + bonus / 100.0) * uses).clamp(0.0, 1.0);
+        tick / period * uptime
+    };
+    let total = (
+        dps(tick.0, pulse.0, duration_bonus.0, uses.0),
+        dps(tick.1, pulse.1, duration_bonus.1, uses.1),
+    );
+    let step = CalculationStep::new(
+        "Curse damage over time",
+        format!(
+            "{} per tick / ({}s × (1 − {}% Aura Pulse Speed / 100)) × min(1, {}s × (1 + {}% duration / 100) × {} uses/s); recasts refresh the curse",
+            range(tick),
+            number(every),
+            range(pulse),
+            number(lasts),
+            range(duration_bonus),
+            range(uses)
+        ),
+        total,
+    );
+    Some((total, step))
 }
 
 /// Attack entities use their own action rate. A declared cooldown gates player
@@ -2347,6 +2385,24 @@ pub(crate) fn performance_from_stats(
     };
     let (ailment_min, ailment_min_steps) = calculate_ailments(&ailment_sources_min);
     let (ailment_max, ailment_max_steps) = calculate_ailments(&ailment_sources_max);
+    let curse = active_skill
+        .filter(|_| !target_dot_immune)
+        .and_then(|spec| {
+            curse_dps(
+                spec,
+                main_scoped,
+                (
+                    duration_scoped.0 + duration_global.0,
+                    duration_scoped.1 + duration_global.1,
+                ),
+                (ailment_sources_min[0].0, ailment_sources_max[0].0),
+                player_actions,
+            )
+        });
+    let (ailment_min, ailment_max) = match &curse {
+        Some(((low, high), _)) => (ailment_min + low, ailment_max + high),
+        None => (ailment_min, ailment_max),
+    };
 
     let ailment_dps_min = (ailment_min > 0.0).then_some(ailment_min);
     let ailment_dps_max = (ailment_max > 0.0).then_some(ailment_max);
@@ -2466,6 +2522,7 @@ pub(crate) fn performance_from_stats(
             ));
         }
     }
+    calculation.extend(curse.map(|(_, step)| step));
     calculation.push(CalculationStep::new(
         "Proc DPS",
         "Sum of the enabled proc contributions above",

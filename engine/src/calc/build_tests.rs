@@ -337,6 +337,50 @@ fn berserk_multiplies_its_per_stack_bonus_by_eight_stacks() {
 }
 
 #[test]
+fn static_shock_curse_ticks_once_a_second_while_recasts_only_refresh_it() {
+    let run = |subskills: &[(&str, u32)], custom: &[(&str, &str)]| {
+        let perf = perf_with_stats("stormweaver", "static_shock", 20, subskills, custom, 1.0);
+        let tick = perf.damage.expect("curse tick").avg_max as f64;
+        let dot = perf.ailment_dps_max.unwrap_or(0.0);
+        (tick, dot, perf.avg_hit_dps_max.unwrap_or(0.0))
+    };
+    let (tick, dot, hits) = run(&[], &[]);
+    assert!(
+        tick > 0.0 && (dot - tick).abs() < 1e-9,
+        "{dot} vs tick {tick}"
+    );
+    assert_eq!(hits, 0.0, "the curse is the whole base damage");
+    let (_, shorter_cooldown, _) = run(&[("uprising_charge", 5)], &[]);
+    assert!((shorter_cooldown - dot).abs() < 1e-9, "{shorter_cooldown}");
+    let (doubled, multicast, _) = run(&[], &[("multicast_chance", "100")]);
+    // The averages are rounded, so a halved doubled average lands within a rounding step.
+    assert!(
+        doubled > tick && (multicast / dot - 1.0).abs() < 0.01,
+        "{multicast}"
+    );
+    let faster = run(&[("storm_infused_vains", 5)], &[]).1 / dot;
+    assert!(
+        (faster - 1.0 / 0.6).abs() < 1e-9,
+        "Storm Infused Vains r5: x{faster}"
+    );
+    let (zap_tick, zap_dot, zap) = run(&[("initial_zap", 5)], &[]);
+    let zap_cdr = run(&[("initial_zap", 5), ("uprising_charge", 5)], &[]).2;
+    assert_eq!(zap_tick, tick, "Initial Zap must not raise the curse");
+    assert!((zap_dot - dot).abs() < 1e-9 && zap > 0.0 && zap_cdr > zap);
+    // Multishock's second set adds only a zap, which deals nothing without Initial Zap.
+    assert_eq!(run(&[("multishock", 5)], &[]).2, 0.0);
+    assert!(run(&[("multishock", 5), ("initial_zap", 5)], &[]).2 > zap);
+    let immune = perf(
+        "stormweaver",
+        "static_shock",
+        20,
+        &[],
+        &[("dot_immune", true)],
+    );
+    assert_eq!(immune.ailment_dps_max.unwrap_or(0.0), 0.0);
+}
+
+#[test]
 fn entity_rate_config_scales_dps_and_player_fcr_does_not() {
     let base = perf("marksman", "gunner_drone", 10, &[], &[]);
 
