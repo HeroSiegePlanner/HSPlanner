@@ -272,6 +272,70 @@ fn spirit_wolves_attack_at_the_summon_rate_not_the_cast_cooldown() {
     );
 }
 
+fn berserk_swing(subskills: &[(&str, u32)], zeal: u32) -> f64 {
+    let allocated = HashMap::new();
+    let inventory = HashMap::new();
+    let skill_ranks = [("berserk".to_string(), 20), ("zeal".to_string(), zeal)].into();
+    let subskill_ranks = subskills
+        .iter()
+        .map(|(id, r)| (subskill_key("berserk", id), *r))
+        .collect();
+    let active_buffs = HashMap::new();
+    let custom_stats = vec![CustomStat {
+        stat_key: "skill_restrictions_removed".into(),
+        value: "100".into(),
+    }];
+    let (alloc_tree, tree_socketed) = (HashSet::new(), HashMap::new());
+    let (enemy, player, projectiles) = (HashMap::new(), HashMap::new(), HashMap::new());
+    let (resistances, procs) = (HashMap::new(), HashMap::new());
+    let mut deps = empty_deps(
+        &allocated,
+        &inventory,
+        &skill_ranks,
+        &subskill_ranks,
+        &active_buffs,
+        &custom_stats,
+        &alloc_tree,
+        &tree_socketed,
+        &enemy,
+        &player,
+        &projectiles,
+        &resistances,
+        &procs,
+    );
+    deps.class_id = Some("viking");
+    deps.level = 50;
+    deps.main_skill_id = Some("berserk");
+    compute_build_performance(&deps)
+        .attack_damage
+        .expect("berserk swing")
+        .weapon_multiplier_max
+}
+
+#[test]
+fn berserk_multiplies_its_per_stack_bonus_by_eight_stacks() {
+    let per_stack = 3.5 * 20.0;
+    let close = |actual: f64, expected: f64| {
+        assert!((actual - expected).abs() < 1e-9, "{actual} != {expected}");
+    };
+    close(berserk_swing(&[], 0), 1.0 + 8.0 * per_stack / 100.0);
+    // Zeal r10 adds 10 to every stack's value.
+    close(
+        berserk_swing(&[], 10),
+        1.0 + 8.0 * (per_stack + 10.0) / 100.0,
+    );
+    // Berserker's Insanity r3: nine more stacks and 30 % on the stack share.
+    close(
+        berserk_swing(&[("berserkers_insanity", 3)], 0),
+        1.0 + 17.0 * per_stack * 1.3 / 100.0,
+    );
+    // Insanity and Deadly Advantage both add to the stack share's skill damage.
+    close(
+        berserk_swing(&[("insanity", 5), ("deadly_advantage", 3)], 0),
+        1.0 + 8.0 * per_stack * (1.0 + 0.4 + 1.35) / 100.0,
+    );
+}
+
 #[test]
 fn entity_rate_config_scales_dps_and_player_fcr_does_not() {
     let base = perf("marksman", "gunner_drone", 10, &[], &[]);

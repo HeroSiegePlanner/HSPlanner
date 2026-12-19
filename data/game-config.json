@@ -1837,7 +1837,8 @@
       "key": "max_skill_stacks",
       "name": "to Maximum Skill Stacks",
       "category": "offense",
-      "format": "flat"
+      "format": "flat",
+      "skillScoped": true
     },
     {
       "key": "execution_threshold",

@@ -203,6 +203,7 @@ pub enum AttackKind {
 pub struct AttackSkillScaling {
     pub weapon_bonus_scaling: bool,
     pub weapon_subtree_scales_full_hit: bool,
+    pub bonus_stacks: Option<f64>,
     pub weapon_damage_pct: Option<DamageFormula>,
     pub flat_physical_min: Option<DamageFormula>,
     pub flat_physical_max: Option<DamageFormula>,

@@ -645,6 +645,9 @@ pub struct AttackSkillScalingSpec {
     pub weapon_bonus_scaling: bool,
     #[serde(default)]
     pub weapon_subtree_scales_full_hit: bool,
+    /// Stacks at full build-up; `weapon_damage_pct` and synergies are one stack's bonus.
+    #[serde(default)]
+    pub bonus_stacks: Option<f64>,
     #[serde(default)]
     pub weapon_damage_pct: Option<DamageFormulaSpec>,
     #[serde(default)]

@@ -2335,7 +2335,7 @@
     "id": "berserk",
     "activationKind": "attack",
     "speedPath": "attack",
-    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack (melee strike, dummy inside weapon reach; no 160 px value in the card): attackClasses fires 1 weapon hit ([117] = 0) with W*(1 + [1020]/100), [1020] = S*(1 + LSSD)*(1 + p11 %) where S = stacks * V1(1 + [311]) of buff 1 read at script time (before the hit adds a stack); in the steady state S = M = 8 stacks (+3 per rank of p11) of V1 = 3.5L each, so the main hit is W*(1 + 8*3.5L/100) - the stack count is a damage factor (the planner's weaponDamagePct 2+3.5L assumes 1 stack), not a hit count = 1.0 hit. baseProjectiles = 1; perExtraProjectile = 0 (no projectile count). The buff also gives +0.15*V2 points of IAS per stack (13.8 % at 8 stacks at L20). p3 Dual Swing (6r % of 2 attack projectiles, I), p6 Axe Throw (3r % of a full-hit axe), p13 (zeroes the stacks: lowers DPS), p5 (0 or +5 hits, I), p7 are subskill effects."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack (melee strike, dummy inside weapon reach; no 160 px value in the card): attackClasses fires 1 weapon hit ([117] = 0) with W*(1 + [1020]/100), [1020] = S*(1 + LSSD)*(1 + p11 %) where S = stacks * V1(1 + [311]) of buff 1 read at script time (before the hit adds a stack); in the steady state S = M = 8 stacks (+3 per rank of p11) of V1 = 3.5L each, so the main hit is W*(1 + 8*3.5L/100) - the stack count is a damage factor (the planner's weaponDamagePct 3.5L is one stack and bonusStacks 8 carries the rest), not a hit count = 1.0 hit. baseProjectiles = 1; perExtraProjectile = 0 (no projectile count). The buff also gives +0.15*V2 points of IAS per stack (13.8 % at 8 stacks at L20). p3 Dual Swing (6r % of 2 attack projectiles, I), p6 Axe Throw (3r % of a full-hit axe), p13 (zeroes the stacks: lowers DPS), p5 (0 or +5 hits, I), p7 are subskill effects."},
     "weaponRequirement": "melee",
     "classId": "viking",
     "name": "Berserk",
@@ -2366,7 +2366,9 @@
       "rankIndexing": "fullRank"
     },
     "attackScaling": {
-      "weaponDamagePct": { "base": 2, "perLevel": 3.5 },
+      "weaponBonusScaling": true,
+      "bonusStacks": 8,
+      "weaponDamagePct": { "base": 0, "perLevel": 3.5 },
       "flatPhysicalMin": { "base": 2, "perLevel": 0 },
       "flatPhysicalMax": { "base": 6, "perLevel": 0 },
       "attackRatingPct": { "base": 0, "perLevel": 4 }
@@ -2568,8 +2570,8 @@
         "description": "Berserk no longer requires a melee weapon dealing increased damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"physical_skill_damage": 0},
-          "perRank": {"physical_skill_damage": 45}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 45}
         }
       },
       {

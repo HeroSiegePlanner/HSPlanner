@@ -152,6 +152,7 @@ fn skill_spec_to_calc_skill(spec: &SkillSpec) -> CalcSkill {
         attack_scaling: spec.attack_scaling.map(|s| AttackSkillScaling {
             weapon_bonus_scaling: s.weapon_bonus_scaling,
             weapon_subtree_scales_full_hit: s.weapon_subtree_scales_full_hit,
+            bonus_stacks: s.bonus_stacks,
             weapon_damage_pct: s.weapon_damage_pct.map(to_formula),
             flat_physical_min: s.flat_physical_min.map(to_formula),
             flat_physical_max: s.flat_physical_max.map(to_formula),
