@@ -523,6 +523,9 @@ impl GearView {
             Picker::Forge => data::data()
                 .crystals
                 .values()
+                .filter(|a| {
+                    a.id != gear::ADD_SOCKET_CRYSTAL || base.is_some_and(gear::crystal_rolls_socket)
+                })
                 .map(|a| {
                     Row::new(&a.id, &a.name, &a.description)
                         .modifier("CRYSTAL", Some(a.tier), "")

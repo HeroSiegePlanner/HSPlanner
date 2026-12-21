@@ -23,8 +23,14 @@ const GEAR_SLOTS: &[&str] = &[
 /// Rakhul's Ritual Band carries no stats of its own — it mirrors the other ring.
 const MIRROR_RING_ID: &str = "ring_heroic_rakhul_s_ritual_band";
 
-const SATANIC_CRYSTAL_RARITIES: &[&str] =
-    &["satanic", "satanic_set", "heroic", "angelic", "unholy"];
+const SATANIC_CRYSTAL_RARITIES: &[&str] = &[
+    "common",
+    "satanic",
+    "satanic_set",
+    "heroic",
+    "angelic",
+    "unholy",
+];
 
 /// Ids of items the data once listed twice, and the id that stays: saved builds may hold either.
 const REMOVED_DUPLICATES: [(&str, &str); 2] = [
@@ -92,7 +98,7 @@ pub fn forge_kind_for(rarity: &str) -> Option<ForgeKind> {
     }
 }
 
-/// Satanic-or-better gear and charms take a crystal; potions never do (#214).
+/// Gear and charms of any rarity take a crystal, runewords included (#244); potions never do (#214).
 pub fn accepts_crystal(slot: &str, rarity: &str) -> bool {
     forge_kind_for(rarity).is_some() && (is_gear_slot(slot) || is_charm_slot(slot))
 }
@@ -550,7 +556,7 @@ mod tests {
         assert_eq!(forge_kind_for("angelic"), Some(ForgeKind::SatanicCrystal));
         assert_eq!(forge_kind_for("unholy"), Some(ForgeKind::SatanicCrystal));
         assert_eq!(forge_kind_for("relic"), None);
-        assert_eq!(forge_kind_for("common"), None);
+        assert_eq!(forge_kind_for("common"), Some(ForgeKind::SatanicCrystal));
         assert_eq!(forge_kind_for("rare"), None);
         assert_eq!(forge_kind_for(""), None);
     }

@@ -798,6 +798,18 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
     if !item.forged_mods.is_empty() && !data::accepts_crystal(&base.slot, &base.rarity) {
         report(0, "This item cannot have forged modifiers".into(), false)
     }
+    if item
+        .forged_mods
+        .iter()
+        .any(|m| m.affix_id == gear::ADD_SOCKET_CRYSTAL)
+        && !gear::crystal_rolls_socket(base)
+    {
+        report(
+            0,
+            "Only Satanic or better gear can get a socket from a crystal".into(),
+            false,
+        )
+    }
     let valid = !diagnostics.iter().any(|d| !d.warning);
     ParseResult {
         item: valid.then_some(item),

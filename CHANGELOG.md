@@ -22,6 +22,7 @@
 - "Ailment Damage increased by" is offered only on the bases that roll it in the game: boots, chests, helmets, shields and weapons.
 - St. Hallgar's Bloodforged Aegis shows its own shield icon instead of the Soulforged Ring's (#250).
 - Emblem of the Daemon, The Hope Ender and the other gear whose procs cast a buff list that buff in Config's Item Blessings, off until you turn it on (#253).
+- Common items and runewords can take a Satanic Crystal's [Forged] stat, while its extra socket stays on Satanic or better gear (#244).
 
 ## Calculations
 

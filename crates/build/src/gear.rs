@@ -17,6 +17,7 @@ pub use affix_pools::{
 };
 
 pub const RELIC_MAX_TIER: u32 = 10;
+pub const ADD_SOCKET_CRYSTAL: &str = "crystal_add_socket";
 
 pub fn make_item(base_id: &str) -> Result<EquippedItem, String> {
     let base = data::get_item(base_id).ok_or("Unknown item.")?;
@@ -39,7 +40,7 @@ pub fn max_sockets(item: &EquippedItem) -> u32 {
     let bonus = u32::from(
         item.forged_mods
             .iter()
-            .any(|m| m.affix_id == "crystal_add_socket"),
+            .any(|m| m.affix_id == ADD_SOCKET_CRYSTAL),
     );
     (base.max_sockets.or(base.sockets).unwrap_or(0) + bonus).min(6)
 }
@@ -80,11 +81,23 @@ pub fn set_socket(item: &mut EquippedItem, index: usize, id: Option<&str>) -> Re
     Ok(())
 }
 
+/// The game rolls the crystal's socket only on Satanic-or-better gear, never on charms (#244).
+pub fn crystal_rolls_socket(base: &ItemBase) -> bool {
+    base.rarity != "common"
+        && data::is_gear_slot(&base.slot)
+        && data::accepts_crystal(&base.slot, &base.rarity)
+}
+
 pub fn set_forge(item: &mut EquippedItem, id: Option<&str>) -> Result<(), String> {
     item.forged_mods = match id {
         None => vec![],
         Some(id) => {
             let crystal = data::data().crystals.get(id).ok_or("Unknown crystal.")?;
+            if id == ADD_SOCKET_CRYSTAL
+                && !data::get_item(&item.base_id).is_some_and(crystal_rolls_socket)
+            {
+                return Err("Only Satanic or better gear can get a socket from a crystal.".into());
+            }
             vec![EquippedAffix {
                 affix_id: id.into(),
                 tier: crystal.tier,
