@@ -10002,6 +10002,9 @@
   {
     "id": "random_unholy_to_strength",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Strength",
     "description": "+[20-40] to Strength",
@@ -10014,6 +10017,9 @@
   {
     "id": "random_unholy_to_dexterity",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Dexterity",
     "description": "+[20-40] to Dexterity",
@@ -10026,6 +10032,9 @@
   {
     "id": "random_unholy_to_intelligence",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Intelligence",
     "description": "+[20-40] to Intelligence",
@@ -10038,6 +10047,9 @@
   {
     "id": "random_unholy_to_energy",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Energy",
     "description": "+[20-40] to Energy",
@@ -10050,6 +10062,9 @@
   {
     "id": "random_unholy_to_armor",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Armor",
     "description": "+[20-40] to Armor",
@@ -10062,6 +10077,9 @@
   {
     "id": "random_unholy_to_vitality",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Vitality",
     "description": "+[20-40] to Vitality",
@@ -10074,6 +10092,9 @@
   {
     "id": "random_unholy_all_attributes",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "All Attributes",
     "description": "+[10-25] to All Attributes",
@@ -10086,6 +10107,9 @@
   {
     "id": "random_unholy_all_resistances",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "All Resistances",
     "description": "+[10-20]% to All Resistances",
@@ -10098,6 +10122,9 @@
   {
     "id": "random_unholy_fire_resistance",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Fire Resistance",
     "description": "+[50-75]% to Fire Resistance",
@@ -10110,6 +10137,9 @@
   {
     "id": "random_unholy_cold_resistance",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Cold Resistance",
     "description": "+[50-75]% to Cold Resistance",
@@ -10122,6 +10152,9 @@
   {
     "id": "random_unholy_lightning_resistance",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Lightning Resistance",
     "description": "+[50-75]% to Lightning Resistance",
@@ -10134,6 +10167,9 @@
   {
     "id": "random_unholy_poison_resistance",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Poison Resistance",
     "description": "+[50-75]% to Poison Resistance",
@@ -10146,6 +10182,9 @@
   {
     "id": "random_unholy_arcane_resistance",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Arcane Resistance",
     "description": "+[50-75]% to Arcane Resistance",
@@ -10158,6 +10197,9 @@
   {
     "id": "random_unholy_cold_absorption",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Cold Absorption",
     "description": "+[4-8]% Cold Damage Absorbed",
@@ -10170,6 +10212,9 @@
   {
     "id": "random_unholy_fire_absorption",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Fire Absorption",
     "description": "+[4-8]% Fire Damage Absorbed",
@@ -10182,6 +10227,9 @@
   {
     "id": "random_unholy_lightning_absorption",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Lightning Absorption",
     "description": "+[4-8]% Lightning Damage Absorbed",
@@ -10194,6 +10242,9 @@
   {
     "id": "random_unholy_magic_absorption",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Magic Absorption",
     "description": "+[4-8]% Magic Damage Absorbed",
@@ -10206,6 +10257,9 @@
   {
     "id": "random_unholy_poison_absorption",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Poison Absorption",
     "description": "+[4-8]% Poison Damage Absorbed",
@@ -10218,6 +10272,9 @@
   {
     "id": "random_unholy_ignore_fire_res",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Pierce Fire",
     "description": "+[15-25]% Ignore Fire Resistance",
@@ -10230,6 +10287,9 @@
   {
     "id": "random_unholy_ignore_cold_res",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Pierce Cold",
     "description": "+[15-25]% Ignore Cold Resistance",
@@ -10242,6 +10302,9 @@
   {
     "id": "random_unholy_ignore_lightning_res",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Pierce Lightning",
     "description": "+[15-25]% Ignore Lightning Resistance",
@@ -10254,6 +10317,9 @@
   {
     "id": "random_unholy_ignore_poison_res",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Pierce Poison",
     "description": "+[15-25]% Ignore Poison Resistance",
@@ -10266,6 +10332,9 @@
   {
     "id": "random_unholy_ignore_arcane_res",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Pierce Arcane",
     "description": "+[15-25]% Ignore Arcane Resistance",
@@ -10278,6 +10347,10 @@
   {
     "id": "random_unholy_life_per_kill",
     "groupId": "random_unholy",
+    "categories": [
+      "physical",
+      "caster"
+    ],
     "tier": 1,
     "name": "Life After Kill",
     "description": "+[15-30] Life After each Kill",
@@ -10290,6 +10363,10 @@
   {
     "id": "random_unholy_mana_per_kill",
     "groupId": "random_unholy",
+    "categories": [
+      "physical",
+      "caster"
+    ],
     "tier": 1,
     "name": "Mana After Kill",
     "description": "+[15-30] Mana After each Kill",
@@ -10302,6 +10379,9 @@
   {
     "id": "random_unholy_life_replenish",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Life Replenish",
     "description": "+[6-12] Life per second",
@@ -10314,6 +10394,9 @@
   {
     "id": "random_unholy_mana_replenish",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Mana Replenish",
     "description": "+[6-12] Mana per second",
@@ -10326,6 +10409,9 @@
   {
     "id": "random_unholy_life_steal",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Life Steal",
     "description": "+[6-12]% Life stolen per Hit",
@@ -10338,6 +10424,9 @@
   {
     "id": "random_unholy_mana_steal",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Mana Steal",
     "description": "+[6-12]% Mana stolen per Hit",
@@ -10350,6 +10439,9 @@
   {
     "id": "random_unholy_life_replenish_pct",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Replenish Life %",
     "description": "Replenish Life [20-50]%",
@@ -10362,6 +10454,9 @@
   {
     "id": "random_unholy_mana_replenish_pct",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Replenish Mana %",
     "description": "Replenish Mana [20-50]%",
@@ -10374,6 +10469,9 @@
   {
     "id": "random_unholy_damage_recouped_as_mana",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Recoup as Mana",
     "description": "+[15-25]% of Damage Taken Recouped as Mana",
@@ -10386,6 +10484,9 @@
   {
     "id": "random_unholy_flat_arcane_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Arcane Skill Damage Flat",
     "description": "+[22-50] to Arcane Skill Damage",
@@ -10398,6 +10499,9 @@
   {
     "id": "random_unholy_arcane_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Arcane Skill Damage %",
     "description": "Arcane Skill Damage increased by [15-40]%",
@@ -10410,6 +10514,9 @@
   {
     "id": "random_unholy_arcane_skills",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Arcane Skills",
     "description": "+[2-4] to Arcane Skills",
@@ -10422,6 +10529,9 @@
   {
     "id": "random_unholy_flat_cold_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Cold Skill Damage Flat",
     "description": "+[22-50] to Cold Skill Damage",
@@ -10434,6 +10544,9 @@
   {
     "id": "random_unholy_cold_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Cold Skill Damage %",
     "description": "Cold Skill Damage increased by [15-40]%",
@@ -10446,6 +10559,9 @@
   {
     "id": "random_unholy_cold_skills",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Cold Skills",
     "description": "+[2-4] to Cold Skills",
@@ -10458,6 +10574,9 @@
   {
     "id": "random_unholy_flat_fire_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Fire Skill Damage Flat",
     "description": "+[22-50] to Fire Skill Damage",
@@ -10470,6 +10589,9 @@
   {
     "id": "random_unholy_fire_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Fire Skill Damage %",
     "description": "Fire Skill Damage increased by [15-40]%",
@@ -10482,6 +10604,9 @@
   {
     "id": "random_unholy_fire_skills",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Fire Skills",
     "description": "+[2-4] to Fire Skills",
@@ -10494,6 +10619,9 @@
   {
     "id": "random_unholy_flat_lightning_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Lightning Skill Damage Flat",
     "description": "+[22-50] to Lightning Skill Damage",
@@ -10506,6 +10634,9 @@
   {
     "id": "random_unholy_lightning_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Lightning Skill Damage %",
     "description": "Lightning Skill Damage increased by [15-40]%",
@@ -10518,6 +10649,9 @@
   {
     "id": "random_unholy_lightning_skills",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Lightning Skills",
     "description": "+[2-4] to Lightning Skills",
@@ -10530,6 +10664,9 @@
   {
     "id": "random_unholy_flat_poison_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Poison Skill Damage Flat",
     "description": "+[22-50] to Poison Skill Damage",
@@ -10542,6 +10679,9 @@
   {
     "id": "random_unholy_poison_skill_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Poison Skill Damage %",
     "description": "Poison Skill Damage increased by [15-40]%",
@@ -10554,6 +10694,9 @@
   {
     "id": "random_unholy_poison_skills",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Poison Skills",
     "description": "+[2-4] to Poison Skills",
@@ -10566,6 +10709,9 @@
   {
     "id": "random_unholy_mana_bol",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Mana (Based on Level)",
     "description": "+[400-800] to Mana (Based on Level)",
@@ -10578,6 +10724,9 @@
   {
     "id": "random_unholy_life_bol",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Life (Based on Level)",
     "description": "+[400-800] to Life (Based on Level)",
@@ -10590,6 +10739,9 @@
   {
     "id": "random_unholy_attack_rating_bol",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Attack Rating (Based on Level)",
     "description": "+[300-500] to Attack Rating (Based on Level)",
@@ -10602,6 +10754,9 @@
   {
     "id": "random_unholy_attack_rating",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Attack Rating",
     "description": "+[250-400] to Attack Rating",
@@ -10614,6 +10769,9 @@
   {
     "id": "random_unholy_extra_damage_stunned",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Bonus vs Stunned",
     "description": "Extra Damage to Stunned Monsters [8-20]%",
@@ -10626,6 +10784,9 @@
   {
     "id": "random_unholy_extra_damage_bleeding",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Bonus vs Bleeding",
     "description": "Extra Damage to Bleeding Monsters [8-20]%",
@@ -10638,6 +10799,9 @@
   {
     "id": "random_unholy_attack_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Attack Damage %",
     "description": "Attack Damage increased by [15-50]%",
@@ -10650,6 +10814,9 @@
   {
     "id": "random_unholy_attack_rating_pct",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Attack Rating %",
     "description": "+[15-25]% Increased Attack Rating",
@@ -10662,6 +10829,9 @@
   {
     "id": "random_unholy_additive_physical_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Flat Physical Damage",
     "description": "+[18-38] to Flat Physical Damage",
@@ -10674,6 +10844,9 @@
   {
     "id": "random_unholy_open_wounds",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Open Wounds",
     "description": "+[10-20]% Chance to Open Wounds",
@@ -10686,6 +10859,9 @@
   {
     "id": "random_unholy_crushing_blow_chance",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Crushing Blow",
     "description": "+[10-20]% Chance for a Crushing Blow",
@@ -10698,6 +10874,9 @@
   {
     "id": "random_unholy_deadly_blow",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Deadly Blow",
     "description": "+[10-20]% Chance for a Deadly Blow",
@@ -10710,6 +10889,9 @@
   {
     "id": "random_unholy_physical_skills",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Physical Skills",
     "description": "+[1-3] to Physical Skills",
@@ -10722,6 +10904,9 @@
   {
     "id": "random_unholy_increased_attack_speed",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Attack Speed",
     "description": "+[10-20]% Increased Attack Speed",
@@ -10734,6 +10919,9 @@
   {
     "id": "random_unholy_faster_cast_rate",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Faster Cast Rate",
     "description": "+[10-20]% Faster Cast Rate",
@@ -10746,6 +10934,11 @@
   {
     "id": "random_unholy_movement_speed",
     "groupId": "random_unholy",
+    "categories": [
+      "physical",
+      "caster",
+      "defensive"
+    ],
     "tier": 1,
     "name": "Movement Speed",
     "description": "+[10-20]% Increased Movement Speed",
@@ -10758,6 +10951,9 @@
   {
     "id": "random_unholy_skill_haste",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Skill Haste",
     "description": "Skill Haste Increased by [5-15]%",
@@ -10770,6 +10966,9 @@
   {
     "id": "random_unholy_crit_chance",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Critical Chance",
     "description": "+[4-10]% Increased Critical Strike Chance",
@@ -10782,6 +10981,9 @@
   {
     "id": "random_unholy_crit_damage",
     "groupId": "random_unholy",
+    "categories": [
+      "physical"
+    ],
     "tier": 1,
     "name": "Critical Damage",
     "description": "+[10-30]% Increased Critical Strike Damage",
@@ -10794,6 +10996,11 @@
   {
     "id": "random_unholy_experience_gain",
     "groupId": "random_unholy",
+    "categories": [
+      "physical",
+      "caster",
+      "defensive"
+    ],
     "tier": 1,
     "name": "Experience Gain",
     "description": "+[1-5]% Increased Experience Gain",
@@ -10806,6 +11013,9 @@
   {
     "id": "random_unholy_damage_return",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Damage Return",
     "description": "+[40-60]% of Damage Returned to the Attacker",
@@ -10818,6 +11028,9 @@
   {
     "id": "random_unholy_explosion_aoe",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Explosion AoE",
     "description": "Explosion area of effect increased by [5-10]%",
@@ -10830,6 +11043,9 @@
   {
     "id": "random_unholy_mana_cost_reduction",
     "groupId": "random_unholy",
+    "categories": [
+      "caster"
+    ],
     "tier": 1,
     "name": "Mana Cost",
     "description": "Mana Costs decreased by [5-15]%",
@@ -10842,6 +11058,9 @@
   {
     "id": "random_unholy_magic_damage_reduction",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Magic Mitigation",
     "description": "Magic Damage Taken Reduced by [3-6]%",
@@ -10854,6 +11073,9 @@
   {
     "id": "random_unholy_physical_damage_reduction",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Physical Mitigation",
     "description": "Physical Damage Taken Reduced by [3-6]%",
@@ -10866,6 +11088,9 @@
   {
     "id": "random_unholy_damage_taken_reduced",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Damage Reduction",
     "description": "Damage Taken Reduced by [50-100]",
@@ -10878,6 +11103,9 @@
   {
     "id": "random_unholy_enhanced_defense",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Enhanced Defense",
     "description": "+[10-20]% Increased Defense",
@@ -10890,6 +11118,9 @@
   {
     "id": "random_unholy_defense_vs_missiles",
     "groupId": "random_unholy",
+    "categories": [
+      "defensive"
+    ],
     "tier": 1,
     "name": "Defense vs Missiles",
     "description": "+[125-200]% Defense vs Missiles",

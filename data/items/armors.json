@@ -958,6 +958,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -1000,6 +1001,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -1042,6 +1044,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -1084,6 +1087,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -1126,6 +1130,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"

@@ -73,8 +73,8 @@ pub fn affix_pool_type(base: &ItemBase) -> Option<&'static str> {
 }
 
 pub fn affix_allowed(base: &ItemBase, affix: &Affix, allow_outside_pool: bool) -> bool {
-    if let Some(group) = &base.random_affix_group_id {
-        return affix.group_id == *group;
+    if base.random_affix_group_id.is_some() {
+        return base.rolls_random_affix(affix);
     }
     let pools = pools();
     let group = pools.groups.get(&affix.group_id);
@@ -132,7 +132,7 @@ mod tests {
         let own = data::data()
             .affixes
             .values()
-            .find(|a| a.group_id == "random_unholy")
+            .find(|a| base.rolls_random_affix(a))
             .unwrap();
         let normal = data::data()
             .affixes
@@ -164,6 +164,50 @@ mod tests {
         assert!(is_unholy_group(
             &data::get_affix(&item.affixes[0].affix_id).unwrap().group_id
         ));
+    }
+
+    #[test]
+    fn unholy_rows_split_into_the_games_three_categories() {
+        let mut counts = HashMap::new();
+        for affix in data::data().affixes.values() {
+            if affix.group_id == "random_unholy" {
+                assert!(!affix.categories.is_empty(), "{}", affix.id);
+            }
+            for category in &affix.categories {
+                *counts.entry(category.as_str()).or_insert(0) += 1;
+            }
+        }
+        assert_eq!(
+            counts,
+            HashMap::from([("physical", 23), ("caster", 33), ("defensive", 25)])
+        );
+        for base in data::data().items.values() {
+            if let Some(category) = &base.random_affix_category {
+                assert!(counts.contains_key(category.as_str()), "{}", base.id);
+            }
+        }
+    }
+
+    #[test]
+    fn fixed_category_items_refuse_rows_of_other_categories() {
+        let fury = data::get_item("axe_angelic_aurelion_fury").unwrap();
+        let allowed =
+            |id: &str, outside| affix_allowed(fury, data::get_affix(id).unwrap(), outside);
+        assert!(!allowed("random_unholy_faster_cast_rate", true));
+        assert!(allowed("random_unholy_deadly_blow", false));
+        assert!(allowed("random_unholy_movement_speed", false));
+    }
+
+    #[test]
+    fn any_category_items_roll_rows_of_every_category() {
+        let mut item = make_item("amulet_heroic_tarethiel_s_fall").unwrap();
+        for id in [
+            "random_unholy_deadly_blow",
+            "random_unholy_faster_cast_rate",
+            "random_unholy_damage_return",
+        ] {
+            add_affix(&mut item, id).unwrap();
+        }
     }
 
     #[test]

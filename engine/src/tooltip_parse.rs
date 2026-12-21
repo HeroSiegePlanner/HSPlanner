@@ -1231,10 +1231,7 @@ pub fn parse_tooltip_colored(raw_lines: &[(String, Option<[u8; 3]>)]) -> Tooltip
     };
 
     let game = data::data();
-    let unholy = game
-        .affixes
-        .values()
-        .filter(|a| base.random_affix_group_id.as_ref() == Some(&a.group_id));
+    let unholy = game.affixes.values().filter(|a| base.rolls_random_affix(a));
     let idx = Indexes {
         affix: build_group_index(&sorted_by_id(game.affixes.values(), |a: &Affix| &a.id)),
         crystal: build_group_index(&sorted_by_id(game.crystals.values(), |a: &Affix| &a.id)),
@@ -1864,6 +1861,27 @@ TO";
             ]
         );
         assert_eq!(equipped.forged_mods, None);
+    }
+
+    #[test]
+    fn red_lines_outside_the_items_unholy_category_are_crystal_mods() {
+        let lines: Vec<(String, Option<[u8; 3]>)> = "ETERNITY
+HEROIC BOW
++15% NCREASED MOVEMENT SPEED [10-20]
++20% TO ALL RESISTANCES"
+            .lines()
+            .map(|line| (line.to_string(), line.starts_with('+').then_some(RED)))
+            .collect();
+        let result = parse_tooltip_colored(&lines);
+        let equipped = result.equipped.as_ref().unwrap();
+        let ids = |mods: &[ParsedAffix]| -> Vec<String> {
+            mods.iter().map(|m| m.affix_id.clone()).collect()
+        };
+        assert_eq!(ids(&equipped.affixes), ["random_unholy_movement_speed"]);
+        assert_eq!(
+            ids(equipped.forged_mods.as_deref().unwrap_or_default()),
+            ["crystal_satanic_all_resistances"]
+        );
     }
 
     #[test]

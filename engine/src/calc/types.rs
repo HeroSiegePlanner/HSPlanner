@@ -86,6 +86,9 @@ pub struct Affix {
     /// Charms roll one element per item; only their elemental affixes carry it.
     #[serde(default)]
     pub element: Option<String>,
+    /// Random pool rows: the game's stat categories that roll them.
+    #[serde(default)]
+    pub categories: Vec<String>,
 }
 
 // ---------- rune / gem / runeword ----------
@@ -221,6 +224,19 @@ pub struct ItemBase {
     pub socket_transforms: Option<HashMap<String, StatMap>>,
     #[serde(default)]
     pub random_affix_group_id: Option<String>,
+    /// The one stat category the game rolls its random affixes from; none means any.
+    #[serde(default)]
+    pub random_affix_category: Option<String>,
+}
+
+impl ItemBase {
+    pub fn rolls_random_affix(&self, affix: &Affix) -> bool {
+        self.random_affix_group_id.as_ref() == Some(&affix.group_id)
+            && self
+                .random_affix_category
+                .as_ref()
+                .is_none_or(|category| affix.categories.contains(category))
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]

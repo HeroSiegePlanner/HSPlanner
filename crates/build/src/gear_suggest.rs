@@ -225,6 +225,10 @@ fn adds_socket(item: &EquippedItem) -> bool {
         && gear::max_sockets(&forged) > gear::max_sockets(item)
 }
 
+fn rolls(base: &ItemBase, affix_id: &str) -> bool {
+    data::get_affix(affix_id).is_some_and(|affix| base.rolls_random_affix(affix))
+}
+
 /// The rolls a fresh copy of `base` lets the player pick, with the values worth trying.
 fn choices(snapshot: &BuildSnapshot, base: &ItemBase) -> Vec<(Choice, Vec<String>)> {
     let implicit = |key: &str| {
@@ -613,6 +617,7 @@ impl Search<'_> {
             && let Some(group) = &base.random_affix_group_id
         {
             let ranked = scores.affixes.get(group).into_iter().flatten();
+            let ranked = ranked.filter(|(id, _)| rolls(base, id));
             let slots = base.max_affixes.unwrap_or(0) as usize;
             gain += ranked.take(slots).map(|(_, gain)| gain).sum::<f64>();
         }
@@ -678,7 +683,7 @@ impl Search<'_> {
             ranked
                 .iter()
                 .map(|(id, _)| id.as_str())
-                .filter(|id| item.affixes.iter().all(|a| a.affix_id != *id))
+                .filter(|id| rolls(base, id) && item.affixes.iter().all(|a| a.affix_id != *id))
                 .take(VERIFIED)
                 .collect()
         };

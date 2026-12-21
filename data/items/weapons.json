@@ -691,6 +691,7 @@
     "maxSockets": 6,
     "maxAffixes": 3,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "skillBonuses": {
       "Lunar Aura": [
         12,
@@ -2596,6 +2597,7 @@
     "maxSockets": 5,
     "maxAffixes": 3,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "requiresLevel": 100
   },
   {
@@ -2935,6 +2937,7 @@
     "maxSockets": 4,
     "maxAffixes": 1,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "procs": [
       {
         "trigger": "on_hit",
@@ -3052,6 +3055,7 @@
     "maxSockets": 5,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "procs": [
       {
         "trigger": "on_attack",
@@ -3759,6 +3763,7 @@
       }
     ],
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "maxAffixes": 2,
     "requiresLevel": 100
   },
@@ -4842,6 +4847,7 @@
       }
     ],
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "maxAffixes": 1,
     "damageMin": 82,
     "damageMax": 90,

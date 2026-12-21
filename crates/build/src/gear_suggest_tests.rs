@@ -226,6 +226,36 @@ fn random_affixes_fill_only_the_items_unholy_pool() {
 }
 
 #[test]
+fn affix_swaps_stay_in_a_fixed_category_items_pool() {
+    let mut start = starter();
+    let cloak = "body_armor_heroic_wraith_s_cloak_fire";
+    let mut item = gear::make_item(cloak).unwrap();
+    for id in [
+        "random_unholy_movement_speed",
+        "random_unholy_experience_gain",
+    ] {
+        gear::add_affix(&mut item, id).unwrap();
+    }
+    equip(&mut start, "armor", &item, false).unwrap();
+    let result = suggest(
+        &start,
+        only(|o| o.affixes = true),
+        &Cancellation::default(),
+        |_, _| {},
+    )
+    .unwrap();
+    let base = data::get_item(cloak).unwrap();
+    assert!(
+        result
+            .steps
+            .iter()
+            .filter(|s| s.slot == "armor")
+            .flat_map(|s| &s.item.affixes)
+            .all(|a| base.rolls_random_affix(data::get_affix(&a.affix_id).unwrap()))
+    );
+}
+
+#[test]
 fn sockets_fill_the_current_weapon() {
     let start = starter();
     let result = suggest(
