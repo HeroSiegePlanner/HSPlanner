@@ -545,9 +545,10 @@ fn socketable(id: Option<&str>) -> String {
 }
 
 fn affix_text(id: &str) -> String {
-    let Some(affix) = data::get_affix(id).or_else(|| data::get_crystal_mod(id)) else {
-        return id.to_owned();
-    };
+    data::get_affix(id).map_or_else(|| id.to_owned(), top_roll_text)
+}
+
+fn top_roll_text(affix: &hsplanner_engine::calc::types::Affix) -> String {
     describe_affix_value(affix, rolled_affix_value(affix, 1.).abs())
         .or_else(|| (!affix.description.is_empty()).then(|| affix.description.clone()))
         .unwrap_or_else(|| affix.name.clone())
@@ -632,13 +633,17 @@ fn change_rows(step: &GearStep) -> Vec<(&'static str, String)> {
                     to.as_deref().map(affix_text),
                 ),
             ),
-            GearChange::Crystal { from, to } => (
-                "gear.suggest.kind_crystal",
-                replacement(
-                    from.as_deref().map(affix_text),
-                    to.as_deref().map(affix_text),
-                ),
-            ),
+            GearChange::Crystal { from, to } => {
+                let base = data::get_item(&step.item.base_id);
+                let text = |id: &str| {
+                    base.and_then(|base| data::get_crystal_mod_on(base, id))
+                        .map_or_else(|| id.to_owned(), |m| top_roll_text(&m))
+                };
+                (
+                    "gear.suggest.kind_crystal",
+                    replacement(from.as_deref().map(text), to.as_deref().map(text)),
+                )
+            }
             GearChange::Runeword(id) => {
                 let word = data::data().runewords.iter().find(|rw| rw.id == id);
                 let text = word.map_or(id, |rw| {

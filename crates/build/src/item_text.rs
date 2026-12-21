@@ -5,6 +5,7 @@ use hsplanner_engine::calc::{
 };
 use regex::Regex;
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, HashMap, HashSet},
     sync::LazyLock,
 };
@@ -141,11 +142,11 @@ fn displayed(
         apply_stars_to_ranged_value(value.as_ranged(), &resolved_implicit_key(item, key), stars)
     }
 }
-fn modifier_text(eq: &EquippedAffix, forged: bool) -> String {
+fn modifier_text(eq: &EquippedAffix, forged: bool, base: &ItemBase) -> String {
     let def = if forged {
-        data::get_crystal_mod(&eq.affix_id)
+        data::get_crystal_mod_on(base, &eq.affix_id)
     } else {
-        data::get_affix(&eq.affix_id)
+        data::get_affix(&eq.affix_id).map(Cow::Borrowed)
     };
     let Some(def) = def else {
         return format!("{} [T{}, roll {}]", eq.affix_id, eq.tier, eq.roll);
@@ -244,7 +245,7 @@ pub fn serialize(item: &EquippedItem) -> Result<String, String> {
         ("Forged Mods:", &item.forged_mods, true),
     ] {
         lines.extend(["--------".into(), section.into()]);
-        lines.extend(entries.iter().map(|a| modifier_text(a, forged)));
+        lines.extend(entries.iter().map(|a| modifier_text(a, forged, base)));
     }
     lines.extend([
         "--------".into(),
@@ -653,7 +654,7 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
                     };
                     existing
                         .iter()
-                        .find(|eq| modifier_text(eq, forged) == line)
+                        .find(|eq| modifier_text(eq, forged, base) == line)
                         .cloned()
                         .map(Ok)
                         .unwrap_or_else(|| parse_modifier(line, forged, base))

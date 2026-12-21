@@ -23,6 +23,7 @@
 - St. Hallgar's Bloodforged Aegis shows its own shield icon instead of the Soulforged Ring's (#250).
 - Emblem of the Daemon, The Hope Ender and the other gear whose procs cast a buff list that buff in Config's Item Blessings, off until you turn it on (#253).
 - Common items and runewords can take a Satanic Crystal's [Forged] stat, while its extra socket stays on Satanic or better gear (#244).
+- A Satanic Crystal's [Forged] stat on a Small or Large Charm gives 33% or 66% of its value, rounded up, as in the game.
 
 ## Calculations
 

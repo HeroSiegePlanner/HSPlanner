@@ -370,6 +370,33 @@ fn crystal_roll_pins_a_value_and_survives_serialization() {
     assert!(!gear::set_forge_value(&mut item, 0, f64::NAN));
 }
 
+// A Small charm's crystal rolls ceil(0.33 × value): 10–20% becomes 4–7%, pinned or not, through the text too.
+#[test]
+fn a_small_charm_crystal_rolls_its_share_and_reads_back_from_text() {
+    let plain = gear::make_item("charms_normal_small_charm").unwrap();
+    let mut item = plain.clone();
+    gear::set_forge(&mut item, Some(CRYSTAL_STAT)).unwrap();
+    let read_back = |item: &EquippedItem| {
+        let text = item_text::serialize(item).unwrap();
+        let parsed = item_text::parse(&text, &plain);
+        let forged = parsed.item.map(|i| i.forged_mods).unwrap_or_default();
+        let read: Vec<_> = forged.iter().map(|m| m.custom_value).collect();
+        (text, read)
+    };
+    let (text, read) = read_back(&item);
+    assert!(
+        text.contains("+[4-7]% to All Resistances [T1, roll 1]"),
+        "{text}"
+    );
+    assert_eq!(read, [None]);
+    for (requested, expected) in [(100., 7.), (5., 5.), (1., 4.)] {
+        assert!(gear::set_forge_value(&mut item, 0, requested));
+        assert_eq!(item.forged_mods[0].custom_value, Some(expected));
+        let (text, read) = read_back(&item);
+        assert_eq!(read, [Some(expected)], "{text}");
+    }
+}
+
 #[test]
 fn relic_tier_pins_every_ranged_stat_and_reads_back() {
     let mut item = gear::make_item("relic_relic_1000_kg").unwrap();

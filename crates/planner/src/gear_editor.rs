@@ -1134,7 +1134,9 @@ impl GearView {
                 let (name, tier) = data::get_crystal_mod(&eq.affix_id)
                     .map(|m| (m.name.clone(), Some(m.tier)))
                     .unwrap_or_else(|| (eq.affix_id.clone(), None));
-                let definition = data::get_crystal_mod(&eq.affix_id);
+                let definition = data::get_item(&item.base_id)
+                    .and_then(|base| data::get_crystal_mod_on(base, &eq.affix_id));
+                let definition = definition.as_deref();
                 let range = definition
                     .filter(|a| a.value_min.is_some() && a.value_max.is_some())
                     .map(hsplanner_engine::calc::affix::rolled_affix_range);

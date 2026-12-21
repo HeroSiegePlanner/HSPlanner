@@ -533,18 +533,21 @@ mod tier_roll_tests {
     }
 }
 
-/// Pin a crystal's raw value; the engine uses custom_value to replace its range.
+/// Pin a crystal's value as it rolls on this item; the engine uses custom_value to replace its range.
 pub fn set_forge_value(item: &mut super::EquippedItem, index: usize, value: f64) -> bool {
+    let Some(base) = data::get_item(&item.base_id) else {
+        return false;
+    };
     let Some(eq) = item.forged_mods.get_mut(index) else {
         return false;
     };
-    let Some(affix) = data::get_crystal_mod(&eq.affix_id) else {
+    let Some(affix) = data::get_crystal_mod_on(base, &eq.affix_id) else {
         return false;
     };
-    if !apply_affix_value(eq, &[affix], None, value) {
+    if !apply_affix_value(eq, &[&affix], None, value) {
         return false;
     }
     eq.custom_value =
-        Some(hsplanner_engine::calc::affix::rolled_affix_value_with_stars(affix, eq.roll, None));
+        Some(hsplanner_engine::calc::affix::rolled_affix_value_with_stars(&affix, eq.roll, None));
     true
 }

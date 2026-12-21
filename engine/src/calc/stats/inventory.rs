@@ -213,7 +213,7 @@ pub fn apply_inventory(
         if data::accepts_crystal(slot_key, &base.rarity) {
             if let Some(forge_kind) = data::forge_kind_for(&base.rarity) {
                 for eq in item.forged_mods.iter() {
-                    let Some(mod_def) = data::get_crystal_mod(&eq.affix_id) else {
+                    let Some(mod_def) = data::get_crystal_mod_on(base, &eq.affix_id) else {
                         continue;
                     };
                     let Some(stat_key) = mod_def.stat_key.as_deref() else {
@@ -222,7 +222,7 @@ pub fn apply_inventory(
                     let ranged: Ranged = if let Some(cv) = eq.custom_value {
                         (cv, cv)
                     } else {
-                        rolled_affix_range(mod_def)
+                        rolled_affix_range(&mod_def)
                     };
                     if is_zero(ranged) {
                         continue;

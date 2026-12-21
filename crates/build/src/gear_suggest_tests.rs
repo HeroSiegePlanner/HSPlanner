@@ -138,10 +138,13 @@ fn full_search_steps_replay_to_their_reported_dps() {
     }
     assert!(result.final_dps > result.base_dps);
     assert_replays(&start, &result);
-    let crystals = result.steps.iter().flat_map(|s| &s.item.forged_mods);
-    for forged in crystals.filter(|m| m.affix_id != ADD_SOCKET) {
-        let crystal = data::get_crystal_mod(&forged.affix_id).unwrap();
-        assert_eq!(forged.custom_value, Some(rolled_affix_value(crystal, 1.)));
+    for step in &result.steps {
+        let base = data::get_item(&step.item.base_id).unwrap();
+        let crystals = step.item.forged_mods.iter();
+        for forged in crystals.filter(|m| m.affix_id != ADD_SOCKET) {
+            let crystal = data::get_crystal_mod_on(base, &forged.affix_id).unwrap();
+            assert_eq!(forged.custom_value, Some(rolled_affix_value(&crystal, 1.)));
+        }
     }
 }
 

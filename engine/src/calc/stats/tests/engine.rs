@@ -1891,6 +1891,39 @@ fn stars_scale_common_charms_only() {
     );
 }
 
+// A crystal rolls ceil(0.33 / 0.66 × value) on Small / Large charms; a pinned value is already that roll.
+#[test]
+fn a_crystal_on_a_small_or_large_charm_credits_its_rounded_up_share() {
+    let forged = |base_id: &str, custom_value: Option<f64>| {
+        let inv = Inventory::from([(
+            "charm_1".to_owned(),
+            EquippedItem {
+                base_id: base_id.into(),
+                forged_mods: vec![EquippedAffix {
+                    affix_id: CRYSTAL_STAT.into(),
+                    tier: 1,
+                    roll: 1.0,
+                    custom_value,
+                }],
+                ..Default::default()
+            },
+        )]);
+        let mut attrs = SourceMap::new();
+        let mut stats = SourceMap::new();
+        apply_inventory(&inv, &mut attrs, &mut stats);
+        let sources = attrs.values().chain(stats.values()).flatten();
+        sources
+            .filter(|s| s.forge.is_some())
+            .map(|s| s.value)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(forged("charms_normal_small_charm", None), [(4., 7.)]);
+    assert_eq!(forged("charms_normal_large_charm", None), [(7., 14.)]);
+    assert_eq!(forged("charms_normal_grand_charm", None), [(10., 20.)]);
+    assert_eq!(forged(UNIQUE_CHARM, None), [(10., 20.)]);
+    assert_eq!(forged("charms_normal_small_charm", Some(5.)), [(5., 5.)]);
+}
+
 #[test]
 fn rakhuls_ritual_band_mirrors_the_other_ring() {
     let mut inv: Inventory = HashMap::new();

@@ -527,7 +527,10 @@ impl GearView {
                     a.id != gear::ADD_SOCKET_CRYSTAL || base.is_some_and(gear::crystal_rolls_socket)
                 })
                 .map(|a| {
-                    Row::new(&a.id, &a.name, &a.description)
+                    let detail = base
+                        .and_then(|base| data::get_crystal_mod_on(base, &a.id))
+                        .map_or_else(|| a.description.clone(), |m| m.description.clone());
+                    Row::new(&a.id, &a.name, detail)
                         .modifier("CRYSTAL", Some(a.tier), "")
                         .tone(theme::rarity_color("satanic", cx))
                 })
