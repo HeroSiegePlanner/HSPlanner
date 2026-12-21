@@ -86,7 +86,6 @@ const NOT_IN_CALCULATION: &[(&str, &[&str])] = &[
             "potion_cooldown_recovery",
             "reduced_movement_diminish",
             "suppress_spell_hits",
-            "arcane_absorption",
             "cold_absorption",
             "fire_absorption",
             "lightning_absorption",

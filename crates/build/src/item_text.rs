@@ -1041,6 +1041,39 @@ mod tests {
         assert_eq!(parsed.forged_mods[0].custom_value, Some(17.));
         assert_eq!(parsed.all_skills_class_id, item.all_skills_class_id);
     }
+
+    // Flat Attack Rating shares its stat key with the "(Based on Level)" roll but must read back as itself.
+    #[test]
+    fn unholy_attack_rating_and_mana_steal_rolls_read_back_from_text() {
+        let rolls = [
+            ("random_unholy_attack_rating", 325.),
+            ("random_unholy_attack_rating_bol", 450.),
+            ("random_unholy_mana_steal", 9.),
+        ];
+        let mut item = gear::make_item("amulet_heroic_tarethiel_s_fall").unwrap();
+        for (id, _) in rolls {
+            gear::add_affix(&mut item, id).unwrap();
+        }
+        for custom in [false, true] {
+            for (eq, (_, value)) in item.affixes.iter_mut().zip(rolls) {
+                eq.custom_value = custom.then_some(value);
+            }
+            let parsed = parse(&serialize(&item).unwrap(), &item);
+            let read: Vec<_> = parsed
+                .item
+                .unwrap_or_else(|| panic!("{:?}", parsed.diagnostics))
+                .affixes
+                .into_iter()
+                .map(|eq| (eq.affix_id, eq.custom_value))
+                .collect();
+            let expected: Vec<_> = rolls
+                .iter()
+                .map(|&(id, value)| (id.to_owned(), custom.then_some(value)))
+                .collect();
+            assert_eq!(read, expected);
+        }
+    }
+
     #[test]
     fn relics_reject_affixes_and_forged_modifiers() {
         let mut item = gear::make_item("relic_relic_1000_kg").unwrap();
