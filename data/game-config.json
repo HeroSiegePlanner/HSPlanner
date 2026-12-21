@@ -1889,12 +1889,6 @@
       "format": "percent"
     },
     {
-      "key": "arcane_absorption",
-      "name": "Arcane Absorption",
-      "category": "defense",
-      "format": "percent"
-    },
-    {
       "key": "cold_absorption",
       "name": "Cold Absorption",
       "category": "defense",

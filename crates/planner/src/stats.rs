@@ -46,7 +46,6 @@ const RESISTANCE_KEYS: &[&str] = &[
     "cold_absorption",
     "lightning_absorption",
     "poison_absorption",
-    "arcane_absorption",
 ];
 const RESOURCE_KEYS: &[&str] = &[
     "life",

@@ -159,7 +159,6 @@
     "guardian_duration": { "kind": "percent", "perStar": 3 },
     "projectile_size_increase": { "kind": "percent", "perStar": 2 },
     "all_skills": { "kind": "none" },
-    "arcane_absorption": { "kind": "none" },
     "area_of_effect": { "kind": "none" },
     "attack_speed_below_40_life": { "kind": "none" },
     "attacks_per_second": { "kind": "none" },
