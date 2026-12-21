@@ -6,12 +6,12 @@ use std::{panic::Location, rc::Rc, sync::Arc, time::Duration};
 
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::{
-    base::{Align, Placement, Positioner},
+    base::{Align, Placement, Positioner, layer_priority},
     prelude::*,
     *,
 };
 
-/// Above gpui-base popups (100) and dialogs (10 + layer).
+/// Above gpui-base popups (100) of the same dialog layer.
 pub const TOOLTIP_PRIORITY: usize = 200;
 
 /// Component tooltips (`.tooltip()`) appear about as quickly as the cursor tooltips.
@@ -85,7 +85,7 @@ impl Element for CursorTooltipAnchor {
             let view = hovered.then(|| state.view.unwrap_or_else(|| (self.build)(window, cx)));
             if let Some(view) = &view {
                 let rem = window.rem_size();
-                let mut popup =
+                let popup =
                     Positioner::side(Bounds::new(window.mouse_position(), size(px(0.), px(0.))))
                         .placement(Placement::Right)
                         .align(Align::Start)
@@ -99,9 +99,7 @@ impl Element for CursorTooltipAnchor {
                                 .child(view.clone()),
                         )
                         .into_any_element();
-                // Deferred draws only prepaint and paint, so lay the popup out here.
-                popup.layout_as_root(AvailableSpace::min_size(), window, cx);
-                window.defer_draw(popup, point(px(0.), px(0.)), TOOLTIP_PRIORITY, None);
+                defer_tooltip(popup, window, cx);
             }
             (
                 (hitbox.clone(), hovered),
@@ -130,6 +128,18 @@ impl Element for CursorTooltipAnchor {
             }
         });
     }
+}
+
+/// Draws a cursor tooltip above its dialog layer, which gpui-kit numbers from 1010 up.
+pub fn defer_tooltip(mut popup: AnyElement, window: &mut Window, cx: &mut App) {
+    // Deferred draws only prepaint and paint, so lay the popup out here.
+    popup.layout_as_root(AvailableSpace::min_size(), window, cx);
+    window.defer_draw(
+        popup,
+        point(px(0.), px(0.)),
+        layer_priority(TOOLTIP_PRIORITY),
+        None,
+    );
 }
 
 pub fn init(cx: &mut App) {
