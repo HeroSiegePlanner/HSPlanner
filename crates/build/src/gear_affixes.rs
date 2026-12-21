@@ -102,7 +102,9 @@ pub fn affix_element_fits(item: &super::EquippedItem, affix: &Affix) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gear::{add_affix, add_affix_with_pool_override, make_item};
+    use crate::gear::{
+        add_affix, add_affix_with_pool_override, apply_runeword, make_item, set_socket,
+    };
 
     /// Superior's groups: any common base rolls them.
     const SUPERIOR_GROUPS: &str = "enhanced_defense_damage_and_";
@@ -280,6 +282,29 @@ mod tests {
         add_affix(&mut charm, "charm_to_additive_fire_damage_t1_fire").unwrap();
         add_affix_with_pool_override(&mut charm, cold, true).unwrap();
         assert!(add_affix(&mut charm, "small_charm_to_life_t1_bear").is_err());
+    }
+
+    /// The game gives these runewords one Unholy slot on top of the base's affixes.
+    #[test]
+    fn fog_flowing_agony_and_babylons_fall_take_one_unholy_roll() {
+        for (base, runeword) in [
+            ("armors_normal_steel_armor", "rw_fog"),
+            ("boots_normal_boots", "rw_flowing_agony"),
+            ("armors_normal_steel_armor", "rw_babylon_s_fall"),
+        ] {
+            let mut item = make_item(base).unwrap();
+            assert!(add_affix(&mut item, "random_unholy_movement_speed").is_err());
+            apply_runeword(&mut item, runeword).unwrap();
+            add_affix(&mut item, "random_unholy_movement_speed").unwrap();
+            add_affix(&mut item, "15_30_to_mana_t1_cobra").unwrap();
+            assert!(add_affix(&mut item, "random_unholy_to_strength").is_err());
+            assert!(
+                add_affix_with_pool_override(&mut item, "random_unholy_to_strength", true).is_err()
+            );
+            set_socket(&mut item, 0, None).unwrap();
+            let ids: Vec<_> = item.affixes.iter().map(|eq| eq.affix_id.as_str()).collect();
+            assert_eq!(ids, ["15_30_to_mana_t1_cobra"], "{runeword}");
+        }
     }
 }
 

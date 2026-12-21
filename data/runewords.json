@@ -1316,6 +1316,8 @@
   {
     "id": "rw_fog",
     "name": "Fog",
+    "randomAffixGroupId": "random_unholy",
+    "maxAffixes": 1,
     "runes": [
       "rune_hel",
       "rune_fel"
@@ -5679,6 +5681,8 @@
   {
     "id": "rw_babylon_s_fall",
     "name": "Babylon's Fall",
+    "randomAffixGroupId": "random_unholy",
+    "maxAffixes": 1,
     "runes": [
       "rune_drax",
       "rune_jol",
@@ -5774,6 +5778,8 @@
   {
     "id": "rw_flowing_agony",
     "name": "Flowing Agony",
+    "randomAffixGroupId": "random_unholy",
+    "maxAffixes": 1,
     "runes": [
       "rune_nju",
       "rune_fawn",

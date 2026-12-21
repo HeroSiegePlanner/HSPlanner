@@ -148,6 +148,11 @@ pub struct Runeword {
     pub skill_bonuses: Option<HashMap<String, RangedValue>>,
     #[serde(default)]
     pub procs: Option<Vec<ItemProcSpec>>,
+    /// Unholy slots the runeword rolls, as on `ItemBase`.
+    #[serde(default)]
+    pub random_affix_group_id: Option<String>,
+    #[serde(default)]
+    pub max_affixes: Option<u32>,
 }
 
 // ---------- item base ----------

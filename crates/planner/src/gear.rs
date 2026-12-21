@@ -461,6 +461,7 @@ impl GearView {
             .candidate
             .as_ref()
             .and_then(|item| data::get_item(&item.base_id));
+        let runeword_group = self.candidate.as_ref().and_then(gear::runeword_affix_group);
         let mut rows: Vec<Row> = match self.picker {
             Picker::Items | Picker::Stash => unreachable!(),
             Picker::Socket(_) => data::data()
@@ -497,7 +498,10 @@ impl GearView {
                 .affixes
                 .values()
                 .filter(|a| {
-                    base.is_some_and(|base| gear::affix_allowed(base, a, self.show_all_affixes))
+                    (runeword_group == Some(a.group_id.as_str())
+                        || base.is_some_and(|base| {
+                            gear::affix_allowed(base, a, self.show_all_affixes)
+                        }))
                         && (self.show_all_affixes
                             || self
                                 .candidate

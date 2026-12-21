@@ -55,6 +55,9 @@ fn runeword_id(item: &EquippedItem) -> Option<&'static str> {
 fn keep_runeword_rolls_for(item: &mut EquippedItem, before: Option<&str>) {
     if runeword_id(item) != before {
         item.runeword_overrides.clear();
+        item.affixes.retain(|eq| {
+            data::get_affix(&eq.affix_id).is_none_or(|affix| !is_unholy_group(&affix.group_id))
+        });
     }
 }
 
@@ -193,6 +196,23 @@ pub fn accepts_affixes(base: &ItemBase) -> bool {
     base.rarity == "common" || base.random_affix_group_id.is_some()
 }
 
+/// The random group whose slot the runeword in the sockets still has free, like Fog's Unholy stat.
+pub fn runeword_affix_group(item: &EquippedItem) -> Option<&'static str> {
+    let base = data::get_item(&item.base_id)?;
+    let sockets: Vec<_> = item.socketed.iter().map(|id| id.as_deref()).collect();
+    let runeword = data::detect_runeword(base, &sockets)?;
+    let group = runeword.random_affix_group_id.as_deref()?;
+    let rolled = item
+        .affixes
+        .iter()
+        .filter(|eq| data::get_affix(&eq.affix_id).is_some_and(|affix| affix.group_id == group))
+        .count();
+    runeword
+        .max_affixes
+        .is_none_or(|max| rolled < max as usize)
+        .then_some(group)
+}
+
 pub fn add_affix(item: &mut EquippedItem, id: &str) -> Result<(), String> {
     add_affix_with_pool_override(item, id, false)
 }
@@ -212,7 +232,9 @@ pub fn add_affix_with_pool_override(
         return Err("This item has no free affix slots.".into());
     }
     let affix = data::get_affix(id).ok_or("Unknown affix.")?;
-    if !affix_allowed(base, affix, allow_outside_pool) {
+    if !affix_allowed(base, affix, allow_outside_pool)
+        && runeword_affix_group(item) != Some(affix.group_id.as_str())
+    {
         return Err("This affix is not available for the selected item.".into());
     }
     if !allow_outside_pool && !affix_element_fits(item, affix) {

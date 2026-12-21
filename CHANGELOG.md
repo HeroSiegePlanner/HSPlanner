@@ -27,6 +27,7 @@
 - Satanic Crystals roll the game's stats: Mana stolen per Hit and flat Attack Rating join the pool, Damage Returned rolls 40 to 60% instead of 66 to 116%, Skill Haste 5 to 15% instead of 6 to 15%, and Arcane Absorption is gone, as the game's arcane roll is Magic Damage Absorbed.
 - Unholy rolls can be Mana stolen per Hit or flat Attack Rating, Damage Returned rolls 40 to 60% instead of 66 to 116%, Skill Haste 5 to 15% instead of 6 to 15%, and Arcane Absorption is gone, as the game's arcane roll is Magic Damage Absorbed.
 - Aurelion Fury, Eternity, Abomination's Gut Ripper, Rakhul's Legion Crusher and Gabriel's Broken Resolve offer only physical Unholy rolls, and Wraith's Cloak and Damien's Corrupted Head only caster ones, as in the game.
+- Fog, Flowing Agony and Babylon's Fall can take the one Unholy stat they roll in the game.
 
 ## Calculations
 
