@@ -157,18 +157,6 @@
     "valueMax": 75
   },
   {
-    "id": "crystal_satanic_arcane_absorption",
-    "groupId": "crystal_satanic_arcane_absorption",
-    "tier": 1,
-    "name": "Arcane Absorption",
-    "description": "+[4-8]% Arcane Damage Absorbed",
-    "statKey": "arcane_absorption",
-    "sign": "+",
-    "format": "percent",
-    "valueMin": 4,
-    "valueMax": 8
-  },
-  {
     "id": "crystal_satanic_cold_absorption",
     "groupId": "crystal_satanic_cold_absorption",
     "tier": 1,
@@ -345,6 +333,18 @@
     "name": "Life Steal",
     "description": "+[6-12]% Life stolen per Hit",
     "statKey": "life_steal",
+    "sign": "+",
+    "format": "percent",
+    "valueMin": 6,
+    "valueMax": 12
+  },
+  {
+    "id": "crystal_satanic_mana_steal",
+    "groupId": "crystal_satanic_mana_steal",
+    "tier": 1,
+    "name": "Mana Steal",
+    "description": "+[6-12]% Mana stolen per Hit",
+    "statKey": "mana_steal",
     "sign": "+",
     "format": "percent",
     "valueMin": 6,
@@ -604,6 +604,18 @@
     "valueMin": 300,
     "valueMax": 500
   },
+  {
+    "id": "crystal_satanic_attack_rating",
+    "groupId": "crystal_satanic_attack_rating",
+    "tier": 1,
+    "name": "Attack Rating",
+    "description": "+[250-400] to Attack Rating",
+    "statKey": "attack_rating",
+    "sign": "+",
+    "format": "flat",
+    "valueMin": 250,
+    "valueMax": 400
+  },
 
   {
     "id": "crystal_satanic_extra_damage_stunned",
@@ -757,11 +769,11 @@
     "groupId": "crystal_satanic_skill_haste",
     "tier": 1,
     "name": "Skill Haste",
-    "description": "Skill Haste Increased by [6-15]%",
+    "description": "Skill Haste Increased by [5-15]%",
     "statKey": "skill_haste",
     "sign": "+",
     "format": "percent",
-    "valueMin": 6,
+    "valueMin": 5,
     "valueMax": 15
   },
   {
@@ -806,12 +818,12 @@
     "groupId": "crystal_satanic_damage_return",
     "tier": 1,
     "name": "Damage Returned",
-    "description": "+[66-116]% of Damage Returned to the Attacker",
+    "description": "+[40-60]% of Damage Returned to the Attacker",
     "statKey": "damage_return",
     "sign": "+",
     "format": "percent",
-    "valueMin": 66,
-    "valueMax": 116
+    "valueMin": 40,
+    "valueMax": 60
   },
   {
     "id": "crystal_satanic_explosion_aoe",

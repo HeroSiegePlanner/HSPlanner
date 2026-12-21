@@ -12,7 +12,7 @@
     "maxRank": 20,
     "requiresLevel": 1,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Spell", "Projectile"],
     "tree": "Elementalist",
     "position": { "row": 0, "col": 0 },
     "damageType": "arcane",
@@ -62,7 +62,7 @@
       {
         "id": "boulder_momentum",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0, 0, 0, -1], "per": "use", "note": "speed x(1+8%/r) moves landings to 142.7 x v/3 px; hits vs base 3 (midpoint): 0 for r1-r4, r5 (v=4.2, first landing ~200 px) 1-2 hits (central -1)"}], "confidence": "I", "note": "card table p3 + Zmiany 9", "plannerFix": "projectile_speed 8/r matches the code, but the planner has no hit-count change: at high speed the landings leave the contact window (r5: 1-2 hits instead of 3)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0, 0, 0, -1], "per": "use", "requires": "!stone_slinger", "note": "speed x(1+8%/r) moves landings to 142.7 x v/3 px; hits vs base 3 (midpoint): 0 for r1-r4, r5 (v=4.2, first landing ~200 px) 1-2 hits (central -1). Not with Stone Slinger, whose bouncing boulder sets the hits whatever this rank (sim: 1 a use from its rank 2)"}], "confidence": "I", "note": "card table p3 + Zmiany 9", "plannerFix": "projectile_speed 8/r matches the code, but the planner has no hit-count change: at high speed the landings leave the contact window (r5: 1-2 hits instead of 3)"},
         "name": "Boulder Momentum",
         "description": "Increases the projectile speed of tectonic boulder.",
         "maxRank": 5,
@@ -233,11 +233,11 @@
     "maxRank": 20,
     "requiresLevel": 1,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Spell", "Projectile"],
     "tree": "Elementalist",
     "position": { "row": 0, "col": 2 },
     "damageType": "arcane",
-    "damageFormula": { "base": 5, "perLevel": 10 },
+    "damageFormula": { "base": 5, "perLevel": 12 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
     "range": 320,
@@ -246,7 +246,7 @@
       { "source": "Tectonic Boulder", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
       { "source": "Tornado", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
       { "source": "Earth's Grace", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
-      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 7.65, "per": "attribute_point" }
+      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 8.5, "per": "attribute_point" }
     ],
     "subskills": [
       {
@@ -262,10 +262,10 @@
         "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.64, 0.64, 0.81, 0.96, 0.73], "per": "use", "note": "deltaSpeed x(1+15%/r) changes the sway phase; centre model H(3) = 2.00 / 2.00 / 2.17 / 2.32 / 2.09 for r1..r5 vs base 1.36 (PoR4; cursor model 1.82 / 1.78 / 1.90 / 2.07 / 2.05 vs 1.43)"}], "confidence": "I", "note": "card table p1, PoR4 (a) rule 38 (R3 poz. 1 simulation, centre column); the old entry used the cursor column", "plannerFix": "projectile_speed 15/r matches the code, but the planner does not change hits per twister with speed (phase-dependent, +0.35..0.64 hits per use)"},
         "name": "Twisted Winds",
         "description": "Increases the projectile speed of twisters.",
-        "maxRank": 5,
+        "maxRank": 3,
         "effects": {
           "base": {"projectile_speed_pct": 0},
-          "perRank": {"projectile_speed_pct": 15}
+          "perRank": {"projectile_speed_pct": 25}
         }
       },
       {
@@ -327,13 +327,13 @@
       {
         "id": "gusts_bite",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "crit", "byRank": [3, 6, 9, 12, 15], "note": "spell crit chance 3%/r; crit damage +20%/r (not quantified here)"}], "confidence": "C", "note": "card table p6"},
+        "dummy": {"effects": [{"kind": "crit", "byRank": [4, 8, 12, 16], "note": "spell crit chance 4%/r; crit damage +25%/r (S11; not quantified here)"}], "confidence": "C", "note": "card table p6, S11 patch notes"},
         "name": "Gust´s Bite",
         "description": "Chance to critically hit with increased critical strike damage.",
-        "maxRank": 5,
+        "maxRank": 4,
         "effects": {
           "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 3, "crit_damage": 20}
+          "perRank": {"crit_chance": 4, "crit_damage": 25}
         }
       },
       {
@@ -466,7 +466,7 @@
     "maxRank": 20,
     "requiresLevel": 8,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Spell", "Projectile", "Explosion"],
     "tree": "Elementalist",
     "position": { "row": 1, "col": 1 },
     "damageType": "arcane",
@@ -685,7 +685,7 @@
     "maxRank": 20,
     "requiresLevel": 16,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Spell", "Area of Effect"],
     "tree": "Elementalist",
     "position": { "row": 2, "col": 0 },
     "damageType": "poison",
@@ -920,7 +920,7 @@
     "maxRank": 20,
     "requiresLevel": 16,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Spell", "Area of Effect", "Explosion"],
     "tree": "Elementalist",
     "position": { "row": 2, "col": 1 },
     "damageType": "arcane",
@@ -1151,7 +1151,7 @@
     "maxRank": 20,
     "requiresLevel": 16,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Spell", "Projectile"],
     "tree": "Elementalist",
     "position": { "row": 2, "col": 2 },
     "damageType": "arcane",
@@ -1410,7 +1410,7 @@
     "requiresLevel": 30,
     "hitModel": { "object": "Shaman_Fissures_Create", "tickFrequency": 0.25 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Spell", "Area of Effect"],
     "tree": "Elementalist",
     "position": { "row": 4, "col": 1 },
     "damageType": "arcane",
@@ -1634,7 +1634,7 @@
     "maxRank": 20,
     "requiresLevel": 1,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active", "Sentry"],
+    "tags": ["Active", "Spell", "Sentry", "Explosion"],
     "tree": "Chieftain",
     "position": { "row": 0, "col": 0 },
     "damageType": "arcane",
@@ -1888,7 +1888,7 @@
     "maxRank": 20,
     "requiresLevel": 8,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Spell", "Summon"],
     "tree": "Chieftain",
     "position": { "row": 1, "col": 2 },
     "damageType": "arcane",
@@ -1960,9 +1960,21 @@
         }
       },
       {
-        "id": "wolfs_claw",
+        "id": "ravaging_strike",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "hit", "note": "on each hit into a bleeding dummy (EnemyGetBuff(3) > 0, from p6): Universal_Damage_Return d1 = floor(D_w*0.05r), collision list includes the hit target; +0.05r hits per hit"}], "confidence": "I", "note": "card table p5, PC13Shaman L453-L474, reguly 25/17", "plannerFix": "planner positions 5 and 6 are swapped against the game: planner p5 is the bleed proc (3/r, +15/r bleed damage), the game p5 is an on-hit extra hit of 0.05r*D_w on bleeding targets"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "hit", "note": "on each hit into a bleeding dummy (EnemyGetBuff(3) > 0, from p6): Universal_Damage_Return d1 = floor(D_w*0.05r), collision list includes the hit target; +0.05r hits per hit"}], "confidence": "I", "note": "card table p5, PC13Shaman L453-L474, reguly 25/17"},
+        "name": "Ravaging Strike",
+        "description": "Bleeding targets emit damage taken to nearby enemies.",
+        "maxRank": 5,
+        "effects": {
+          "base": {"splash_of_total_damage": 0},
+          "perRank": {"splash_of_total_damage": 5}
+        }
+      },
+      {
+        "id": "wolfs_claw",
+        "positionIndex": 6,
+        "dummy": {"effects": [{"kind": "dot", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125], "note": "bleed DoT D_w*0.15r with chance 3r % per attack: expected value per attack = 0.03r*0.15r of D_w"}], "confidence": "I", "note": "card table p6 (pola 15 / 3), L39-L41"},
         "name": "Wolf´s Claw",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
@@ -1976,18 +1988,6 @@
           "appliesStates": [
             { "state": "bleeding", "amount": { "base": 0, "perRank": 15 } }
           ]
-        }
-      },
-      {
-        "id": "ravaging_strike",
-        "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125], "note": "bleed DoT D_w*0.15r with chance 3r % per attack: expected value per attack = 0.03r*0.15r of D_w"}], "confidence": "I", "note": "card table p6 (pola 15 / 3), L39-L41", "plannerFix": "planner p6 is splash_of_total_damage 5/r; the game p6 is the bleed proc (chance 3r %, DoT D_w*0.15r)"},
-        "name": "Ravaging Strike",
-        "description": "Bleeding targets emit damage taken to nearby enemies.",
-        "maxRank": 5,
-        "effects": {
-          "base": {"splash_of_total_damage": 0},
-          "perRank": {"splash_of_total_damage": 5}
         }
       },
       {
@@ -2112,11 +2112,11 @@
     "maxRank": 20,
     "requiresLevel": 16,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active", "Sentry"],
+    "tags": ["Active", "Spell", "Sentry", "Chain Lightning"],
     "tree": "Chieftain",
     "position": { "row": 2, "col": 0 },
     "damageType": "lightning",
-    "damageFormula": { "base": 0, "perLevel": 12 },
+    "damageFormula": { "base": 0, "perLevel": 14 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
     "baseCooldown": 15,
@@ -2150,13 +2150,13 @@
       {
         "id": "circuitbreaking",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "totemBounces = 3 + SUB(p2,s9); skips on one dummy do not clear the hit map (N0), so 0 extra hits"}], "confidence": "C", "note": "card table p2, reguła 23", "plannerFix": "planner projectile_bounces base 4 +2/r; card gives totemBounces = 3 + SUB(p2,s9) and 0 hits on a lone dummy"},
+        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "totemBounces = 3 + SUB(p2,s9); skips on one dummy do not clear the hit map (N0), so 0 extra hits"}], "confidence": "C", "note": "card table p2, reguła 23", "plannerFix": "planner projectile_bounces base 2 + 1/r (S11); card gives totemBounces = 3 + SUB(p2,s9) and 0 hits on a lone dummy"},
         "name": "Circuitbreaking",
         "description": "Increases amount of chain lightning bounces.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_bounces": 4},
-          "perRank": {"projectile_bounces": 2}
+          "base": {"projectile_bounces": 2},
+          "perRank": {"projectile_bounces": 1}
         }
       },
       {
@@ -2351,7 +2351,7 @@
     "maxRank": 20,
     "requiresLevel": 24,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active", "Sentry"],
+    "tags": ["Active", "Spell", "Sentry", "Projectile"],
     "tree": "Chieftain",
     "position": { "row": 3, "col": 0 },
     "damageType": "fire",
@@ -2610,7 +2610,7 @@
     "maxRank": 20,
     "requiresLevel": 24,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active"],
+    "tags": ["Active", "Passive", "Spell"],
     "tree": "Chieftain",
     "position": { "row": 3, "col": 2 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
@@ -2634,7 +2634,7 @@
     "maxRank": 20,
     "requiresLevel": 30,
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "tags": ["Active", "Sentry"],
+    "tags": ["Active", "Spell", "Sentry", "Projectile", "Explosion"],
     "tree": "Chieftain",
     "position": { "row": 4, "col": 1 },
     "damageType": "arcane",

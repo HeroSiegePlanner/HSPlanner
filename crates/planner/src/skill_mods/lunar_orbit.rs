@@ -190,8 +190,9 @@ fn crescent_rings(tree: &Tree) -> u64 {
 }
 
 /// One moon on `ring`, circling from `at` degrees past the aim, carrying the procs of `kinds`:
-/// Magnetic Pull's speed (L0x384), its hit map cleared per turn of its own (Step_0 L0x31-L0x33),
-/// Full Moon's life and the build's size, shrinking 0.05 a frame at the end.
+/// Magnetic Pull's speed (L0x384), its hit map cleared per turn of its own (Step_0 L0x31-L0x33,
+/// read after the hit check of its event_inherited at L0x50, so a frame late), Full Moon's life
+/// and the build's size, shrinking 0.05 a frame at the end.
 fn moon(base: &Spawn, tree: &Tree, ring: usize, at: f32, kinds: &[Kind]) -> Spawn {
     let (radius, degrees) = RINGS[ring];
     let speed = degrees * (1. + tree.own(MAGNETIC, "projectile_speed_pct") / 100.);
@@ -203,6 +204,7 @@ fn moon(base: &Spawn, tree: &Tree, ring: usize, at: f32, kinds: &[Kind]) -> Spaw
             below: BELOW,
             at,
             clears: true,
+            late: true,
             lunge: lunge(tree, speed),
             ..Orbit::CIRCLE
         }),
@@ -255,6 +257,9 @@ fn broken_out(moon: Spawn, tree: &Tree) -> Spawn {
             every: at,
             rate: tree.own(BREAKOUT, "cold_skill_damage") / 100.,
             from: 0,
+            cap: None,
+            linear: false,
+            first: None,
         }),
         ..moon
     }

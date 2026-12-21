@@ -28,11 +28,38 @@ const FROST_TINT: [u8; 3] = [150, 205, 255];
 const BUFF_ABOVE: f32 = 66.;
 /// Fewest frames between two uses, however fast the game lets the skill be used.
 const MIN_PERIOD: f64 = 6.;
+/// Least xscale a tethered layer is drawn at: shorter, a chain is not drawn at all.
+const MIN_TETHER: f32 = 0.01;
 
 static PLAYBACK: Mutex<Option<Playing>> = Mutex::new(None);
 
 /// Classes whose skills show a Preview: every subskill of theirs is read from the game.
-const CLASSES: [&str; 2] = ["exo", "pyromancer"];
+pub(crate) const CLASSES: [&str; 24] = [
+    "exo",
+    "pyromancer",
+    "jotunn",
+    "butcher",
+    "demonspawn",
+    "demon_slayer",
+    "amazon",
+    "bard",
+    "illusionist",
+    "marauder",
+    "marksman",
+    "necromancer",
+    "nomad",
+    "paladin",
+    "pirate",
+    "plague_doctor",
+    "prophet",
+    "redneck",
+    "samurai",
+    "shaman",
+    "shield_lancer",
+    "stormweaver",
+    "viking",
+    "white_mage",
+];
 
 static PENDING: AtomicBool = AtomicBool::new(false);
 
@@ -287,6 +314,7 @@ pub(crate) fn block(details: &DetailsContext, cx: &App) -> Option<Div> {
                 pulls: &pulls,
             };
             paint(bounds, &scene, colors, palette, window);
+            skill_sprites::free_forgotten(window);
             // In the background the loop rests; activating the window redraws it.
             if window.is_window_active() {
                 redraw_after(now.wait, window, cx);
@@ -344,7 +372,7 @@ fn reaction(hits: &[u32], tick: usize, length: usize) -> Option<usize> {
     start.filter(|&start| tick < start + length)
 }
 
-// ponytail: the game picks one of five hit animations at random; the preview always plays one.
+// The game picks one of five hit animations at random; the preview always plays one.
 fn dummy_sprite(moment: &[(&Timeline, usize)], camera: Camera) -> Option<Img> {
     let dummy = moment.first().map(|(use_, _)| use_.dummy)?;
     let look = skill_sprites::dummy();
@@ -386,7 +414,7 @@ fn sprites<'a>(
         })
 }
 
-// ponytail: sprites are drawn unturned unless their layer turns (a flying flare); masks stay unturned.
+// Sprites are drawn unturned unless their layer turns (a flying flare); masks stay unturned.
 fn sprite(shape: &Shape, layer: &'static Layer, camera: Camera, clock: usize) -> Option<Img> {
     if shape.age < layer.from || layer.until.is_some_and(|until| shape.age >= until) {
         return None;
@@ -410,13 +438,33 @@ fn layer_frames(shape: &Shape, layer: &'static Layer, clock: usize) -> (Arc<Fram
         let band = circle.at(shape.scale[0]);
         return (skill_sprites::ring(sprite, tint, add, band), frame);
     }
+    if let Some(burst) = layer.burst {
+        let rings = burst.rings(shape.scale[0]);
+        return (skill_sprites::burst(sprite, tint, add, burst, rings), frame);
+    }
+    if let Some((turn, stretch)) = layer.tethered(chained(shape)) {
+        let scale = [stretch.max(MIN_TETHER), 1.];
+        let tether = skill_sprites::spun(sprite, tint, add, turn, scale, frame);
+        return (tether, 0);
+    }
     if layer.spins(shape.scale) {
         let scale = layer.spun_scale(shape.scale, shape.angle);
         let spun = skill_sprites::spun(sprite, tint, add, shape.angle, scale, frame);
         return (spun, 0);
     }
-    let angle = if layer.turns { shape.angle } else { 0. };
+    let around = [
+        shape.pos[0] - shape.anchor[0],
+        shape.pos[1] - shape.anchor[1],
+    ];
+    let angle = layer.turn(shape.angle, around) + layer.spin * shape.age as f32;
     (skill_sprites::turned(sprite, tint, add, angle), frame)
+}
+
+/// Where a tethered object hangs from the player's end of its chain, its height in: a chain runs
+/// from where the player stands to the object up in the air.
+fn chained(shape: &Shape) -> [f32; 2] {
+    let [x, y] = shape.anchor;
+    [shape.pos[0] - x, shape.pos[1] - shape.height - y]
 }
 
 /// Where a layer draws an object `height` px above the ground: top-left corner, size and alpha.
@@ -431,16 +479,21 @@ fn placed(
         std::array::from_fn(|i| (object[i] + height * layer.height_scale) * layer.scale[i]);
     let fade = if layer.fades { 1. - shape.fade } else { 1. };
     let alpha = (layer.alpha + height * layer.height_alpha) * fade;
-    if scale[0] <= 0. || scale[1] <= 0. || alpha <= 0. {
+    let slack = layer
+        .tethered(chained(shape))
+        .is_some_and(|(_, s)| s < MIN_TETHER);
+    if scale[0] <= 0. || scale[1] <= 0. || alpha <= 0. || slack {
         return None;
     }
-    let lift = if layer.ground {
-        0.
-    } else {
-        height + layer.lift
+    let tethered = layer.tether.is_some();
+    let lift = match (layer.ground, tethered) {
+        (true, _) => 0.,
+        (false, true) => layer.lift,
+        (false, false) => height + layer.lift,
     };
-    let x = shape.pos[0] + if layer.slant { height } else { 0. };
-    let y = shape.pos[1] - lift;
+    let at = if tethered { shape.anchor } else { shape.pos };
+    let x = at[0] + if layer.slant { height } else { 0. };
+    let y = at[1] - lift;
     Some((
         [
             x - frames.origin[0] * scale[0],
@@ -521,7 +574,7 @@ fn paint(
     window.paint_quad(outline(bounds, colors.frame, BorderStyle::Solid));
 }
 
-/// One object: the hitbox over its sprite while it can hit, or its shape where it has no sprite.
+/// One object's shape where it has no sprite; a sprited object shows only its sprite.
 fn paint_object(
     window: &mut Window,
     view: &View,
@@ -531,9 +584,6 @@ fn paint_object(
     at: &impl Fn([f32; 2]) -> View,
 ) {
     if skill_sprites::layers(skill_id, &shape.object.name).is_some() {
-        if shape.active {
-            paint_hitbox(window, view, shape, palette);
-        }
         return;
     }
     let color = if shape.active {
@@ -573,48 +623,6 @@ fn redraw_after(delay: Duration, window: &Window, cx: &App) {
         .detach();
 }
 
-/// Over a sprite: a mask lightly filled, a box only edged, since it would cover the whole sprite.
-fn paint_hitbox(window: &mut Window, view: &View, shape: &Shape, palette: Palette) {
-    if shape.angle != 0. && shape.object.mask.is_none() {
-        return paint_turned_box(window, view, shape, palette.edge);
-    }
-    match box_rect(view, shape) {
-        Some([x0, y0, x1, y1]) if shape.object.mask.is_none() => window.paint_quad(outline(
-            Bounds::from_corners(point(px(x0), px(y0)), point(px(x1), px(y1))),
-            palette.edge,
-            BorderStyle::Solid,
-        )),
-        _ => paint_shape(window, view, shape, palette.active),
-    }
-}
-
-/// A turned box's edge: its corners turned about the object's origin, as the collision turns them.
-fn paint_turned_box(window: &mut Window, view: &View, shape: &Shape, color: Hsla) {
-    let object = shape.object;
-    let Some([x0, y0, x1, y1]) = object.bounds else {
-        return;
-    };
-    let (sin, cos) = shape.angle.to_radians().sin_cos();
-    let [cx, cy] = view.center;
-    let corner = |[x, y]: [f32; 2]| {
-        let dx = (x - object.origin[0]) * shape.scale[0];
-        let dy = (y - object.origin[1]) * shape.scale[1];
-        point(
-            px(cx + (dx * cos + dy * sin) * view.zoom),
-            px(cy + (dy * cos - dx * sin) * view.zoom),
-        )
-    };
-    let mut path = PathBuilder::stroke(px(1.));
-    path.move_to(corner([x0, y0]));
-    for at in [[x1 + 1., y0], [x1 + 1., y1 + 1.], [x0, y1 + 1.]] {
-        path.line_to(corner(at));
-    }
-    path.close();
-    if let Ok(path) = path.build() {
-        window.paint_path(path, color);
-    }
-}
-
 fn paint_ring(window: &mut Window, view: &View, color: Hsla, width: f32) {
     let r = DUMMY_RADIUS * view.zoom;
     let [x, y] = view.center;
@@ -628,10 +636,15 @@ fn paint_ring(window: &mut Window, view: &View, color: Hsla, width: f32) {
     ));
 }
 
-// ponytail: masks and unsprited boxes are drawn unturned; only a sprited box (the flare) turns.
+// Unsprited boxes are drawn unturned; masks turn with the collision.
 fn paint_shape(window: &mut Window, view: &View, shape: &Shape, color: Hsla) {
     let object = shape.object;
-    if let Some(mask) = object.mask.as_deref().and_then(hitbox::mask) {
+    let mask = object.mask.as_deref().and_then(hitbox::mask);
+    if let Some(mask) = mask.filter(|_| shape.angle != 0.) {
+        let quads =
+            area_diagram::turned_runs(mask, object.at, object.origin, shape.scale, shape.angle);
+        area_diagram::paint_turned_mask(window, view, quads, color);
+    } else if let Some(mask) = mask {
         area_diagram::paint_mask(
             window,
             view,
@@ -656,11 +669,22 @@ fn box_rect(view: &View, shape: &Shape) -> Option<[f32; 4]> {
 }
 
 #[cfg(test)]
+#[path = "skill_preview_render.rs"]
+mod render;
+
+#[cfg(test)]
 mod tests {
     #[test]
-    fn only_exo_and_pyromancer_skills_show_a_preview() {
-        assert!(super::previews("exo") && super::previews("pyromancer"));
-        assert!(!super::previews("stormweaver"));
+    fn every_class_of_the_game_shows_a_preview() {
+        let classes = &hsplanner_engine::calc::data::data().classes;
+        assert_eq!(classes.len(), super::CLASSES.len());
+        assert!(classes.keys().all(|class| super::previews(class)));
+    }
+
+    #[test]
+    fn a_skill_of_a_previewed_class_without_game_data_shows_no_preview() {
+        let mods = crate::skill_mods::Mods::of("searing_chains", &Default::default());
+        assert!(crate::skill_sim::uses("searing_chains", &mods).is_none());
     }
 
     #[test]

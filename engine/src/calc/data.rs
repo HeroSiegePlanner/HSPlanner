@@ -1,6 +1,7 @@
 // JSON blobs from src/data/ are inlined at compile time via build.rs into
 // `$OUT_DIR/data_includes.rs`, then lazily parsed into GameData on first access.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use std::sync::LazyLock;
@@ -23,8 +24,44 @@ const GEAR_SLOTS: &[&str] = &[
 /// Rakhul's Ritual Band carries no stats of its own — it mirrors the other ring.
 const MIRROR_RING_ID: &str = "ring_heroic_rakhul_s_ritual_band";
 
-const SATANIC_CRYSTAL_RARITIES: &[&str] =
-    &["satanic", "satanic_set", "heroic", "angelic", "unholy"];
+const SATANIC_CRYSTAL_RARITIES: &[&str] = &[
+    "common",
+    "satanic",
+    "satanic_set",
+    "heroic",
+    "angelic",
+    "unholy",
+];
+
+/// LoadRandomSatanicStat: a crystal on a common charm of height 1 (Small) or 2 (Large) rolls this share.
+const CHARM_CRYSTAL_SCALES: [(u32, f64); 2] = [(1, 0.33), (2, 0.66)];
+/// "(Based on Level)" crystals roll per level; the data lists them at level 100.
+const BASED_ON_LEVEL_SUFFIX: &str = "_based_on_level";
+const BASED_ON_LEVEL_UNIT: f64 = 100.0;
+
+/// Ids of items the data once listed twice, and the id that stays: saved builds may hold either.
+const REMOVED_DUPLICATES: [(&str, &str); 2] = [
+    (
+        "body_armor_satanic_noxious_hunter_s_reward",
+        "body_armor_heroic_noxious_hunter_s_reward",
+    ),
+    (
+        "polearm_satanic_thorn_of_noxus",
+        "polearm_heroic_thorn_of_noxus",
+    ),
+];
+
+/// Ids of affixes and crystals dropped for the game stat a kept row already rolls: saved builds may hold either.
+const REMOVED_AFFIXES: [(&str, &str); 2] = [
+    (
+        "random_unholy_arcane_absorption",
+        "random_unholy_magic_absorption",
+    ),
+    (
+        "crystal_satanic_arcane_absorption",
+        "crystal_satanic_magic_absorption",
+    ),
+];
 
 static GAME_DATA: LazyLock<GameData> = LazyLock::new(load);
 
@@ -80,7 +117,7 @@ pub fn forge_kind_for(rarity: &str) -> Option<ForgeKind> {
     }
 }
 
-/// Satanic-or-better gear and charms take a crystal; potions never do (#214).
+/// Gear and charms of any rarity take a crystal, runewords included (#244); potions never do (#214).
 pub fn accepts_crystal(slot: &str, rarity: &str) -> bool {
     forge_kind_for(rarity).is_some() && (is_gear_slot(slot) || is_charm_slot(slot))
 }
@@ -215,16 +252,55 @@ pub fn data() -> &'static GameData {
 
 // ---------- lookup helpers ----------
 
+fn kept_id<'a>(removed: &[(&str, &'a str)], id: &'a str) -> &'a str {
+    removed
+        .iter()
+        .find(|(old, _)| *old == id)
+        .map_or(id, |(_, kept)| kept)
+}
+
 pub fn get_affix(id: &str) -> Option<&'static Affix> {
-    data().affixes.get(id)
+    data().affixes.get(kept_id(&REMOVED_AFFIXES, id))
 }
 
 pub fn get_crystal_mod(id: &str) -> Option<&'static Affix> {
-    data().crystals.get(id)
+    data().crystals.get(kept_id(&REMOVED_AFFIXES, id))
+}
+
+/// The crystal as it rolls on `base`: the game rounds up its share on Small and Large common charms.
+pub fn get_crystal_mod_on(base: &ItemBase, id: &str) -> Option<Cow<'static, Affix>> {
+    let def = get_crystal_mod(id)?;
+    let scale = CHARM_CRYSTAL_SCALES
+        .iter()
+        .find(|(height, _)| base.height == Some(*height))
+        .filter(|_| is_charm_slot(&base.slot) && base.rarity == "common");
+    let (Some(&(_, scale)), Some(min), Some(max)) = (scale, def.value_min, def.value_max) else {
+        return Some(Cow::Borrowed(def));
+    };
+    let unit = if def.id.ends_with(BASED_ON_LEVEL_SUFFIX) {
+        BASED_ON_LEVEL_UNIT
+    } else {
+        1.0
+    };
+    let scaled = |value: f64| (value / unit * scale).ceil() * unit;
+    let (lo, hi) = (scaled(min), scaled(max));
+    let range = if lo == hi {
+        lo.to_string()
+    } else {
+        format!("[{lo}-{hi}]")
+    };
+    Some(Cow::Owned(Affix {
+        value_min: Some(lo),
+        value_max: Some(hi),
+        description: def
+            .description
+            .replacen(&format!("[{min}-{max}]"), &range, 1),
+        ..def.clone()
+    }))
 }
 
 pub fn get_item(id: &str) -> Option<&'static ItemBase> {
-    data().items.get(id)
+    data().items.get(kept_id(&REMOVED_DUPLICATES, id))
 }
 
 pub fn get_gem(id: &str) -> Option<&'static Gem> {
@@ -391,6 +467,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn no_item_is_listed_twice_under_one_name_and_rarity() {
+        let mut seen = HashSet::new();
+        for item in data().items.values() {
+            assert!(
+                seen.insert((&item.name, &item.rarity)),
+                "{} ({}) is listed twice",
+                item.name,
+                item.rarity
+            );
+        }
+    }
+
+    #[test]
+    fn builds_holding_a_removed_duplicate_keep_their_item() {
+        for (removed, kept) in REMOVED_DUPLICATES {
+            assert_eq!(get_item(removed).map(|base| base.id.as_str()), Some(kept));
+        }
+    }
+
+    #[test]
+    fn builds_holding_a_removed_affix_keep_its_stat() {
+        for (removed, kept) in REMOVED_AFFIXES {
+            let found = get_affix(removed).or_else(|| get_crystal_mod(removed));
+            assert_eq!(found.map(|affix| affix.id.as_str()), Some(kept));
+        }
+    }
+
+    #[test]
     fn every_runeword_rune_exists() {
         for runeword in runewords() {
             for rune in &runeword.runes {
@@ -423,6 +527,33 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(skill_bonus_entries(base, &plain).count(), 0);
+    }
+
+    #[test]
+    fn procs_casting_a_blessing_grant_it_to_config() {
+        for item in data().items.values() {
+            for proc in item.procs.iter().flatten() {
+                let Some((name, _)) = proc
+                    .description
+                    .as_deref()
+                    .and_then(|text| text.strip_prefix("cast "))
+                    .and_then(|text| text.split_once(" Level"))
+                else {
+                    continue;
+                };
+                let is_blessing = get_item_granted_skill_by_name(name)
+                    .is_some_and(|skill| skill.condition.is_some());
+                let is_granted = proc
+                    .granted_skill
+                    .as_ref()
+                    .is_some_and(|grant| grant.name.eq_ignore_ascii_case(name));
+                assert!(
+                    !is_blessing || is_granted,
+                    "{}'s {name} proc has no grantedSkill",
+                    item.name
+                );
+            }
+        }
     }
 
     #[test]
@@ -487,9 +618,67 @@ mod tests {
         assert_eq!(forge_kind_for("angelic"), Some(ForgeKind::SatanicCrystal));
         assert_eq!(forge_kind_for("unholy"), Some(ForgeKind::SatanicCrystal));
         assert_eq!(forge_kind_for("relic"), None);
-        assert_eq!(forge_kind_for("common"), None);
+        assert_eq!(forge_kind_for("common"), Some(ForgeKind::SatanicCrystal));
         assert_eq!(forge_kind_for("rare"), None);
         assert_eq!(forge_kind_for(""), None);
+    }
+
+    // LoadRandomSatanicStat rounds up 0.33 / 0.66 of the roll on Small / Large common charms only.
+    #[test]
+    fn crystals_shrink_on_small_and_large_common_charms_only() {
+        let rolled = |base: &ItemBase, id: &str| {
+            let m = get_crystal_mod_on(base, id).unwrap();
+            (
+                m.value_min.unwrap(),
+                m.value_max.unwrap(),
+                m.description.clone(),
+            )
+        };
+        let on = |base_id: &str, id: &str| rolled(get_item(base_id).unwrap(), id);
+        let strength = "crystal_satanic_to_strength";
+        let full = (20., 40., "+[20-40] to Strength".to_owned());
+        assert_eq!(
+            on("charms_normal_small_charm", strength),
+            (7., 14., "+[7-14] to Strength".into())
+        );
+        assert_eq!(
+            on("charms_normal_large_charm", strength),
+            (14., 27., "+[14-27] to Strength".into())
+        );
+        assert_eq!(on("charms_normal_grand_charm", strength), full);
+        assert_eq!(on("charm_heroic_gladiator_s_dice", strength), full);
+        let ring = ItemBase {
+            slot: "ring_1".into(),
+            rarity: "common".into(),
+            height: Some(1),
+            ..Default::default()
+        };
+        assert_eq!(rolled(&ring, strength), full);
+
+        let life = "crystal_satanic_life_based_on_level";
+        assert_eq!(
+            on("charms_normal_small_charm", life),
+            (200., 300., "+[200-300] to Life (Based on Level)".into())
+        );
+        assert_eq!(
+            on("charms_normal_large_charm", life),
+            (300., 600., "+[300-600] to Life (Based on Level)".into())
+        );
+        let skills = on(
+            "charms_normal_small_charm",
+            "crystal_satanic_physical_skills",
+        );
+        assert_eq!(skills, (1., 1., "+1 to Physical Skills".into()));
+
+        for charm in ["charms_normal_small_charm", "charms_normal_large_charm"] {
+            let base = get_item(charm).unwrap();
+            for def in data().crystals.values() {
+                let m = get_crystal_mod_on(base, &def.id).unwrap();
+                if (m.value_min, m.value_max) != (def.value_min, def.value_max) {
+                    assert_ne!(m.description, def.description, "{charm}: {}", def.id);
+                }
+            }
+        }
     }
 
     // Accessing data() forces every JSON file to deserialise, so a schema mismatch

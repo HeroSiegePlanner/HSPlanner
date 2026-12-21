@@ -261,6 +261,20 @@ fn compute_attack_skill_damage_with_rank(
         true,
         None,
     );
+    // A stacked bonus (Berserk) is one stack's value: the swing carries 100% plus every stack.
+    let stacks = scaling.bonus_stacks.map(|base| {
+        let extra = rg(input.scoped, "max_skill_stacks");
+        (base + extra.0, base + extra.1)
+    });
+    let (skill_wdp_min, skill_wdp_max, synergy_min, synergy_max) = match stacks {
+        Some((low, high)) => (
+            100.0 + skill_wdp_min * low,
+            100.0 + skill_wdp_max * high,
+            synergy_min * low,
+            synergy_max * high,
+        ),
+        None => (skill_wdp_min, skill_wdp_max, synergy_min, synergy_max),
+    };
 
     let (mut extra_mult, mut extra_sources) = collect_extra_damage_with_scoped(
         input.stats,
@@ -704,6 +718,16 @@ fn compute_attack_skill_damage_with_rank(
     }
     calculation.push(CalculationStep::new("Physical base", format!("({} weapon × (1 + {}% enhanced / 100) × (1 + {}% more / 100) + {} additive + {} ranged flat + {} tagged flat + {} skill flat + {} converted + {} bound flat) × {} bound multipliers", range((w_min, w_max)), range(ed), range(ed_more), range(add_phys), range(ranged_flat), range(tagged_flat), range((skill_flat_min, skill_flat_max)), number(input.conversion_flat), range(bound_flat), range(bound_multiplier)), (base_min, base_max)));
     calculation.extend(synergy_steps);
+    if let Some(stacks) = stacks {
+        calculation.push(CalculationStep::new(
+            "Skill stacks",
+            format!(
+                "{} stacks at full build-up, the subtree's Maximum Skill Stacks included; weapon damage and synergy above are one stack's bonus on top of the neutral 100%",
+                range(stacks)
+            ),
+            stacks,
+        ));
+    }
     if weapon_bonus_scaling {
         stat_inputs(
             &mut calculation,

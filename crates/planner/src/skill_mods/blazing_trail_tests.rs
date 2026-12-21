@@ -433,3 +433,20 @@ fn the_engine_follows_the_nodes_the_game_plays_together() {
     let wrong = disagree(&together);
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }
+
+#[test]
+fn the_engine_follows_expanded_flames_over_detonation_fields_mines() {
+    let mut mined = Vec::new();
+    for flames in 1..=5 + parity::GRANTED {
+        for circle in 0..=3 + parity::GRANTED {
+            let ranks = [
+                ("expanded_flames", flames),
+                ("detonation_field", 3),
+                ("circle_of_fire", circle),
+            ];
+            mined.push(ranks.into_iter().filter(|(_, rank)| *rank > 0).collect());
+        }
+    }
+    let wrong = disagree(&mined);
+    assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
+}

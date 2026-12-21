@@ -34,6 +34,20 @@ pub const EXTRA_DAMAGE_CONDITIONS: &[(&str, &str, bool)] = &[
     ("extra_damage_bosses", "Bosses", false),
 ];
 
+// Extra damage a skill keeps to its own hits: (gating stat key, scoped stat key, label).
+const LOCAL_EXTRA_DAMAGE: [(&str, &str, &str); 2] = [
+    (
+        "extra_damage_bleeding",
+        "skill_extra_damage_bleeding",
+        "Bleeding (skill)",
+    ),
+    (
+        "extra_damage_stunned",
+        "skill_extra_damage_stunned",
+        "Stunned (skill)",
+    ),
+];
+
 // Same gating, but the bonus only lands when the hit's damage type matches.
 const ELEMENT_EXTRA_DAMAGE: &[(&str, &str, &str)] = &[
     ("extra_fire_dmg_to_burning", "fire", "Fire vs Burning"),
@@ -189,6 +203,7 @@ pub enum AttackKind {
 pub struct AttackSkillScaling {
     pub weapon_bonus_scaling: bool,
     pub weapon_subtree_scales_full_hit: bool,
+    pub bonus_stacks: Option<f64>,
     pub weapon_damage_pct: Option<DamageFormula>,
     pub flat_physical_min: Option<DamageFormula>,
     pub flat_physical_max: Option<DamageFormula>,
@@ -463,15 +478,12 @@ pub(crate) fn collect_extra_damage_with_scoped(
     damage_type: Option<&str>,
 ) -> (f64, Vec<ExtraSource>) {
     let (mut factor, mut sources) = collect_extra_damage(stats, enemy_conditions, damage_type);
-    if is_condition_active("extra_damage_bleeding", Some(enemy_conditions)) {
+    for (condition, key, label) in LOCAL_EXTRA_DAMAGE {
+        if !is_condition_active(condition, Some(enemy_conditions)) {
+            continue;
+        }
         let mut local_pct = 0.0;
-        push_source(
-            scoped,
-            "skill_extra_damage_bleeding",
-            "Bleeding (skill)",
-            &mut local_pct,
-            &mut sources,
-        );
+        push_source(scoped, key, label, &mut local_pct, &mut sources);
         factor += local_pct / 100.0;
     }
     (factor, sources)

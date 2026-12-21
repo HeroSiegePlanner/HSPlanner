@@ -2565,8 +2565,7 @@
         10,
         100
       ],
-      "physical_damage_reduction": -20,
-      "magic_damage_reduction": -20
+      "increased_all_attributes": -6
     },
     "sockets": 0,
     "maxSockets": 0

@@ -893,6 +893,7 @@ fn match_skill_bonus(base: &ItemBase, phrase: &str, value: Option<f64>) -> Optio
 }
 
 fn match_pool(
+    base: &ItemBase,
     index: &[AffixGroup<'static>],
     forged: bool,
     phrase: &str,
@@ -904,7 +905,13 @@ fn match_pool(
     let ranged: Vec<(&Affix, f64, f64)> = group
         .entries
         .iter()
-        .filter_map(|a| Some((*a, a.value_min?, a.value_max?)))
+        .filter_map(|a| {
+            let rolled = forged
+                .then(|| data::get_crystal_mod_on(base, &a.id))
+                .flatten();
+            let range = rolled.as_deref().unwrap_or(*a);
+            Some((*a, range.value_min?, range.value_max?))
+        })
         .collect();
     let mut tier = ranged
         .iter()
@@ -1035,9 +1042,9 @@ fn match_stat_line(
     }
     let found = if red == Some(true) {
         // Red is an unholy roll from the item's own pool first, then a satanic crystal mod.
-        match_pool(&idx.unholy, false, &phrase, value, &candidates)
-            .or_else(|| match_pool(&idx.crystal, true, &phrase, value, &candidates))
-            .or_else(|| match_pool(&idx.affix, false, &phrase, value, &candidates))
+        match_pool(base, &idx.unholy, false, &phrase, value, &candidates)
+            .or_else(|| match_pool(base, &idx.crystal, true, &phrase, value, &candidates))
+            .or_else(|| match_pool(base, &idx.affix, false, &phrase, value, &candidates))
     } else {
         // Without a color, a "(Based on Level)" line stands in for red; the affix pool has look-alikes.
         let crystal_first = red.is_none() && phrase.contains("based on level");
@@ -1048,8 +1055,8 @@ fn match_stat_line(
         };
         match_implicit(base, &phrase, value, &candidates, rest.contains('%'))
             .or_else(|| match_skill_bonus(base, &phrase, value))
-            .or_else(|| match_pool(first.0, first.1, &phrase, value, &candidates))
-            .or_else(|| match_pool(second.0, second.1, &phrase, value, &candidates))
+            .or_else(|| match_pool(base, first.0, first.1, &phrase, value, &candidates))
+            .or_else(|| match_pool(base, second.0, second.1, &phrase, value, &candidates))
     };
     let Some(mut found) = found else {
         let group = best_group(&idx.affix, &phrase).or_else(|| best_group(&idx.crystal, &phrase));
@@ -1224,10 +1231,7 @@ pub fn parse_tooltip_colored(raw_lines: &[(String, Option<[u8; 3]>)]) -> Tooltip
     };
 
     let game = data::data();
-    let unholy = game
-        .affixes
-        .values()
-        .filter(|a| base.random_affix_group_id.as_ref() == Some(&a.group_id));
+    let unholy = game.affixes.values().filter(|a| base.rolls_random_affix(a));
     let idx = Indexes {
         affix: build_group_index(&sorted_by_id(game.affixes.values(), |a: &Affix| &a.id)),
         crystal: build_group_index(&sorted_by_id(game.crystals.values(), |a: &Affix| &a.id)),
@@ -1810,6 +1814,26 @@ TO";
     }
 
     #[test]
+    fn a_small_charms_crystal_line_matches_its_scaled_range() {
+        // A Small charm's crystal rolls ceil(0.33 × value): All Resistances 10–20 shows as 4–7.
+        let text = "SMALL CHARM\n+5% TO ALL RESISTANCES [4-7]";
+        let lines: Vec<(String, Option<[u8; 3]>)> = text
+            .lines()
+            .map(|line| (line.to_string(), line.contains("RESIST").then_some(RED)))
+            .collect();
+        let result = parse_tooltip_colored(&lines);
+        assert_eq!(result.base_id.as_deref(), Some("charms_normal_small_charm"));
+        let equipped = result.equipped.as_ref().unwrap();
+        let forged: Vec<&str> = equipped
+            .forged_mods
+            .iter()
+            .flatten()
+            .map(|m| m.affix_id.as_str())
+            .collect();
+        assert_eq!(forged, ["crystal_satanic_all_resistances"]);
+    }
+
+    #[test]
     fn red_lines_try_the_items_unholy_pool_before_crystals() {
         let text = SIGNET_OF_SHADOWS.replace(
             "+5% NCREASED EXPERIENCE GAIN [1-5]",
@@ -1837,6 +1861,27 @@ TO";
             ]
         );
         assert_eq!(equipped.forged_mods, None);
+    }
+
+    #[test]
+    fn red_lines_outside_the_items_unholy_category_are_crystal_mods() {
+        let lines: Vec<(String, Option<[u8; 3]>)> = "ETERNITY
+HEROIC BOW
++15% NCREASED MOVEMENT SPEED [10-20]
++20% TO ALL RESISTANCES"
+            .lines()
+            .map(|line| (line.to_string(), line.starts_with('+').then_some(RED)))
+            .collect();
+        let result = parse_tooltip_colored(&lines);
+        let equipped = result.equipped.as_ref().unwrap();
+        let ids = |mods: &[ParsedAffix]| -> Vec<String> {
+            mods.iter().map(|m| m.affix_id.clone()).collect()
+        };
+        assert_eq!(ids(&equipped.affixes), ["random_unholy_movement_speed"]);
+        assert_eq!(
+            ids(equipped.forged_mods.as_deref().unwrap_or_default()),
+            ["crystal_satanic_all_resistances"]
+        );
     }
 
     #[test]

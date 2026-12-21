@@ -405,7 +405,6 @@
         20,
         30
       ],
-      "mana_replenish": 8,
       "fire_skill_damage": [
         20,
         35
@@ -414,7 +413,8 @@
         10,
         15
       ],
-      "to_energy": 35
+      "to_intelligence": 20,
+      "to_vitality": 20
     },
     "sockets": 0,
     "maxSockets": 0
@@ -2366,6 +2366,10 @@
       "projectile_skills": [
         4,
         8
+      ],
+      "faster_cast_rate": [
+        20,
+        30
       ]
     },
     "sockets": 1,

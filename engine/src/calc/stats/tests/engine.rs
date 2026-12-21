@@ -5,6 +5,8 @@ const AFFIX_ID: &str = "15_30_to_life_t1_bear";
 
 const UNIQUE_CHARM: &str = "charm_angelic_air_melon";
 
+const CRYSTAL_STAT: &str = "crystal_satanic_all_resistances";
+
 #[test]
 fn fuel_to_fire_consumed_count_scales_only_its_active_learned_payload() {
     for count in [None, Some(0), Some(5), Some(u32::MAX)] {
@@ -939,6 +941,46 @@ fn auroras_might_grants_lunar_aura_and_preserves_rune_bonuses() {
 }
 
 #[test]
+fn a_crystal_stat_on_a_common_runeword_counts_and_keeps_the_runeword() {
+    let d = data::data();
+    let (base, word) = d
+        .items
+        .values()
+        .filter(|base| base.rarity == "common" && data::is_gear_slot(&base.slot))
+        .find_map(|base| {
+            let max = base.max_sockets.unwrap_or(0) as usize;
+            d.runewords
+                .iter()
+                .find(|rw| data::runeword_fits_base(rw, base) && rw.runes.len() <= max)
+                .map(|rw| (base, rw))
+        })
+        .unwrap();
+    let socketed: Vec<_> = word.runes.iter().cloned().map(Some).collect();
+    let inventory = Inventory::from([(
+        base.slot.clone(),
+        EquippedItem {
+            base_id: base.id.clone(),
+            socket_count: socketed.len() as u32,
+            socketed: socketed.clone(),
+            forged_mods: vec![EquippedAffix {
+                affix_id: CRYSTAL_STAT.into(),
+                tier: 1,
+                roll: 1.0,
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    )]);
+    let mut attrs = SourceMap::new();
+    let mut stats = SourceMap::new();
+    apply_inventory(&inventory, &mut attrs, &mut stats);
+    let runes: Vec<_> = socketed.iter().map(Option::as_deref).collect();
+    assert!(data::detect_runeword(base, &runes).is_some(), "{}", base.id);
+    let mut sources = attrs.values().chain(stats.values()).flatten();
+    assert!(sources.any(|s| s.forge.is_some()), "{}", base.id);
+}
+
+#[test]
 fn source_socket_prohibition_ignores_legacy_gems_but_keeps_common_sockets() {
     let gem = data::data()
         .gems
@@ -1847,6 +1889,39 @@ fn stars_scale_common_charms_only() {
         charm(UNIQUE_CHARM, 0),
         "a unique charm ignores stars entirely"
     );
+}
+
+// A crystal rolls ceil(0.33 / 0.66 × value) on Small / Large charms; a pinned value is already that roll.
+#[test]
+fn a_crystal_on_a_small_or_large_charm_credits_its_rounded_up_share() {
+    let forged = |base_id: &str, custom_value: Option<f64>| {
+        let inv = Inventory::from([(
+            "charm_1".to_owned(),
+            EquippedItem {
+                base_id: base_id.into(),
+                forged_mods: vec![EquippedAffix {
+                    affix_id: CRYSTAL_STAT.into(),
+                    tier: 1,
+                    roll: 1.0,
+                    custom_value,
+                }],
+                ..Default::default()
+            },
+        )]);
+        let mut attrs = SourceMap::new();
+        let mut stats = SourceMap::new();
+        apply_inventory(&inv, &mut attrs, &mut stats);
+        let sources = attrs.values().chain(stats.values()).flatten();
+        sources
+            .filter(|s| s.forge.is_some())
+            .map(|s| s.value)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(forged("charms_normal_small_charm", None), [(4., 7.)]);
+    assert_eq!(forged("charms_normal_large_charm", None), [(7., 14.)]);
+    assert_eq!(forged("charms_normal_grand_charm", None), [(10., 20.)]);
+    assert_eq!(forged(UNIQUE_CHARM, None), [(10., 20.)]);
+    assert_eq!(forged("charms_normal_small_charm", Some(5.)), [(5., 5.)]);
 }
 
 #[test]

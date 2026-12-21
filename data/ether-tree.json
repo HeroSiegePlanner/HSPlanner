@@ -1434,7 +1434,7 @@
     },
     {
       "id": 173,
-      "x": 945,
+      "x": 948,
       "y": 239,
       "r": 7,
       "t": "small",
@@ -1443,8 +1443,8 @@
     },
     {
       "id": 174,
-      "x": 960,
-      "y": 209,
+      "x": 939,
+      "y": 206,
       "r": 10,
       "t": "big",
       "icon": "Ether_Chaos_Pillar_Big_03_spr_0",
@@ -3468,8 +3468,8 @@
     },
     {
       "id": 495,
-      "x": 715,
-      "y": 411,
+      "x": 705,
+      "y": 405,
       "r": 7,
       "t": "small",
       "icon": "Ether_Chaos_Pillar_Small_07_spr_0",
@@ -4332,8 +4332,8 @@
     },
     {
       "id": 479,
-      "x": 457,
-      "y": 689,
+      "x": 459,
+      "y": 706,
       "r": 7,
       "t": "small",
       "icon": "Ether_Eternal_Battlefield_Small_09_spr_0",
@@ -4341,8 +4341,8 @@
     },
     {
       "id": 480,
-      "x": 486,
-      "y": 674,
+      "x": 493,
+      "y": 683,
       "r": 7,
       "t": "small",
       "icon": "Ether_Eternal_Battlefield_Small_09_spr_0",
@@ -4350,8 +4350,8 @@
     },
     {
       "id": 481,
-      "x": 516,
-      "y": 657,
+      "x": 529,
+      "y": 658,
       "r": 10,
       "t": "big",
       "icon": "Ether_Eternal_Battlefield_Big_10_spr_0",
@@ -4404,8 +4404,8 @@
     },
     {
       "id": 487,
-      "x": 507,
-      "y": 472,
+      "x": 497,
+      "y": 486,
       "r": 7,
       "t": "small",
       "icon": "Cursed_Spirit_Small_07_spr_0",
@@ -4413,8 +4413,8 @@
     },
     {
       "id": 488,
-      "x": 532,
-      "y": 491,
+      "x": 528,
+      "y": 500,
       "r": 7,
       "t": "small",
       "icon": "Cursed_Spirit_Small_07_spr_0",
@@ -4422,8 +4422,8 @@
     },
     {
       "id": 489,
-      "x": 558,
-      "y": 511,
+      "x": 562,
+      "y": 519,
       "r": 10,
       "t": "big",
       "icon": "Cursed_Spirit_Big_06_spr_0",
@@ -4440,8 +4440,8 @@
     },
     {
       "id": 491,
-      "x": 605,
-      "y": 411,
+      "x": 584,
+      "y": 416,
       "r": 7,
       "t": "small",
       "icon": "Ether_Chaos_Tower_Small_07_spr_0",
@@ -4449,8 +4449,8 @@
     },
     {
       "id": 492,
-      "x": 617,
-      "y": 441,
+      "x": 604,
+      "y": 444,
       "r": 7,
       "t": "small",
       "icon": "Ether_Chaos_Tower_Small_07_spr_0",
@@ -4458,8 +4458,8 @@
     },
     {
       "id": 493,
-      "x": 630,
-      "y": 469,
+      "x": 625,
+      "y": 475,
       "r": 10,
       "t": "big",
       "icon": "Ether_Chaos_Tower_Big_08_spr_0",
@@ -4476,8 +4476,8 @@
     },
     {
       "id": 496,
-      "x": 710,
-      "y": 444,
+      "x": 705,
+      "y": 440,
       "r": 7,
       "t": "small",
       "icon": "Ether_Chaos_Pillar_Small_07_spr_0",
@@ -4593,8 +4593,8 @@
     },
     {
       "id": 510,
-      "x": 706,
-      "y": 847,
+      "x": 710,
+      "y": 845,
       "r": 7,
       "t": "small",
       "icon": "Ether_Shadow_Realm_Small_04_spr_0",
@@ -4602,8 +4602,8 @@
     },
     {
       "id": 511,
-      "x": 753,
-      "y": 830,
+      "x": 763,
+      "y": 825,
       "r": 7,
       "t": "small",
       "icon": "Ether_Shadow_Realm_Small_04_spr_0",
@@ -4611,8 +4611,8 @@
     },
     {
       "id": 512,
-      "x": 738,
-      "y": 797,
+      "x": 741,
+      "y": 791,
       "r": 7,
       "t": "small",
       "icon": "Ether_Shadow_Realm_Small_04_spr_0",
@@ -4620,8 +4620,8 @@
     },
     {
       "id": 513,
-      "x": 722,
-      "y": 764,
+      "x": 719,
+      "y": 757,
       "r": 10,
       "t": "big",
       "icon": "Ether_Shadow_Realm_Big_06_spr_0",
@@ -5142,12 +5142,75 @@
     },
     {
       "id": 571,
-      "x": 740,
-      "y": 345,
-      "r": 7,
-      "t": "small",
-      "icon": "Ether_Chaos_Pillar_Small_07_spr_0",
-      "key": "etherCpSmall09"
+      "x": 798,
+      "y": 763,
+      "r": 10,
+      "t": "big",
+      "icon": "Unholy_Siege_Big_11_spr_0",
+      "key": "etherUSBig11"
+    },
+    {
+      "id": 572,
+      "x": 708,
+      "y": 804,
+      "r": 10,
+      "t": "big",
+      "icon": "Ether_Shadow_Realm_Big_08_spr_0",
+      "key": "etherSRBig08"
+    },
+    {
+      "id": 573,
+      "x": 484,
+      "y": 649,
+      "r": 10,
+      "t": "big",
+      "icon": "Ether_Eternal_Battlefield_Big_11_spr_0",
+      "key": "etherEBBig11"
+    },
+    {
+      "id": 574,
+      "x": 552,
+      "y": 474,
+      "r": 10,
+      "t": "big",
+      "icon": "Cursed_Spirit_Big_08_spr_0",
+      "key": "etherCSBig08"
+    },
+    {
+      "id": 575,
+      "x": 637,
+      "y": 435,
+      "r": 10,
+      "t": "big",
+      "icon": "Ether_Chaos_Tower_Big_09_spr_0",
+      "key": "etherCtBig09"
+    },
+    {
+      "id": 576,
+      "x": 739,
+      "y": 450,
+      "r": 10,
+      "t": "big",
+      "icon": "Ether_Chaos_Pillar_Big_08_spr_0",
+      "key": "etherCpBig08"
+    },
+    {
+      "id": 577,
+      "x": 857,
+      "y": 684,
+      "r": 10,
+      "t": "big",
+      "icon": "Ether_Unstable_Rift_Big_11_spr_0",
+      "key": "etherUrBig11"
+    },
+    {
+      "id": 578,
+      "x": 978,
+      "y": 209,
+      "r": 10,
+      "t": "big",
+      "icon": "Ether_Chaos_Pillar_Big_08_spr_0",
+      "key": "etherCpBig09"
     }
   ],
   "edges": [
@@ -7560,8 +7623,36 @@
       570
     ],
     [
-      43,
+      509,
       571
+    ],
+    [
+      513,
+      572
+    ],
+    [
+      481,
+      573
+    ],
+    [
+      489,
+      574
+    ],
+    [
+      493,
+      575
+    ],
+    [
+      497,
+      576
+    ],
+    [
+      505,
+      577
+    ],
+    [
+      173,
+      578
     ]
   ],
   "stats": {
@@ -7642,12 +7733,12 @@
     },
     "etherCpBig01": {
       "label": "Chaos Multitude",
-      "value": "3",
+      "value": "5",
       "desc": "Increased amount of Chaos Pillars"
     },
     "etherCpBig02": {
       "label": "Chaotic Aftershock",
-      "value": "10%",
+      "value": "18%",
       "desc": "Chance for a Chaos Pillar to activate twice"
     },
     "etherCpBig03": {
@@ -7657,12 +7748,12 @@
     },
     "etherCpBig04": {
       "label": "Glimmering Darkness",
-      "value": "5%",
+      "value": "8%",
       "desc": "Chance for a Chaos Pillar to have a unique items affix"
     },
     "etherCpBig05": {
       "label": "Relic Infused Chaos",
-      "value": "5%",
+      "value": "15%",
       "desc": "Chance for a Chaos Pillar to have the relic affix"
     },
     "etherCpBig06": {
@@ -7692,7 +7783,7 @@
     },
     "etherMinBig01": {
       "label": "Goblin Patrol",
-      "value": "1%",
+      "value": "5%",
       "desc": "Chance to get ambushed by Ore Goblins that drop ore and materials based on the mined node."
     },
     "etherMinBig02": {
@@ -7727,7 +7818,7 @@
     },
     "etherEBSmall04": {
       "label": "Legion of War",
-      "value": "1%",
+      "value": "4%",
       "desc": "Chance for monsters from Eternal Battlefield to spawn as higher rarity."
     },
     "etherEBSmall05": {
@@ -7737,7 +7828,7 @@
     },
     "etherEBBig01": {
       "label": "The Key to Battle",
-      "value": "0.10%",
+      "value": "0.15%",
       "desc": "Chance for ancient monsters from Eternal Battlefield portal event to drop a stack of battle fragments when killed."
     },
     "etherEBBig02": {
@@ -7757,7 +7848,7 @@
     },
     "etherEBBig05": {
       "label": "Spoils of War",
-      "value": "15%",
+      "value": "25%",
       "desc": "Increased chance to drop rare materials from the Eternal Battle Field zone."
     },
     "etherSRSmall01": {
@@ -7777,7 +7868,7 @@
     },
     "etherSRBig01": {
       "label": "Shadow Carriers",
-      "value": "0.25%",
+      "value": "0.4%",
       "desc": "Ancient monsters within the Shadow Realm have a chance to respawn as shadow goblins."
     },
     "etherSRBig02": {
@@ -7892,7 +7983,7 @@
     },
     "etherUrSmall03": {
       "label": "Essence Vaults",
-      "value": "4%",
+      "value": "8%",
       "desc": "Monsters within Unstable Rift have an increased chance of dropping Essence Vaults when killed."
     },
     "etherUrSmall04": {
@@ -7997,7 +8088,7 @@
     },
     "etherUnSmall01": {
       "label": "Magic Find",
-      "value": "1%",
+      "value": "2%",
       "desc": "Increased Total Magic Find"
     },
     "etherUnSmall04": {
@@ -8032,22 +8123,22 @@
     },
     "etherCSBig01": {
       "label": "Cursed Swarm",
-      "value": "1",
+      "value": "25%",
       "desc": "Chance for an additional monster pack per spawn."
     },
     "etherCSBig02": {
       "label": "Cursed Lifespan",
-      "value": "10%",
+      "value": "20%",
       "desc": "Increased maximum life time."
     },
     "etherCSBig03": {
       "label": "Timecursed Pustule",
-      "value": "1",
+      "value": "5",
       "desc": "Additional pustule per spawn."
     },
     "etherCSSmall01": {
       "label": "Cursed Lands",
-      "value": "4%",
+      "value": "8%",
       "desc": "Increased chance to spawn Cursed Spirit in the map."
     },
     "etherCSSmall02": {
@@ -8107,7 +8198,7 @@
     },
     "etherCSBig05": {
       "label": "Cystbuster",
-      "value": "3",
+      "value": "5",
       "desc": "Experience Globes dropped when popping a pustule."
     },
     "etherCSBig06": {
@@ -8119,6 +8210,11 @@
       "label": "Borrowed Time",
       "value": "25%",
       "desc": "Increased Cursed Spirit duration when popping a pustule. Pustules no longer cleanse the corrupted ground and monsters gain an additional affix."
+    },
+    "etherCSBig08": {
+      "label": "Summoner of Spirits",
+      "value": "61%",
+      "desc": "Increased chance to spawn Cursed Spirit in the map."
     },
     "etherCSSmall05": {
       "label": "Tomb Raider",
@@ -8140,25 +8236,35 @@
       "value": "200%",
       "desc": "Increased Chaos Pillar discovery range."
     },
+    "etherCpBig08": {
+      "label": "Summoner of Pillars",
+      "value": "44%",
+      "desc": "Increased spawn chance of Chaos Pillars"
+    },
+    "etherCpBig09": {
+      "label": "Whispering Prophet",
+      "value": "0.5%",
+      "desc": "Chance per pillar tier to contain a Prophet’s Wisdom."
+    },
     "etherCpSmall08": {
       "label": "Pillar’s Presence",
       "value": "50%",
       "desc": "Increased Chaos Pillar discovery range."
     },
-    "etherCpSmall09": {
-      "label": "Whispering Prophet",
-      "value": "0.5%",
-      "desc": "Chance per pillar tier to contain a Prophet’s Wisdom."
-    },
     "etherCtBig03": {
       "label": "Amplified Magic Find",
-      "value": "10%",
+      "value": "30%",
       "desc": "Increased total Magic Find applied to the Chaos Tower chest"
     },
     "etherCtBig08": {
       "label": "Call of the Tower",
       "value": "200%",
       "desc": "Increased Chaos Tower discovery radius."
+    },
+    "etherCtBig09": {
+      "label": "Summoner of Chaos",
+      "value": "71%",
+      "desc": "Increased chance to find a Chaos Tower"
     },
     "etherCtSmall07": {
       "label": "Chaotic Presence",
@@ -8172,7 +8278,7 @@
     },
     "etherDngBig06": {
       "label": "Unstable Alchemy",
-      "value": "100%",
+      "value": "200%",
       "desc": "Alchemy Gold Find. All items dropped by the Dungeon chest are transformed into gold, with an unmodifiable gold find bonus."
     },
     "etherDngBig07": {
@@ -8217,7 +8323,7 @@
     },
     "etherEBBig08": {
       "label": "Eternal Treasure Vault",
-      "value": "2",
+      "value": "1",
       "desc": "to Eternal Battlefield monster Loot Amount, but Battle Fragments no longer drop."
     },
     "etherEBBig09": {
@@ -8229,6 +8335,11 @@
       "label": "Battle in the Horizon",
       "value": "200%",
       "desc": "Increased Eternal Battlefield portal discovery radius."
+    },
+    "etherEBBig11": {
+      "label": "Summoner of Battlefields",
+      "value": "63%",
+      "desc": "Increased chance to spawn an Eternal Battlefield in your maps."
     },
     "etherEBSmall06": {
       "label": "Eternal Warfare",
@@ -8262,8 +8373,14 @@
     },
     "etherMinBig07": {
       "label": "49’er",
-      "value": "10% / 1%",
-      "desc": "Chance for nodes to spawn as Rich or Overflowing."
+      "value": "10%",
+      "desc": "Chance for nodes to spawn as Rich or Overflowing.",
+      "more": [
+        {
+          "value": "1%",
+          "desc": "Chance for nodes to become Bottomless."
+        }
+      ]
     },
     "etherMinBig08": {
       "label": "Gifts from Valhalla",
@@ -8292,8 +8409,14 @@
     },
     "etherOwBig06": {
       "label": "Pilfering Damned",
-      "value": "2 / 40%",
-      "desc": "to Colossal Chest loot amount"
+      "value": "2",
+      "desc": "to Colossal Chest loot amount",
+      "more": [
+        {
+          "value": "40%",
+          "desc": "Increased Total Magic Find to the Colossal Chest"
+        }
+      ]
     },
     "etherOwBig07": {
       "label": "Empowered Abominations",
@@ -8387,8 +8510,8 @@
     },
     "etherRgSmall06": {
       "label": "Dragonic Chests",
-      "value": "1%",
-      "desc": "Chance for Chests in overworld to spawn as Ruby Chests, but Ruby Gardens no longer has Ruby Chests in it."
+      "value": "0.15%",
+      "desc": "Chance for Chests in Overworld to spawn as Ruby Chests."
     },
     "etherSRBig06": {
       "label": "Call of the Shadow Realm",
@@ -8397,8 +8520,19 @@
     },
     "etherSRBig07": {
       "label": "Reaper’s Toll",
-      "value": "-85% / 20%",
-      "desc": "Dimensional Shard drop rates"
+      "value": "-85%",
+      "desc": "Dimensional Shard drop rates",
+      "more": [
+        {
+          "value": "35%",
+          "desc": "Chance to drop Dimensional Shards as Codex Pages."
+        }
+      ]
+    },
+    "etherSRBig08": {
+      "label": "Summoner of Shadows",
+      "value": "61%",
+      "desc": "Increased chance to spawn a Shadow Realm in your maps."
     },
     "etherSRSmall04": {
       "label": "Shadows Presence",
@@ -8437,18 +8571,23 @@
     },
     "etherUSBig08": {
       "label": "Deck of Cards",
-      "value": "25%",
+      "value": "5%",
       "desc": "Chance for Tarot Cards from Unholy Siege to drop as Tarot Decks."
     },
     "etherUSBig09": {
       "label": "Everlasting Siege",
-      "value": "50%",
+      "value": "15%",
       "desc": "Increased chance to spawn an Unholy Siege in the map."
     },
     "etherUSBig10": {
       "label": "Hazard no More",
       "value": "100%",
       "desc": "Hazards are removed from Unholy Siege but monsters gain 2 additional affixes and increased life."
+    },
+    "etherUSBig11": {
+      "label": "Summoner of Siege",
+      "value": "28%",
+      "desc": "Increased chance to spawn an Unholy Siege in the map."
     },
     "etherUSSmall04": {
       "label": "Invasion",
@@ -8457,7 +8596,7 @@
     },
     "etherUSSmall05": {
       "label": "Empowered Invaders",
-      "value": "10%",
+      "value": "3%",
       "desc": "Increased chance for Unholy Siege monsters to spawn as higher rarity."
     },
     "etherUSSmall06": {
@@ -8494,6 +8633,11 @@
       "label": "Unstable Destiny",
       "value": "2%",
       "desc": "Chance for Unstable Dust drops to convert into Destiny Shards."
+    },
+    "etherUrBig11": {
+      "label": "Summoner of Rifts",
+      "value": "52%",
+      "desc": "Increased chance to spawn an Unstable Rift on your maps."
     },
     "etherUrSmall06": {
       "label": "Rift’s Presence",

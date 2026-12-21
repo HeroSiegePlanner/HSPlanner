@@ -1,6 +1,6 @@
 use crate::chrome::{self, BottomBar, SaveState, TopBar};
 use crate::loadouts::LoadoutBar;
-use gpui_kit::component::{Root, input::InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::{prelude::*, *};
 use hsplanner_build::{loadout::LoadoutKind, session::Session, storage::Writer};
 use hsplanner_library::LibraryView;
@@ -643,8 +643,7 @@ pub fn run(
             hsplanner_ui::scroll::init(cx);
             hsplanner_ui::tooltip::init(cx);
             cx.set_http_client(std::sync::Arc::new(
-                reqwest_client::ReqwestClient::user_agent(crate::update::USER_AGENT)
-                    .expect("http client"),
+                crate::http::ReqwestClient::new(crate::update::USER_AGENT).expect("http client"),
             ));
             // KeyBinding::new panics on "secondary-" since gpui-pre 0.3.10.
             macro_rules! secondary {
@@ -682,7 +681,7 @@ pub fn run(
             };
             let lock_review_size =
                 review_size.is_some() && std::env::var_os("HSPLANNER_REVIEW_LOCK_SIZE").is_some();
-            cx.open_window(
+            let opening = gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(if review_size.is_some() {
                         WindowBounds::Windowed(bounds)
@@ -701,7 +700,8 @@ pub fn run(
                     }),
                     ..Default::default()
                 },
-                |window, cx| {
+                cx,
+                move |window, cx| {
                     let shell =
                         cx.new(|cx| crate::startup::Startup::new(directory, loaded, window, cx));
                     let weak = shell.downgrade();
@@ -716,11 +716,14 @@ pub fn run(
                         let _ = weak.update(cx, |shell, cx| shell.request_close(cx));
                         false
                     });
-                    cx.new(|cx| Root::new(shell, window, cx))
+                    shell
                 },
-            )
-            .expect("open HSPlanner window");
-            cx.activate(true);
+            );
+            cx.spawn(async move |cx| {
+                opening.await.expect("open HSPlanner window");
+                cx.update(|cx| cx.activate(true));
+            })
+            .detach();
             #[cfg(debug_assertions)]
             if std::env::var_os("HSPLANNER_CRASH_TEST").is_some() {
                 cx.defer(|_| panic!("HSPLANNER_CRASH_TEST"));

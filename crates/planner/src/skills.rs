@@ -46,6 +46,10 @@ mod visuals {
     include!(concat!(env!("OUT_DIR"), "/skill-visuals.rs"));
 }
 
+#[cfg(test)]
+#[path = "skills_scroll_tests.rs"]
+mod scroll_tests;
+
 static POSITIONS: LazyLock<HashMap<&'static str, (u32, u32)>> = LazyLock::new(|| {
     visuals::SKILL_POSITIONS
         .iter()
@@ -108,9 +112,28 @@ const SUB_EDGES: [(usize, usize); 20] = [
 ];
 // Tile diameter as a share of the board, by template role (minor, notable, keystone).
 const TILE_PCT: [f32; 3] = [7.8, 9.8, 12.4];
+const DETAILS_SCROLLBAR: f32 = 10.;
 
 fn units(value: f32) -> Rems {
     rems(value / 13.)
+}
+
+/// The details scrollbar stays until the 16:9 preview, taller without it, would still fit.
+fn details_scrollbar(overflows: bool, shown: bool, room: Pixels, scrollbar: Pixels) -> bool {
+    overflows || (shown && room < scrollbar)
+}
+
+/// `details_scrollbar` for the panel's tracked scroll, whose first child is all its content.
+fn details_has_scrollbar(scroll: &ScrollHandle, shown: bool, window: &Window) -> bool {
+    let content = scroll
+        .bounds_for_item(0)
+        .map_or(px(0.), |child| child.size.height);
+    details_scrollbar(
+        scroll.max_offset().y > px(0.),
+        shown,
+        scroll.bounds().size.height - content,
+        units(DETAILS_SCROLLBAR).to_pixels(window.rem_size()),
+    )
 }
 fn caption(id: impl Into<ElementId>, text: impl Into<SharedString>, color: Hsla) -> Div {
     div()
@@ -1134,8 +1157,12 @@ impl Render for SkillsView {
                             .bg(p.panel)
                             .child(
                                 div()
-                                    .on_children_prepainted(move |_, _, cx| {
-                                        let has_scroll = details_scroll.max_offset().y > px(0.);
+                                    .on_children_prepainted(move |_, window, cx| {
+                                        let has_scroll = details_has_scrollbar(
+                                            &details_scroll,
+                                            had_details_scroll,
+                                            window,
+                                        );
                                         if has_scroll != had_details_scroll {
                                             let weak = details_weak.clone();
                                             cx.defer(move |cx| {
@@ -1155,7 +1182,7 @@ impl Render for SkillsView {
                                     .size_full()
                                     .page_scroll(&self.details_scroll)
                                     .scrollbar_width(units(if self.details_has_vertical_scroll {
-                                        10.
+                                        DETAILS_SCROLLBAR
                                     } else {
                                         0.
                                     }))
@@ -2155,16 +2182,8 @@ impl Render for SubskillTooltip {
             for state in proc.applies_states.iter().flatten() {
                 if let AppliedStateValue::Full { state, amount, .. } = state {
                     let amount = amount.as_ref();
-                    let current = at_rank(
-                        amount.and_then(|a| a.base),
-                        amount.and_then(|a| a.per_rank),
-                        self.rank,
-                    );
-                    let upcoming = at_rank(
-                        amount.and_then(|a| a.base),
-                        amount.and_then(|a| a.per_rank),
-                        next,
-                    );
+                    let current = amount.map_or(0., |a| a.at(self.rank));
+                    let upcoming = amount.map_or(0., |a| a.at(next));
                     section = section.child(Self::stat(
                         node_stat_label(&self.node, state, state.replace('_', " ")),
                         Self::rank_value(
@@ -2210,6 +2229,15 @@ mod tests {
         "pirate/grenade_jump",
         "viking/defensive_shout",
     ];
+
+    #[::core::prelude::v1::test]
+    fn the_details_scrollbar_goes_only_when_the_wider_panel_still_fits() {
+        let scrollbar = px(10.);
+        assert!(details_scrollbar(true, false, px(0.), scrollbar));
+        assert!(details_scrollbar(false, true, px(4.), scrollbar));
+        assert!(!details_scrollbar(false, true, px(10.), scrollbar));
+        assert!(!details_scrollbar(false, false, px(4.), scrollbar));
+    }
 
     fn scorching_aura_node(id: &str) -> &'static SubskillNodeSpec {
         let aura = data::get_skills_by_class("pyromancer")

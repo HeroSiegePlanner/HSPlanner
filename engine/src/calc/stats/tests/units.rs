@@ -736,7 +736,7 @@ fn diminishing_returns_config_has_season_curves() {
         let curve = &curves[key];
         assert_eq!(
             (curve.threshold, curve.power, curve.cap),
-            (40.0, 0.85, None)
+            (40.0, 0.75, None)
         );
     }
 }

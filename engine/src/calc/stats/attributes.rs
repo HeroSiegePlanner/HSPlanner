@@ -436,7 +436,7 @@ pub(crate) fn skill_spec_to_subskill_owner(
     skill: &crate::calc::types::SkillSpec,
 ) -> crate::calc::subskill::SubskillOwner {
     use crate::calc::subskill::{
-        AmountSpec, AppliedStateSpec, SubskillEffect, SubskillNode, SubskillOwner, SubskillProc,
+        AppliedStateSpec, SubskillEffect, SubskillNode, SubskillOwner, SubskillProc,
     };
     use crate::calc::types::{AppliedStateValue, StatMap, SubskillEffectSpec, SubskillNodeSpec};
 
@@ -444,10 +444,12 @@ pub(crate) fn skill_spec_to_subskill_owner(
         "{}_skill_damage",
         skill.damage_type.as_deref().unwrap_or_default()
     );
+    // A triggered buff carries its node's shared stats; the skill-scoped ones are the skill's own.
     let effect = |sub: &SubskillNodeSpec, e: &SubskillEffectSpec| {
         let kept = |map: &Option<StatMap>| -> StatMap {
             (map.iter().flatten())
                 .filter(|(key, _)| !sub.owns_damage() || **key != element_damage)
+                .filter(|(key, _)| sub.triggered_buff.is_none() || is_skill_scoped(key))
                 .map(|(key, value)| (key.clone(), *value))
                 .collect()
         };
@@ -463,15 +465,13 @@ pub(crate) fn skill_spec_to_subskill_owner(
             list.iter()
                 .map(|sub| SubskillNode {
                     id: sub.id.clone(),
-                    effects: sub
-                        .effects
-                        .as_ref()
-                        .filter(|_| sub.triggered_buff.is_none())
-                        .map(|e| effect(sub, e)),
+                    effects: sub.effects.as_ref().map(|e| effect(sub, e)),
+                    local: sub.local,
                     proc: sub.proc.as_ref().map(|p| SubskillProc {
                         trigger: p.trigger.clone(),
                         chance_base: p.chance.base.unwrap_or(0.0),
                         chance_per_rank: p.chance.per_rank.unwrap_or(0.0),
+                        duration: p.duration,
                         effects: p.effects.as_ref().map(|e| effect(sub, e)),
                         applies_states: p
                             .applies_states
@@ -489,10 +489,7 @@ pub(crate) fn skill_spec_to_subskill_owner(
                                             conversion,
                                         } => AppliedStateSpec::Full {
                                             state: state.clone(),
-                                            amount: amount.as_ref().map(|a| AmountSpec {
-                                                base: a.base.unwrap_or(0.0),
-                                                per_rank: a.per_rank.unwrap_or(0.0),
-                                            }),
+                                            amount: amount.clone(),
                                             conversion: *conversion,
                                         },
                                     })
@@ -537,29 +534,41 @@ pub fn apply_subskill_aggregation(
                 .subskills
                 .retain(|node| node_weapon_ok(&skill.id, &node.id, weapon_kind));
         }
-        let agg = crate::calc::subskill::aggregate_subskill_stats(
-            &owner,
-            subskill_ranks,
-            enemy_conditions,
-        );
+        let uses = main_skill_use_rate()
+            .filter(|_| Some(skill.id.as_str()) == main_skill_id)
+            .map(|rate| rate.1);
+        let owner = at_use_uptimes(owner, subskill_ranks, uses);
+        let (local, shared): (Vec<_>, Vec<_>) =
+            owner.subskills.into_iter().partition(|node| node.local);
         let mut entry = SubtreeAgg::default();
-        for (key, &value) in agg.stats.iter() {
-            // Blender's microblades have their own damage calculation and
-            // Blood Thirst grants temporary stacks, not permanent base stats.
-            let value = if skill.id == "blender" {
-                value - agg.proc_stats.get(key).copied().unwrap_or(0.0)
-            } else {
-                value
-            };
-            if value == 0.0 {
-                continue;
+        for (subskills, local) in [(shared, false), (local, true)] {
+            let agg = crate::calc::subskill::aggregate_subskill_stats(
+                &crate::calc::subskill::SubskillOwner {
+                    id: owner.id.clone(),
+                    subskills,
+                },
+                subskill_ranks,
+                enemy_conditions,
+            );
+            for (key, &value) in agg.stats.iter() {
+                // Blender's microblades have their own damage calculation and
+                // Blood Thirst grants temporary stacks, not permanent base stats.
+                let value = if skill.id == "blender" {
+                    value - agg.proc_stats.get(key).copied().unwrap_or(0.0)
+                } else {
+                    value
+                };
+                if value == 0.0 {
+                    continue;
+                }
+                let target = if local || is_skill_scoped(key) {
+                    &mut entry.scoped
+                } else {
+                    &mut entry.shared
+                };
+                let total = target.entry(key.clone()).or_insert((0.0, 0.0));
+                *total = (total.0 + value, total.1 + value);
             }
-            let target = if stat_def(key).is_some_and(|d| d.skill_scoped.unwrap_or(false)) {
-                &mut entry.scoped
-            } else {
-                &mut entry.shared
-            };
-            target.insert(key.clone(), (value, value));
         }
         if Some(skill.id.as_str()) == main_skill_id {
             let label = format!("{} subtree", skill.name);
@@ -578,6 +587,56 @@ pub fn apply_subskill_aggregation(
         out.insert(skill.id.clone(), entry);
     }
     out
+}
+
+pub(crate) fn is_skill_scoped(key: &str) -> bool {
+    stat_def(key).is_some_and(|d| d.skill_scoped.unwrap_or(false))
+}
+
+/// `owner` with the effects of each node whose use rolls a timed state held at that state's uptime
+/// over `uses_per_sec` main-skill uses a second: none before the rate is known.
+fn at_use_uptimes(
+    owner: crate::calc::subskill::SubskillOwner,
+    ranks: &HashMap<String, u32>,
+    uses_per_sec: Option<f64>,
+) -> crate::calc::subskill::SubskillOwner {
+    use crate::calc::subskill::{subskill_key, use_roll_uptime, SubskillEffect, SubskillNode};
+    let scaled = |map: HashMap<String, f64>, factor: f64| -> HashMap<String, f64> {
+        map.into_iter().map(|(k, v)| (k, v * factor)).collect()
+    };
+    let id = owner.id;
+    let subskills = owner
+        .subskills
+        .into_iter()
+        .map(|node| {
+            let rank = f64::from(
+                ranks
+                    .get(&subskill_key(&id, &node.id))
+                    .copied()
+                    .unwrap_or(0),
+            );
+            let roll = (node.proc.as_ref())
+                .filter(|proc| proc.rolls_once_a_use())
+                .and_then(|proc| {
+                    Some((
+                        proc.chance_base + proc.chance_per_rank * rank,
+                        proc.duration?,
+                    ))
+                });
+            let Some((chance, duration)) = roll else {
+                return node;
+            };
+            let uptime = uses_per_sec.map_or(0.0, |uses| use_roll_uptime(chance, duration, uses));
+            SubskillNode {
+                effects: node.effects.map(|e| SubskillEffect {
+                    base: scaled(e.base, uptime),
+                    per_rank: scaled(e.per_rank, uptime),
+                }),
+                ..node
+            }
+        })
+        .collect();
+    crate::calc::subskill::SubskillOwner { id, subskills }
 }
 
 // For every non-main skill, hand the UI only the keys where its view differs:

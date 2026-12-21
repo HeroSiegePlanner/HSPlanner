@@ -768,11 +768,11 @@ pub(crate) fn build_model(
         let forged: Vec<Line> = item
             .forged_mods
             .iter()
-            .filter_map(|eq| data::get_crystal_mod(&eq.affix_id).map(|m| (eq, m)))
+            .filter_map(|eq| data::get_crystal_mod_on(base, &eq.affix_id).map(|m| (eq, m)))
             .map(|(eq, m)| Line::Text {
                 text: eq
                     .custom_value
-                    .and_then(|value| describe_affix_value(m, value))
+                    .and_then(|value| describe_affix_value(&m, value))
                     .unwrap_or_else(|| m.description.clone()),
                 style: LineStyle::Forged,
                 custom: eq.custom_value.is_some(),

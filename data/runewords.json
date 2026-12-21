@@ -1316,6 +1316,8 @@
   {
     "id": "rw_fog",
     "name": "Fog",
+    "randomAffixGroupId": "random_unholy",
+    "maxAffixes": 1,
     "runes": [
       "rune_hel",
       "rune_fel"
@@ -2081,9 +2083,9 @@
     "name": "Lone Mystic",
     "runes": [
       "rune_del",
-      "rune_hel",
-      "rune_um",
-      "rune_qi"
+      "rune_del",
+      "rune_mal",
+      "rune_um"
     ],
     "allowedBaseTypes": [
       "Wand",
@@ -2105,10 +2107,10 @@
         15,
         25
       ],
-      "arcane_skill_damage": 5,
-      "skill_haste": 4,
+      "attack_rating": 350,
+      "arcane_skill_damage": 10,
       "all_resistances": 8,
-      "attack_damage": 20
+      "magic_damage_reduction": 4
     },
     "requiresLevel": 57,
     "requiresItemLevel": 1
@@ -2118,9 +2120,9 @@
     "name": "Lone Mystic",
     "runes": [
       "rune_del",
-      "rune_hel",
-      "rune_um",
-      "rune_qi"
+      "rune_del",
+      "rune_mal",
+      "rune_um"
     ],
     "allowedBaseTypes": [
       "Wand",
@@ -2142,10 +2144,10 @@
         25,
         35
       ],
-      "arcane_skill_damage": 5,
-      "skill_haste": 4,
+      "attack_rating": 750,
+      "arcane_skill_damage": 10,
       "all_resistances": 8,
-      "attack_damage": 20
+      "magic_damage_reduction": 4
     },
     "requiresLevel": 57,
     "requiresItemLevel": 1
@@ -5541,7 +5543,11 @@
       "all_attributes": 20,
       "increased_mana": 30,
       "max_weapon_damage": 3,
-      "magic_skill_damage": 13
+      "magic_skill_damage": 13,
+      "faster_cast_rate": [
+        25,
+        40
+      ]
     },
     "requiresLevel": 69,
     "requiresItemLevel": 1
@@ -5675,6 +5681,8 @@
   {
     "id": "rw_babylon_s_fall",
     "name": "Babylon's Fall",
+    "randomAffixGroupId": "random_unholy",
+    "maxAffixes": 1,
     "runes": [
       "rune_drax",
       "rune_jol",
@@ -5770,6 +5778,8 @@
   {
     "id": "rw_flowing_agony",
     "name": "Flowing Agony",
+    "randomAffixGroupId": "random_unholy",
+    "maxAffixes": 1,
     "runes": [
       "rune_nju",
       "rune_fawn",

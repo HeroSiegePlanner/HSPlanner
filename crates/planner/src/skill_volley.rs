@@ -1,5 +1,5 @@
 //! How a use fans its volley out round the aim.
-use crate::skill_sim::SkillFx;
+use crate::skill_sim::{SkillFx, Spawn};
 
 impl SkillFx {
     /// Degrees the `i`-th of `count` projectiles turns from the aim: `fan` apart about the aim,
@@ -11,6 +11,16 @@ impl SkillFx {
         } else {
             centred
         }
+    }
+}
+
+impl Spawn {
+    /// Where it starts from `base` on a volley turned `angle`: `offset` px along it, or with
+    /// `cos_y` the lengthdir_x Bone Spear's case 114 takes for y too (0x1463ca568, 0x1463ca5d4).
+    pub(crate) fn start(&self, base: [f32; 2], angle: f32) -> [f32; 2] {
+        let (sin, cos) = angle.to_radians().sin_cos();
+        let y = if self.cos_y { cos } else { -sin };
+        [base[0] + cos * self.offset, base[1] + y * self.offset]
     }
 }
 

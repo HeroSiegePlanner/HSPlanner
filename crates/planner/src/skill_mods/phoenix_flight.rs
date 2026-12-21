@@ -396,7 +396,7 @@ fn leap_landing() -> u32 {
 }
 
 /// The landing's smash, the cast's hit fading away.
-fn smash() -> Spawn {
+pub(super) fn smash() -> Spawn {
     Spawn {
         object: SMASH.into(),
         scale: Some([SMASH_SCALE; 2]),

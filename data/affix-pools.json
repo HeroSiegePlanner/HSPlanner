@@ -307,5 +307,6 @@
   "grand_charm_to_enemy_poison_resistance": ["Charm:Grand"],
   "grand_charm_magic_skill_damage_increased_by": ["Charm:Grand"],
   "grand_charm_skill_haste_increased_by": ["Charm:Grand"],
-  "grand_charm_explosion_area_of_effect_increased_by": ["Charm:Grand"]
+  "grand_charm_explosion_area_of_effect_increased_by": ["Charm:Grand"],
+  "ailment_damage_increased_by": ["Boots", "Chest", "Helmet", "Shield", "Weapon:Caster", "Weapon:Melee", "Weapon:Ranged"]
 }

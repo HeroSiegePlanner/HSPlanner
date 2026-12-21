@@ -138,10 +138,13 @@ fn full_search_steps_replay_to_their_reported_dps() {
     }
     assert!(result.final_dps > result.base_dps);
     assert_replays(&start, &result);
-    let crystals = result.steps.iter().flat_map(|s| &s.item.forged_mods);
-    for forged in crystals.filter(|m| m.affix_id != ADD_SOCKET) {
-        let crystal = data::get_crystal_mod(&forged.affix_id).unwrap();
-        assert_eq!(forged.custom_value, Some(rolled_affix_value(crystal, 1.)));
+    for step in &result.steps {
+        let base = data::get_item(&step.item.base_id).unwrap();
+        let crystals = step.item.forged_mods.iter();
+        for forged in crystals.filter(|m| m.affix_id != ADD_SOCKET) {
+            let crystal = data::get_crystal_mod_on(base, &forged.affix_id).unwrap();
+            assert_eq!(forged.custom_value, Some(rolled_affix_value(&crystal, 1.)));
+        }
     }
 }
 
@@ -220,6 +223,36 @@ fn random_affixes_fill_only_the_items_unholy_pool() {
     );
     assert!(result.steps.iter().all(|s| s.slot == "boots"));
     assert_replays(&start, &result);
+}
+
+#[test]
+fn affix_swaps_stay_in_a_fixed_category_items_pool() {
+    let mut start = starter();
+    let cloak = "body_armor_heroic_wraith_s_cloak_fire";
+    let mut item = gear::make_item(cloak).unwrap();
+    for id in [
+        "random_unholy_movement_speed",
+        "random_unholy_experience_gain",
+    ] {
+        gear::add_affix(&mut item, id).unwrap();
+    }
+    equip(&mut start, "armor", &item, false).unwrap();
+    let result = suggest(
+        &start,
+        only(|o| o.affixes = true),
+        &Cancellation::default(),
+        |_, _| {},
+    )
+    .unwrap();
+    let base = data::get_item(cloak).unwrap();
+    assert!(
+        result
+            .steps
+            .iter()
+            .filter(|s| s.slot == "armor")
+            .flat_map(|s| &s.item.affixes)
+            .all(|a| base.rolls_random_affix(data::get_affix(&a.affix_id).unwrap()))
+    );
 }
 
 #[test]

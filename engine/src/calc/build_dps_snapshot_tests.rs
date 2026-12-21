@@ -407,19 +407,19 @@ fn sand_gush_waves_need_the_controller_of_sandstorm_or_sand_tornado() {
     // Base use: the player-centred wave; its two tornadoes miss a dummy within 20 px.
     let base = dummy_hits_with("nomad", "sand_gush", &[]);
     assert!((base - 1.0).abs() < 1e-9, "{base}");
-    for node in ["sandstorm", "sand_tornado"] {
+    for (node, set) in [("sandstorm", 41.34), ("sand_tornado", 7.0)] {
         let hits = dummy_hits_with("nomad", "sand_gush", &[(node, 1)]);
-        assert!((hits - 32.8).abs() < 1e-9, "{node}: {hits}");
+        assert!((hits - set).abs() < 1e-9, "{node}: {hits}");
     }
-    // Tornado bonuses count only once the controller makes its tornadoes.
+    // Without the controller a tornado bonus only grows the script tornadoes' graze.
     let winds = dummy_hits_with("nomad", "sand_gush", &[("gushing_winds", 1)]);
-    assert!((winds - 1.0).abs() < 1e-9, "{winds}");
+    assert!((winds - 1.00744).abs() < 1e-9, "{winds}");
     let storm = dummy_hits_with(
         "nomad",
         "sand_gush",
         &[("sandstorm", 1), ("desert_storm", 1)],
     );
-    assert!((storm - 39.7).abs() < 1e-9, "{storm}");
+    assert!((storm - (41.34 + 10.86749)).abs() < 1e-9, "{storm}");
 }
 
 #[test]
@@ -461,10 +461,10 @@ fn solar_dash_burns_the_dummy_through_one_loop_round_the_cursor() {
 }
 
 #[test]
-fn circle_of_guardians_strikes_land_with_the_real_hitbox() {
-    // The 80x48 strike sprite reaches 86 px from 32 px above the guardian: 0.94 of strikes hit.
+fn circle_of_guardians_strikes_miss_a_dummy_far_under_or_just_above_a_guardian() {
+    // The strike starts 32 px above the guardian: it hits 0.875 of the dummy's places on the ring.
     let hits = dummy_hits_with("illusionist", "circle_of_guardians", &[]);
-    assert!((hits - 0.94).abs() < 1e-9, "{hits}");
+    assert!((hits - 0.875).abs() < 1e-9, "{hits}");
 }
 
 #[test]
@@ -618,10 +618,10 @@ fn skill_duration_stretches_the_four_second_shredder_trap() {
 }
 
 #[test]
-fn bone_barrage_bones_hit_with_the_symmetric_mask() {
-    // Offsets -12, -6, then 0/+6; the +-19 px mask misses only the first bone (33 px off).
+fn bone_barrage_bones_all_cross_the_dummy_on_the_aim_line() {
+    // Offsets -12, -6, then 0/+6 px off the aim line: every bone's box crosses the dummy.
     let hits = dummy_hits_with("demonspawn", "bone_barrage", &[]);
-    assert!((hits - 19.0).abs() < 1e-9, "{hits}");
+    assert!((hits - 20.0).abs() < 1e-9, "{hits}");
 }
 
 #[test]

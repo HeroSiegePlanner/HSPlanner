@@ -104,6 +104,10 @@ fn each_cast_takes_the_next_ring_of_the_players_counter() {
     }
     let hits: Vec<usize> = uses.iter().map(|u| u.hits.len()).collect();
     assert_eq!(hits, [3, 0, 6, 4, 0, 3, 0, 6, 4, 0]);
+    // A turn's clear (Step_0 L0x32) is read after event_inherited's hit check (L0x50): the 48 px
+    // moon misses its 119th-frame check and lands the 122nd; the 96 px one still lands each 60th.
+    assert_eq!(uses[0].hits, [2, 122, 242]);
+    assert_eq!(uses[2].hits, [2, 60, 120, 180, 240, 300]);
 }
 
 #[test]

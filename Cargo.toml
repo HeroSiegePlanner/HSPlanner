@@ -5,7 +5,7 @@ default-members = ["crates/app"]
 exclude = ["legacy/src-tauri", "prototypes/gpui-tree", "tree-renderer"]
 
 [workspace.package]
-version = "1.2.2-beta.6"
+version = "1.2.2-beta.7"
 edition = "2024"
 publish = false
 
@@ -17,7 +17,7 @@ hsplanner-build = { path = "crates/build" }
 hsplanner-planner = { path = "crates/planner" }
 hsplanner-ui = { path = "crates/ui" }
 hsplanner-installer = { path = "crates/installer" }
-gpui-kit = "=0.9.1"
+gpui-kit = "=1.1.0"
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -245,16 +245,26 @@ fn the_sun_goddess_halves_the_dash_and_circles_its_orbs_round_the_dashing_player
     let all = spawns(&[("the_sun_goddess", 2)]);
     let orb = all.iter().find(|s| s.object == ORB).expect("the orbs");
     assert_eq!(orb.share, Some(1.4));
+    // A turn's clear (Step_0 L0xb) is set after the check of event_inherited (L1).
+    assert!(orb.orbit.is_some_and(|orbit| orbit.clears && orbit.late));
+    // Orb Step_0 checks (L1) before it moves (L7-L8): it stands where the dash was a frame earlier.
+    assert_eq!(orbs[0].0, 1);
     let mover_at: Vec<[f32; 2]> = shapes(&goddess, MOVER).map(|s| s.pos).collect();
     for (frame, shapes) in goddess.frames.iter().enumerate().take(mover_at.len()) {
         for orb in shapes.iter().filter(|s| s.object.name == ORB) {
-            let centre = mover_at[frame];
+            let centre = mover_at[frame - 1];
             let r = (orb.pos[0] - centre[0]).hypot(orb.pos[1] - centre[1]);
             assert!(near(r, 120., 0.5), "{frame}: {r}");
         }
     }
     assert!(shapes(&goddess, ORB).all(|s| s.age <= spawn.life.unwrap_or(0)));
-    assert!(shares(&goddess).iter().any(|s| near(*s, 1.4, 1e-4)));
+    // Deadly 2 frames into the use (the parent's Alarm_11), each check where the orb stood a frame
+    // earlier.
+    let orb_hits: Vec<u32> = (goddess.effects.damage.iter())
+        .filter(|d| near(d.share, 1.4, 1e-4))
+        .map(|d| d.frame)
+        .collect();
+    assert_eq!(orb_hits, [2, 8]);
 }
 
 #[test]

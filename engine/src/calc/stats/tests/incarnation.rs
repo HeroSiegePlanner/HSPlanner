@@ -413,7 +413,7 @@ fn staff_damage_reduction_requires_a_staff() {
                 .stats
                 .get("physical_damage_reduction")
                 .map_or(0.0, |v| v.0),
-        3.0
+        4.0
     );
     assert_eq!(
         off.stats

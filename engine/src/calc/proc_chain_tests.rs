@@ -1,6 +1,6 @@
 // Proc-made objects roll the skill's other procs: InheritModifiers leaves out only the roll that
 // made them, so a chain runs through distinct procs.
-use super::{chain_hits, ChainProc};
+use super::{chain_hits, riding, ChainProc};
 
 fn proc(hits: f64) -> ChainProc {
     ChainProc {
@@ -76,4 +76,17 @@ fn an_absolute_proc_deals_its_share_on_every_hit_that_rolls_it() {
     let chained = chain_hits(&[split, fixed], 0b11);
     let expected = fragments + 2.0 * nova + nova + nova * fragments;
     assert!(close(chained, expected));
+}
+
+#[test]
+fn a_chain_each_rolling_hit_lets_out_rides_on_what_its_procs_make() {
+    // A hit rolls a pulse (chance c, its lightning l) and then lets out its chain of l: the chain
+    // rolls the pulse, and the pulse's object lets out a chain of its own.
+    let (c, l) = (0.2, 0.8);
+    let pulse = ChainProc {
+        absolute: true,
+        count: Some(c),
+        ..proc(c * l)
+    };
+    assert!(close(riding(&[pulse], l), l * (1.0 + 3.0 * c)));
 }

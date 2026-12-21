@@ -318,6 +318,13 @@
         "trigger": "on_attack",
         "chance": 7,
         "description": "cast Live by the Sword Level [12-18]",
+        "grantedSkill": {
+          "name": "Live by the Sword",
+          "rank": [
+            12,
+            18
+          ]
+        },
         "details": "Temporarily increases your attack speed and movement speed."
       }
     ]
@@ -1196,6 +1203,13 @@
         "trigger": "on_attack",
         "chance": 6,
         "description": "cast Fire Enchant Level [10-15]",
+        "grantedSkill": {
+          "name": "Fire Enchant",
+          "rank": [
+            10,
+            15
+          ]
+        },
         "details": "Enchant your attacks with additive fire damage inflicting burning on monsters. Your spells also apply a stack of Ignite. "
       }
     ],
@@ -1774,17 +1788,17 @@
     "grade": "C",
     "requiresLevel": 21,
     "implicit": {
-      "life_replenish_pct": 200,
-      "mana_replenish_pct": 200,
-      "all_resistances": 25,
-      "increased_energy": [
-        1,
-        8
+      "life_replenish_pct": [
+        70,
+        100
       ],
-      "increased_vitality": [
-        1,
-        8
-      ]
+      "mana_replenish_pct": [
+        70,
+        100
+      ],
+      "all_resistances": 25,
+      "increased_energy": 3,
+      "increased_vitality": 3
     },
     "sockets": 0,
     "maxSockets": 0

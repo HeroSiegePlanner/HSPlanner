@@ -1,158 +1,172 @@
-<img width="1600" height="360" alt="wordmark-1600" src="https://github.com/user-attachments/assets/fe4fd4b3-a475-438a-a87e-53fd8080632d" />
+<div align="center">
 
+<img width="1600" height="360" alt="HSPlanner" src="https://github.com/user-attachments/assets/fe4fd4b3-a475-438a-a87e-53fd8080632d" />
 
-A desktop build planner for **Hero Siege** - a calculator for the talent tree, gear, stats, and skills.
+### A desktop build planner for [Hero Siege](https://store.steampowered.com/app/269210/Hero_Siege/)
 
-[![Release](https://img.shields.io/github/v/release/zium1337/HSPlanner)](https://github.com/zium1337/HSPlanner/releases/latest)
-[![Download](https://img.shields.io/github/v/release/zium1337/HSPlanner?label=Download)](https://github.com/zium1337/HSPlanner/releases/latest)
-![DL](https://badgen.net/github/assets-dl/HeroSiegePlanner/HSPlanner)
+Plan the Incarnation and Ether trees, skills, gear and mercenary of any class,<br>
+and see the damage and defences your build really ends up with.
 
----
+[![Release](https://img.shields.io/github/v/release/HeroSiegePlanner/HSPlanner?label=release&color=e0b864)](https://github.com/HeroSiegePlanner/HSPlanner/releases/latest)
+[![Beta](https://img.shields.io/github/v/release/HeroSiegePlanner/HSPlanner?include_prereleases&label=beta)](https://github.com/HeroSiegePlanner/HSPlanner/releases)
+[![Downloads](https://img.shields.io/github/downloads/HeroSiegePlanner/HSPlanner/total)](https://github.com/HeroSiegePlanner/HSPlanner/releases)
+[![CI](https://github.com/HeroSiegePlanner/HSPlanner/actions/workflows/native.yml/badge.svg?branch=main)](https://github.com/HeroSiegePlanner/HSPlanner/actions/workflows/native.yml)
+[![License](https://img.shields.io/github/license/HeroSiegePlanner/HSPlanner)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/zium1337)
+
+**[Download](#download)** · **[Features](#features)** · **[Build from source](#build-from-source)** · **[FAQ](#faq)** · **[Report a bug](https://github.com/HeroSiegePlanner/HSPlanner/issues/new?template=bug_report.yml)**
+
+<img src=".github/readme/gear.jpg" alt="The Gear view with an item tooltip" width="100%" />
+
+</div>
 
 ## Features
 
-The planner is split into tabs:
+### Plan the whole character
+
+- **Incarnation tree**: pan and zoom the full tree, search nodes by name or `#id`, preview and allocate the path to any node, step back through the build with the progression slider, and let **Suggest** find the nodes that add the most DPS for a point budget.
+- **Ether tree**: the Ether nodes laid out as in the game, with a running stat summary.
+- **Skills**: ranks and subskills for all 24 classes. Skills show their damage, mana cost and synergies, with an animated preview built from the game's hitboxes and sprites.
+- **Gear**: every slot, the charm inventory and a stash. Sockets take gems, runes and runewords, items take Satanic Crystals, Unholy rolls, augments and stars, and set bonuses count as you wear the pieces. Edit an item field by field or as text, or import it from a screenshot of its tooltip.
+- **Mercenary**: Knight, Archer or Magister with their own gear and skills. Their Magic Find and item buffs are shared with you.
+- **Config**: class, level, difficulty, attributes, subskill points, the buffs, conditions and enemy resistances the numbers assume, and custom stats for anything the planner does not compute yet.
+- **Notes**: Markdown notes for each build, with a preview.
+
+<p align="center">
+  <img src=".github/readme/tree.jpg" width="49%" alt="Incarnation tree" />
+  <img src=".github/readme/skills.jpg" width="49%" alt="Skills with an animated skill preview" />
+</p>
+
+### See what the build does
+
+- **Live numbers**: hit damage, hit DPS, ailment DPS and combined DPS of your active skills, with life, mana, resistances and effective HP against every element. They update with every change.
+- **Stats**: every stat, with search and pinning. Click a value to see where it comes from step by step, including hit-area and projectile-flight diagrams.
+- **Character**: a read-only dashboard of the whole build.
+- **Suggest upgrades**: tries other items, sockets and runewords, crystals, augments, Unholy affixes and stars, and keeps only what raises your DPS.
+
+<p align="center">
+  <img src=".github/readme/character.jpg" width="49%" alt="Character dashboard" />
+  <img src=".github/readme/suggest.jpg" width="49%" alt="Suggest upgrades" />
+</p>
+
+### Keep and share builds
+
+- **Library**: as many builds as you like, with folders, tags, favourites and search. Each build keeps its own loadouts of both trees, gear and skills.
+- **Share**: copy a build code, or put the build on hsplanner.app and share a short link. Import either one from the library.
+- **Saving**: auto-save, or save by hand with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd>. Undo with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.
+- **Everything else**: update checks with opt-in betas, a bug report form that can attach screenshots and your build, and English, Korean, Russian and Simplified Chinese.
+
+Game data follows the current game, Season 11 patch notes included.
 
 <details>
-<summary>Character — read-only dashboard: class, level, attributes, and the live damage/defence readout for the current build</summary>
+<summary><b>More screenshots</b></summary>
+<br>
 
-<img width="1710" height="1041" alt="image" src="https://github.com/user-attachments/assets/85a6820e-d527-4faa-a15b-a108158fa1ea" />
+<p align="center">
+  <img src=".github/readme/library.jpg" width="49%" alt="Build library" />
+  <img src=".github/readme/ether.jpg" width="49%" alt="Ether tree" />
+</p>
+<p align="center">
+  <img src=".github/readme/stats.jpg" width="49%" alt="Stats with a damage breakdown" />
+  <img src=".github/readme/merc.jpg" width="49%" alt="Mercenary" />
+</p>
+<p align="center">
+  <img src=".github/readme/config.jpg" width="49%" alt="Configuration" />
+</p>
 
 </details>
 
-<details>
-<summary>Incarnation Tree — interactive pan/zoom talent graph with auto-pathfinding, path preview on hover, minimap, and reset</summary>
+## Download
 
-<img width="1710" height="1071" alt="image" src="https://github.com/user-attachments/assets/f430c2ed-e84f-4dfa-8933-660781b45a31" />
+Get the newest version from the **[latest release](https://github.com/HeroSiegePlanner/HSPlanner/releases/latest)**. Betas are on the [releases page](https://github.com/HeroSiegePlanner/HSPlanner/releases).
 
-</details>
+| Platform | File | How to install |
+|---|---|---|
+| Windows 10/11 (x64) | `hsplanner_<version>_x64-setup.exe` | Run it. HSPlanner installs into your user profile with a Start menu shortcut; remove it from Settings → Apps. |
+| macOS 15+ (Apple Silicon) | `HSPlanner_<version>_aarch64.dmg` | Open it and move HSPlanner to Applications. |
+| Debian / Ubuntu 22.04+ | `hsplanner_<version>_amd64.deb` | `sudo apt install ./hsplanner_<version>_amd64.deb` |
+| Arch Linux | `PKGBUILD` and `hsplanner_<version>_x86_64.tar.gz` | Put both in one folder and run `makepkg -si`. |
+| Other Linux (x64) | `hsplanner_<version>_x86_64.AppImage` | `chmod +x` the file and run it. |
 
-<details>
-<summary>Ether Tree — Same like `Incarnation Tree` but with its own node graph and summary panel</summary>
-
-<img width="1710" height="1043" alt="image" src="https://github.com/user-attachments/assets/8f090a91-f204-41ab-bcd2-4a321de659f5" />
-
-</details>
-
-<details>
-<summary>Skills — point allocation that respects skill prerequisites and per-level caps, plus sub-skills</summary>
-
-<img width="1710" height="1044" alt="image" src="https://github.com/user-attachments/assets/dfa357a1-3fb6-4c6c-bbc8-264238c904e8" />
-
-</details>
+- Linux needs a Wayland session, a Vulkan driver and glibc 2.35 or newer.
+- Every release has a `SHA256SUMS` file to check the downloads against.
+- HSPlanner checks GitHub for new releases. On Windows and macOS it installs them for you; on Linux it opens the release page.
 
 <details>
-<summary>Gear — slots for weapons, armor, charms, jewelry with sockets (gems/runes), runeword detection, and set bonuses</summary>
+<summary><b>Where are my builds?</b></summary>
+<br>
 
-<img width="1710" height="1042" alt="image" src="https://github.com/user-attachments/assets/1c5e71bb-75d2-429c-a29d-92d31d0102cb" />
-
-</details>
-
-<details>
-<summary>Merc — mercenary slot with its own gear and stat contribution</summary>
-
-<img width="1710" height="1042" alt="image" src="https://github.com/user-attachments/assets/8699c5bd-1133-4553-bad9-63004a399e98" />
-
-</details>
-
-<details>
-<summary>Stats — aggregated bonuses from tree, ether, gear, merc, attributes, runewords, and sets</summary>
-
-<img width="1710" height="1041" alt="image" src="https://github.com/user-attachments/assets/c47238ca-f3df-4b62-b1eb-b8aa298789db" />
-
-</details>
-
-<details>
-<summary>Config — class/level/attributes, conditional toggles, and progression sliders</summary>
-
-<img width="1710" height="1044" alt="image" src="https://github.com/user-attachments/assets/2bb20bbd-3181-4d75-9626-495bf82b916a" />
-
-</details>
-
-<details>
-<summary>Notes — sanitized WYSIWYG editor (per build), preserved across share links</summary>
-
-<img width="1710" height="1043" alt="image" src="https://github.com/user-attachments/assets/83d9551f-65b5-43cb-ab14-af465e48cb3b" />
-
-</details>
-
-<details>
-<summary>Filters — loot filter editor, including "generate from build"</summary>
-
-<img width="1710" height="1043" alt="image" src="https://github.com/user-attachments/assets/47ffe454-0471-42ca-ba88-75230f4bfc8c" />
-
-</details>
-
-Across every tab:
-
-- [x] **Affixes** — add affixes by family, pick a tier, and drag roll sliders (item-granted skill ranks roll too)
-- [x] **Custom stats** — free-text user-entered stats for things outside the data model
-- [x] **Season 10** — game data from Season 10
-- [x] **Builds menu** — multiple saved builds, each with independent incarnation tree, ether tree, gear and skills loadouts
-- [x] **Share** — export the entire build to a compressed URL (lz-string), optionally via the web share service
-- [x] **Update check** — opt-in update check via GitHub Releases
-
-<img width="1710" height="1044" alt="image" src="https://github.com/user-attachments/assets/bcbcfce1-b70e-4c8c-bca3-e3f991fe6317" />
-
-
----
-
-## How to install
-
-1. Go to [latest release](https://github.com/zium1337/HSPlanner/releases/latest)
-2. In the **Assets** section, pick the file for your OS:
-
-| Platform | Asset |
+| System | Folder |
 |---|---|
-| Windows | `HSPlanner-x64-setup.exe` |
-| macOS | `HSPlanner-x64.dmg` |
-| Debian / Ubuntu | `HSPlanner-amd64.deb` |
-| Fedora / RHEL | `HSPlanner-x86_64.rpm` |
-| Arch Linux | `hsplanner-bin-*.pkg.tar.zst` (`pacman -U`) |
-| Other Linux | `HSPlanner-amd64.AppImage` |
+| Windows | `%APPDATA%\com.zium.hsplanner\gpui` |
+| macOS | `~/Library/Application Support/com.zium.hsplanner/gpui` |
+| Linux | `$XDG_DATA_HOME/com.zium.hsplanner/gpui` (usually `~/.local/share/com.zium.hsplanner/gpui`) |
 
----
+Set `HSPLANNER_DATA_DIR` to keep them in another folder.
 
-## Runtime requirements (prebuilt app)
+</details>
 
-The app is self-contained — end users do not need Node or Rust installed.
+## Build from source
 
-| Platform | Required component |
-|---|---|
-| Windows 10/11 | WebView2 Runtime (preinstalled on Win11; the installer pulls it on Win10) |
-| macOS 10.15+ | None — WebKit is built into the OS |
-| Linux (x86_64) | `webkit2gtk-4.1`, `gtk3`, `libssl`, standard GTK runtime libraries |
-
----
-
-## Development
-
-The native GPUI app is the default development target. Use stable Rust and the
-platform dependencies listed in `.github/workflows/native.yml`. Native targets
-are macOS 15+ Apple Silicon, Windows 10/11 x64 and Linux x64 with native Wayland.
+HSPlanner is a native Rust app built on [GPUI Kit](https://gpui-kit.com). You need stable Rust; `rust-toolchain.toml` selects it.
 
 ```bash
+git clone https://github.com/HeroSiegePlanner/HSPlanner.git
+cd HSPlanner
 cargo run -p hsplanner
-cargo build --release -p hsplanner
 ```
 
-The native executable is `target/release/hsplanner` (`.exe` on Windows).
-Native installers are built by `.github/workflows/native-package.yml`;
-the app checks GitHub releases for updates and can install them from the footer.
-See [packaging/README.md](packaging/README.md).
+<details>
+<summary><b>Linux packages (Debian / Ubuntu)</b></summary>
+<br>
+
+```bash
+sudo apt-get install -y clang cmake pkg-config libssl-dev libfontconfig1-dev \
+  libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+  libvulkan-dev libasound2-dev libudev-dev libdbus-1-dev libdrm-dev \
+  libgbm-dev libx11-xcb-dev libxcb-randr0-dev libxcb-shape0-dev \
+  libxcb-xfixes0-dev libxcb-xkb-dev
+```
+
+</details>
+
+- `cargo build --release -p hsplanner` builds `target/release/hsplanner` (`.exe` on Windows). Installers are described in [packaging/README.md](packaging/README.md).
+- `HSPLANNER_DATA_DIR=/tmp/hsplanner-dev cargo run -p hsplanner` keeps development builds away from your real library.
+
+CI runs these checks on pushes to `main` and on pull requests:
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo test -p hsplanner-engine --no-default-features --test parity
+```
 
 ### Project structure
 
 | Path | Contents |
 |---|---|
-| `crates/` | Native GPUI app, views, documents and shared UI |
-| `engine/` | Shared Rust calculations, OCR and suggestions |
-| `data/` | Shared game JSON; current base is Season 10 |
-| `assets/` | Shared graphics (skills, items, tree nodes) |
-| `packaging/` | Native installer configuration and icons |
+| `crates/app` | The application: window, navigation, settings, sharing, updates and bug reports |
+| `crates/planner` | Planner views: character, trees, skills, gear, mercenary, stats and config |
+| `crates/library` | Build library |
+| `crates/notes` | Notes editor |
+| `crates/build` | Build documents, loadouts, share codes, upgrade suggestions and saving |
+| `crates/ui` | Theme, fonts, tooltip texts and translations (`crates/ui/locales`) |
+| `crates/installer` | Windows setup |
+| `crates/paste` | The hsplanner.app server behind shared build links |
+| `engine` | Game formulas and calculations, screenshot OCR and the suggestion search |
+| `data` | Game data as JSON |
+| `assets` | Game graphics: skills, items and tree nodes |
+| `packaging` | Installer configuration and icons |
 
 ## FAQ
 
-**Q:** *Can i import my save file from game to planner?*
+**Can I import my save file from the game?**<br>
+No. Reading the game's save files is against the EULA/ToS.
 
-**A:** *No you can't. It is against the EULA/TOS.*
+**Something is calculated wrong or missing. Where do I report it?**<br>
+Use **Report a bug…** in the app's footer, which can attach screenshots and your build, or [open an issue](https://github.com/HeroSiegePlanner/HSPlanner/issues/new?template=bug_report.yml).
+
+## License
+
+[MIT](LICENSE). HSPlanner is a fan-made planner. Hero Siege © Panic Art Studios; this project is not affiliated with them.

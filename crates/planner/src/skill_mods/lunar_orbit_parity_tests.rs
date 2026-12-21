@@ -14,6 +14,7 @@ const ROLLED: [&str; 4] = [
     "tidalwaves",
     "devastating_nebula",
 ];
+const DUMP_THREADS: usize = 8;
 
 type Ranks = Vec<(&'static str, u32)>;
 
@@ -54,7 +55,7 @@ fn odds(ranks: &[(&str, u32)], node: &str) -> f32 {
 /// lunge, which only moves its moon, is taken at its two extremes.
 pub(super) fn expected(ranks: &[(&str, u32)]) -> f32 {
     let odds = ROLLED.map(|node| odds(ranks, node));
-    let turn = crate::skill_mods::casts(SKILL, 1);
+    let turn = crate::skill_mods::casts(SKILL, &crate::skill_mods::Mods::default(), 1);
     let one = |cast: u64| {
         let corner = |up: u32| {
             let comes = |i: usize| up & (1 << i) != 0;
@@ -116,8 +117,8 @@ fn the_engines_subskill_hits_follow_the_sim() {
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }
 
-#[test]
-fn the_engine_follows_lunar_architects_moons_and_crescent_moons_rings() {
+/// Lunar Architect's moons with Extrasolar Moons and Crescent Moon's rings with each node.
+fn ring_sets() -> Vec<Ranks> {
     let mut together = pairs(("extrasolar_moons", 4), ("lunar_architect", 3));
     for crescent in 1..=3 + parity::GRANTED {
         for extrasolar in 0..=4 + parity::GRANTED {
@@ -141,11 +142,11 @@ fn the_engine_follows_lunar_architects_moons_and_crescent_moons_rings() {
         together.extend(pairs(("crescent_moon", 3), node));
     }
     together.extend(pairs(("celestial_collapse", 5), ("orbit_breakout", 3)));
-    agree(&together);
+    together
 }
 
-#[test]
-fn the_engine_follows_full_moon_and_magnetic_pull_on_every_kind_of_cast() {
+/// Full Moon and Magnetic Pull on one moon, Lunar Architect's and Crescent Moon's.
+fn moon_sets() -> Vec<Ranks> {
     let mut together = pairs(("full_moon", 5), ("magnetic_pull", 4));
     for cast in ["lunar_architect", "crescent_moon"] {
         together.extend(pairs((cast, 3), ("full_moon", 5)));
@@ -156,11 +157,11 @@ fn the_engine_follows_full_moon_and_magnetic_pull_on_every_kind_of_cast() {
             together.push([vec![("crescent_moon", crescent)], both].concat());
         }
     }
-    agree(&together);
+    together
 }
 
-#[test]
-fn the_engine_follows_the_procs_the_shrapnel_and_the_breakouts_together() {
+/// The procs, Celestial Collapse's shrapnel and Orbit Breakout with the moon-shaping nodes.
+fn proc_sets() -> Vec<Ranks> {
     let mut together = pairs(("tidalwaves", 8), ("devastating_nebula", 3));
     for node in [
         ("full_moon", 5),
@@ -201,5 +202,50 @@ fn the_engine_follows_the_procs_the_shrapnel_and_the_breakouts_together() {
             ("devastating_nebula", 3),
         ],
     ]);
-    agree(&together);
+    together
+}
+
+#[test]
+fn the_engine_follows_lunar_architects_moons_and_crescent_moons_rings() {
+    agree(&ring_sets());
+}
+
+#[test]
+fn the_engine_follows_full_moon_and_magnetic_pull_on_every_kind_of_cast() {
+    agree(&moon_sets());
+}
+
+#[test]
+fn the_engine_follows_the_procs_the_shrapnel_and_the_breakouts_together() {
+    agree(&proc_sets());
+}
+
+#[test]
+#[ignore]
+fn dump_the_sims_hits() {
+    let Ok(path) = std::env::var("HS_PAIRS_OUT") else {
+        return;
+    };
+    let singles = parity::nodes(CLASS, SKILL).iter().flat_map(|node| {
+        (1..=node.max_rank + parity::GRANTED).map(|rank| vec![(node.id.as_str(), rank)])
+    });
+    let sets: Vec<Ranks> = std::iter::once(Vec::new())
+        .chain(singles)
+        .chain(ring_sets())
+        .chain(moon_sets())
+        .chain(proc_sets())
+        .collect();
+    let line = |ranks: &Ranks| {
+        let (sim, engine) = (expected(ranks), engine(ranks));
+        serde_json::json!({"ranks": ranks, "sim": sim, "engine": engine}).to_string()
+    };
+    let share = sets.len().div_ceil(DUMP_THREADS);
+    let lines: Vec<String> = std::thread::scope(|scope| {
+        let workers: Vec<_> = (sets.chunks(share))
+            .map(|chunk| scope.spawn(move || chunk.iter().map(line).collect::<Vec<_>>()))
+            .collect();
+        let done = workers.into_iter().map(|w| w.join().expect("dumped"));
+        done.flatten().collect()
+    });
+    std::fs::write(path, lines.join("\n")).expect("hits written");
 }

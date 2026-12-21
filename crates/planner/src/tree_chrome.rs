@@ -401,7 +401,7 @@ impl TreeView {
                                                         .text_size(rems(11. / 13.))
                                                         .text_color(color)
                                                         .child(format!(
-                                                            "+{}{}",
+                                                            "{:+}{}",
                                                             entry.total,
                                                             if entry.is_percent { "%" } else { "" }
                                                         )),

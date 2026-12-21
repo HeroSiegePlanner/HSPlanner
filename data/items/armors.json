@@ -425,6 +425,13 @@
         "trigger": "when_struck",
         "chance": 5,
         "description": "cast Combat Orders Level [25-45]",
+        "grantedSkill": {
+          "name": "Combat Orders",
+          "rank": [
+            25,
+            45
+          ]
+        },
         "details": "Powerful warcry which buffs your and your party members maximum life and mana."
       }
     ],
@@ -477,7 +484,8 @@
       "extra_fire_dmg_to_burning": [
         15,
         25
-      ]
+      ],
+      "defense_ignored": 25
     },
     "sockets": 3,
     "maxSockets": 6,
@@ -585,6 +593,13 @@
         "trigger": "on_hit",
         "chance": 15,
         "description": "cast Symphony of Thunder Level [25-35]",
+        "grantedSkill": {
+          "name": "Symphony of Thunder",
+          "rank": [
+            25,
+            35
+          ]
+        },
         "details": "Gain increased lightning damage for a short period of time also zapping all monsters with thunderbolts when hit by a lightning skill."
       }
     ]
@@ -943,6 +958,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -985,6 +1001,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -1027,6 +1044,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -1069,6 +1087,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -1111,6 +1130,7 @@
     "maxSockets": 6,
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "uniqueEffects": [
       "Unholy",
       "Unholy"
@@ -2904,46 +2924,6 @@
     "setId": "elder_of_mos_arathim",
     "sockets": 0,
     "maxSockets": 3
-  },
-  {
-    "id": "body_armor_satanic_noxious_hunter_s_reward",
-    "name": "Noxious Hunter's Reward",
-    "baseType": "Armor",
-    "slot": "armor",
-    "rarity": "heroic",
-    "grade": "SS",
-    "requiresLevel": 84,
-    "defenseMin": 220,
-    "defenseMax": 250,
-    "implicit": {
-      "enhanced_defense": [
-        270,
-        330
-      ],
-      "all_skills": [
-        2,
-        3
-      ],
-      "poison_skills": [
-        3,
-        5
-      ],
-      "ignore_poison_res": 25,
-      "poison_resistance": [
-        50,
-        75
-      ],
-      "poison_absorption": [
-        10,
-        20
-      ],
-      "extra_damage_poisoned": [
-        35,
-        75
-      ]
-    },
-    "sockets": 3,
-    "maxSockets": 6
   },
   {
     "id": "body_armor_satanic_odin_s_battlearmor",

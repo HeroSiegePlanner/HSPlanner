@@ -826,7 +826,7 @@
         "maxRank": 3,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 8, "perRank": 2 },
+          "chance": { "base": 5, "perRank": 5 },
           "effects": {
             "base": { "increased_attack_speed": 4, "attack_rating_pct": 8 },
             "perRank": { "increased_attack_speed": 1, "attack_rating_pct": 2 }
@@ -1276,7 +1276,7 @@
       { "source": "Shield Slam", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
       { "source": "Shield Wall", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Counter", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
-      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 7.25, "per": "attribute_point" },
+      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 6, "per": "attribute_point" },
       { "source": "Armor", "stat": "arcane_skill_damage", "value": 4, "per": "attribute_point" }
     ],
     "subskills": [
@@ -1438,7 +1438,7 @@
           "chance": { "base": 18, "perRank": 8 },
           "effects": {
             "base": { "of_total_damage": 0 },
-            "perRank": { "of_total_damage": 125 }
+            "perRank": { "of_total_damage": 40 }
           },
           "appliesStates": [
             {

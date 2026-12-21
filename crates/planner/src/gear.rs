@@ -26,6 +26,9 @@ pub(crate) mod editor;
 
 #[path = "gear_import.rs"]
 mod import;
+#[cfg(test)]
+#[path = "gear_modal_layer_tests.rs"]
+mod modal_layer_tests;
 #[path = "gear_picker.rs"]
 pub(crate) mod picker;
 #[path = "gear_presentation.rs"]
@@ -458,6 +461,7 @@ impl GearView {
             .candidate
             .as_ref()
             .and_then(|item| data::get_item(&item.base_id));
+        let runeword_group = self.candidate.as_ref().and_then(gear::runeword_affix_group);
         let mut rows: Vec<Row> = match self.picker {
             Picker::Items | Picker::Stash => unreachable!(),
             Picker::Socket(_) => data::data()
@@ -494,7 +498,10 @@ impl GearView {
                 .affixes
                 .values()
                 .filter(|a| {
-                    base.is_some_and(|base| gear::affix_allowed(base, a, self.show_all_affixes))
+                    (runeword_group == Some(a.group_id.as_str())
+                        || base.is_some_and(|base| {
+                            gear::affix_allowed(base, a, self.show_all_affixes)
+                        }))
                         && (self.show_all_affixes
                             || self
                                 .candidate
@@ -520,8 +527,14 @@ impl GearView {
             Picker::Forge => data::data()
                 .crystals
                 .values()
+                .filter(|a| {
+                    a.id != gear::ADD_SOCKET_CRYSTAL || base.is_some_and(gear::crystal_rolls_socket)
+                })
                 .map(|a| {
-                    Row::new(&a.id, &a.name, &a.description)
+                    let detail = base
+                        .and_then(|base| data::get_crystal_mod_on(base, &a.id))
+                        .map_or_else(|| a.description.clone(), |m| m.description.clone());
+                    Row::new(&a.id, &a.name, detail)
                         .modifier("CRYSTAL", Some(a.tier), "")
                         .tone(theme::rarity_color("satanic", cx))
                 })

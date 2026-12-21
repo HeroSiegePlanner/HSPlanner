@@ -1,16 +1,33 @@
-use hsplanner_build::{BuildSnapshot, gear, session::Draft};
-use hsplanner_engine::calc::{data, types::SocketType};
+use hsplanner_build::{BuildSnapshot, gear, item_text, session::Draft};
+use hsplanner_engine::calc::{
+    data,
+    types::{EquippedItem, ItemBase, Runeword, SocketType},
+};
+
+const ADD_SOCKET: &str = "crystal_add_socket";
+const CRYSTAL_STAT: &str = "crystal_satanic_all_resistances";
+
+fn forged_ids(item: &EquippedItem) -> Vec<&str> {
+    item.forged_mods
+        .iter()
+        .map(|m| m.affix_id.as_str())
+        .collect()
+}
 
 #[test]
 fn forge_removal_trims_the_extra_socket_and_preserves_other_rolls() {
     let base = data::data()
         .items
         .values()
-        .find(|b| b.rarity == "common" && b.max_sockets.is_some_and(|n| (1..6).contains(&n)))
+        .find(|b| {
+            b.rarity == "satanic"
+                && data::is_gear_slot(&b.slot)
+                && b.max_sockets.is_some_and(|n| (1..6).contains(&n))
+        })
         .unwrap();
     let mut item = gear::make_item(&base.id).unwrap();
     let base_max = gear::max_sockets(&item);
-    gear::set_forge(&mut item, Some("crystal_add_socket")).unwrap();
+    gear::set_forge(&mut item, Some(ADD_SOCKET)).unwrap();
     gear::set_socket_count(&mut item, 99);
     assert_eq!(item.socket_count, base_max + 1);
     let gem = data::data().gems.values().next().unwrap();
@@ -26,9 +43,47 @@ fn forge_removal_trims_the_extra_socket_and_preserves_other_rolls() {
     assert!(gear::set_socket(&mut item, base_max as usize, None).is_err());
 }
 
+// The game slams a crystal on any rarity, but below Satanic and on charms it never rolls the socket (#244).
 #[test]
-fn runewords_use_real_ordered_runes_and_do_not_create_invalid_unique_sockets() {
-    let (base, word) = data::data()
+fn common_items_take_a_crystal_stat_but_only_satanic_or_better_gear_rolls_its_socket() {
+    let items = &data::data().items;
+    let common = items
+        .values()
+        .find(|b| b.rarity == "common" && data::is_gear_slot(&b.slot))
+        .unwrap();
+    let mut item = gear::make_item(&common.id).unwrap();
+    gear::set_forge(&mut item, Some(CRYSTAL_STAT)).unwrap();
+    let parsed = item_text::parse(&item_text::serialize(&item).unwrap(), &item);
+    let parsed_ids = parsed.item.as_ref().map(forged_ids);
+    assert_eq!(
+        parsed_ids,
+        Some(vec![CRYSTAL_STAT]),
+        "{:?}",
+        parsed.diagnostics
+    );
+    assert!(gear::set_forge(&mut item, Some(ADD_SOCKET)).is_err());
+    assert_eq!(forged_ids(&item), vec![CRYSTAL_STAT]);
+    let mut socketed = item.clone();
+    socketed.forged_mods[0].affix_id = ADD_SOCKET.into();
+    let text = item_text::serialize(&socketed).unwrap();
+    assert!(item_text::parse(&text, &socketed).item.is_none(), "{text}");
+    let charm = items
+        .values()
+        .find(|b| data::is_charm_slot(&b.slot) && data::accepts_crystal(&b.slot, &b.rarity))
+        .unwrap();
+    let satanic = items
+        .values()
+        .find(|b| b.rarity == "satanic" && data::is_gear_slot(&b.slot))
+        .unwrap();
+    for (base, rolls_socket) in [(common, false), (charm, false), (satanic, true)] {
+        let mut item = gear::make_item(&base.id).unwrap();
+        let added = gear::set_forge(&mut item, Some(ADD_SOCKET)).is_ok();
+        assert_eq!(added, rolls_socket, "{}", base.id);
+    }
+}
+
+fn common_runeword() -> (&'static ItemBase, &'static Runeword) {
+    data::data()
         .items
         .values()
         .filter(|b| b.rarity == "common")
@@ -43,7 +98,40 @@ fn runewords_use_real_ordered_runes_and_do_not_create_invalid_unique_sockets() {
                 })
                 .map(|rw| (base, rw))
         })
-        .unwrap();
+        .unwrap()
+}
+
+fn detected_runeword(item: &EquippedItem) -> Option<&'static str> {
+    let base = data::get_item(&item.base_id)?;
+    let sockets: Vec<_> = item.socketed.iter().map(|id| id.as_deref()).collect();
+    data::detect_runeword(base, &sockets).map(|rw| rw.id.as_str())
+}
+
+// A runeword keeps its crystal stat whichever goes on first, and both survive the text editor (#244).
+#[test]
+fn a_runeword_keeps_its_crystal_stat_in_either_order() {
+    let (base, word) = common_runeword();
+    for crystal_first in [true, false] {
+        let mut item = gear::make_item(&base.id).unwrap();
+        if crystal_first {
+            gear::set_forge(&mut item, Some(CRYSTAL_STAT)).unwrap();
+        }
+        gear::apply_runeword(&mut item, &word.id).unwrap();
+        if !crystal_first {
+            gear::set_forge(&mut item, Some(CRYSTAL_STAT)).unwrap();
+        }
+        assert_eq!(detected_runeword(&item), Some(word.id.as_str()));
+        assert_eq!(forged_ids(&item), vec![CRYSTAL_STAT]);
+        let parsed = item_text::parse(&item_text::serialize(&item).unwrap(), &item);
+        let parsed = parsed.item.expect("runeword with a crystal stat parses");
+        assert_eq!(detected_runeword(&parsed), Some(word.id.as_str()));
+        assert_eq!(forged_ids(&parsed), vec![CRYSTAL_STAT]);
+    }
+}
+
+#[test]
+fn runewords_use_real_ordered_runes_and_do_not_create_invalid_unique_sockets() {
+    let (base, word) = common_runeword();
     let mut item = gear::make_item(&base.id).unwrap();
     gear::apply_runeword(&mut item, &word.id).unwrap();
     assert_eq!(
@@ -54,10 +142,10 @@ fn runewords_use_real_ordered_runes_and_do_not_create_invalid_unique_sockets() {
     let unique = data::data()
         .items
         .values()
-        .find(|b| b.rarity != "common" && b.max_sockets == Some(0))
+        .find(|b| b.rarity != "common" && data::is_gear_slot(&b.slot) && b.max_sockets == Some(0))
         .unwrap();
     let mut item = gear::make_item(&unique.id).unwrap();
-    gear::set_forge(&mut item, Some("crystal_add_socket")).unwrap();
+    gear::set_forge(&mut item, Some(ADD_SOCKET)).unwrap();
     gear::set_socket_count(&mut item, 6);
     assert_eq!(item.socket_count, 0);
     assert!(gear::apply_runeword(&mut item, &word.id).is_err());
@@ -282,6 +370,33 @@ fn crystal_roll_pins_a_value_and_survives_serialization() {
     assert!(!gear::set_forge_value(&mut item, 0, f64::NAN));
 }
 
+// A Small charm's crystal rolls ceil(0.33 × value): 10–20% becomes 4–7%, pinned or not, through the text too.
+#[test]
+fn a_small_charm_crystal_rolls_its_share_and_reads_back_from_text() {
+    let plain = gear::make_item("charms_normal_small_charm").unwrap();
+    let mut item = plain.clone();
+    gear::set_forge(&mut item, Some(CRYSTAL_STAT)).unwrap();
+    let read_back = |item: &EquippedItem| {
+        let text = item_text::serialize(item).unwrap();
+        let parsed = item_text::parse(&text, &plain);
+        let forged = parsed.item.map(|i| i.forged_mods).unwrap_or_default();
+        let read: Vec<_> = forged.iter().map(|m| m.custom_value).collect();
+        (text, read)
+    };
+    let (text, read) = read_back(&item);
+    assert!(
+        text.contains("+[4-7]% to All Resistances [T1, roll 1]"),
+        "{text}"
+    );
+    assert_eq!(read, [None]);
+    for (requested, expected) in [(100., 7.), (5., 5.), (1., 4.)] {
+        assert!(gear::set_forge_value(&mut item, 0, requested));
+        assert_eq!(item.forged_mods[0].custom_value, Some(expected));
+        let (text, read) = read_back(&item);
+        assert_eq!(read, [Some(expected)], "{text}");
+    }
+}
+
 #[test]
 fn relic_tier_pins_every_ranged_stat_and_reads_back() {
     let mut item = gear::make_item("relic_relic_1000_kg").unwrap();
@@ -431,4 +546,36 @@ fn runeword_rolls_reset_only_when_the_runeword_changes() {
     item.runeword_overrides.insert("life".into(), 1.);
     gear::set_socket(&mut item, 0, None).unwrap();
     assert!(item.runeword_overrides.is_empty());
+}
+
+// Flat Attack Rating shares its stat key with the "(Based on Level)" crystal but must read back as itself.
+#[test]
+fn mana_steal_and_flat_attack_rating_crystals_forge_and_read_back_from_text() {
+    let base = data::data()
+        .items
+        .values()
+        .filter(|b| b.rarity == "satanic" && data::is_gear_slot(&b.slot))
+        .min_by_key(|b| &b.id)
+        .unwrap();
+    let plain = gear::make_item(&base.id).unwrap();
+    for (id, custom) in [
+        ("crystal_satanic_mana_steal", 9.),
+        ("crystal_satanic_attack_rating", 325.),
+    ] {
+        let mut item = plain.clone();
+        gear::set_forge(&mut item, Some(id)).unwrap();
+        for value in [None, Some(custom)] {
+            if let Some(value) = value {
+                assert!(gear::set_forge_value(&mut item, 0, value));
+            }
+            let text = hsplanner_build::item_text::serialize(&item).unwrap();
+            let parsed = hsplanner_build::item_text::parse(&text, &plain);
+            let forged = parsed.item.map(|i| i.forged_mods).unwrap_or_default();
+            let read: Vec<_> = forged
+                .iter()
+                .map(|m| (m.affix_id.as_str(), m.custom_value))
+                .collect();
+            assert_eq!(read, [(id, value)], "{text}\n{:?}", parsed.diagnostics);
+        }
+    }
 }

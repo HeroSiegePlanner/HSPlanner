@@ -5,6 +5,7 @@ use hsplanner_engine::calc::{
 };
 use regex::Regex;
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, HashMap, HashSet},
     sync::LazyLock,
 };
@@ -141,11 +142,11 @@ fn displayed(
         apply_stars_to_ranged_value(value.as_ranged(), &resolved_implicit_key(item, key), stars)
     }
 }
-fn modifier_text(eq: &EquippedAffix, forged: bool) -> String {
+fn modifier_text(eq: &EquippedAffix, forged: bool, base: &ItemBase) -> String {
     let def = if forged {
-        data::get_crystal_mod(&eq.affix_id)
+        data::get_crystal_mod_on(base, &eq.affix_id)
     } else {
-        data::get_affix(&eq.affix_id)
+        data::get_affix(&eq.affix_id).map(Cow::Borrowed)
     };
     let Some(def) = def else {
         return format!("{} [T{}, roll {}]", eq.affix_id, eq.tier, eq.roll);
@@ -244,7 +245,7 @@ pub fn serialize(item: &EquippedItem) -> Result<String, String> {
         ("Forged Mods:", &item.forged_mods, true),
     ] {
         lines.extend(["--------".into(), section.into()]);
-        lines.extend(entries.iter().map(|a| modifier_text(a, forged)));
+        lines.extend(entries.iter().map(|a| modifier_text(a, forged, base)));
     }
     lines.extend([
         "--------".into(),
@@ -653,7 +654,7 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
                     };
                     existing
                         .iter()
-                        .find(|eq| modifier_text(eq, forged) == line)
+                        .find(|eq| modifier_text(eq, forged, base) == line)
                         .cloned()
                         .map(Ok)
                         .unwrap_or_else(|| parse_modifier(line, forged, base))
@@ -797,6 +798,18 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
     }
     if !item.forged_mods.is_empty() && !data::accepts_crystal(&base.slot, &base.rarity) {
         report(0, "This item cannot have forged modifiers".into(), false)
+    }
+    if item
+        .forged_mods
+        .iter()
+        .any(|m| m.affix_id == gear::ADD_SOCKET_CRYSTAL)
+        && !gear::crystal_rolls_socket(base)
+    {
+        report(
+            0,
+            "Only Satanic or better gear can get a socket from a crystal".into(),
+            false,
+        )
     }
     let valid = !diagnostics.iter().any(|d| !d.warning);
     ParseResult {
@@ -1028,6 +1041,39 @@ mod tests {
         assert_eq!(parsed.forged_mods[0].custom_value, Some(17.));
         assert_eq!(parsed.all_skills_class_id, item.all_skills_class_id);
     }
+
+    // Flat Attack Rating shares its stat key with the "(Based on Level)" roll but must read back as itself.
+    #[test]
+    fn unholy_attack_rating_and_mana_steal_rolls_read_back_from_text() {
+        let rolls = [
+            ("random_unholy_attack_rating", 325.),
+            ("random_unholy_attack_rating_bol", 450.),
+            ("random_unholy_mana_steal", 9.),
+        ];
+        let mut item = gear::make_item("amulet_heroic_tarethiel_s_fall").unwrap();
+        for (id, _) in rolls {
+            gear::add_affix(&mut item, id).unwrap();
+        }
+        for custom in [false, true] {
+            for (eq, (_, value)) in item.affixes.iter_mut().zip(rolls) {
+                eq.custom_value = custom.then_some(value);
+            }
+            let parsed = parse(&serialize(&item).unwrap(), &item);
+            let read: Vec<_> = parsed
+                .item
+                .unwrap_or_else(|| panic!("{:?}", parsed.diagnostics))
+                .affixes
+                .into_iter()
+                .map(|eq| (eq.affix_id, eq.custom_value))
+                .collect();
+            let expected: Vec<_> = rolls
+                .iter()
+                .map(|&(id, value)| (id.to_owned(), custom.then_some(value)))
+                .collect();
+            assert_eq!(read, expected);
+        }
+    }
+
     #[test]
     fn relics_reject_affixes_and_forged_modifiers() {
         let mut item = gear::make_item("relic_relic_1000_kg").unwrap();

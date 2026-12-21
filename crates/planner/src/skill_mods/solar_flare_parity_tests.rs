@@ -33,7 +33,7 @@ fn made(ranks: &[(&str, u32)], cast: u64, burning: bool, burst: bool) -> Vec<Spa
 /// `at` over both cast rolls, each coming up with its odds, averaged over a turn of casts.
 fn over_rolls(ranks: &[(&str, u32)], at: impl Fn(u64, bool, bool) -> f32) -> f32 {
     let (burning, burst) = (odds(ranks, BURNING), odds(ranks, BURST));
-    let turn = crate::skill_mods::casts(SKILL, 1);
+    let turn = crate::skill_mods::casts(SKILL, &crate::skill_mods::Mods::default(), 1);
     let chance = |odds: f32, up: bool| if up { odds } else { 1. - odds };
     let one = |cast: u64| {
         let corners = [(false, false), (true, false), (false, true), (true, true)];

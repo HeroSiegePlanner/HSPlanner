@@ -838,9 +838,9 @@ fn circle_of_slugs_separates_waves_from_angular_projectiles() {
             .subs
             .insert(subskill_key("buckshot", "circle_of_slugs"), rank);
         let result = build.run();
-        // dps_cards Buckshot p13: of the (1 + 2r) rings of pellets the dummy
-        // takes 0.59 / 1.8 / 3.67 pellets per use (waves included).
-        let waves = [0.59, 1.8, 3.67][rank as usize - 1];
+        // TalentsPirate#56: of the (1 + 2r) rings of pellets, fixed from the aim, the dummy
+        // takes 0 / 1 / 4 pellets per use (skill_mods/pirate/buckshot.rs).
+        let waves = [0., 1., 4.][rank as usize - 1];
         let damage = result.attack_damage.as_ref().unwrap();
         close(damage.attacks_per_second_max, 1.0 / 5.25);
         close(

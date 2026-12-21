@@ -82,17 +82,23 @@ impl Graph {
             .map(|node| {
                 let stat = &value["stats"][node["key"].as_str().unwrap()];
                 let label = stat["label"].as_str().expect("Ether stat label");
-                let line = format!(
-                    "{} {}",
-                    stat["value"].as_str().unwrap(),
-                    stat["desc"].as_str().unwrap()
-                );
+                let lines = std::iter::once(stat)
+                    .chain(stat["more"].as_array().into_iter().flatten())
+                    .map(|line| {
+                        let desc = line["desc"].as_str().unwrap();
+                        match line["value"].as_str().unwrap() {
+                            "" => desc.to_owned(),
+                            value if value.starts_with('-') => format!("{value} {desc}"),
+                            value => format!("+{value} {desc}"),
+                        }
+                    })
+                    .collect();
                 (
                     node["id"].as_u64().unwrap() as usize,
                     Info {
                         t: label.into(),
                         n: node["t"].as_str().unwrap().into(),
-                        l: vec![line],
+                        l: lines,
                         note: None,
                         g: vec![],
                     },
@@ -369,7 +375,7 @@ mod tests {
     #[test]
     fn ether_paths_keep_allocation_order_and_remove_orphaned_branches() {
         let graph = Graph::load_ether();
-        assert_eq!(graph.nodes.len(), 572);
+        assert_eq!(graph.nodes.len(), 579);
         assert_eq!(graph.roots.len(), 4);
         for target in 0..graph.nodes.len() {
             let path = graph.ordered_toggle(&[], target);
@@ -390,6 +396,21 @@ mod tests {
         let first = graph.ordered_toggle(&[], 30);
         let second = graph.ordered_toggle(&first, 200);
         assert!(second.starts_with(&first));
+    }
+
+    #[test]
+    fn ether_nodes_show_every_game_line() {
+        let graph = Graph::load_ether();
+        assert_eq!(
+            graph.info[&564].l,
+            [
+                "-85% Dimensional Shard drop rates",
+                "+35% Chance to drop Dimensional Shards as Codex Pages."
+            ]
+        );
+        let prophet = graph.nodes.iter().position(|n| n.id == 578).unwrap();
+        let path = graph.ordered_toggle(&[], prophet);
+        assert_eq!(path[path.len() - 2..], [173, 578]);
     }
 
     #[test]

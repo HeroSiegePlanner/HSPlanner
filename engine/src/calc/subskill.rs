@@ -2,20 +2,20 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 
 use super::conditions::{is_condition_active, is_conditional_key};
+pub use super::types::AmountSpec;
 use super::types::{SkillSpec, UsePeriodSpec};
 
 pub type StatMap = HashMap<String, f64>;
+
+/// Triggers of a roll the game makes once a use, in its talent case, not on each hit.
+const USE_TRIGGERS: [&str; 2] = ["on_cast", "on_attack"];
+/// Keeps a duration × rate that lands on a whole number of uses from counting one more.
+const USES_EPSILON: f64 = 1e-9;
 
 #[derive(Debug, Clone, Default)]
 pub struct SubskillEffect {
     pub base: HashMap<String, f64>,
     pub per_rank: HashMap<String, f64>,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct AmountSpec {
-    pub base: f64,
-    pub per_rank: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -35,6 +35,29 @@ pub struct SubskillProc {
     pub chance_per_rank: f64,
     pub effects: Option<SubskillEffect>,
     pub applies_states: Vec<AppliedStateSpec>,
+    pub duration: Option<f64>,
+}
+
+impl SubskillProc {
+    pub fn rolls_once_a_use(&self) -> bool {
+        is_use_trigger(&self.trigger)
+    }
+}
+
+pub fn is_use_trigger(trigger: &str) -> bool {
+    USE_TRIGGERS.contains(&trigger)
+}
+
+/// Whether a learned node of `skill` rolls a timed state once a use (a proc with a `duration`).
+pub fn rolls_timed_states(skill: &SkillSpec, subskill_ranks: &HashMap<String, u32>) -> bool {
+    skill.subskills.iter().flatten().any(|node| {
+        let learned = subskill_ranks
+            .get(&subskill_key(&skill.id, &node.id))
+            .is_some_and(|rank| *rank > 0);
+        let timed = (node.proc.as_ref())
+            .is_some_and(|proc| proc.duration.is_some() && is_use_trigger(&proc.trigger));
+        learned && timed
+    })
 }
 
 #[derive(Debug, Clone, Default)]
@@ -42,6 +65,7 @@ pub struct SubskillNode {
     pub id: String,
     pub effects: Option<SubskillEffect>,
     pub proc: Option<SubskillProc>,
+    pub local: bool,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -87,6 +111,16 @@ pub fn requires_hold(requires: Option<&str>, rank: impl Fn(&str) -> u32) -> bool
             ids.split('|').any(holds) != unless
         })
     })
+}
+
+/// Share of a skill's hits that a state its use rolls (`chance_pct` once a use, lasting `duration`
+/// seconds) is up for: the hit's own use and every earlier use the duration still reaches.
+pub fn use_roll_uptime(chance_pct: f64, duration: f64, uses_per_sec: f64) -> f64 {
+    let chance = (chance_pct / 100.0).clamp(0.0, 1.0);
+    let uses = (duration * uses_per_sec.max(0.0) - USES_EPSILON)
+        .ceil()
+        .max(1.0);
+    1.0 - (1.0 - chance).powf(uses)
 }
 
 /// `skill` with the use period its learned nodes set: the longest of their `use_frames` dummy
@@ -257,7 +291,7 @@ pub fn aggregate_subskill_stats(
                         amount,
                         conversion,
                     } => {
-                        let amt = amount.as_ref().map(|a| a.base + a.per_rank * rank_f);
+                        let amt = amount.as_ref().map(|a| a.at(rank));
                         let amt_normalized = amt.filter(|v| *v != 0.0);
                         applied_states.push(AppliedStateInfo {
                             state: state.clone(),
@@ -442,6 +476,7 @@ mod tests {
                     chance_per_rank: 10.0,
                     effects: Some(effect(&[], &[("life", 20.0)])),
                     applies_states: vec![],
+                    duration: None,
                 }),
                 ..Default::default()
             }],
@@ -464,6 +499,7 @@ mod tests {
                     chance_per_rank: 0.0,
                     effects: None,
                     applies_states: vec![AppliedStateSpec::Name("burning".into())],
+                    duration: None,
                 }),
                 ..Default::default()
             }],
@@ -493,11 +529,13 @@ mod tests {
                     applies_states: vec![AppliedStateSpec::Full {
                         state: "burning".into(),
                         amount: Some(AmountSpec {
-                            base: 5.0,
-                            per_rank: 2.0,
+                            base: Some(5.0),
+                            per_rank: Some(2.0),
+                            by_rank: None,
                         }),
                         conversion: false,
                     }],
+                    duration: None,
                 }),
                 ..Default::default()
             }],
@@ -522,11 +560,13 @@ mod tests {
                     applies_states: vec![AppliedStateSpec::Full {
                         state: "burning".into(),
                         amount: Some(AmountSpec {
-                            base: 0.0,
-                            per_rank: 0.0,
+                            base: Some(0.0),
+                            per_rank: Some(0.0),
+                            by_rank: None,
                         }),
                         conversion: false,
                     }],
+                    duration: None,
                 }),
                 ..Default::default()
             }],
@@ -551,13 +591,60 @@ mod tests {
                     chance_per_rank: 0.0,
                     effects: Some(effect(&[("life", 5.0)], &[])),
                     applies_states: vec![],
+                    duration: None,
                 }),
+                local: false,
             }],
         };
         let r = ranks(&[("fireball", "burn", 1)]);
         let out = aggregate_subskill_stats(&owner, &r, None);
         assert_eq!(out.stats.get("life"), Some(&15.0));
         assert_eq!(out.proc_stats.get("life"), Some(&5.0));
+    }
+
+    #[test]
+    fn a_roll_made_once_a_use_holds_its_state_over_the_uses_its_duration_reaches() {
+        // 15% a use, 5 s, 0.8 uses a second: the hit's own use and the three before it.
+        let four = 1.0 - 0.85_f64.powi(4);
+        assert!((use_roll_uptime(15.0, 5.0, 0.8) - four).abs() < 1e-12);
+        // A use rarer than the state lasts still carries its own roll.
+        assert!((use_roll_uptime(20.0, 5.0, 1.0 / 6.75) - 0.2).abs() < 1e-12);
+        assert_eq!(use_roll_uptime(175.0, 3.0, 2.0), 1.0);
+    }
+
+    #[test]
+    fn an_amount_by_rank_holds_its_last_value_past_the_table() {
+        let table = AmountSpec {
+            by_rank: Some(vec![162.5, 400.0]),
+            ..Default::default()
+        };
+        assert_eq!([1, 2, 5].map(|rank| table.at(rank)), [162.5, 400.0, 400.0]);
+        let linear = AmountSpec {
+            base: Some(5.0),
+            per_rank: Some(2.0),
+            by_rank: None,
+        };
+        assert_eq!(linear.at(3), 11.0);
+    }
+
+    #[test]
+    fn a_projectile_table_holds_its_last_value_past_its_end() {
+        use crate::calc::types::SubskillDummyEffect;
+        let table = SubskillDummyEffect {
+            kind: "set_hits".into(),
+            by_rank: Some(vec![9.0]),
+            by_projectiles: Some(vec![0.5, 0.75, 1.0]),
+            ..Default::default()
+        };
+        assert_eq!(
+            [0.0, 2.0, 7.0].map(|extra| table.value_with(1, extra)),
+            [0.5, 1.0, 1.0]
+        );
+        let by_rank = SubskillDummyEffect {
+            by_projectiles: None,
+            ..table
+        };
+        assert_eq!(by_rank.value_with(1, 2.0), 9.0);
     }
 
     #[test]

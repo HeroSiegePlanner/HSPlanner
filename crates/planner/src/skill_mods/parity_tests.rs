@@ -6,7 +6,7 @@ use hsplanner_engine::calc::build::{
 };
 use hsplanner_engine::calc::data;
 use hsplanner_engine::calc::subskill::subskill_key;
-use hsplanner_engine::calc::types::SubskillNodeSpec;
+use hsplanner_engine::calc::types::{CustomStat, SubskillNodeSpec};
 use std::collections::{HashMap, HashSet};
 
 /// The build the engine's numbers are taken on, as build_dps_snapshot_tests takes them.
@@ -15,6 +15,8 @@ const SKILL_RANK: u32 = 20;
 
 /// Ranks Peg Leg, Overloaded Dice and Storm in a Vial can add above a node's highest (#238).
 pub(crate) const GRANTED: u32 = 3;
+/// Objects a parity replay may hold at once, well under the 256 past which the sim drops some.
+pub(crate) const UNCUT: usize = 192;
 
 /// The preview's modifiers of `skill` with only `ranks` learned.
 pub(crate) fn mods(skill: &str, ranks: &[(&str, u32)]) -> Mods {
@@ -71,7 +73,7 @@ pub(super) fn expected_over_rolls(
     hook: impl Fn(&[Spawn], &Tree, bool) -> Vec<Spawn>,
 ) -> f32 {
     let chance = cast_odds(class, skill, ranks);
-    let turn = crate::skill_mods::casts(skill, 1);
+    let turn = crate::skill_mods::casts(skill, &mods(skill, ranks), 1);
     let one = |cast: u64| {
         let at = |lucky| {
             let made = rewritten(class, skill, ranks, cast, |spawns, tree| {
@@ -97,19 +99,38 @@ pub(crate) fn weighted(timeline: &Timeline) -> f32 {
     timeline.effects.damage.iter().map(|d| d.share).sum()
 }
 
+/// Damage-weighted hits of `spawns` that never meet, each replayed on its own so that procs laid
+/// out at their odds stay under UNCUT objects at once.
+pub(crate) fn weighted_apart(skill: &str, spawns: &[Spawn]) -> f32 {
+    let alone = |spawn: &Spawn| {
+        let timeline = play(skill, std::slice::from_ref(spawn), 1);
+        let peak = timeline.frames.iter().map(Vec::len).max().unwrap_or(0);
+        assert!(peak < UNCUT, "{peak} objects at once");
+        weighted(&timeline)
+    };
+    spawns.iter().map(alone).sum()
+}
+
+/// `trail` and the trails after it with their spawns rolled as `rolled` rolls them.
+fn rolled_trail(trail: &crate::skill_motion::Trail, chance: f32) -> crate::skill_motion::Trail {
+    crate::skill_motion::Trail {
+        every: trail.every,
+        first: trail.first,
+        gap: trail.gap,
+        spawn: rolled(&trail.spawn, chance),
+        next: (trail.next.as_deref()).map(|next| Box::new(rolled_trail(next, chance))),
+    }
+}
+
 /// `spawn` with every creation roll and every chancy proc in it set to `chance`.
 pub(crate) fn rolled(spawn: &Spawn, chance: f32) -> Spawn {
     let all = |spawns: &[Spawn]| spawns.iter().map(|s| rolled(s, chance)).collect();
     Spawn {
         chance: spawn.chance.map(|_| chance),
         on_end: all(&spawn.on_end),
+        on_touch: all(&spawn.on_touch),
         on_low: all(&spawn.on_low),
-        trail: (spawn.trail.as_deref()).map(|trail| {
-            Box::new(crate::skill_motion::Trail {
-                spawn: rolled(&trail.spawn, chance),
-                ..trail.clone()
-            })
-        }),
+        trail: (spawn.trail.as_deref()).map(|trail| Box::new(rolled_trail(trail, chance))),
         procs: (spawn.procs.iter())
             .map(|proc| crate::skill_effects::Proc {
                 chance: if proc.chance < 1. { chance } else { 1. },
@@ -117,6 +138,12 @@ pub(crate) fn rolled(spawn: &Spawn, chance: f32) -> Spawn {
                 ..proc.clone()
             })
             .collect(),
+        chain: (spawn.chain.as_deref()).map(|chain| {
+            Box::new(crate::skill_chain::Chain {
+                spawn: rolled(&chain.spawn, chance),
+                ..chain.clone()
+            })
+        }),
         ..spawn.clone()
     }
 }
@@ -131,6 +158,7 @@ pub(crate) fn odds(spawns: &[Spawn]) -> Option<f32> {
             .chance
             .or(chancy)
             .or_else(|| odds(&spawn.on_end))
+            .or_else(|| odds(&spawn.on_touch))
             .or_else(|| odds(&spawn.on_low))
             .or_else(|| {
                 made.chain(trail)
@@ -229,6 +257,17 @@ pub(crate) fn performance(
     ranks: &[(&str, u32)],
     projectiles: Option<u32>,
 ) -> BuildPerformance {
+    performance_with(class, skill, ranks, projectiles, &[])
+}
+
+/// The same with the build's `custom_stats` on top.
+pub(crate) fn performance_with(
+    class: &str,
+    skill: &str,
+    ranks: &[(&str, u32)],
+    projectiles: Option<u32>,
+    custom_stats: &[CustomStat],
+) -> BuildPerformance {
     let skill_ranks = HashMap::from([(skill.to_owned(), SKILL_RANK)]);
     let subskill_ranks: HashMap<String, u32> = ranks
         .iter()
@@ -247,7 +286,7 @@ pub(crate) fn performance(
         subskill_ranks: &subskill_ranks,
         active_aura_id: None,
         active_buffs: &HashMap::new(),
-        custom_stats: &[],
+        custom_stats,
         allocated_tree_nodes: &HashSet::new(),
         tree_socketed: &HashMap::new(),
         main_skill_id: Some(skill),
