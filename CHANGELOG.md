@@ -24,6 +24,7 @@
 - Emblem of the Daemon, The Hope Ender and the other gear whose procs cast a buff list that buff in Config's Item Blessings, off until you turn it on (#253).
 - Common items and runewords can take a Satanic Crystal's [Forged] stat, while its extra socket stays on Satanic or better gear (#244).
 - A Satanic Crystal's [Forged] stat on a Small or Large Charm gives 33% or 66% of its value, rounded up, as in the game.
+- Satanic Crystals roll the game's stats: Mana stolen per Hit and flat Attack Rating join the pool, Damage Returned rolls 40 to 60% instead of 66 to 116%, Skill Haste 5 to 15% instead of 6 to 15%, and Arcane Absorption is gone, as the game's arcane roll is Magic Damage Absorbed.
 
 ## Calculations
 

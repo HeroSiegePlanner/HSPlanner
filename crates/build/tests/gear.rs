@@ -547,3 +547,35 @@ fn runeword_rolls_reset_only_when_the_runeword_changes() {
     gear::set_socket(&mut item, 0, None).unwrap();
     assert!(item.runeword_overrides.is_empty());
 }
+
+// Flat Attack Rating shares its stat key with the "(Based on Level)" crystal but must read back as itself.
+#[test]
+fn mana_steal_and_flat_attack_rating_crystals_forge_and_read_back_from_text() {
+    let base = data::data()
+        .items
+        .values()
+        .filter(|b| b.rarity == "satanic" && data::is_gear_slot(&b.slot))
+        .min_by_key(|b| &b.id)
+        .unwrap();
+    let plain = gear::make_item(&base.id).unwrap();
+    for (id, custom) in [
+        ("crystal_satanic_mana_steal", 9.),
+        ("crystal_satanic_attack_rating", 325.),
+    ] {
+        let mut item = plain.clone();
+        gear::set_forge(&mut item, Some(id)).unwrap();
+        for value in [None, Some(custom)] {
+            if let Some(value) = value {
+                assert!(gear::set_forge_value(&mut item, 0, value));
+            }
+            let text = hsplanner_build::item_text::serialize(&item).unwrap();
+            let parsed = hsplanner_build::item_text::parse(&text, &plain);
+            let forged = parsed.item.map(|i| i.forged_mods).unwrap_or_default();
+            let read: Vec<_> = forged
+                .iter()
+                .map(|m| (m.affix_id.as_str(), m.custom_value))
+                .collect();
+            assert_eq!(read, [(id, value)], "{text}\n{:?}", parsed.diagnostics);
+        }
+    }
+}
