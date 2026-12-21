@@ -51,6 +51,18 @@ const REMOVED_DUPLICATES: [(&str, &str); 2] = [
     ),
 ];
 
+/// Ids of affixes and crystals dropped for the game stat a kept row already rolls: saved builds may hold either.
+const REMOVED_AFFIXES: [(&str, &str); 2] = [
+    (
+        "random_unholy_arcane_absorption",
+        "random_unholy_magic_absorption",
+    ),
+    (
+        "crystal_satanic_arcane_absorption",
+        "crystal_satanic_magic_absorption",
+    ),
+];
+
 static GAME_DATA: LazyLock<GameData> = LazyLock::new(load);
 
 pub fn is_gear_slot(slot: &str) -> bool {
@@ -240,12 +252,19 @@ pub fn data() -> &'static GameData {
 
 // ---------- lookup helpers ----------
 
+fn kept_id<'a>(removed: &[(&str, &'a str)], id: &'a str) -> &'a str {
+    removed
+        .iter()
+        .find(|(old, _)| *old == id)
+        .map_or(id, |(_, kept)| kept)
+}
+
 pub fn get_affix(id: &str) -> Option<&'static Affix> {
-    data().affixes.get(id)
+    data().affixes.get(kept_id(&REMOVED_AFFIXES, id))
 }
 
 pub fn get_crystal_mod(id: &str) -> Option<&'static Affix> {
-    data().crystals.get(id)
+    data().crystals.get(kept_id(&REMOVED_AFFIXES, id))
 }
 
 /// The crystal as it rolls on `base`: the game rounds up its share on Small and Large common charms.
@@ -281,11 +300,7 @@ pub fn get_crystal_mod_on(base: &ItemBase, id: &str) -> Option<Cow<'static, Affi
 }
 
 pub fn get_item(id: &str) -> Option<&'static ItemBase> {
-    let kept = REMOVED_DUPLICATES
-        .iter()
-        .find(|(removed, _)| *removed == id)
-        .map_or(id, |(_, kept)| kept);
-    data().items.get(kept)
+    data().items.get(kept_id(&REMOVED_DUPLICATES, id))
 }
 
 pub fn get_gem(id: &str) -> Option<&'static Gem> {
@@ -468,6 +483,14 @@ mod tests {
     fn builds_holding_a_removed_duplicate_keep_their_item() {
         for (removed, kept) in REMOVED_DUPLICATES {
             assert_eq!(get_item(removed).map(|base| base.id.as_str()), Some(kept));
+        }
+    }
+
+    #[test]
+    fn builds_holding_a_removed_affix_keep_its_stat() {
+        for (removed, kept) in REMOVED_AFFIXES {
+            let found = get_affix(removed).or_else(|| get_crystal_mod(removed));
+            assert_eq!(found.map(|affix| affix.id.as_str()), Some(kept));
         }
     }
 

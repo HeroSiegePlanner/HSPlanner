@@ -18,6 +18,7 @@
 ## Items
 
 - Noxious Hunter's Reward and Thorn of Noxus are listed once; builds that hold the removed copy keep the item (#246).
+- Builds that hold an Arcane Absorption Unholy roll or Satanic Crystal keep its value as Magic Damage Absorbed.
 - The "+% Increased All Attributes" affix is gone, as the game has only the flat one (#245).
 - "Ailment Damage increased by" is offered only on the bases that roll it in the game: boots, chests, helmets, shields and weapons.
 - St. Hallgar's Bloodforged Aegis shows its own shield icon instead of the Soulforged Ring's (#250).
