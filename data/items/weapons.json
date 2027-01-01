@@ -272,6 +272,12 @@
     },
     "sockets": 2,
     "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ],
     "procs": [
       {
         "trigger": "on_hit",
@@ -425,6 +431,12 @@
     },
     "sockets": 3,
     "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ],
     "procs": [
       {
         "trigger": "on_hit",
@@ -472,6 +484,12 @@
     },
     "sockets": 4,
     "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ],
     "skillBonuses": {
       "Mirror Aura": 1
     }
@@ -753,12 +771,13 @@
     "baseType": "Flask",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 28,
     "damageMax": 36,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_flask_acid_flask",
@@ -766,11 +785,12 @@
     "baseType": "Flask",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.1,
     "damageMin": 22,
     "damageMax": 27,
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_flask_poison_flask",
@@ -778,10 +798,11 @@
     "baseType": "Flask",
     "slot": "weapon",
     "rarity": "common",
-    "damageMin": 5,
-    "damageMax": 7,
+    "grade": "C",
+    "damageMin": 9,
+    "damageMax": 13,
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 1,
     "attackSpeed": 1.5
   },
   {
@@ -790,8 +811,9 @@
     "baseType": "Flask",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "B",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 2,
     "damageMin": 14,
     "damageMax": 20,
     "attackSpeed": 1.25
@@ -802,12 +824,13 @@
     "baseType": "Gun",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_gun_gatling_gun",
@@ -815,12 +838,13 @@
     "baseType": "Gun",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_gun_battle_blaster",
@@ -828,6 +852,7 @@
     "baseType": "Gun",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 66,
     "damageMax": 72,
@@ -842,6 +867,7 @@
     "baseType": "Gun",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 77,
     "damageMax": 84,
@@ -856,12 +882,13 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_throwing_harpoon",
@@ -869,11 +896,12 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 40,
     "damageMax": 44,
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_throwing_battle_darts",
@@ -881,12 +909,13 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_throwing_throwing_disc",
@@ -894,12 +923,13 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_throwing_javelin",
@@ -907,8 +937,9 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "D",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 1,
     "damageMin": 5,
     "damageMax": 7,
     "attackSpeed": 1.5
@@ -919,10 +950,11 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "B",
     "damageMin": 20,
     "damageMax": 24,
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 3,
     "attackSpeed": 1.5
   },
   {
@@ -931,10 +963,11 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "damageMin": 26,
     "damageMax": 30,
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 3,
     "attackSpeed": 1.5
   },
   {
@@ -952,8 +985,9 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 2,
     "damageMin": 12,
     "damageMax": 16,
     "attackSpeed": 1.5
@@ -964,12 +998,13 @@
     "baseType": "Spellblade",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 40,
     "damageMax": 46,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_spell_yew_wand",
@@ -977,12 +1012,13 @@
     "baseType": "Wand",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 32,
     "damageMax": 38,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_spell_cane",
@@ -990,9 +1026,10 @@
     "baseType": "Cane",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
-    "damageMin": 8,
-    "damageMax": 12,
+    "damageMin": 40,
+    "damageMax": 46,
     "description": "Two-Handed",
     "sockets": 0,
     "maxSockets": 6,
@@ -1004,6 +1041,7 @@
     "baseType": "Staff",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 46,
     "damageMax": 52,
@@ -1018,12 +1056,13 @@
     "baseType": "Book",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
-    "damageMin": 4,
-    "damageMax": 8,
+    "damageMin": 31,
+    "damageMax": 35,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_spell_gnarled_staff",
@@ -1031,12 +1070,13 @@
     "baseType": "Staff",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 46,
     "damageMax": 52,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1045,12 +1085,13 @@
     "baseType": "Wand",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 32,
     "damageMax": 38,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_dagger_kris",
@@ -1058,12 +1099,13 @@
     "baseType": "Dagger",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 32,
     "damageMax": 38,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_dagger_dagger",
@@ -1071,12 +1113,13 @@
     "baseType": "Dagger",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.5,
     "damageMin": 10,
     "damageMax": 14,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_dagger_dirge",
@@ -1084,11 +1127,12 @@
     "baseType": "Dagger",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 23,
     "damageMax": 30,
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_bow_short_war_bow",
@@ -1096,12 +1140,13 @@
     "baseType": "Bow",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.8,
     "damageMin": 69,
     "damageMax": 75,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "twoHanded": true
   },
   {
@@ -1110,12 +1155,13 @@
     "baseType": "Bow",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.65,
     "damageMin": 71,
     "damageMax": 79,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1124,6 +1170,7 @@
     "baseType": "Bow",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.35,
     "damageMin": 74,
     "damageMax": 80,
@@ -1138,6 +1185,7 @@
     "baseType": "Bow",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 72,
     "damageMax": 78,
@@ -1151,12 +1199,13 @@
     "baseType": "Chainsaw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.62,
     "damageMin": 42,
     "damageMax": 46,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_chainsaw_trunk_cutter",
@@ -1164,12 +1213,13 @@
     "baseType": "Chainsaw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.4,
     "damageMin": 48,
     "damageMax": 54,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "twoHanded": true
   },
   {
@@ -1178,6 +1228,7 @@
     "baseType": "Chainsaw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.3,
     "damageMin": 66,
     "damageMax": 72,
@@ -1192,6 +1243,7 @@
     "baseType": "Chainsaw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.2,
     "damageMin": 66,
     "damageMax": 72,
@@ -1206,12 +1258,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.5,
     "damageMin": 12,
     "damageMax": 16,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_polearm_spear",
@@ -1219,12 +1272,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "D",
     "attackSpeed": 1.25,
     "damageMin": 11,
     "damageMax": 14,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 3,
     "twoHanded": true
   },
   {
@@ -1233,6 +1287,7 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 66,
     "damageMax": 72,
@@ -1247,6 +1302,7 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.25,
     "damageMin": 48,
     "damageMax": 54,
@@ -1261,12 +1317,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "B",
     "attackSpeed": 1.25,
     "damageMin": 36,
     "damageMax": 42,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "twoHanded": true
   },
   {
@@ -1275,12 +1332,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.25,
     "damageMin": 23,
     "damageMax": 28,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1289,12 +1347,12 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.15,
     "damageMin": 26,
     "damageMax": 30,
     "sockets": 0,
-    "maxSockets": 6,
-    "twoHanded": true
+    "maxSockets": 4
   },
   {
     "id": "base_polearm_battle_lance",
@@ -1302,12 +1360,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.15,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_polearm_tribal_spear",
@@ -1325,12 +1384,13 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.75,
     "damageMin": 15,
     "damageMax": 20,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_melee_hatchet",
@@ -1338,12 +1398,13 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.75,
     "damageMin": 31,
     "damageMax": 45,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_melee_naga",
@@ -1351,6 +1412,7 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 56,
     "damageMax": 76,
@@ -1364,12 +1426,13 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.25,
     "damageMin": 26,
     "damageMax": 32,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1378,12 +1441,13 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.25,
     "damageMin": 54,
     "damageMax": 68,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "twoHanded": true
   },
   {
@@ -1392,6 +1456,7 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 78,
     "damageMax": 90,
@@ -1406,11 +1471,12 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.75,
     "damageMin": 12,
     "damageMax": 16,
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_mace_flail",
@@ -1418,12 +1484,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 40,
     "damageMax": 65,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "skillBonuses": {
       "Flailstrike": [
         1,
@@ -1437,12 +1504,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 52,
     "damageMax": 62,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_mace_morning_star",
@@ -1450,12 +1518,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.7,
     "damageMin": 26,
     "damageMax": 38,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_mace_mace",
@@ -1463,9 +1532,10 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.65,
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 3,
     "damageMin": 12,
     "damageMax": 16
   },
@@ -1475,12 +1545,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 26,
     "damageMax": 40,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_mace_war_hammer",
@@ -1488,12 +1559,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 28,
     "damageMax": 40,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_mace_martel_de_fer",
@@ -1501,12 +1573,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 54,
     "damageMax": 62,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_mace_ogre_maul",
@@ -1514,6 +1587,7 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 75,
     "damageMax": 90,
@@ -1528,6 +1602,7 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.1,
     "damageMin": 58,
     "damageMax": 74,
@@ -1542,12 +1617,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.8,
     "damageMin": 36,
     "damageMax": 46,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_sword_falchion",
@@ -1555,12 +1631,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.8,
     "damageMin": 47,
     "damageMax": 62,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_sword_short_sword",
@@ -1568,12 +1645,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.75,
     "damageMin": 12,
     "damageMax": 16,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_sword_sabre",
@@ -1581,12 +1659,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.75,
     "damageMin": 12,
     "damageMax": 16,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_sword_broad_sword",
@@ -1594,12 +1673,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.75,
     "damageMin": 33,
     "damageMax": 42,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_sword_war_sword",
@@ -1607,6 +1687,7 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 46,
     "damageMax": 58,
@@ -1620,12 +1701,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.5,
     "damageMin": 23,
     "damageMax": 28,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1634,12 +1716,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 48,
     "damageMax": 68,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1648,12 +1731,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 26,
     "damageMax": 70,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1662,6 +1746,7 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 66,
     "damageMax": 92,
@@ -1676,6 +1761,7 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 76,
     "damageMax": 92,
@@ -1690,12 +1776,13 @@
     "baseType": "Claw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 42,
     "damageMax": 48,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_claw_wrist_blades",
@@ -1703,12 +1790,13 @@
     "baseType": "Claw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 44,
     "damageMax": 50,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_claw_feral_claws",
@@ -1716,12 +1804,13 @@
     "baseType": "Claw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 46,
     "damageMax": 53,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "gun_heroic_ak_47",
@@ -2113,6 +2202,10 @@
     ],
     "sockets": 2,
     "maxSockets": 2,
+    "rainbowSockets": [
+      1,
+      2
+    ],
     "procs": [
       {
         "trigger": "on_hit",
@@ -2832,15 +2925,106 @@
     "uniqueEffects": [],
     "sockets": 1,
     "maxSockets": 1,
+    "rainbowSockets": [
+      1
+    ],
     "socketTransforms": {
       "gem_pristine_ruby": {
+        "flat_fire_skill_damage": [
+          35,
+          65
+        ],
+        "increased_attack_speed": [
+          40,
+          60
+        ],
         "all_attributes": 35,
-        "reduced_movement_diminish": 50
+        "explosion_aoe": [
+          25,
+          40
+        ],
+        "reduced_movement_diminish": 50,
+        "fire_skill_damage": [
+          35,
+          60
+        ],
+        "extra_damage_burning": [
+          35,
+          60
+        ],
+        "increased_burning_damage": [
+          30,
+          45
+        ],
+        "fire_skills": [
+          6,
+          10
+        ],
+        "ignore_fire_res": [
+          15,
+          25
+        ],
+        "procs": [
+          {
+            "trigger": "on_attack",
+            "chance": 100,
+            "description": "cast Shrapnel Shells Level 5",
+            "details": "Infuses your attacks with Burning damage based on your attack damage, draining your mana with every attack."
+          },
+          {
+            "trigger": "on_hit",
+            "chance": 100,
+            "target": "Powder Trail",
+            "castLevel": 85,
+            "description": "cast Powder Trail Level [85-100]",
+            "details": "Throw a keg of gunpowder causing a chain of explosions dealing fire damage."
+          }
+        ]
       },
       "gem_pristine_sapphire": {
+        "flat_cold_skill_damage": [
+          22,
+          50
+        ],
+        "increased_attack_speed": [
+          40,
+          60
+        ],
+        "cold_skill_damage": [
+          35,
+          60
+        ],
         "all_attributes": 35,
         "ignore_cold_res": 25,
-        "cold_skills": 6
+        "cold_skills": 6,
+        "skillBonuses": {
+          "Freezing Chain Shot": [
+            15,
+            20
+          ],
+          "Frozen Lead": [
+            12,
+            18
+          ]
+        },
+        "procs": [
+          {
+            "trigger": "on_attack",
+            "chance": 25,
+            "target": "Land Ahoy!",
+            "castLevel": 100,
+            "description": "cast Land Ahoy! Level [100-120]",
+            "details": "Call for the main ship to bombard the targeted area dealing area of effect cold damage."
+          },
+          {
+            "trigger": "on_hit",
+            "chance": 40,
+            "target": "Torrent",
+            "castLevel": 55,
+            "description": "cast Torrent Level [55-65]",
+            "details": "Summon a pool of corrupted water on target location bursting into a massive torrent that knocks up monsters struck dealing cold damage."
+          }
+        ]
       }
     }
   },
@@ -3053,6 +3237,13 @@
     ],
     "sockets": 3,
     "maxSockets": 5,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
     "randomAffixCategory": "physical",
@@ -3083,6 +3274,14 @@
     ],
     "sockets": 6,
     "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "twoHanded": true,
     "socketTransforms": {
       "gem_pristine_amethyst": {
@@ -3754,6 +3953,14 @@
     ],
     "sockets": 3,
     "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "procs": [
       {
         "trigger": "on_attack",
@@ -3851,6 +4058,11 @@
     },
     "sockets": 3,
     "maxSockets": 3,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ],
     "procs": [
       {
         "trigger": "on_attack",
@@ -4234,6 +4446,10 @@
     },
     "sockets": 2,
     "maxSockets": 2,
+    "rainbowSockets": [
+      1,
+      2
+    ],
     "procs": [
       {
         "trigger": "on_hit",
@@ -4623,6 +4839,11 @@
     },
     "sockets": 6,
     "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ],
     "procs": [
       {
         "trigger": "on_kill",
@@ -4832,6 +5053,12 @@
     ],
     "sockets": 4,
     "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ],
     "procs": [
       {
         "trigger": "on_kill",
@@ -5319,6 +5546,11 @@
     },
     "sockets": 1,
     "maxSockets": 3,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ],
     "procs": [
       {
         "trigger": "on_attack",
@@ -10693,7 +10925,12 @@
       }
     ],
     "sockets": 3,
-    "maxSockets": 3
+    "maxSockets": 3,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ]
   },
   {
     "id": "s10_conjured_tentacle",

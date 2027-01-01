@@ -35,6 +35,7 @@ impl LegacyProfile {
 pub struct StashEntry {
     pub id: String,
     pub saved_at: u64,
+    #[serde(deserialize_with = "crate::saved_gear::item")]
     pub item: hsplanner_engine::calc::types::EquippedItem,
 }
 
@@ -176,7 +177,7 @@ impl TryFrom<LibraryWire> for Library {
     type Error = String;
     fn try_from(wire: LibraryWire) -> Result<Self, Self::Error> {
         if !matches!(wire.version, 3 | 4) {
-            return Err("Unsupported library version. The original data was not changed.".into());
+            return Err("Unsupported library version".into());
         }
         let library = Self {
             version: 4,
@@ -201,17 +202,17 @@ impl Default for Library {
 impl Library {
     pub fn validate(&self) -> Result<(), String> {
         if self.version != 4 {
-            return Err("Unsupported library version. The original data was not changed.".into());
+            return Err("Unsupported library version".into());
         }
         let mut ids = std::collections::HashSet::new();
         for build in &self.builds {
             if build.id.is_empty() || !ids.insert(&build.id) {
-                return Err(format!("Invalid library record: {}", build.name));
+                return Err(format!("Invalid library record “{}”", build.name));
             }
             build
                 .loadouts
                 .validate()
-                .map_err(|error| format!("{}: {error}", build.name))?;
+                .map_err(|error| format!("Invalid library record “{}”: {error}", build.name))?;
         }
         let folders: std::collections::HashMap<_, _> =
             self.folders.iter().map(|f| (f.id.as_str(), f)).collect();

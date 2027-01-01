@@ -1,5 +1,5 @@
 //! What a suggested step changes on its item, for the step list.
-use hsplanner_engine::calc::types::EquippedItem;
+use hsplanner_engine::calc::types::{EquippedAffix, EquippedItem};
 
 use super::{Choice, GearStep, runeword_of};
 use crate::gear;
@@ -16,8 +16,8 @@ pub enum GearChange {
     },
     Choice(Choice, String),
     Affix {
-        from: Option<String>,
-        to: Option<String>,
+        from: Option<EquippedAffix>,
+        to: Option<EquippedAffix>,
     },
     Crystal {
         from: Option<String>,
@@ -36,26 +36,26 @@ pub enum GearChange {
 }
 
 impl GearStep {
-    /// What changes, against the old item or a fresh copy of a new base.
     pub fn changes(&self) -> Vec<GearChange> {
-        let mut out = Vec::new();
-        let reference = match self
-            .before
-            .as_ref()
-            .filter(|b| b.base_id == self.item.base_id)
-        {
-            Some(before) => before.clone(),
-            None => {
-                out.push(GearChange::Item {
-                    from: self.before.as_ref().map(|b| b.base_id.clone()),
-                    to: self.item.base_id.clone(),
-                });
-                gear::make_item(&self.item.base_id).unwrap_or_default()
-            }
-        };
-        diff(&reference, &self.item, &mut out);
-        out
+        changes_between(self.before.as_ref(), &self.item)
     }
+}
+
+/// What changes on `item`, against the old item or a fresh copy of a new base.
+pub fn changes_between(before: Option<&EquippedItem>, item: &EquippedItem) -> Vec<GearChange> {
+    let mut out = Vec::new();
+    let reference = match before.filter(|before| before.base_id == item.base_id) {
+        Some(before) => before.clone(),
+        None => {
+            out.push(GearChange::Item {
+                from: before.map(|before| before.base_id.clone()),
+                to: item.base_id.clone(),
+            });
+            gear::make_item(&item.base_id).unwrap_or_default()
+        }
+    };
+    diff(&reference, item, &mut out);
+    out
 }
 
 fn diff(from: &EquippedItem, to: &EquippedItem, out: &mut Vec<GearChange>) {
@@ -94,16 +94,18 @@ fn diff(from: &EquippedItem, to: &EquippedItem, out: &mut Vec<GearChange>) {
             out.push(GearChange::Choice(choice, value.clone()));
         }
     }
-    let ids = |item: &EquippedItem| -> Vec<String> {
-        item.affixes.iter().map(|a| a.affix_id.clone()).collect()
+    let missing = |item: &EquippedItem, other: &EquippedItem| -> Vec<EquippedAffix> {
+        let is_new = |worn: &&EquippedAffix| {
+            let mut affixes = other.affixes.iter();
+            !affixes.any(|affix| affix.affix_id == worn.affix_id && affix.skill_id == worn.skill_id)
+        };
+        item.affixes.iter().filter(is_new).cloned().collect()
     };
-    let (old, new) = (ids(from), ids(to));
-    let removed: Vec<&String> = old.iter().filter(|id| !new.contains(id)).collect();
-    let added: Vec<&String> = new.iter().filter(|id| !old.contains(id)).collect();
+    let (removed, added) = (missing(from, to), missing(to, from));
     for index in 0..removed.len().max(added.len()) {
         out.push(GearChange::Affix {
-            from: removed.get(index).map(|id| (*id).clone()),
-            to: added.get(index).map(|id| (*id).clone()),
+            from: removed.get(index).cloned(),
+            to: added.get(index).cloned(),
         });
     }
     let crystal = |item: &EquippedItem| item.forged_mods.first().map(|m| m.affix_id.clone());

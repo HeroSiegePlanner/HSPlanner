@@ -206,7 +206,8 @@
       },
       "perRank": {
         "arcane_skill_damage": 3
-      }
+      },
+      "only": {}
     }
   },
   {
@@ -456,10 +457,12 @@
     "description": "Increases your damage return.",
     "passiveStats": {
       "base": {
-        "damage_return": -15
+        "damage_return": -7,
+        "damage_return_more": -3
       },
       "perRank": {
-        "damage_return": 15
+        "damage_return": 7,
+        "damage_return_more": 3
       }
     }
   },
@@ -551,10 +554,10 @@
     "description": "Deal extra attack damage to monsters below 30% Life.",
     "passiveStats": {
       "base": {
-        "attack_damage": -6
+        "extra_damage_low_life": -6
       },
       "perRank": {
-        "attack_damage": 6
+        "extra_damage_low_life": 6
       }
     }
   },
@@ -654,6 +657,7 @@
     "id": "flail_mastery",
     "name": "Flail Mastery",
     "description": "Increase attack speed, attack damage and cast rate when using mace weapons.",
+    "weaponRequirement": "mace",
     "passiveStats": {
       "base": {
         "increased_attack_speed": 4,
@@ -886,7 +890,15 @@
   {
     "id": "magnum_opus",
     "name": "Magnum Opus",
-    "description": "You can now roll critical strike multiple times until failure, every consequent critical strike roll lowers the chance of the next one."
+    "description": "You can now roll critical strike multiple times until failure, every consequent critical strike roll lowers the chance of the next one.",
+    "passiveStats": {
+      "base": {
+        "magnum_opus_chance": 15
+      },
+      "perRank": {
+        "magnum_opus_chance": 5
+      }
+    }
   },
   {
     "id": "mana_bender",
@@ -1102,7 +1114,12 @@
     "id": "reaper_s_culling",
     "starRankLocked": true,
     "name": "Reaper's Culling",
-    "description": "You can no longer critically hit or miss the target and now deal increased physical damage. Culling is always 100% and no longer scales with star or skill levels."
+    "description": "You can no longer critically hit or miss the target and now deal increased physical damage. Culling is always 100% and no longer scales with star or skill levels.",
+    "passiveStats": {
+      "base": {
+        "reapers_culling": 100
+      }
+    }
   },
   {
     "id": "remiges",
@@ -1116,6 +1133,12 @@
       "perRank": {
         "cold_skill_damage": 2,
         "increased_attack_speed": 0.75
+      },
+      "only": {
+        "parrot": {
+          "cold_skill_damage": "subtree_damage",
+          "increased_attack_speed": "summon_attack_speed"
+        }
       }
     }
   },
@@ -1436,6 +1459,11 @@
       },
       "perRank": {
         "attack_damage": 4
+      },
+      "only": {
+        "heavy_ball": {
+          "attack_damage": "subtree_damage"
+        }
       }
     }
   },
@@ -1480,6 +1508,8 @@
         "perRank": 18
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Spell"],
     "procCooldown": 35
   },
   {
@@ -1493,6 +1523,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1554,6 +1586,8 @@
         "perRank": 30
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Spell", "Skill Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1592,6 +1626,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbital", "Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1605,6 +1641,8 @@
         "perRank": 30
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Spell", "Skill Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1666,6 +1704,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbital", "Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1695,6 +1735,8 @@
         "perRank": 30
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Spell", "Skill Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1721,6 +1763,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbital", "Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1739,6 +1783,8 @@
         "perRank": 30
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Spell", "Skill Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1752,6 +1798,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1795,6 +1843,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1808,6 +1858,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1920,6 +1972,8 @@
         "perRank": 30
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Spell", "Skill Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1951,6 +2005,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbital", "Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1964,6 +2020,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1977,6 +2035,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -1990,6 +2050,8 @@
         "perRank": 30
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Spell", "Skill Relic"],
     "procCooldown": 9
   },
   {
@@ -2029,6 +2091,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbital", "Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -2058,6 +2122,8 @@
         "perRank": 30
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Spell", "Skill Relic"],
     "procCooldown": 0.25
   },
   {
@@ -2071,6 +2137,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbital", "Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -2084,6 +2152,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -2097,6 +2167,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -2157,6 +2229,8 @@
         "perRank": 19.5
       }
     ],
+    "synergyPerLevel": 62,
+    "tags": ["Orbiting Relic"],
     "procCooldown": 0.25
   },
   {
@@ -2232,7 +2306,9 @@
         "base": 500,
         "perRank": 1250
       }
-    ]
+    ],
+    "synergyPerLevel": 200,
+    "tags": ["Spell"]
   },
   {
     "id": "set_sail",

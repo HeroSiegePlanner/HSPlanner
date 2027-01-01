@@ -25,6 +25,36 @@ fn item_stat_conversions_reach_the_final_stats() {
     assert!(close(magic.0, intelligence.0 / 10.0) && close(magic.1, intelligence.1 / 10.0));
 }
 
+// 4 base, 21 allocated and 100 from gear. The 625 Defense they give would take 35%.
+#[test]
+fn the_armor_attribute_lowers_physical_hits_in_effective_hp() {
+    let allocated = HashMap::from([("armor".to_string(), 21)]);
+    let inventory = HashMap::new();
+    let ranks = HashMap::new();
+    let flags = HashMap::new();
+    let tree = HashSet::new();
+    let sockets = HashMap::new();
+    let custom = vec![CustomStat {
+        stat_key: "to_armor".into(),
+        value: "100".into(),
+    }];
+    let input = empty_input(
+        &allocated, &inventory, &ranks, &flags, &custom, &tree, &sockets, &flags, &ranks, &flags,
+    );
+    let result = compute_build_stats(&input);
+    assert_eq!(result.attributes["armor"], (125.0, 125.0));
+    let physical = &result.ehp.entries[0];
+    assert_eq!(physical.damage_type, "physical");
+    assert_eq!(
+        physical.layers,
+        [defense::EhpLayer {
+            label: "Armor attribute".into(),
+            pct: 25.0,
+        }]
+    );
+    assert_eq!(physical.multiplier, 0.75);
+}
+
 #[test]
 fn fuel_count_reaches_the_pipeline_and_mania_keeps_area_conversions_unchanged() {
     let allocated = HashMap::new();
@@ -284,7 +314,7 @@ fn subskill_stats_reach_only_their_own_skill() {
 
 #[test]
 fn skill_scoped_subskill_stats_bypass_the_shared_map() {
-    // charged_bolts/world_ender: of_total_damage 50 per rank, rank 3 → 150.
+    // charged_bolts/world_ender: retained_damage_percent 50 per rank, rank 3 → 150.
     let ranks: HashMap<String, u32> = HashMap::from([("charged_bolts:world_ender".to_string(), 3)]);
     let enemy = HashMap::new();
     let mut attrs = HashMap::new();
@@ -298,9 +328,10 @@ fn skill_scoped_subskill_stats_bypass_the_shared_map() {
         &mut stats,
         "",
     );
-    assert!(!stats.contains_key("of_total_damage"));
+    let key = "retained_damage_percent";
+    assert!(!stats.contains_key(key));
     assert_eq!(
-        subtree["charged_bolts"].scoped.get("of_total_damage"),
+        subtree["charged_bolts"].scoped.get(key),
         Some(&(150.0, 150.0))
     );
 }
@@ -772,7 +803,10 @@ fn weapon_conditional_nodes_require_matching_weapon() {
     let allocated = HashMap::new();
     let skill_ranks = HashMap::new();
     let active_buffs = HashMap::new();
-    let custom_stats: Vec<CustomStat> = Vec::new();
+    let custom_stats = vec![CustomStat {
+        stat_key: "faster_cast_rate".into(),
+        value: "100".into(),
+    }];
     let alloc_tree = HashSet::new();
     let tree_socketed = HashMap::new();
     let player_conditions = HashMap::new();
@@ -851,13 +885,13 @@ fn weapon_conditional_nodes_require_matching_weapon() {
     );
     // Node 349: +20% Increased Total Ailment Damage and +5% Increased Ailment
     // Frequency, both gated on a two-handed weapon.
-    assert_eq!(delta(None, 349, "ailment_damage_all_more"), 0.0);
+    assert_eq!(delta(None, 349, "ailment_damage_all"), 0.0);
     assert_eq!(delta(None, 349, "increased_ailment_frequency"), 0.0);
     assert_eq!(
         delta(
             Some(("weapon", "base_mace_ogre_maul")),
             349,
-            "ailment_damage_all_more"
+            "ailment_damage_all"
         ),
         20.0
     );

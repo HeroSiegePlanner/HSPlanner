@@ -1,5 +1,6 @@
 //! A display-only projection of saved allocation order; the document stays intact.
 use super::*;
+use gpui_kit::base::TestSupportExt;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::{Div, Entity, KeyDownEvent, SharedString, rems};
 
@@ -205,6 +206,7 @@ impl TreeView {
             .child(
                 div()
                     .id("tree-progression")
+                    .test_support()
                     .occlude()
                     .flex()
                     .items_center()

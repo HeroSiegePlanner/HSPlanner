@@ -3,13 +3,13 @@
 //! attack sprite reaches image 3 (L0x4): projectileAmount = 1 + Multishot's r
 //! Marksman_Turret_Arrow_obj 8 px out, arrow i heading D − 4(n − 1) + 8i + 4° (L0x6a-L0x6d), and
 //! Burstshot's 3r % fires the volley again 0.15 s later (L0xc, L0x78). Colossalshot fires one
-//! piercing arrow 2 + 0.25r big carrying the n arrows' damage (L0x2f-L0x34); This Is My Design
-//! one arrow from the turret at each enemy instead (L0x3a-L0x43). Exploding Arrowhead's head
-//! sticks 0.75 s, then an Explosion_Item_obj 2 + explosionAOE big goes off (Create_0
-//! 0x148874b40, Destroy_0 0x148875200). Cyclone Turret's Marksman_Arrow_Turret_Augment_obj
-//! stands min(96, cursor) px along the aim (case 47 L0x388), grows 8 frames, then moves 5 px a
-//! frame, firing 3 + 2r rings of 6 + Multishot's r arrows 24 px out at 360/n·i° under gravity
-//! 0.625 (Step_0 0x14886dff0 L0x3b-L0x49).
+//! piercing arrow 2 + 0.25r big carrying the n arrows' damage (L0x2f-L0x34), which the engine's hit
+//! counts; This Is My Design one arrow from the turret at each enemy instead (L0x3a-L0x43).
+//! Exploding Arrowhead's head sticks 0.75 s, then an Explosion_Item_obj 2 + explosionAOE big goes
+//! off (Create_0 0x148874b40, Destroy_0 0x148875200). Cyclone Turret's
+//! Marksman_Arrow_Turret_Augment_obj stands min(96, cursor) px along the aim (case 47 L0x388),
+//! grows 8 frames, then moves 5 px a frame, firing 3 + 2r rings of 6 + Multishot's r arrows 24 px
+//! out at 360/n·i° under gravity 0.625 (Step_0 0x14886dff0 L0x3b-L0x49).
 //! One turret's first volley, as the engine counts per entity action; CreateInFreePos's
 //! search for a free spot and the cyclone's Burstshot ring are left out, its rings taken 7 frames
 //! apart from its 14th frame.
@@ -101,7 +101,7 @@ impl<'a> Volley<'a> {
     fn new(tree: &'a Tree<'a>, dummy: [f32; 2]) -> Self {
         let turret = pyro::cursor(SKILL);
         let faster = 1. + tree.own(HIGH_VELOCITY, "projectile_speed_pct") * PERCENT;
-        let colossal = tree.own(COLOSSAL, "of_total_damage") * PERCENT;
+        let colossal = tree.own(COLOSSAL, "retained_damage_percent") * PERCENT;
         Self {
             tree,
             turret,
@@ -134,12 +134,10 @@ impl<'a> Volley<'a> {
 
     /// The turret's arrow, Colossalshot's one big piercing arrow carrying the volley.
     fn shot(&self, (from, heading): ([f32; 2], f32)) -> Spawn {
-        let share = self.colossal.map(|_| self.arrows as f32);
         Spawn {
             scale: self.colossal.map(|size| [size; 2]),
-            share,
             ends_on_contact: self.colossal.is_none() && !self.tree.learned(PIERCING),
-            ..self.arrow(from, heading, share.unwrap_or(1.))
+            ..self.arrow(from, heading)
         }
     }
 
@@ -174,21 +172,21 @@ impl<'a> Volley<'a> {
         })
     }
 
-    /// A Marksman_Turret_Arrow_obj made at `from` heading `heading`, its head carrying `share`.
-    fn arrow(&self, from: [f32; 2], heading: f32, share: f32) -> Spawn {
+    /// A Marksman_Turret_Arrow_obj made at `from` heading `heading`.
+    fn arrow(&self, from: [f32; 2], heading: f32) -> Spawn {
         Spawn {
             object: TURRET_ARROW.into(),
             orbit: Some(flight(from, heading, self.speed, TURRET_STILL)),
             fall: Some(TURRET_FALL),
             ends_on_contact: !self.tree.learned(PIERCING),
-            procs: self.head(share).into_iter().collect(),
+            procs: self.head().into_iter().collect(),
             ..Spawn::default()
         }
     }
 
-    /// Exploding Arrowhead's head stuck on the enemy hit, going off with `share` of the arrow's
-    /// hit and 12 % more a rank.
-    fn head(&self, share: f32) -> Option<Proc> {
+    /// Exploding Arrowhead's head stuck on the enemy hit, going off with the arrow's hit and 12 %
+    /// more a rank.
+    fn head(&self) -> Option<Proc> {
         if !self.tree.learned(ARROWHEAD) {
             return None;
         }
@@ -203,7 +201,7 @@ impl<'a> Volley<'a> {
                 scale: Some([HEAD_SCALE; 2]),
                 life: Some(HEAD_LIFE),
                 on_end: vec![Spawn {
-                    share: Some(share * more),
+                    share: Some(more),
                     ..pyro::blast(size)
                 }],
                 ..Spawn::default()
@@ -254,7 +252,7 @@ impl<'a> Volley<'a> {
                     gravity: RING_GRAVITY,
                     ..TURRET_FALL
                 }),
-                ..self.arrow(along(centre, heading, RING_OUT), heading, 1.)
+                ..self.arrow(along(centre, heading, RING_OUT), heading)
             })
         };
         std::iter::once(augment)

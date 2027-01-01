@@ -6,10 +6,15 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use std::sync::LazyLock;
 
+use super::affix::apply_stars_to_ranged_value;
+use super::affix_skills;
+use super::drops::DropSource;
+use super::skills::Ranged;
+use super::star_scaling::{level_unit, max_stars};
 use super::types::{
-    Affix, AffixTag, AngelicAugment, CharacterClass, DifficultyDef, EquippedItem, GameConfig, Gem,
-    Inventory, ItemBase, ItemGrantedSkill, ItemSet, Rune, Runeword, SkillSpec, SubskillTagChange,
-    TreeNodeInfo,
+    Affix, AffixProc, AffixTag, AngelicAugment, CharacterClass, DifficultyDef, EquippedItem,
+    GameConfig, Gem, Inventory, ItemBase, ItemGrantedSkill, ItemProcSpec, ItemSet, Rune, Runeword,
+    SkillSpec, SocketEffect, StatMap, SubskillTagChange, TreeNodeInfo,
 };
 
 #[allow(dead_code)]
@@ -35,9 +40,6 @@ const SATANIC_CRYSTAL_RARITIES: &[&str] = &[
 
 /// LoadRandomSatanicStat: a crystal on a common charm of height 1 (Small) or 2 (Large) rolls this share.
 const CHARM_CRYSTAL_SCALES: [(u32, f64); 2] = [(1, 0.33), (2, 0.66)];
-/// "(Based on Level)" crystals roll per level; the data lists them at level 100.
-const BASED_ON_LEVEL_SUFFIX: &str = "_based_on_level";
-const BASED_ON_LEVEL_UNIT: f64 = 100.0;
 
 /// Ids of items the data once listed twice, and the id that stays: saved builds may hold either.
 const REMOVED_DUPLICATES: [(&str, &str); 2] = [
@@ -52,7 +54,7 @@ const REMOVED_DUPLICATES: [(&str, &str); 2] = [
 ];
 
 /// Ids of affixes and crystals dropped for the game stat a kept row already rolls: saved builds may hold either.
-const REMOVED_AFFIXES: [(&str, &str); 2] = [
+const REMOVED_AFFIXES: [(&str, &str); 7] = [
     (
         "random_unholy_arcane_absorption",
         "random_unholy_magic_absorption",
@@ -60,6 +62,27 @@ const REMOVED_AFFIXES: [(&str, &str); 2] = [
     (
         "crystal_satanic_arcane_absorption",
         "crystal_satanic_magic_absorption",
+    ),
+    // Only Uncut Jewels still hold these: gear gets the rows of its base as a save is read.
+    (
+        "25_50_enhanced_defense_t1_armorer_s",
+        "jewel_enhanced_defense_t1_armorer_s",
+    ),
+    (
+        "25_50_enhanced_defense_t2_defender_s",
+        "jewel_enhanced_defense_t2_defender_s",
+    ),
+    (
+        "25_50_enhanced_defense_t3_bastion_s",
+        "jewel_enhanced_defense_t3_bastion_s",
+    ),
+    (
+        "25_50_enhanced_defense_t4_sentinel_s",
+        "jewel_enhanced_defense_t4_sentinel_s",
+    ),
+    (
+        "25_50_enhanced_defense_t5_guardian_s",
+        "jewel_enhanced_defense_t5_guardian_s",
     ),
 ];
 
@@ -79,6 +102,27 @@ pub fn can_star_forge(slot: &str, rarity: &str) -> bool {
         return rarity == "common";
     }
     is_gear_slot(slot)
+}
+
+/// The item's stars, counted in those of an S base: lower grades gain more from each
+/// (GetStatUpgrades multiplies its step by the base's tier, 0x143972a50).
+pub fn effective_stars(slot: &str, base: &ItemBase, item: &EquippedItem) -> Option<f64> {
+    let stars = item.stars.filter(|_| can_star_forge(slot, &base.rarity))?;
+    let each = match base.grade.as_deref() {
+        Some("D") => 2.0,
+        Some("C") => 1.75,
+        Some("B") => 1.5,
+        Some("A") => 1.25,
+        _ => 1.0,
+    };
+    Some(f64::from(stars.min(max_stars())) * each)
+}
+
+/// The base's Defense with the item's stars; Enhanced Defense multiplies the result.
+pub fn starred_defense(slot: &str, base: &ItemBase, item: Option<&EquippedItem>) -> Option<Ranged> {
+    let defense = base.defense_min.zip(base.defense_max)?;
+    let stars = item.and_then(|item| effective_stars(slot, base, item));
+    Some(apply_stars_to_ranged_value(defense, "defense", stars))
 }
 
 /// Inventory as the stat pipeline should see it: every equipped slot, plus a
@@ -124,8 +168,10 @@ pub fn accepts_crystal(slot: &str, rarity: &str) -> bool {
 
 pub struct GameData {
     pub affixes: HashMap<String, Affix>,
+    pub affix_procs: HashMap<String, AffixProc>,
     pub affix_tags: BTreeMap<String, AffixTag>,
     pub crystals: HashMap<String, Affix>,
+    pub drops: HashMap<String, DropSource>,
     pub items: HashMap<String, ItemBase>,
     pub gems: HashMap<String, Gem>,
     pub runes: HashMap<String, Rune>,
@@ -227,8 +273,10 @@ fn load() -> GameData {
 
     GameData {
         affixes: index_by_id(affixes_vec, |a| a.id.clone()),
+        affix_procs: load_json(AFFIX_PROCS_JSON, "affix-procs.json"),
         affix_tags,
         crystals: index_by_id(crystals_vec, |a| a.id.clone()),
+        drops: load_json(DROPS_JSON, "drops.json"),
         items: index_by_id(items_all, |i| i.id.clone()),
         gems: index_by_id(gems_all, |g| g.id.clone()),
         runes: index_by_id(runes_all, |r| r.id.clone()),
@@ -277,11 +325,7 @@ pub fn get_crystal_mod_on(base: &ItemBase, id: &str) -> Option<Cow<'static, Affi
     let (Some(&(_, scale)), Some(min), Some(max)) = (scale, def.value_min, def.value_max) else {
         return Some(Cow::Borrowed(def));
     };
-    let unit = if def.id.ends_with(BASED_ON_LEVEL_SUFFIX) {
-        BASED_ON_LEVEL_UNIT
-    } else {
-        1.0
-    };
+    let unit = level_unit(def.stat_key.as_deref());
     let scaled = |value: f64| (value / unit * scale).ceil() * unit;
     let (lo, hi) = (scaled(min), scaled(max));
     let range = if lo == hi {
@@ -301,6 +345,11 @@ pub fn get_crystal_mod_on(base: &ItemBase, id: &str) -> Option<Cow<'static, Affi
 
 pub fn get_item(id: &str) -> Option<&'static ItemBase> {
     data().items.get(kept_id(&REMOVED_DUPLICATES, id))
+}
+
+/// The odds of an item, rune or gem.
+pub fn get_drop_source(id: &str) -> Option<&'static DropSource> {
+    data().drops.get(kept_id(&REMOVED_DUPLICATES, id))
 }
 
 pub fn get_gem(id: &str) -> Option<&'static Gem> {
@@ -386,6 +435,15 @@ pub enum Socketable<'a> {
     Rune(&'a Rune),
 }
 
+impl<'a> Socketable<'a> {
+    pub fn stats(&self) -> &'a StatMap {
+        match self {
+            Self::Gem(gem) => &gem.stats,
+            Self::Rune(rune) => &rune.stats,
+        }
+    }
+}
+
 pub fn get_socketable_by_id(id: &str) -> Option<Socketable<'static>> {
     if let Some(g) = get_gem(id) {
         return Some(Socketable::Gem(g));
@@ -433,17 +491,81 @@ pub fn detect_runeword(base: &ItemBase, socketed: &[Option<&str>]) -> Option<&'s
     None
 }
 
+/// What the item adds for the gem `id` in socket `index`. The game counts it in every socket of the
+/// two Gem King's items; items with one socket of their own give it to the first such gem only.
+pub fn socket_effect<'a>(
+    base: &'a ItemBase,
+    item: &EquippedItem,
+    index: usize,
+    id: &str,
+) -> Option<&'a SocketEffect> {
+    let effects = base.socket_transforms.as_ref()?;
+    let mut earlier = item.socketed.iter().take(index).flatten();
+    let is_taken = base.max_sockets == Some(1) && earlier.any(|id| effects.contains_key(id));
+    effects.get(id).filter(|_| !is_taken)
+}
+
+fn socket_effects<'a>(
+    base: &'a ItemBase,
+    item: &'a EquippedItem,
+) -> impl Iterator<Item = &'a SocketEffect> {
+    let sockets = item.socketed.iter().enumerate();
+    sockets.filter_map(|(index, id)| socket_effect(base, item, index, id.as_deref()?))
+}
+
 /// Skill bonuses granted by the item base plus the runeword completed in its sockets.
 pub fn skill_bonus_entries<'a>(
     base: &'a ItemBase,
     item: &'a EquippedItem,
 ) -> impl Iterator<Item = (&'a String, &'a super::types::RangedValue)> {
+    starred_skill_bonuses(base, item, None).map(|(name, value, _)| (name, value))
+}
+
+/// The same bonuses with the stars that raise each: the game adds the runeword after its stars.
+pub fn starred_skill_bonuses<'a>(
+    base: &'a ItemBase,
+    item: &'a EquippedItem,
+    stars: Option<f64>,
+) -> impl Iterator<Item = (&'a String, &'a super::types::RangedValue, Option<f64>)> {
     let socketed: Vec<Option<&str>> = item.socketed.iter().map(|s| s.as_deref()).collect();
     let runeword = detect_runeword(base, &socketed).and_then(|rw| rw.skill_bonuses.as_ref());
-    base.skill_bonuses
-        .iter()
-        .flatten()
-        .chain(runeword.into_iter().flatten())
+    let own = base.skill_bonuses.iter().flatten();
+    own.map(move |(name, value)| (name, value, stars)).chain(
+        runeword
+            .into_iter()
+            .flatten()
+            .map(|(name, value)| (name, value, None)),
+    )
+}
+
+/// Skill bonuses the item adds for its gems; the game adds them after its stars, which skip them.
+pub fn socket_skill_bonuses<'a>(
+    base: &'a ItemBase,
+    item: &'a EquippedItem,
+) -> impl Iterator<Item = (&'a String, &'a super::types::RangedValue)> {
+    socket_effects(base, item).flat_map(|effect| &effect.skill_bonuses)
+}
+
+/// Procs of the item base plus those it adds for its gems.
+pub fn proc_entries<'a>(
+    base: &'a ItemBase,
+    item: &'a EquippedItem,
+) -> impl Iterator<Item = &'a ItemProcSpec> {
+    let own = base.procs.iter().flatten();
+    own.chain(socket_effects(base, item).flat_map(|effect| &effect.procs))
+}
+
+/// Everything a worn item casts: `proc_entries` and the skills its affixes rolled.
+pub fn worn_procs<'a>(
+    base: &'a ItemBase,
+    item: &'a EquippedItem,
+) -> impl Iterator<Item = Cow<'a, ItemProcSpec>> {
+    let stars = effective_stars(&base.slot, base, item);
+    let affixes = item.affixes.iter();
+    let rolled = affixes.filter_map(move |worn| affix_skills::cast(worn, stars));
+    proc_entries(base, item)
+        .map(Cow::Borrowed)
+        .chain(rolled.map(Cow::Owned))
 }
 
 /// Skills an item's procs cast. Display metadata, except for conditional buffs.
@@ -492,6 +614,12 @@ mod tests {
             let found = get_affix(removed).or_else(|| get_crystal_mod(removed));
             assert_eq!(found.map(|affix| affix.id.as_str()), Some(kept));
         }
+    }
+
+    #[test]
+    fn uncut_jewels_of_old_saves_keep_their_enhanced_defense() {
+        let row = get_affix("25_50_enhanced_defense_t5_guardian_s").unwrap();
+        assert_eq!(row.id, "jewel_enhanced_defense_t5_guardian_s");
     }
 
     #[test]
@@ -579,6 +707,94 @@ mod tests {
         assert_eq!(ranks.as_ranged(), (15., 20.));
         let proc = get_item_granted_skill_by_name("Demon's Presence (Grimwalkers)").unwrap();
         assert!(proc.condition.is_some() && proc.passive_stats.is_some());
+    }
+
+    #[test]
+    fn gems_give_the_stats_the_game_gives() {
+        for (id, stats) in [
+            ("gem_chipped_skull", &[("life_steal", 2.)][..]),
+            ("gem_flawed_skull", &[("life_steal", 4.)]),
+            ("gem_skull", &[("life_steal", 6.)]),
+            (
+                "gem_flawless_skull",
+                &[("life_steal", 8.), ("life_replenish_pct", 4.)],
+            ),
+            (
+                "gem_perfect_skull",
+                &[("life_steal", 10.), ("life_replenish_pct", 8.)],
+            ),
+            (
+                "gem_pristine_skull",
+                &[("life_steal", 12.), ("life_replenish_pct", 12.)],
+            ),
+            (
+                "gem_tramal_jewel",
+                &[("all_resistances", 2.), ("damage_mitigation", 2.)],
+            ),
+            ("gem_clean_cut_jewel", &[("defense_ignored", 8.)]),
+            ("gem_agathetheum_jewel", &[("damage_return_more", 10.)]),
+            ("gem_pearlescento_jewel", &[("defense", 40.)]),
+        ] {
+            let expected: HashMap<_, _> = stats.iter().map(|&(k, v)| (k.to_owned(), v)).collect();
+            assert_eq!(get_gem(id).unwrap().stats, expected, "{id}");
+        }
+    }
+
+    #[test]
+    fn items_follow_the_newest_season_11_notes() {
+        for (id, key, range) in [
+            (
+                "belt_heroic_set_s_lightning_sash",
+                "extra_lightning_dmg_stasis",
+                (20., 20.),
+            ),
+            ("relic_relic_light_katana", "defense_ignored", (2., 30.)),
+            (
+                "relic_relic_light_katana",
+                "increased_attack_speed",
+                (2., 20.),
+            ),
+        ] {
+            let implicit = get_item(id).unwrap().implicit.as_ref().unwrap();
+            let roll = implicit.get(key).map(|v| v.as_ranged());
+            assert_eq!(roll, Some(range), "{id} {key}");
+        }
+    }
+
+    #[test]
+    fn increased_damage_returned_is_a_stat_of_its_own_on_every_item_that_has_it() {
+        for (id, range) in [
+            ("amulet_satanic_earth_goliath_s_protection", (20., 20.)),
+            ("belt_satanic_knight_s_girdle", (30., 45.)),
+            ("body_armor_heroic_dragon_knight_s_vanguard", (40., 65.)),
+            (
+                "body_armor_heroic_isarius_ironthorn_breastplate",
+                (40., 50.),
+            ),
+            ("boots_satanic_spiked_greaves", (25., 25.)),
+            ("charm_satanic_hardened_steel_defender", (25., 25.)),
+            ("helmet_heroic_eternal_death", (45., 60.)),
+            ("helmet_satanic_sheep_king_s_crown", (15., 80.)),
+            ("ring_satanic_dragonsteel_ring", (30., 45.)),
+            ("shield_angelic_st_tomi_s_vibrant_aura", (40., 40.)),
+            ("shield_heroic_the_event_horizon", (35., 50.)),
+            ("shield_heroic_tombstone", (22., 30.)),
+            ("shield_satanic_den_glider_in", (25., 25.)),
+            ("shield_satanic_lancer_s_wall", (18., 25.)),
+            ("shield_satanic_rusted_spiked_shield", (30., 30.)),
+        ] {
+            let implicit = get_item(id).unwrap().implicit.as_ref().unwrap();
+            let increased = implicit.get("damage_return_more").map(|v| v.as_ranged());
+            assert_eq!(increased, Some(range), "{id}");
+        }
+        for item in data().items.values() {
+            let mut texts = item.unique_effects.iter().flatten();
+            assert!(!texts.any(|t| t.contains("Damage Returned")), "{}", item.id);
+        }
+        let colossus = runewords().iter().find(|r| r.id == "rw_colossus").unwrap();
+        let roll = |key: &str| colossus.stats.get(key).map(|v| v.as_ranged());
+        assert_eq!(roll("damage_return"), Some((100., 150.)));
+        assert_eq!(roll("damage_return_more"), Some((55., 80.)));
     }
 
     #[test]
@@ -768,6 +984,61 @@ mod tests {
     }
 
     #[test]
+    fn stats_of_items_and_runewords_match_the_game() {
+        let runeword = |id: &str| data().runewords.iter().find(|rw| rw.id == id);
+        let mut wrong = Vec::new();
+        for (id, key, value) in [
+            // Both hands raise the skills of the class that one hand does.
+            ("rw_disaster_2h", "all_skills_redneck", (5., 8.)),
+            ("rw_hydrangea_2h", "all_skills_amazon", (5., 6.)),
+            // Extra damage of one type to enemies with the ailment of that type.
+            (
+                "boots_heroic_brutal_roamers",
+                "extra_physical_dmg_to_bleeding",
+                (15., 25.),
+            ),
+            (
+                "gloves_heroic_death_knights_gauntlets",
+                "extra_physical_dmg_to_bleeding",
+                (10., 10.),
+            ),
+            (
+                "belt_heroic_gladiator_king_s_belt",
+                "extra_physical_dmg_to_bleeding",
+                (40., 50.),
+            ),
+            (
+                "gloves_heroic_rimskin_assassins",
+                "extra_physical_dmg_to_bleeding",
+                (30., 50.),
+            ),
+            (
+                "boots_heroic_astral_roamers",
+                "extra_arcane_dmg_to_shadowburn",
+                (15., 25.),
+            ),
+            (
+                "boots_heroic_chilling_roamers",
+                "extra_cold_dmg_to_frostbitten",
+                (15., 25.),
+            ),
+        ] {
+            let stats = runeword(id).map(|rw| rw.stats.iter()).or_else(|| {
+                let item = get_item(id)?;
+                Some(item.implicit.as_ref()?.iter())
+            });
+            let found = stats
+                .unwrap()
+                .find(|(stat, _)| *stat == key)
+                .map(|(_, value)| value.as_ranged());
+            if found != Some(value) {
+                wrong.push(format!("{id} {key} {found:?}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    #[test]
     fn weapon_runewords_roll_their_two_handed_stats_on_two_handed_bases() {
         let runes = ["rune_um", "rune_gul", "rune_qi", "rune_vex", "rune_old"].map(Some);
         let all_skills = |two_handed: bool| {
@@ -891,5 +1162,51 @@ mod tests {
         assert!(!super::can_star_forge("relic", "common"));
         assert!(super::is_charm_slot("charm_1"));
         assert!(!super::is_charm_slot("weapon"));
+    }
+
+    #[test]
+    fn stars_beyond_the_game_cap_are_clamped() {
+        let base = ItemBase {
+            rarity: "common".into(),
+            grade: Some("D".into()),
+            ..Default::default()
+        };
+        let item = EquippedItem {
+            stars: Some(99),
+            ..Default::default()
+        };
+        assert_eq!(super::effective_stars("boots", &base, &item), Some(10.));
+        assert_eq!(super::effective_stars("relic_1", &base, &item), None);
+    }
+
+    #[test]
+    fn stars_raise_the_defense_only_where_the_item_takes_stars() {
+        let armor = super::get_item("armors_normal_steel_armor").unwrap();
+        let weapon = super::get_item("base_mace_flail").unwrap();
+        let item = EquippedItem {
+            stars: Some(5),
+            ..Default::default()
+        };
+        for (slot, base, item, defense) in [
+            ("armor", armor, Some(&item), Some((29., 64.))),
+            ("armor", armor, None, Some((22., 48.))),
+            ("relic_1", armor, Some(&item), Some((22., 48.))),
+            ("weapon", weapon, Some(&item), None),
+        ] {
+            assert_eq!(super::starred_defense(slot, base, item), defense, "{slot}");
+        }
+    }
+
+    #[test]
+    fn every_item_that_takes_stars_has_a_grade() {
+        let mut missing: Vec<_> = data()
+            .items
+            .values()
+            .filter(|base| super::can_star_forge(&base.slot, &base.rarity) && base.grade.is_none())
+            .map(|base| base.name.as_str())
+            .collect();
+        missing.sort_unstable();
+        // Neither is in the game's item table.
+        assert_eq!(missing, ["Short Spear", "Tribal Spear"]);
     }
 }

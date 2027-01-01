@@ -31,6 +31,7 @@
       "col": 0
     },
     "damageType": "fire",
+    "otherDamageTypes": ["physical"],
     "attackKind": "attack",
     "baseCooldown": 0.25,
     "movementDuringUse": 65,
@@ -39,14 +40,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 132, "perLevel": 18 },
-      "flatPhysicalMin": {
-        "base": 3,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 8.5,
-        "perLevel": 0.5
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -121,10 +114,6 @@
         "name": "Spiced Up",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -233,13 +222,13 @@
       {
         "id": "one_slug_to_end_them_all",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [0.85, 1.7, 2.55]}], "confidence": "C", "note": "card p12: literal reading of W*(1+V1*n0*0.85r*(1+LSSD)/100) and V2*n0*0.85r; applied to whole D as upper bound (W part not scaled)", "plannerFix": "card: V1 and V2 multiplied by n0*0.85r (n0=1), a transformation to one pellet; planner names it of_total_damage (splash-like) instead"},
+        "dummy": {"count": {"base": 1, "nodes": ["stack_of_slugs"], "items": true}, "effects": [{"kind": "damage_mult", "byRank": [0.85, 1.7, 2.55]}], "confidence": "C", "note": "card p12: literal reading of W*(1+V1*n0*0.85r*(1+LSSD)/100) and V2*n0*0.85r; applied to whole D as upper bound (W part not scaled)", "plannerFix": "card: V1 and V2 multiplied by n0*0.85r (n0=1), a transformation to one pellet; planner names it of_total_damage (splash-like) instead"},
         "name": "One Slug to End Them All",
         "description": "Fire a single slug scaling a portion of its damage from the amount of total projectiles.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "projectile_size": 0},
-          "perRank": {"of_total_damage": 85, "projectile_size": 40}
+          "base": {"retained_damage_percent": 0, "projectile_size": 0},
+          "perRank": {"retained_damage_percent": 85, "projectile_size": 40}
         }
       },
       {
@@ -329,7 +318,7 @@
       {
         "source": "Intelligence",
         "stat": "fire_skill_damage",
-        "value": 7.35,
+        "value": 9,
         "per": "attribute_point"
       }
     ]
@@ -358,22 +347,13 @@
       "col": 1
     },
     "damageType": "fire",
+    "otherDamageTypes": ["physical"],
     "attackKind": "attack",
     "range": 8,
     "damageFormula": { "base": 0, "perLevel": 12.5 },
     "attackScaling": {
-      "weaponDamagePct": {
-        "base": 15,
-        "perLevel": 15
-      },
-      "flatPhysicalMin": {
-        "base": 2,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 6.5,
-        "perLevel": 0.5
-      }
+      "weaponBonusScaling": true,
+      "weaponDamagePct": { "base": 100, "perLevel": 15 }
     },
     "bonusSources": [
       {
@@ -479,8 +459,8 @@
         "description": "Increases the damage dealt by barrels.",
         "maxRank": 5,
         "effects": {
-          "base": {"fire_skill_damage": 0},
-          "perRank": {"fire_skill_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         }
       },
       {
@@ -497,10 +477,6 @@
         "name": "Incendiary Explosives",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 22.5}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -515,10 +491,6 @@
         "name": "Deepfrozen Barrel",
         "description": "Dealing cold damage with explosive barrel freezes enemies and inflicts permafrost.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_permafrost_damage": 0},
-          "perRank": {"increased_permafrost_damage": 16}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -563,8 +535,8 @@
         "description": "Create multiple trails of smaller barrels.",
         "maxRank": 3,
         "effects": {
-          "base": {"fire_skill_damage": 0, "trail_count": 0},
-          "perRank": {"fire_skill_damage": 20, "trail_count": 2}
+          "base": {"subtree_damage": 0, "trail_count": 0},
+          "perRank": {"subtree_damage": 20, "trail_count": 2}
         }
       },
       {
@@ -574,8 +546,8 @@
         "description": "Now throw a barrel bouncing and exploding multiple times.",
         "maxRank": 3,
         "effects": {
-          "base": {"fire_skill_damage": 0, "projectile_bounces": 0},
-          "perRank": {"fire_skill_damage": 150, "projectile_bounces": 3}
+          "base": {"subtree_damage": 0, "projectile_bounces": 0},
+          "perRank": {"subtree_damage": 150, "projectile_bounces": 3}
         }
       },
       {
@@ -585,8 +557,8 @@
         "description": "Now creates a circle of barrels around the target.",
         "maxRank": 3,
         "effects": {
-          "base": {"fire_skill_damage": 0, "projectile_count": 0},
-          "perRank": {"fire_skill_damage": 35, "projectile_count": 4}
+          "base": {"subtree_damage": 0, "projectile_count": 0},
+          "perRank": {"subtree_damage": 35, "projectile_count": 4}
         }
       }
     ]
@@ -624,6 +596,7 @@
       "col": 2
     },
     "damageType": "fire",
+    "otherDamageTypes": ["physical"],
     "attackKind": "attack",
     "movementDuringUse": 65,
     "damageFormula": { "base": 0, "perLevel": 7.75 },
@@ -631,8 +604,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 16 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 6.5, "perLevel": 0.5 },
       "attackRatingPct": { "base": 0, "perLevel": 3.5 }
     },
     "manaCostFormula": {
@@ -725,7 +696,7 @@
       {
         "id": "slowmode",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "[1049] = 1 + 0.1r grows the shards, which land 61-102 px from the dummy"}], "confidence": "C", "note": "card p5: [1049] = 1+10%/r on shrapnel only; 3 shrapnel x 0.1r = 0.3r units per hit", "plannerFix": "only the shrapnel explosions are multiplied (3 base shrapnel x 0.1r); planner applies fire_skill_damage 10/r to the whole skill"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "[1049] = 1 + 0.1r grows the shards, which land 61-102 px from the dummy"}], "confidence": "C", "note": "card p5: [1049] = 1+10%/r on shrapnel only; 3 shrapnel x 0.1r = 0.3r units per hit", "plannerFix": "only the shrapnel explosions are multiplied (3 base shrapnel x 0.1r); planner applies fire_skill_damage 10/r to the whole skill"},
         "name": "Slowmode",
         "description": "Increases the damage dealt by cannonball shrapnel.",
         "maxRank": 5,
@@ -785,13 +756,13 @@
       {
         "id": "blasting_balls",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [6, 12, 18, 24, 30]}, {"kind": "extra_hits", "byRank": [-3, -3, -3, -3, -3], "per": "use", "requires": "!bomb_trail|rolling_balls", "note": "no shards: takes the 3 the base counts; Bomb Trail and Rolling Balls already drop them"}], "confidence": "C", "note": "card p10: [1048] = 0 removes shrapnel; LSSD += 2%/r*(3+p2) = 6%/r with p2=0", "plannerFix": "planner gives of_total_damage 2/r; in game LSSD gets +2%/r*(3+p2) and the 3 shrapnel are removed (-3 units per hit)"},
+        "dummy": {"count": {"base": 3, "nodes": ["shrapnel_count"]}, "effects": [{"kind": "damage_pct", "byRank": [6, 12, 18, 24, 30]}, {"kind": "extra_hits", "byRank": [-3, -3, -3, -3, -3], "per": "use", "requires": "!bomb_trail|rolling_balls", "note": "no shards: takes the 3 the base counts; Bomb Trail and Rolling Balls already drop them"}], "confidence": "C", "note": "card p10: [1048] = 0 removes shrapnel; LSSD += 2%/r*(3+p2) = 6%/r with p2=0", "plannerFix": "planner gives of_total_damage 2/r; in game LSSD gets +2%/r*(3+p2) and the 3 shrapnel are removed (-3 units per hit)"},
         "name": "Blasting Balls",
         "description": "Cannonball no longer explodes on hit but instead knocks monsters back with increased damage according to the amount of shrapnel.",
         "maxRank": 5,
         "effects": {
-          "base": {"of_total_damage": 0, "subtree_damage": 0},
-          "perRank": {"of_total_damage": 1.5, "subtree_damage": 6}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 1.5}
         }
       },
       {
@@ -814,8 +785,8 @@
         "description": "Fire multiple cannonballs in an arc with decreased damage and bounces.",
         "maxRank": 3,
         "effects": {
-          "base": {"splash_of_total_damage": 0, "projectile_count": 0, "subtree_damage": 0},
-          "perRank": {"splash_of_total_damage": 35, "projectile_count": 3, "subtree_damage": 35}
+          "base": {"splash_of_total_damage": 0, "projectile_count": 0, "retained_damage_percent": 0},
+          "perRank": {"splash_of_total_damage": 35, "projectile_count": 3, "retained_damage_percent": 35}
         }
       },
       {
@@ -838,8 +809,8 @@
         "description": "Fire rolling cannon balls traveling forward on the ground exploding with increased radius and inflicting burning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_size": 0, "increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"projectile_size": 45, "increased_burning_damage": 100, "subtree_damage": 75}
+          "base": {"projectile_size": 0, "subtree_damage": 0},
+          "perRank": {"projectile_size": 45, "subtree_damage": 75}
         },
         "proc": {
           "trigger": "on_hit",
@@ -884,21 +855,15 @@
       "col": 0
     },
     "damageType": "fire",
+    "otherDamageTypes": ["physical"],
     "attackKind": "attack",
     "movementDuringUse": 65,
     "damageFormula": { "base": 0, "perLevel": 15 },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 25 },
-      "flatPhysicalMin": {
-        "base": 2,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 6.5,
-        "perLevel": 0.5
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -1065,10 +1030,6 @@
         "name": "Napalm Infusion",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1217,10 +1178,6 @@
         "name": "Napalm Powder",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 20}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 15 },
@@ -1569,10 +1526,6 @@
         "name": "Sharp Scatter",
         "description": "Chance for bombs to shatter into fragments inflicting bleeding when exploding.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1727,11 +1680,11 @@
     "passiveStats": {
       "base": {
         "increased_attack_speed": 30,
-        "physical_damage": 20
+        "additive_physical_damage": 20
       },
       "perRank": {
         "increased_attack_speed": 1,
-        "physical_damage": 1
+        "additive_physical_damage": 1
       }
     }
   },
@@ -1912,8 +1865,8 @@
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "cold_skill_damage": 0, "skill_duration": 0 },
-            "perRank": { "cold_skill_damage": 8, "skill_duration": 15 }
+            "base": { "skill_duration": 0 },
+            "perRank": { "skill_duration": 15 }
           }
         }
       },
@@ -2023,6 +1976,7 @@
       "col": 1
     },
     "damageType": "cold",
+    "otherDamageTypes": ["physical"],
     "attackKind": "attack",
     "movementDuringUse": 65,
     "damageFormula": { "base": 5.25, "perLevel": 7.75 },
@@ -2030,8 +1984,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 18 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 5.5, "perLevel": 0.5 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "manaCostFormula": {
@@ -2147,10 +2099,6 @@
         "name": "Ice Age",
         "description": "Freezes enemies with a chance on striking to deepfreeze them.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_permafrost_damage": 0},
-          "perRank": {"increased_permafrost_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -2250,7 +2198,7 @@
       {
         "id": "freezing_whiplash",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "I", "note": "card p14: [401] whirl at landing point", "plannerFix": "whirl at ground lands beyond the dummy (~374 px), 0 on dummy; planner cold 135/r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy"}], "confidence": "I", "note": "card p14: [401] whirl at landing point", "plannerFix": "whirl at ground lands beyond the dummy (~374 px), 0 on dummy; planner cold 135/r"},
         "name": "Freezing Whiplash",
         "description": "When hitting terrain the chainshot spins and grows in size rapidly sending monsters into the air dealing increased damage and stunning them.",
         "maxRank": 3,
@@ -2321,11 +2269,12 @@
       "col": 2
     },
     "damageType": "cold",
+    "summonHit": {},
     "movementDuringUse": 85,
     "baseCastRate": 1.75,
     "damageFormula": {
       "base": 0,
-      "perLevel": 10
+      "perLevel": 9
     },
     "manaCostFormula": {
       "base": 5,
@@ -2513,7 +2462,7 @@
       {
         "id": "captains_parrot",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0.6333, 0.9333, 1.2333], "note": "relative to the 3-parrot flock, not per entity action (engine multiplies by N); not applied. "}], "confidence": "C", "note": "card p13: limit 1 parrot, scale 2.5, [71] = 25%/r not counted", "plannerFix": "transformation into one parrot: B x(1+0.3r*N0) (N0=3); hits_mult = (1+0.9r)/3 vs base 3 parrots; planner of_total_damage 30/r plus area 25/r"},
+        "dummy": {"count": {"base": 3, "items": true, "entities": true}, "effects": [{"kind": "other", "byRank": [0.6333, 0.9333, 1.2333], "note": "relative to the 3-parrot flock, not per entity action (engine multiplies by N); not applied. "}], "confidence": "C", "note": "card p13: limit 1 parrot, scale 2.5, [71] = 25%/r not counted", "plannerFix": "transformation into one parrot: B x(1+0.3r*N0) (N0=3); hits_mult = (1+0.9r)/3 vs base 3 parrots; planner of_total_damage 30/r plus area 25/r"},
         "name": "Captain's Parrot",
         "description": "Now only summon one big parrot scaling with the amount of total parrots attacking with increased radius and damage.",
         "maxRank": 3,
@@ -2525,7 +2474,7 @@
       {
         "id": "pecking_order",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.29, 0.38, 0.47, 0.56, 0.65, 0.74], "per": "use", "note": "per entity action: every 5th attack of each parrot adds one Pecking Order hit of floor(d2*(1 + 0.45r)) -> 0.2*(1 + 0.45r) extra hits per action"}], "confidence": "C", "note": "card p14 + R4 68#1 (C): SummonAttackScript 0x1461ab115-0x1461ab22e: if peckingOrder > 0 the counter peckingOrderAttack rises on EVERY attack and at >= 5 (14018dba0) the hit gets pe[405] = peckingOrder, pe[406] = radius and the counter is zeroed -> every 5th attack of each parrot; PC04Pirate L122 (0x14518b5c3) creates Pirate_Parrot_Pecking_Order_obj on the dummy (self = hit enemy, InheritModifiers 0x14518bc5e, singleHit) = 1 hit floor(damage[2]*(1 + 0.45r)) cold, mask 230x230 x0.75 covers the dummy. Factor 1 + 0.2*(1 + 0.45r) on the parrots' damage (r5: x1.65; r1..3: x1.29 / 1.38 / 1.47). Old entry: other, value per trigger, trigger rate unread (I).", "plannerFix": "planner cold 45/r as flat bonus; card: every 5th attack of each parrot spawns a Pirate_Parrot_Pecking_Order_obj on the target (1 hit of d2*(1 + 0.45r)) -> x(1 + 0.2*(1 + 0.45r)) on the parrots' damage"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.29, 0.38, 0.47, 0.56, 0.65, 0.74], "per": "use", "note": "per entity action: every 5th attack of each parrot adds one Pecking Order hit of floor(d2*(1 + 0.45r)) -> 0.2*(1 + 0.45r) extra hits per action"}], "confidence": "C", "note": "card p14 + R4 68#1 (C): SummonAttackScript 0x1461ab115-0x1461ab22e: if peckingOrder > 0 the counter peckingOrderAttack rises on EVERY attack and at >= 5 (14018dba0) the hit gets pe[405] = peckingOrder, pe[406] = radius and the counter is zeroed -> every 5th attack of each parrot; PC04Pirate L122 (0x14518b5c3) creates Pirate_Parrot_Pecking_Order_obj on the dummy (self = hit enemy, InheritModifiers 0x14518bc5e, singleHit) = 1 hit floor(damage[2]*(1 + 0.45r)) cold, mask 230x230 x0.75 covers the dummy. Factor 1 + 0.2*(1 + 0.45r) on the parrots' damage (r5: x1.65; r1..3: x1.29 / 1.38 / 1.47). Old entry: other, value per trigger, trigger rate unread (I).", "plannerFix": "planner cold 45/r as flat bonus; card: every 5th attack of each parrot spawns a Pirate_Parrot_Pecking_Order_obj on the target (1 hit of d2*(1 + 0.45r)) -> x(1 + 0.2*(1 + 0.45r)) on the parrots' damage"},
         "name": "Pecking Order",
         "description": "Parrots now unleash a frozen nova every five attacks with increased radius and damage.",
         "maxRank": 3,
@@ -2611,6 +2560,12 @@
       "perRank": {
         "cold_skill_damage": 2,
         "increased_attack_speed": 0.75
+      },
+      "only": {
+        "parrot": {
+          "cold_skill_damage": "subtree_damage",
+          "increased_attack_speed": "summon_attack_speed"
+        }
       }
     }
   },
@@ -3088,6 +3043,10 @@
         "name": "MOAB",
         "description": "Chance on cast to fire larger bombs knocking monsters airborne on hit dealing increased damage.",
         "maxRank": 5,
+        "effects": {
+          "base": {"retained_damage_percent": 100},
+          "perRank": {"retained_damage_percent": 1.5}
+        },
         "proc": { "trigger": "on_cast", "chance": { "base": 0, "perRank": 3 } }
       },
       {
@@ -3145,10 +3104,6 @@
         "name": "Reign of Fire",
         "description": "Damage type is changed to Fire. Explosive Barrels rain from the sky inflicting burning on hit",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 100}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },

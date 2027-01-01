@@ -624,13 +624,13 @@ fn rage_trance_adds_to_existing_reduction_pools_before_separate_ehp_layers() {
             1
         );
 
-        let ehp = crate::calc::defense::compute_ehp(&result.stats);
         let life = result.stats["life"].1;
         for (damage_type, expected_multiplier) in [
             ("physical", 0.66 * 0.85 * 0.95),
             ("fire", 0.75 * 0.66 * 0.85 * 0.95),
         ] {
-            let entry = ehp
+            let entry = result
+                .ehp
                 .entries
                 .iter()
                 .find(|entry| entry.damage_type == damage_type)

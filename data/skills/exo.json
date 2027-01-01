@@ -156,8 +156,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
           "effects": {
-            "base": { "fire_skill_damage": 0 },
-            "perRank": { "fire_skill_damage": 20 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 20 }
           }
         }
       },
@@ -352,10 +352,6 @@
         "name": "Everburning Fire",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -399,8 +395,8 @@
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "fire_skill_damage": 0, "projectile_count": 0 },
-            "perRank": { "fire_skill_damage": 15, "projectile_count": 1 }
+            "base": { "subtree_damage_on_proc": 0, "projectile_count": 0 },
+            "perRank": { "subtree_damage_on_proc": 15, "projectile_count": 1 }
           }
         }
       },
@@ -450,12 +446,12 @@
       {
         "id": "solar_orbs",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [3, 10, 24, 40, 60, 90], "note": "transformation: r suns 32 px out each ring the cast's n flares out 0.25 s in, then every 1.25 s while they live 3r s (Solar_Orb Alarm_0 / Step_0, destroyTimer L0xf7): r(1 + floor((3r - 0.25) / 1.25)) = 3 / 10 / 24 rings of n flares, Solar Fireworks', Searing Flares', Sun's Orbit's and Burst of Power's in them (sim: 9 / 30 / 72 with 3 flares; the card's 21n at r3 missed the 8th ring)"}, {"kind": "cooldown_s", "byRank": [6.5, 6.5, 6.5], "note": "transformation cooldown 6.5 s: GetTalentCooldown case 346, p14 -> A = 6.5 s (asm 0x143ce9d1c, FUN_14018c5a0 = assignment of the double 6.5, not an addition; with p11 + p14 the value is 6.5 s, not 4 + 6.5); base skill has none (Rodzaj i kadencja + JSON period)"}], "confidence": "C", "note": "card 346 table p14 (asm 0x14678a423/0x14678a495) + Rodzaj i kadencja (cooldown 6.5 s); rings counted by the preview sim (skill_mods/solar_flare.rs, orbs)", "plannerFix": "planner gives 1 projectile/r, skill_duration +3r and cooldown_added 6; game: orbs form a separate 6.5 s cooldown salvo cycle (3n/10n/21n hits per use), cooldown 6.5 s"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [3, 10, 24, 40, 60, 90], "note": "transformation: r suns 32 px out each ring the cast's n flares out 0.25 s in, then every 1.25 s while they live 3r s (Solar_Orb Alarm_0 / Step_0, destroyTimer L0xf7): r(1 + floor((3r - 0.25) / 1.25)) = 3 / 10 / 24 rings of n flares, Solar Fireworks', Searing Flares', Sun's Orbit's and Burst of Power's in them (sim: 9 / 30 / 72 with 3 flares; the card's 21n at r3 missed the 8th ring)"}, {"kind": "cooldown_s", "byRank": [6.5, 6.5, 6.5], "note": "transformation cooldown 6.5 s: GetTalentCooldown case 346, p14 -> A = 6.5 s (asm 0x143ce9d1c, FUN_14018c5a0 = assignment of the double 6.5, not an addition; with p11 + p14 the value is 6.5 s, not 4 + 6.5); base skill has none (Rodzaj i kadencja + JSON period)"}], "confidence": "C", "note": "card 346 table p14 (asm 0x14678a423/0x14678a495) + Rodzaj i kadencja (cooldown 6.5 s); rings counted by the preview sim (skill_mods/solar_flare.rs, orbs)", "plannerFix": "planner gives 1 projectile/r, skill_duration +3r and cooldown_added 6.5; game: orbs form a separate 6.5 s cooldown salvo cycle (3n/10n/21n hits per use), cooldown 6.5 s"},
         "name": "Solar Orbs",
         "description": "Summon multiple small suns frequently unleashing solar flares. solar flare now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_count": 0, "skill_duration": 0, "cooldown_added": 6},
+          "base": {"projectile_count": 0, "skill_duration": 0, "cooldown_added": 6.5},
           "perRank": {"projectile_count": 1, "skill_duration": 3, "cooldown_added": 0}
         }
       }
@@ -534,10 +530,6 @@
         "name": "Burn Burn BURN",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 18}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -554,8 +546,8 @@
         "description": "Unleash a fiery explosion at the end dealing increased damage and inflicting burning on hit.",
         "maxRank": 5,
         "effects": {
-          "base": {"of_total_damage": 0, "increased_burning_damage": 0},
-          "perRank": {"of_total_damage": 25, "increased_burning_damage": 8}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 25}
         },
         "proc": {
           "trigger": "on_hit",
@@ -740,7 +732,7 @@
     "tree": "Solar Prophet",
     "position": { "row": 2, "col": 1 },
     "ranks": [{ "rank": 1, "manaCost": 10 }],
-    "damageFormula": { "base": 0.3, "perLevel": 13.5 },
+    "damageFormula": { "base": 0, "perLevel": 10 },
     "manaCostFormula": { "base": 10, "perLevel": 1.075 },
     "passiveStats": {
       "base": { "fire_skill_damage": 4 },
@@ -768,7 +760,8 @@
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
       "base": { "dodge_chance": 1, "faster_cast_rate": 1 },
-      "perRank": { "dodge_chance": 1, "faster_cast_rate": 1 }
+      "perRank": { "dodge_chance": 1, "faster_cast_rate": 1 },
+      "during": { "faster_cast_rate": "solar_form" }
     }
   },
   {
@@ -785,7 +778,7 @@
     "tree": "Solar Prophet",
     "position": { "row": 3, "col": 1 },
     "ranks": [{ "rank": 1 }],
-    "damageFormula": { "base": 0, "perLevel": 22 },
+    "damageFormula": { "base": 0, "perLevel": 18 },
     "proc": { "chance": 100, "trigger": "on_kill", "target": "Solar Burst" },
     "bonusSources": [
       { "source": "Solar Form", "stat": "fire_skill_damage", "value": 15, "per": "skill_level" },
@@ -982,8 +975,8 @@
         "description": "Unleash multiple fire balls bouncing between targets on hit inflicting burning.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "projectile_bounces": 0},
-          "perRank": {"increased_burning_damage": 35, "projectile_bounces": 3}
+          "base": {"projectile_bounces": 0},
+          "perRank": {"projectile_bounces": 3}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1122,10 +1115,6 @@
         "name": "Arctic Aqua",
         "description": "Chance to inflict frostbite on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_frost_bite_damage": 0},
-          "perRank": {"increased_frost_bite_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -1427,10 +1416,6 @@
         "name": "Sharp Asteroids",
         "description": "Chance to inflict frostbite on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_frost_bite_damage": 0},
-          "perRank": {"increased_frost_bite_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1564,8 +1549,7 @@
     "id": "lunar_orbit",
     "activationKind": "cast",
     "speedPath": "cast",
-    "baseCooldown": 8,
-    "dummyHits": {"base": 2.6, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "I", "note": "The base cast makes ONE moon (TalentsExo#358 L0x36f; n = 3 + p3 + p12 only with p12, never RESP or gear projectiles; hsextract 2026-10-29) on the next ring of the player's counter playerEffect[91] (32/48/128/96/64 px at 3/3/5/6/4 deg/frame, kept between casts), starting on the aim ray, map cleared every 360 deg of its own travel, 300 frames + 15 shrinking: frame simulation at D = 72 px gives 0/3/0/6/4 hits on the five rings = 2.6 per cast; with p12 (n = 3 + 3r) 13.8 / 20.4 / 27.2 (set_hits on p12), each p3 moon inside p12 ~2.27. Older n = 3 model: Orbital with the dummy on the orbit zone (rule 24; the card's recommended D = 72 px from the orbit centre (x, y+6), where the hit count peaks): n = 3 moons (AABB 34x34) on rings cycled through 32/48/64/96/128 px (playerEffect[91] advances per moon), speeds 3-6 deg/frame, lifetime 5 s, map cleared once per revolution; a moon hits when |D - R_k| <= ~29-36 px. Frame simulation (n = 3, T = 5 s, averaged over 5 casts and 6 directions): H = 5.4 (D 40-56), 4.7 (64), 6.8 (72, maximum), 5.7 (80), 3.7 (96), 5.6 (112), 2.9 (128), 2.4-2.6 (140-154), 0 at the strict 160 px from the player (154-166 px from the orbit centre). That model's 6.8 hits for 3 moons = 2.27 per moon (H/n ~ 2.2-2.3 for n = 3-9) now prices the extra moons of p3 inside p12. Period is the hardcoded 8 s cooldown (TalentUseSetSpeed: cd = 8 for talent 358)."},
+    "dummyHits": {"base": 2.6, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "I", "note": "The base cast makes ONE moon (TalentsExo#358 L0x36f; n = 3 + p3 + p12 only with p12, never RESP or gear projectiles; hsextract 2026-10-29) on the next ring of the player's counter playerEffect[91] (32/48/128/96/64 px at 3/3/5/6/4 deg/frame, kept between casts), starting on the aim ray, map cleared every 360 deg of its own travel, 300 frames + 15 shrinking: frame simulation at D = 72 px gives 0/3/0/6/4 hits on the five rings = 2.6 per cast; with p12 (n = 3 + 3r) 13.8 / 20.4 / 27.2 (set_hits on p12), each p3 moon inside p12 ~2.27. Older n = 3 model: Orbital with the dummy on the orbit zone (rule 24; the card's recommended D = 72 px from the orbit centre (x, y+6), where the hit count peaks): n = 3 moons (AABB 34x34) on rings cycled through 32/48/64/96/128 px (playerEffect[91] advances per moon), speeds 3-6 deg/frame, lifetime 5 s, map cleared once per revolution; a moon hits when |D - R_k| <= ~29-36 px. Frame simulation (n = 3, T = 5 s, averaged over 5 casts and 6 directions): H = 5.4 (D 40-56), 4.7 (64), 6.8 (72, maximum), 5.7 (80), 3.7 (96), 5.6 (112), 2.9 (128), 2.4-2.6 (140-154), 0 at the strict 160 px from the player (154-166 px from the orbit centre). That model's 6.8 hits for 3 moons = 2.27 per moon (H/n ~ 2.2-2.3 for n = 3-9) now prices the extra moons of p3 inside p12. No cooldown: the skill's constructor sets no abilityCooldown, and TalentUseSetSpeed's 8 s for talent 358 are only for a cast from the augment slot; nothing counts the moons, so every cast adds one for its 5 s."},
     "classId": "exo",
     "name": "Lunar Orbit",
     "kind": "active",
@@ -1610,7 +1594,7 @@
       {
         "id": "full_moon",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.076923, 1.230769, 1.384615, 1.538462, 1.692308, 1.846154, 2.0, 2.076923], "requires": "!lunar_architect|crescent_moon", "note": "one moon: 2.8 / 3.2 / 3.6 / 4.0 / 4.4 hits for the base 2.6 (sim)"}, {"kind": "hits_mult", "byRank": [1.144928, 1.304348, 1.492754, 1.637681, 1.811594, 1.956521, 2.115942, 2.275362], "requires": "lunar_architect=1&!crescent_moon", "note": "Lunar Architect's 3 + 3a moons: 15.8 / 18.0 / 20.6 / 22.6 / 25.0 for 13.8 at a1 (sim; with Extrasolar Moons the a-rank ratio stands in, about 1% off)"}, {"kind": "hits_mult", "byRank": [1.156863, 1.323529, 1.490196, 1.656863, 1.823529, 1.980391, 2.137253, 2.303919], "requires": "lunar_architect=2&!crescent_moon", "note": "a2: 23.6 / 27.0 / 30.4 / 33.8 / 37.2 for 20.4"}, {"kind": "hits_mult", "byRank": [1.161765, 1.323529, 1.492647, 1.654412, 1.816177, 1.977941, 2.132353, 2.301471], "requires": "lunar_architect=3&!crescent_moon", "note": "a3: 31.6 / 36.0 / 40.6 / 45.0 / 49.4 for 27.2"}, {"kind": "hits_mult", "byRank": [1.125, 1.666667, 1.888889, 2.777778, 3.055556, 3.916667, 4.166668, 4.500001], "requires": "crescent_moon=1", "note": "Crescent Moon's controller summons for the longer life too, so more moons each living longer: 8.1 / 12.0 / 13.6 / 20.0 / 22.0 for 7.2 at c1 on 3 rings (sim)"}, {"kind": "hits_mult", "byRank": [1.176471, 1.843137, 1.960784, 2.794118, 3.137255, 3.941176, 4.352941, 4.705882], "requires": "crescent_moon=2", "note": "c2: 12.0 / 18.8 / 20.0 / 28.5 / 32.0 for 10.2"}, {"kind": "hits_mult", "byRank": [1.149254, 1.791045, 1.99005, 2.835821, 3.084577, 4.0, 4.388059, 4.686566], "requires": "crescent_moon=3", "note": "c3: 23.1 / 36.0 / 40.0 / 57.0 / 62.0 for 20.1"}, {"kind": "hits_mult", "byRank": [0.999993, 1.333241, 1.333283, 1.666659, 1.666472, 2.0, 2.000187, 2.000006], "requires": "crescent_moon=4"}, {"kind": "hits_mult", "byRank": [0.999993, 1.333241, 1.333283, 1.666659, 1.666472, 2.0, 2.000187, 2.000006], "requires": "crescent_moon=5"}, {"kind": "hits_mult", "byRank": [0.999993, 1.333241, 1.333283, 1.666659, 1.666472, 2.0, 2.000187, 2.000006], "requires": "crescent_moon=6"}, {"kind": "hits_mult", "byRank": [1.147058, 1.32353, 1.500001, 1.617647, 1.823531, 2.0, 2.147058, 2.294118], "requires": "lunar_architect=4&!crescent_moon"}, {"kind": "hits_mult", "byRank": [1.151219, 1.321951, 1.487805, 1.648781, 1.809756, 1.970803, 2.131707, 2.282927], "requires": "lunar_architect=5&!crescent_moon"}, {"kind": "hits_mult", "byRank": [1.150628, 1.322176, 1.485356, 1.64435, 1.807531, 1.970803, 2.133891, 2.288703], "requires": "lunar_architect=6&!crescent_moon"}], "confidence": "C", "note": "destroyTimer 5 s x (1 + 17r%) (TalentsExo 358 L0x36c, L0x3bd); a moon forgets whom it hit after each turn of its own (Exo_Lunar_Orbit_obj Step_0 L0x31-L0x33), so a longer life lands more passes, counted by the preview sim (skill_mods/lunar_orbit.rs, 10 casts at 72 px). The skill has no hit model for the engine to stretch, so the sim's ratio is a hits_mult per kind of cast"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.076923, 1.230769, 1.384615, 1.538462, 1.692308, 1.846154, 2.0, 2.076923], "requires": "!lunar_architect|crescent_moon", "note": "one moon: 2.8 / 3.2 / 3.6 / 4.0 / 4.4 hits for the base 2.6 (sim)"}, {"kind": "hits_mult", "byRank": [1.144928, 1.304348, 1.492754, 1.637681, 1.811594, 1.956521, 2.115942, 2.275362], "requires": "lunar_architect=1&!crescent_moon", "note": "Lunar Architect's 3 + 3a moons: 15.8 / 18.0 / 20.6 / 22.6 / 25.0 for 13.8 at a1 (sim; with Extrasolar Moons the a-rank ratio stands in, about 1% off)"}, {"kind": "hits_mult", "byRank": [1.156863, 1.323529, 1.490196, 1.656863, 1.823529, 1.980391, 2.137253, 2.303919], "requires": "lunar_architect=2&!crescent_moon", "note": "a2: 23.6 / 27.0 / 30.4 / 33.8 / 37.2 for 20.4"}, {"kind": "hits_mult", "byRank": [1.161765, 1.323529, 1.492647, 1.654412, 1.816177, 1.977941, 2.132353, 2.301471], "requires": "lunar_architect=3&!crescent_moon", "note": "a3: 31.6 / 36.0 / 40.6 / 45.0 / 49.4 for 27.2"}, {"kind": "hits_mult", "byRank": [1.125, 1.666667, 1.888889, 2.777778, 3.055556, 3.916667, 4.166668, 4.500001], "requires": "crescent_moon=1", "note": "Crescent Moon's controller summons for the longer life too, so more moons each living longer: 8.1 / 12.0 / 13.6 / 20.0 / 22.0 for 7.2 at c1 on 3 rings (sim)"}, {"kind": "hits_mult", "byRank": [1.176471, 1.843137, 1.960784, 2.794118, 3.137255, 3.941176, 4.352941, 4.705882], "requires": "crescent_moon=2", "note": "c2: 12.0 / 18.8 / 20.0 / 28.5 / 32.0 for 10.2"}, {"kind": "hits_mult", "byRank": [1.149254, 1.791045, 1.99005, 2.835821, 3.084577, 4.0, 4.388059, 4.686566], "requires": "crescent_moon=3", "note": "c3: 23.1 / 36.0 / 40.0 / 57.0 / 62.0 for 20.1"}, {"kind": "hits_mult", "byRank": [0.999993, 1.333241, 1.333283, 1.666659, 1.666472, 2.0, 2.000187, 2.000006], "requires": "crescent_moon=4"}, {"kind": "hits_mult", "byRank": [0.999993, 1.333241, 1.333283, 1.666659, 1.666472, 2.0, 2.000187, 2.000006], "requires": "crescent_moon=5"}, {"kind": "hits_mult", "byRank": [0.999993, 1.333241, 1.333283, 1.666659, 1.666472, 2.0, 2.000187, 2.000006], "requires": "crescent_moon=6"}, {"kind": "use_frames", "byRank": [360, 405, 450, 540, 585, 630, 675, 720], "requires": "crescent_moon=1", "note": "a use of Crescent Moon's toggle summons for the longer life: moons x 45 frames"}, {"kind": "use_frames", "byRank": [360, 420, 450, 510, 570, 600, 660, 720], "requires": "crescent_moon=2", "note": "moons x 30 frames"}, {"kind": "use_frames", "byRank": [345, 405, 450, 510, 555, 600, 660, 705], "requires": "crescent_moon=3", "note": "moons x 15 frames"}, {"kind": "hits_mult", "byRank": [1.147058, 1.32353, 1.500001, 1.617647, 1.823531, 2.0, 2.147058, 2.294118], "requires": "lunar_architect=4&!crescent_moon"}, {"kind": "hits_mult", "byRank": [1.151219, 1.321951, 1.487805, 1.648781, 1.809756, 1.970803, 2.131707, 2.282927], "requires": "lunar_architect=5&!crescent_moon"}, {"kind": "hits_mult", "byRank": [1.150628, 1.322176, 1.485356, 1.64435, 1.807531, 1.970803, 2.133891, 2.288703], "requires": "lunar_architect=6&!crescent_moon"}], "confidence": "C", "note": "destroyTimer 5 s x (1 + 17r%) (TalentsExo 358 L0x36c, L0x3bd); a moon forgets whom it hit after each turn of its own (Exo_Lunar_Orbit_obj Step_0 L0x31-L0x33), so a longer life lands more passes, counted by the preview sim (skill_mods/lunar_orbit.rs, 10 casts at 72 px). The skill has no hit model for the engine to stretch, so the sim's ratio is a hits_mult per kind of cast"},
         "name": "Full Moon",
         "description": "Increases the duration of lunar orbit.",
         "maxRank": 5,
@@ -1730,25 +1714,27 @@
       {
         "id": "crescent_moon",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [7.2, 10.2, 20.1, 1.2, 1.2, 1.2], "requires": "!extrasolar_moons|lunar_architect", "note": "transformation (L0x39c-L0x3de): the controller summons a moon at the aim every (1 - 0.25r) s (skillFrequency, L0x3ae) for one moon's 5 s life, each on the next ring of the counter, which wraps after skillProjectiles = 3 + e + 3a rings (L0x3d3; the 6th ring is 160 px); at 72 px only the 48 / 96 / 64 px rings reach the dummy, so its 7 / 10 / 20 moons land 7.2 / 10.2 / 20.1 hits on 3 rings (sim, 10 casts), not the card's 160 px ring"}, {"kind": "set_hits", "byRank": [15.6, 22.5, 45, 2.1, 2.1, 2.1], "requires": "extrasolar_moons=1&!lunar_architect", "note": "4 rings (sim; the hits hang only on the ring count R)"}, {"kind": "set_hits", "byRank": [18.2, 26, 52, 2.6, 2.6, 2.6], "requires": "extrasolar_moons=2&!lunar_architect", "note": "R = 5"}, {"kind": "set_hits", "byRank": [15.6, 22.1, 43.2, 2.6, 2.6, 2.6], "requires": "extrasolar_moons=3&!lunar_architect", "note": "R = 6"}, {"kind": "set_hits", "byRank": [13, 18.5, 37.7, 2.2, 2.2, 2.2], "requires": "extrasolar_moons=4&!lunar_architect", "note": "R = 7"}, {"kind": "set_hits", "byRank": [15.6, 22.1, 43.2, 2.6, 2.6, 2.6], "requires": "lunar_architect=1&!extrasolar_moons", "note": "R = 6"}, {"kind": "set_hits", "byRank": [10.4, 14.6, 28.9, 1.6, 1.6, 1.6], "requires": "lunar_architect=2&!extrasolar_moons", "note": "R = 9"}, {"kind": "set_hits", "byRank": [7.8, 11.7, 22.1, 1.3, 1.3, 1.3], "requires": "lunar_architect=3&!extrasolar_moons", "note": "R = 12"}, {"kind": "set_hits", "byRank": [13, 18.5, 37.7, 2.2, 2.2, 2.2], "requires": "extrasolar_moons=1&lunar_architect=1", "note": "R = 7"}, {"kind": "set_hits", "byRank": [11.7, 16.9, 32.5, 1.6, 1.6, 1.6], "requires": "extrasolar_moons=2&lunar_architect=1", "note": "R = 8"}, {"kind": "set_hits", "byRank": [10.4, 14.6, 28.9, 1.6, 1.6, 1.6], "requires": "extrasolar_moons=3&lunar_architect=1", "note": "R = 9"}, {"kind": "set_hits", "byRank": [9.1, 13, 26, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=1", "note": "R = 10"}, {"kind": "set_hits", "byRank": [9.1, 13, 26, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=2", "note": "R = 10"}, {"kind": "set_hits", "byRank": [9.1, 12, 23.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=2", "note": "R = 11"}, {"kind": "set_hits", "byRank": [7.8, 11.7, 22.1, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=2", "note": "R = 12"}, {"kind": "set_hits", "byRank": [7.8, 10.4, 20.8, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=2", "note": "R = 13"}, {"kind": "set_hits", "byRank": [7.8, 10.4, 20.8, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=3", "note": "R = 13"}, {"kind": "set_hits", "byRank": [6.5, 9.4, 19.5, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=3", "note": "R = 14"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 18.2, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=3", "note": "R = 15"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 16.9, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=3", "note": "R = 16"}, {"kind": "damage_pct", "byRank": [20, 40, 60], "note": "LSSD +20%/r cold"}, {"kind": "cooldown_s", "byRank": [8, 8, 8], "note": "transformation cooldown 8 s from the card note (base skill has none)"}, {"kind": "set_hits", "byRank": [11.7, 16.9, 32.5, 1.6, 1.6, 1.6], "requires": "extrasolar_moons=5&!lunar_architect"}, {"kind": "set_hits", "byRank": [9.1, 12.0, 23.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=1"}, {"kind": "set_hits", "byRank": [6.5, 9.4, 19.5, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=2"}, {"kind": "set_hits", "byRank": [5.5, 7.8, 15.6, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=3"}, {"kind": "set_hits", "byRank": [10.4, 14.6, 28.9, 1.6, 1.6, 1.6], "requires": "extrasolar_moons=6&!lunar_architect"}, {"kind": "set_hits", "byRank": [7.8, 11.7, 22.1, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=1"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 18.2, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=2"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.6, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=3"}, {"kind": "set_hits", "byRank": [9.1, 13.0, 26.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&!lunar_architect"}, {"kind": "set_hits", "byRank": [7.8, 10.4, 20.8, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=1"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 16.9, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=2"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.3, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=3"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 18.2, 1.3, 1.3, 1.3], "requires": "lunar_architect=4&!extrasolar_moons"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 16.9, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.5, 7.8, 15.6, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.6, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.3, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 12.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.6, 1.3, 1.3, 1.3], "requires": "lunar_architect=5&!extrasolar_moons"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.3, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=5"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=5"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=5"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 12.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=5"}, {"kind": "set_hits", "byRank": [4.2, 6.5, 11.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=5"}, {"kind": "set_hits", "byRank": [3.9, 6.5, 11.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=5"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=5"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "lunar_architect=6&!extrasolar_moons"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 12.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=6"}, {"kind": "set_hits", "byRank": [4.2, 6.5, 11.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 6.5, 11.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=6"}], "confidence": "C", "note": "card 358 table p11; TalentsExo 358 L0x39c-L0x3de and the controller's Create_0 / Step_0, counted by the preview sim (skill_mods/lunar_orbit.rs, summons); with Full Moon and Magnetic Pull ranks their rows (Extrasolar or Architect rings with them: the 3-ring factors stand in, up to 5% off)", "plannerFix": "planner gives faster_cast_rate 25%/r and mana drain; in game Crescent Moon is a transformation with a moon spawn switch every 1-0.1875r s and LSSD 20%/r, the 8 s cooldown is fixed"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [7.2, 10.2, 20.1, 1.2, 1.2, 1.2], "requires": "!extrasolar_moons|lunar_architect", "note": "transformation (L0x39c-L0x3de): the controller summons a moon at the aim every (1 - 0.25r) s (skillFrequency, L0x3ae) for one moon's 5 s life, each on the next ring of the counter, which wraps after skillProjectiles = 3 + e + 3a rings (L0x3d3; the 6th ring is 160 px); at 72 px only the 48 / 96 / 64 px rings reach the dummy, so its 7 / 10 / 20 moons land 7.2 / 10.2 / 20.1 hits on 3 rings (sim, 10 casts), not the card's 160 px ring"}, {"kind": "set_hits", "byRank": [15.6, 22.5, 45, 2.1, 2.1, 2.1], "requires": "extrasolar_moons=1&!lunar_architect", "note": "4 rings (sim; the hits hang only on the ring count R)"}, {"kind": "set_hits", "byRank": [18.2, 26, 52, 2.6, 2.6, 2.6], "requires": "extrasolar_moons=2&!lunar_architect", "note": "R = 5"}, {"kind": "set_hits", "byRank": [15.6, 22.1, 43.2, 2.6, 2.6, 2.6], "requires": "extrasolar_moons=3&!lunar_architect", "note": "R = 6"}, {"kind": "set_hits", "byRank": [13, 18.5, 37.7, 2.2, 2.2, 2.2], "requires": "extrasolar_moons=4&!lunar_architect", "note": "R = 7"}, {"kind": "set_hits", "byRank": [15.6, 22.1, 43.2, 2.6, 2.6, 2.6], "requires": "lunar_architect=1&!extrasolar_moons", "note": "R = 6"}, {"kind": "set_hits", "byRank": [10.4, 14.6, 28.9, 1.6, 1.6, 1.6], "requires": "lunar_architect=2&!extrasolar_moons", "note": "R = 9"}, {"kind": "set_hits", "byRank": [7.8, 11.7, 22.1, 1.3, 1.3, 1.3], "requires": "lunar_architect=3&!extrasolar_moons", "note": "R = 12"}, {"kind": "set_hits", "byRank": [13, 18.5, 37.7, 2.2, 2.2, 2.2], "requires": "extrasolar_moons=1&lunar_architect=1", "note": "R = 7"}, {"kind": "set_hits", "byRank": [11.7, 16.9, 32.5, 1.6, 1.6, 1.6], "requires": "extrasolar_moons=2&lunar_architect=1", "note": "R = 8"}, {"kind": "set_hits", "byRank": [10.4, 14.6, 28.9, 1.6, 1.6, 1.6], "requires": "extrasolar_moons=3&lunar_architect=1", "note": "R = 9"}, {"kind": "set_hits", "byRank": [9.1, 13, 26, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=1", "note": "R = 10"}, {"kind": "set_hits", "byRank": [9.1, 13, 26, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=2", "note": "R = 10"}, {"kind": "set_hits", "byRank": [9.1, 12, 23.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=2", "note": "R = 11"}, {"kind": "set_hits", "byRank": [7.8, 11.7, 22.1, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=2", "note": "R = 12"}, {"kind": "set_hits", "byRank": [7.8, 10.4, 20.8, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=2", "note": "R = 13"}, {"kind": "set_hits", "byRank": [7.8, 10.4, 20.8, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=3", "note": "R = 13"}, {"kind": "set_hits", "byRank": [6.5, 9.4, 19.5, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=3", "note": "R = 14"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 18.2, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=3", "note": "R = 15"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 16.9, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=3", "note": "R = 16"}, {"kind": "damage_pct", "byRank": [20, 40, 60], "note": "LSSD +20%/r cold"}, {"kind": "use_frames", "byRank": [315, 300, 300, 300, 300, 300], "note": "a toggle: the controller has no timer and summons until it is cast again or the mana runs out, so a use is the moons of one moon's 5 s life, one every 60 (1 - 0.25r) frames (7 x 45, 10 x 30, 20 x 15); past r3 (granted ranks) no interval is left and one moon comes, priced for its life (assumed)"}, {"kind": "set_hits", "byRank": [11.7, 16.9, 32.5, 1.6, 1.6, 1.6], "requires": "extrasolar_moons=5&!lunar_architect"}, {"kind": "set_hits", "byRank": [9.1, 12.0, 23.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=1"}, {"kind": "set_hits", "byRank": [6.5, 9.4, 19.5, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=2"}, {"kind": "set_hits", "byRank": [5.5, 7.8, 15.6, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=3"}, {"kind": "set_hits", "byRank": [10.4, 14.6, 28.9, 1.6, 1.6, 1.6], "requires": "extrasolar_moons=6&!lunar_architect"}, {"kind": "set_hits", "byRank": [7.8, 11.7, 22.1, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=1"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 18.2, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=2"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.6, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=3"}, {"kind": "set_hits", "byRank": [9.1, 13.0, 26.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&!lunar_architect"}, {"kind": "set_hits", "byRank": [7.8, 10.4, 20.8, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=1"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 16.9, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=2"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.3, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=3"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 18.2, 1.3, 1.3, 1.3], "requires": "lunar_architect=4&!extrasolar_moons"}, {"kind": "set_hits", "byRank": [6.5, 9.1, 16.9, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.5, 7.8, 15.6, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.6, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.3, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 12.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=4"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.6, 1.3, 1.3, 1.3], "requires": "lunar_architect=5&!extrasolar_moons"}, {"kind": "set_hits", "byRank": [5.2, 7.8, 14.3, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=5"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=5"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=5"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 12.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=5"}, {"kind": "set_hits", "byRank": [4.2, 6.5, 11.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=5"}, {"kind": "set_hits", "byRank": [3.9, 6.5, 11.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=5"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=5"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 13.0, 1.3, 1.3, 1.3], "requires": "lunar_architect=6&!extrasolar_moons"}, {"kind": "set_hits", "byRank": [5.2, 6.5, 12.0, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=1&lunar_architect=6"}, {"kind": "set_hits", "byRank": [4.2, 6.5, 11.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=2&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 6.5, 11.7, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=3&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=4&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=5&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=6&lunar_architect=6"}, {"kind": "set_hits", "byRank": [3.9, 5.2, 10.4, 1.3, 1.3, 1.3], "requires": "extrasolar_moons=7&lunar_architect=6"}], "confidence": "C", "note": "card 358 table p11; TalentsExo 358 L0x39c-L0x3de and the controller's Create_0 / Step_0, counted by the preview sim (skill_mods/lunar_orbit.rs, summons); with Full Moon and Magnetic Pull ranks their rows (Extrasolar or Architect rings with them: the 3-ring factors stand in, up to 5% off)", "plannerFix": "planner gives faster_cast_rate 25%/r and mana drain; in game Crescent Moon is a toggle that summons a moon every 1 - 0.25r s, with LSSD 20%/r and no cooldown"},
         "name": "Crescent Moon",
+        "tooltipNote": "The planner counts the moons as if the mana never ran out; the drain is 1.3 / 4 / 12% of maximum mana a second.",
         "description": "Lunar orbit is now a toggle that drains a portion of your mana to passively summon moons with increased damage while active. Recasting or running out of mana will deactivate lunar orbit.",
         "maxRank": 3,
         "effects": {
-          "base": {"faster_cast_rate": 0, "mana_drain_pct": 0, "cooldown_added": 8, "subtree_damage": 0},
-          "perRank": {"faster_cast_rate": 25, "mana_drain_pct": 1, "cooldown_added": 0, "subtree_damage": 20}
+          "base": {"faster_cast_rate": 0, "mana_drain_pct": 0, "subtree_damage": 0},
+          "perRank": {"faster_cast_rate": 25, "mana_drain_pct": 1, "subtree_damage": 20}
         }
       },
       {
         "id": "lunar_architect",
         "positionIndex": 12,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "projectiles", "byRank": [3, 6, 9], "note": "n = 3 + 3r moons instead of 1 (TalentsExo#358 L0x3b1-L0x3b3); card adds no LSSD"}, {"kind": "set_hits", "byRank": [13.8, 20.4, 27.2, 34.0, 41.0, 47.8], "requires": "!crescent_moon|extrasolar_moons", "note": "preview sim at D = 72 px (skill_mods/lunar_orbit.rs, 10 casts = every counter start twice): 3 + 3r moons spread evenly from the aim on consecutive rings of the player's counter land 13.8 / 20.4 / 27.2 hits per use; with Extrasolar Moons its rows count the moons, with Crescent Moon the controller makes them (crescent_moon's rows)"}], "confidence": "C", "note": "card 358 table p12", "plannerFix": "planner adds cold_skill_damage +25%/r; card gives only +3 moons per rank (cooldown stays 8 s)"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9], "note": "n = 3 + 3r moons instead of 1 (TalentsExo#358 L0x3b1-L0x3b3)"}, {"kind": "damage_pct", "byRank": [25, 50, 75], "note": "LSSD +25%/r since Season 11"}, {"kind": "set_hits", "byRank": [13.8, 20.4, 27.2, 34.0, 41.0, 47.8], "requires": "!crescent_moon|extrasolar_moons", "note": "preview sim at D = 72 px (skill_mods/lunar_orbit.rs, 10 casts = every counter start twice): 3 + 3r moons spread evenly from the aim on consecutive rings of the player's counter land 13.8 / 20.4 / 27.2 hits per use; with Extrasolar Moons its rows count the moons, with Crescent Moon the controller makes them (crescent_moon's rows)"}], "confidence": "I", "note": "card 358 table p12. S11: \"Fixed, damage was never applied\": the Sep 16 exe loads only the moon count (slot 9), never the 25 %/r (slot 10); LSSD, where the skill's other damage nodes go, is inferred. GetTalentCooldown gives talent 358 10 s once the node is learned.", "plannerFix": "the node's text leaves out the 10 s cooldown"},
         "name": "Lunar Architect",
+        "tooltipNote": "The game also gives the skill a 10 s cooldown, which this text leaves out.",
         "description": "Increases the amount of moons in lunar orbit summoning all moons at once.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_count": 0, "cold_skill_damage": 0},
-          "perRank": {"projectile_count": 3, "cold_skill_damage": 25}
+          "base": {"projectile_count": 0, "cooldown_added": 10, "subtree_damage": 0},
+          "perRank": {"projectile_count": 3, "cooldown_added": 0, "subtree_damage": 25}
         }
       },
       {
@@ -1820,7 +1806,8 @@
     "manaCostFormula": { "base": 5, "perLevel": 1.125 },
     "passiveStats": {
       "base": { "cold_skill_damage": 2.5, "increased_bleeding_damage": 10 },
-      "perRank": { "cold_skill_damage": 2.5, "increased_bleeding_damage": 3 }
+      "perRank": { "cold_skill_damage": 2.5, "increased_bleeding_damage": 3 },
+      "only": { "lunar_orbit": { "cold_skill_damage": "of_total_damage" } }
     }
   },
   {
@@ -1931,10 +1918,6 @@
         "name": "Watermelting Cold",
         "description": "Chance to inflict frostbite on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_frost_bite_damage": 0},
-          "perRank": {"increased_frost_bite_damage": 17.5}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },

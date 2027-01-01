@@ -10,6 +10,7 @@ use super::{
     data,
     rank::{item_skill_bonus_override, item_skill_rank_range},
     skills::Ranged,
+    speed_step::SpeedStep,
     stats::{ComputedStats, SourceContribution, SourceType},
     types::Inventory,
 };
@@ -38,6 +39,9 @@ pub struct PlannerPerformance {
     pub computed: ComputedStats,
     pub mercenary: ComputedStats,
     pub ether: Vec<EtherSummary>,
+    /// Set by the build session for the shown build; `evaluate` leaves it empty.
+    #[serde(skip)]
+    pub speed_step: Option<SpeedStep>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -113,7 +117,8 @@ pub fn prepare_input(input: &PlannerInput) -> BuildPerformanceInput {
         let Some(base) = data::get_item(&item.base_id) else {
             continue;
         };
-        for (name, rank) in data::skill_bonus_entries(base, item) {
+        let stars = data::effective_stars(slot, base, item);
+        for (name, rank, stars) in data::starred_skill_bonuses(base, item, stars) {
             let Some(_) = data::get_item_granted_skill_by_name(name).filter(|skill| skill.aura)
             else {
                 continue;
@@ -126,11 +131,6 @@ pub fn prepare_input(input: &PlannerInput) -> BuildPerformanceInput {
             {
                 continue;
             }
-            let stars = if data::can_star_forge(slot, &base.rarity) {
-                item.stars
-            } else {
-                None
-            };
             let rank = item_skill_rank_range(
                 name,
                 rank.as_ranged(),
@@ -350,6 +350,7 @@ pub fn evaluate(input: &PlannerInput) -> PlannerPerformance {
         computed,
         mercenary,
         ether,
+        speed_step: None,
     }
 }
 
@@ -504,6 +505,24 @@ mod tests {
         assert!(!prepare_input(&input)
             .granted_skill_ranks
             .contains_key("Holy Aura"));
+    }
+
+    #[test]
+    fn stars_do_not_raise_an_aura_from_a_mercenarys_runeword() {
+        let mut input = PlannerInput::default();
+        input.merc_inventory.insert(
+            "armor".into(),
+            super::super::types::EquippedItem {
+                base_id: "armors_normal_steel_armor".into(),
+                stars: Some(5),
+                socketed: vec![Some("rune_io".into()), Some("rune_pul".into())],
+                ..Default::default()
+            },
+        );
+        assert_eq!(
+            prepare_input(&input).granted_skill_ranks["Angel\u{2019}s Vibrance Aura"],
+            (2., 6.)
+        );
     }
 
     #[test]

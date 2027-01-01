@@ -194,10 +194,6 @@
         "name": "Molten Boulder",
         "description": "Conjure a molten boulder leaving behind a trail of lava inflicting monsters with burning on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -317,11 +313,7 @@
         "maxRank": 5,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 3 },
-          "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 15 }
-          }
+          "chance": { "base": 0, "perRank": 3 }
         }
       },
       {
@@ -332,14 +324,14 @@
         "description": "Chance to critically hit with increased critical strike damage.",
         "maxRank": 4,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 4, "crit_damage": 25}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 4, "spell_crit_damage": 25}
         }
       },
       {
         "id": "windstruck",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0345, 0.078, 0.1305, 0.192, 0.2625, 0.342, 0.4305, 0.528], "per": "hit", "note": "proc chance 3r % per hit, Windstruck d1*(1+0.15r) (singleHit lightning at the target)"}], "confidence": "C", "note": "card table p7"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.0345, 0.078, 0.1305, 0.192, 0.2625, 0.342, 0.4305, 0.528], "per": "hit", "note": "proc chance 3r % per hit, Windstruck d1*(1+0.15r) (singleHit lightning at the target)"}], "confidence": "C", "note": "card table p7"},
         "name": "Windstruck",
         "description": "Chance to strike monsters with lightning on hit dealing additional damage.",
         "maxRank": 5,
@@ -367,7 +359,7 @@
       {
         "id": "upward_spiral",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0345, 0.078, 0.1305, 0.192, 0.2625, 0.342, 0.4305, 0.528], "per": "hit", "note": "proc chance 3r % per hit, Upward Spiral d1*(1+0.15r), [110]=35"}], "confidence": "C", "note": "card table p9"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.0345, 0.078, 0.1305, 0.192, 0.2625, 0.342, 0.4305, 0.528], "per": "hit", "note": "proc chance 3r % per hit, Upward Spiral d1*(1+0.15r), [110]=35"}], "confidence": "C", "note": "card table p9"},
         "name": "Upward Spiral",
         "description": "Chance to send monsters airborne dealing increased damage on hit.",
         "maxRank": 5,
@@ -440,8 +432,8 @@
         "description": "Increases damage dealt inflicting bleeding on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_bleeding_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_bleeding_damage": 75, "subtree_damage": 45}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 45}
         },
         "proc": {
           "trigger": "on_hit",
@@ -557,8 +549,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0, "projectile_size": 0 },
-            "perRank": { "arcane_skill_damage": 15, "projectile_size": 15 }
+            "base": { "of_total_damage": 0, "projectile_size": 0 },
+            "perRank": { "of_total_damage": 15, "projectile_size": 15 }
           }
         }
       },
@@ -590,7 +582,7 @@
       {
         "id": "impaired_stone",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "proc spawns a new fragment that ignores the hit target and lands ~300 px away: 0 on the dummy"}], "confidence": "I", "note": "card table p9, Destroy_0 L24-L53", "plannerFix": "planner gives on_hit arcane_skill_damage +15%/r (proc); in game the proc spawns a fragment that ignores the dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "proc spawns a new fragment that ignores the hit target and lands ~300 px away: 0 on the dummy"}], "confidence": "I", "note": "card table p9, Destroy_0 L24-L53", "plannerFix": "planner gives on_hit arcane_skill_damage +15%/r (proc); in game the proc spawns a fragment that ignores the dummy"},
         "name": "Impaired Stone",
         "description": "Rock fragments have a chance to ricochet on hit dealing increased damage.",
         "maxRank": 5,
@@ -611,8 +603,8 @@
         "description": "Chance to deal a critical strike with increased critical strike damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 3, "crit_damage": 20}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 3, "spell_crit_damage": 20}
         }
       },
       {
@@ -630,19 +622,19 @@
       {
         "id": "elemental_fragments",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.06, 0.12, 0.18, 0.24, 0.3, 0.36], "per": "hit", "note": "only with p5 (gate [655] > 0): chance x2 per explosion; one of Storm projectile (chain N0 = 1 hit), Pyromancer Firenova (d1 + burning), Arcanastone d1*(1+0.15r): +0.06r hits per explosion hit"}], "confidence": "I", "note": "card table p12, reguła 23", "plannerFix": "planner models projectile_bounces 5/r and burning 50/r; in game the chain is N0 = 1 hit regardless of bounces, the effect is gated by p5"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.06, 0.12, 0.18, 0.24, 0.3, 0.36], "per": "hit", "note": "only with p5 (gate [655] > 0): chance x2 per explosion; one of Storm projectile (chain N0 = 1 hit), Pyromancer Firenova (d1 + burning), Arcanastone d1*(1+0.15r): +0.06r hits per explosion hit"}], "confidence": "I", "note": "card table p12, reguła 23", "plannerFix": "planner models projectile_bounces 5/r and burning 50/r; in game the chain is N0 = 1 hit regardless of bounces, the effect is gated by p5"},
         "name": "Elemental Fragments",
         "description": "Arcanastone proc chance is doubled and additionally selects a random element between lightning, arcane, and fire. Lightning causes chain lightning, fire causes enemies to burn, and arcane leaves an arcane nova.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_bounces": 0, "increased_burning_damage": 0, "arcane_skill_damage": 0},
-          "perRank": {"projectile_bounces": 5, "increased_burning_damage": 50, "arcane_skill_damage": 15}
+          "base": {"projectile_bounces": 0, "arcane_skill_damage": 0},
+          "perRank": {"projectile_bounces": 5, "arcane_skill_damage": 15}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 50 } }
+            { "state": "burning", "amount": { "base": 0, "perRank": 50 }, "offTarget": true }
           ]
         }
       },
@@ -689,6 +681,7 @@
     "tree": "Elementalist",
     "position": { "row": 2, "col": 0 },
     "damageType": "poison",
+    "inflicts": { "state": "poisoned", "percent": { "base": 100, "perLevel": 0 } },
     "damageFormula": { "base": 0, "perLevel": 10.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
@@ -747,7 +740,7 @@
       {
         "id": "increased_pressure",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "buff 70 = floor(d5*15%/r) for 3 s, read only in ProjectileKill13Shaman (on kill): 0 on the dummy"}], "confidence": "C", "note": "card table p4, handler L270", "plannerFix": "planner adds poison_skill_damage 15/r; in game the value only feeds buff 70 read on a kill, so no DPS on the dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "buff 70 = floor(d5*15%/r) for 3 s, read only in ProjectileKill13Shaman (on kill): 0 on the dummy"}], "confidence": "C", "note": "card table p4, handler L270", "plannerFix": "planner adds poison_skill_damage 15/r; in game the value only feeds buff 70 read on a kill, so no DPS on the dummy"},
         "name": "Increased Pressure",
         "description": "Monsters killed by earth bind explode, dealing area of effect damage.",
         "maxRank": 5,
@@ -807,15 +800,11 @@
         "name": "Poisonous Ivy",
         "description": "Increases poisoned damage of earth bind.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 15 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 15 }, "multiplies": true }
           ]
         }
       },
@@ -858,7 +847,7 @@
       {
         "id": "wildfire_growth",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.8, 3.6, 5.4, 7.2, 9.0, 10.8], "per": "hit", "note": "chance 15r % per hit for a fire Augment_Hellfire controller (d3 = D) that starts at the PLAYER (argument[1]) and walks to the dummy: 1-2 flames reach it, 6 hits of D per flame (tick 15 frames, life 88 frames, tick_hits 88 15 = 6): 12 hits per proc at 160 px (6 at 150-155 px and 120 px, 12 at 140 and 165-200 px); value = 12 * 0.15r per hit"}], "confidence": "I", "note": "card table p12, R4 Runda 4 221#2 (was 7 hits per proc)", "plannerFix": "planner gives poison_skill_damage 35/r on proc; in game the proc spawns a fire object with d3 = D that hits up to 7 times"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.8, 3.6, 5.4, 7.2, 9.0, 10.8], "per": "hit", "note": "chance 15r % per hit for a fire Augment_Hellfire controller (d3 = D) that starts at the PLAYER (argument[1]) and walks to the dummy: 1-2 flames reach it, 6 hits of D per flame (tick 15 frames, life 88 frames, tick_hits 88 15 = 6): 12 hits per proc at 160 px (6 at 150-155 px and 120 px, 12 at 140 and 165-200 px); value = 12 * 0.15r per hit"}], "confidence": "I", "note": "card table p12, R4 Runda 4 221#2 (was 7 hits per proc)", "plannerFix": "planner gives poison_skill_damage 35/r on proc; in game the proc spawns a fire object with d3 = D that hits up to 7 times"},
         "name": "Wildfire Growth",
         "description": "Chance to send a trail of hellfire towards targets on hit.",
         "maxRank": 3,
@@ -927,13 +916,13 @@
     "damageFormula": { "base": 0, "perLevel": 9.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
-    "range": 240,
+    "range": 340,
     "movementDuringUse": 85,
     "bonusSources": [
       { "source": "Tectonic Boulder", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
       { "source": "Rock Fragments", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Earth's Grace", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
-      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 7.45, "per": "attribute_point" }
+      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 9.5, "per": "attribute_point" }
     ],
     "subskills": [
       {
@@ -1125,8 +1114,8 @@
         "description": "Increases the duration of meteor storm inflicting monsters with burning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "skill_duration": 0},
-          "perRank": {"increased_burning_damage": 100, "skill_duration": 40}
+          "base": {"skill_duration": 0},
+          "perRank": {"skill_duration": 40}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1234,8 +1223,8 @@
         "description": "Chance to deal a critical strike with increased critical strike damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 3, "crit_damage": 20}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 3, "spell_crit_damage": 20}
         }
       },
       {
@@ -1330,8 +1319,8 @@
         "description": "Summon a static tornado growing in size and gaining increased damage over time eventually bursting into small tornados in all directions.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0, "projectile_size": 0, "projectile_count": 0},
-          "perRank": {"arcane_skill_damage": 10, "projectile_size": 10, "projectile_count": 4}
+          "base": {"projectile_size": 0, "projectile_count": 0, "retained_damage_percent": 100},
+          "perRank": {"projectile_size": 10, "projectile_count": 4, "retained_damage_percent": 50}
         }
       },
       {
@@ -1349,7 +1338,7 @@
       {
         "id": "absolute_tempest",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.275, 0.55, 0.825, 1.1, 1.375, 1.65], "per": "use", "note": "landing hit: after the knock-up (zSpeed 8, gravity 0.35) the landing adds floor(0.55*r*D) (physical, class none) once per lift; value = hits per use with lambda = 0.5 (T = 34.3 frames); D + lambda*floor(0.55 r D)"}, {"kind": "other", "byRank": [0, 0, 0], "note": "pull blocked on the dummy (em[26]=1); no LSSD on the card; size +25%/r"}], "confidence": "I", "note": "card table p14, Runda 3 poz. 1 (reguly 22/27)", "plannerFix": "planner gives arcane_skill_damage 55/r as LSSD; in game p14 has no LSSD, the value 55 r feeds the knock-up and the landing hit floor(0.55 r D) (buff 47) instead"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.275, 0.55, 0.825, 1.1, 1.375, 1.65], "per": "use", "note": "landing hit: after the knock-up (zSpeed 8, gravity 0.35) the landing adds floor(0.55*r*D) (physical, class none) once per lift; value = hits per use with lambda = 0.5 (T = 34.3 frames); D + lambda*floor(0.55 r D)"}, {"kind": "other", "byRank": [0, 0, 0], "note": "pull blocked on the dummy (em[26]=1); no LSSD on the card; size +25%/r"}], "confidence": "I", "note": "card table p14, Runda 3 poz. 1 (reguly 22/27)", "plannerFix": "planner gives arcane_skill_damage 55/r as LSSD; in game p14 has no LSSD, the value 55 r feeds the knock-up and the landing hit floor(0.55 r D) (buff 47) instead"},
         "name": "Absolute Tempest",
         "description": "Conjure a tornado with increased size catching monsters in it till hitting terrain throwing any monsters caught in the air and causing them to deal area of effect damage upon landing.",
         "maxRank": 3,
@@ -1400,8 +1389,8 @@
     "id": "fissures",
     "activationKind": "cast",
     "speedPath": "cast",
-    "baseCooldown": 3.5,
-    "dummyHits": {"base": 10.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast (cooldown 3.5 s - 5 %/r p4, engine side), placed at the cursor distance so the dummy is inside (rule 24; 160 px is the same, the circle r = 75 px >> 24 + 12): one Shaman_Fissures_obj (Player_Damage_Parent, mask 150x150) with tick_frequency t = max(15*(1 - p10), 6) = 15 frames clears its hit map every 15 frames; fissureAmount = floor(10*(1 + p1)) = 10 pulses (first after 12 frames, then every t), so the life is ~147 frames; tools/tick_hits.py (rule 20): tick_hits(145 active frames, T = 15) = 10 (also 10 for 146-148) = 10 hits of D = the main hit = 10.0 (the card's n + floor(12/t) = 10 agrees). baseProjectiles = 1; perExtraProjectile = 0 (no projectile count). p1 (+15 %/r pulses: 11, 13, 14, 16, 17), p11 (pulses x(1 + 0.15 r1 + 0.45 r) with D*(1 - 0.015 r)^k), p13 Manual Quake (1 hit, +150 %/r, cooldown 0.5 s), p10 (shorter tick), p6/p7/p12 procs are subskill effects."},
+    "baseCooldown": 2,
+    "dummyHits": {"base": 10.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast (cooldown 2 s - 5 %/r p4, engine side), placed at the cursor distance so the dummy is inside (rule 24; 160 px is the same, the circle r = 75 px >> 24 + 12): one Shaman_Fissures_obj (Player_Damage_Parent, mask 150x150) with tick_frequency t = max(15*(1 - p10), 6) = 15 frames clears its hit map every 15 frames; fissureAmount = floor(10*(1 + p1)) = 10 pulses (first after 12 frames, then every t), so the life is ~147 frames; tools/tick_hits.py (rule 20): tick_hits(145 active frames, T = 15) = 10 (also 10 for 146-148) = 10 hits of D = the main hit = 10.0 (the card's n + floor(12/t) = 10 agrees). baseProjectiles = 1; perExtraProjectile = 0 (no projectile count). p1 (+15 %/r pulses: 11, 13, 14, 16, 17), p11 (pulses x(1 + 0.15 r1 + 0.45 r) with D*(1 - 0.015 r)^k), p13 Manual Quake (1 hit, +150 %/r, cooldown 0.5 s), p10 (shorter tick), p6/p7/p12 procs are subskill effects."},
     "classId": "shaman",
     "name": "Fissures",
     "kind": "active",
@@ -1417,6 +1406,7 @@
     "damageFormula": { "base": 0, "perLevel": 16.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
+    "range": 300,
     "movementDuringUse": 85,
     "bonusSources": [
       { "source": "Meteor Storm", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
@@ -1472,7 +1462,7 @@
       {
         "id": "magnetic_field",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "cooldown_pct", "byRank": [-5, -10, -15, -20, -25], "note": "cooldown 3.5 s * (1 - 0.05r) (GetTalentCooldown#226)"}], "confidence": "C", "note": "card table p4 (base 3.5 s cooldown missing in planner, see core)"},
+        "dummy": {"effects": [{"kind": "cooldown_pct", "byRank": [-5, -10, -15, -20, -25], "note": "cooldown 2 s * (1 - 0.05r) (GetTalentCooldown#226)"}], "confidence": "C", "note": "card table p4"},
         "name": "Magnetic Field",
         "description": "Decreases cooldown of fissures.",
         "maxRank": 5,
@@ -1561,7 +1551,7 @@
       {
         "id": "enlargening_earthquake",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.71, 4.65, 4.52, 3.72, 2.23, 0.77], "per": "use", "note": "n = floor(10*(1+0.45r)) = 14/19/23 pulses with d_k = D*(1-0.015r)^k; hits in main-hit units = sum of damage factors - 10 (12.71/14.65/14.52 - 10)"}], "confidence": "C", "note": "card table p11, Step_0 L52-L56", "plannerFix": "planner models arcane_skill_damage -1.5/r flat; in game the pulse count grows by 45%/r and each pulse loses (1-0.015r)^k of D"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [2.71, 4.65, 4.52, 3.72, 2.23, 0.77], "per": "use", "note": "n = floor(10*(1+0.45r)) = 14/19/23 pulses with d_k = D*(1-0.015r)^k; hits in main-hit units = sum of damage factors - 10 (12.71/14.65/14.52 - 10)"}], "confidence": "C", "note": "card table p11, Step_0 L52-L56", "plannerFix": "planner models arcane_skill_damage -1.5/r flat; in game the pulse count grows by 45%/r and each pulse loses (1-0.015r)^k of D"},
         "name": "Enlargening Earthquake",
         "description": "Increases the duration of fissures. Increase the size but decrease the damage dealt.",
         "maxRank": 3,
@@ -1577,10 +1567,6 @@
         "name": "Electrocharged Fissures",
         "description": "Inflicts stasis and has a chance to strike monsters with bolts of lightning on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 60}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -1592,12 +1578,12 @@
       {
         "id": "manual_quake",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1, 1, 1], "note": "transformation: fissureAmount = 1 pulse"}, {"kind": "damage_pct", "byRank": [150, 300, 450], "note": "LSSD += 150%/r"}, {"kind": "cooldown_s", "byRank": [-3, -3, -3], "note": "cooldown base 0.5 s (GetTalentCooldown#226 L339) instead of 3.5 s: -3 s; period = T_cast"}], "confidence": "C", "note": "card table p13", "plannerFix": "arcane_skill_damage 150/r matches; the planner has no baseCooldown 3.5 s, so the 0.5 s cooldown of p13 and 1 hit per cast are not modelled"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1, 1, 1], "note": "transformation: fissureAmount = 1 pulse"}, {"kind": "damage_pct", "byRank": [150, 300, 450], "note": "LSSD += 150%/r"}, {"kind": "cooldown_s", "byRank": [-1.5, -1.5, -1.5], "note": "cooldown base 0.5 s (GetTalentCooldown#226 L339) instead of 2 s: -1.5 s; period = T_cast"}], "confidence": "C", "note": "card table p13", "plannerFix": "arcane_skill_damage 150/r matches"},
         "name": "Manual Quake",
         "description": "Fissures now unleashes only a single tremble dealing increased damage. Fissures no longer has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"subtree_damage": 0, "cooldown_added": -3},
+          "base": {"subtree_damage": 0, "cooldown_added": -1.5},
           "perRank": {"subtree_damage": 150, "cooldown_added": 0}
         }
       },
@@ -1638,10 +1624,11 @@
     "tree": "Chieftain",
     "position": { "row": 0, "col": 0 },
     "damageType": "arcane",
+    "otherDamageTypes": ["cold", "fire", "lightning", "poison"],
     "damageFormula": { "base": 7, "perLevel": 11 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
-    "baseCooldown": 15,
+    "effectDuration": 15,
     "movementDuringUse": 85,
     "bonusSources": [
       { "source": "Chaos Totem", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
@@ -1769,6 +1756,10 @@
         "name": "Double Boulder",
         "description": "Chance for earth totem to deal double damage.",
         "maxRank": 5,
+        "effects": {
+          "base": {"double_damage_chance": 0},
+          "perRank": {"double_damage_chance": 4}
+        },
         "proc": { "trigger": "on_hit", "chance": { "base": 0, "perRank": 4 } }
       },
       {
@@ -1786,7 +1777,7 @@
       {
         "id": "entangling_roots",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 0.5, 0.5], "per": "use", "note": "roots object per shot when the totem is next to the dummy: 0-1 roots per shot, midpoint 0.5 (I); object uses d1 = D"}, {"kind": "dot", "byRank": [0.6, 1.2, 1.8], "note": "poison DoT floor(D*0.6r) for 3 s (buff 0); value = fraction of D"}, {"kind": "other", "byRank": [0, 0, 0], "note": "area +30%/r; no hit change"}], "confidence": "I", "note": "card table p11, Step_0 L4-L19", "plannerFix": "planner arcane_skill_damage 60/r is not on the card (LSSD of p11 absent); the card gives a root object with d1 = D and a poison DoT D*0.6r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.5, 0.5, 0.5], "per": "use", "note": "roots object per shot when the totem is next to the dummy: 0-1 roots per shot, midpoint 0.5 (I); object uses d1 = D"}, {"kind": "dot", "byRank": [0.6, 1.2, 1.8], "note": "poison DoT floor(D*0.6r) for 3 s (buff 0); value = fraction of D"}, {"kind": "other", "byRank": [0, 0, 0], "note": "area +30%/r; no hit change"}], "confidence": "I", "note": "card table p11, Step_0 L4-L19", "plannerFix": "planner arcane_skill_damage 60/r is not on the card (LSSD of p11 absent); the card gives a root object with d1 = D and a poison DoT D*0.6r"},
         "name": "Entangling Roots",
         "description": "Unleash a trail of earth roots traveling towards the target rooting monsters on hit and dealing increased damage.",
         "maxRank": 3,
@@ -1892,10 +1883,11 @@
     "tree": "Chieftain",
     "position": { "row": 1, "col": 2 },
     "damageType": "arcane",
-    "damageFormula": { "base": 0, "perLevel": 5 },
+    "summonHit": { "flat": [] },
+    "damageFormula": { "base": 0, "perLevel": 6.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
-    "baseCooldown": 120,
+    "effectDuration": 120,
     "movementDuringUse": 85,
     "bonusSources": [
       { "source": "Fractal Mind", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
@@ -1978,10 +1970,6 @@
         "name": "Wolf´s Claw",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -2013,8 +2001,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 15 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 15 }
           }
         }
       },
@@ -2026,8 +2014,8 @@
         "description": "Chance to deal a critical strike on attack.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 3, "crit_damage": 20}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 3, "spell_crit_damage": 20}
         }
       },
       {
@@ -2061,19 +2049,19 @@
       {
         "id": "alpha",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0, 0, 0], "note": "transformation: one wolf instead of N (N = 1, scale 2.25), M += (1+p2)*30%/r: per wolf damage D_w*(M+(1+p2)*0.3r)/M; M not read on the card"}], "confidence": "C", "note": "card table p12, L57-L58, L922", "plannerFix": "planner adds conversion_summon_count 30/r; the game makes N = 1 with a single wolf that has M + (1+p2)*0.3r (not modelled)"},
+        "dummy": {"count": {"base": 1, "nodes": ["wolf_pack"], "entities": true}, "effects": [{"kind": "other", "byRank": [0, 0, 0], "note": "transformation: one wolf instead of N (N = 1, scale 2.25), M += (1+p2)*30%/r: per wolf damage D_w*(M+(1+p2)*0.3r)/M; M not read on the card"}], "confidence": "C", "note": "card table p12, L57-L58, L922", "plannerFix": "planner adds conversion_summon_count 30/r; the game makes N = 1 with a single wolf that has M + (1+p2)*0.3r (not modelled)"},
         "name": "Alpha",
         "description": "Summon a single lone wolf scaling its damage and life according to the maximum amount of wolves.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_summon_count": 0},
-          "perRank": {"conversion_summon_count": 30}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 30}
         }
       },
       {
         "id": "lightning_fangs",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.28, 0.8, 1.56, 2.56, 3.8, 5.28], "per": "hit", "note": "N0 chain (1 hit, not bounced): chance 16r % per wolf hit of floor(D_w*(1+0.75r)): hits per hit = 0.16r*(1+0.75r)"}], "confidence": "C", "note": "card table p13, PC13Shaman L188-L200, reguly 23/25", "plannerFix": "projectile_bounces 4/r has no effect on the chain (N0 = 1 hit); the card gives one extra hit of D_w*(1+0.75r) at chance 16r %, which the planner does not turn into a hit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.28, 0.8, 1.56, 2.56, 3.8, 5.28], "per": "hit", "note": "N0 chain (1 hit, not bounced): chance 16r % per wolf hit of floor(D_w*(1+0.75r)): hits per hit = 0.16r*(1+0.75r)"}], "confidence": "C", "note": "card table p13, PC13Shaman L188-L200, reguly 23/25", "plannerFix": "projectile_bounces 4/r has no effect on the chain (N0 = 1 hit); the card gives one extra hit of D_w*(1+0.75r) at chance 16r %, which the planner does not turn into a hit"},
         "name": "Lightning Fangs",
         "description": "Chance to unleash surges of chain lightning on hit dealing increased damage.",
         "maxRank": 3,
@@ -2116,10 +2104,11 @@
     "tree": "Chieftain",
     "position": { "row": 2, "col": 0 },
     "damageType": "lightning",
+    "otherDamageTypes": ["arcane", "cold", "fire", "poison"],
     "damageFormula": { "base": 0, "perLevel": 14 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
-    "baseCooldown": 15,
+    "effectDuration": 15,
     "movementDuringUse": 85,
     "bonusSources": [
       { "source": "Chaos Totem", "stat": "lightning_skill_damage", "value": 15, "per": "skill_level" },
@@ -2166,10 +2155,6 @@
         "name": "Storm Current",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2335,8 +2320,11 @@
     "tree": "Chieftain",
     "position": { "row": 2, "col": 2 },
     "passiveStats": {
-      "base": { "arcane_skill_damage": 3, "summon_life": 3 },
-      "perRank": { "arcane_skill_damage": 3, "summon_life": 3 }
+      "base": { "arcane_skill_damage": 4, "summon_life": 3 },
+      "perRank": { "arcane_skill_damage": 4, "summon_life": 3 },
+      "only": {
+        "spirit_wolves": { "arcane_skill_damage": "subtree_damage", "summon_life": "summon_life" }
+      }
     }
   },
   {
@@ -2355,10 +2343,11 @@
     "tree": "Chieftain",
     "position": { "row": 3, "col": 0 },
     "damageType": "fire",
+    "otherDamageTypes": ["arcane", "cold", "lightning", "poison"],
     "damageFormula": { "base": 0, "perLevel": 11 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
-    "baseCooldown": 15,
+    "effectDuration": 15,
     "movementDuringUse": 85,
     "bonusSources": [
       {
@@ -2413,10 +2402,6 @@
         "name": "Flame Scorching",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2578,11 +2563,7 @@
         "maxRank": 3,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 5 },
-          "effects": {
-            "base": { "fire_skill_damage": 0 },
-            "perRank": { "fire_skill_damage": 15 }
-          }
+          "chance": { "base": 0, "perRank": 5 }
         }
       },
       {
@@ -2618,15 +2599,15 @@
     "baseCooldown": 6,
     "movementDuringUse": 85,
     "passiveStats": {
-      "base": { "totem_attack_range": 3 },
-      "perRank": { "totem_attack_range": 3 }
+      "base": { "totem_attack_range": 3.5 },
+      "perRank": { "totem_attack_range": 3.5 }
     }
   },
   {
     "id": "chaos_totem",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 2.0, "baseProjectiles": 1, "perExtraProjectile": 2.0, "confidence": "C", "note": "Per entity action (one shot of the Shaman_Totem_Chaos_obj; uptime 10 s*(1 + 0.1 r_p4) per 30 s*(1 - 0.05 r_p2) cooldown, T_shot = max(0.25 - 0.8*RSS366/100, 0.2) s, engine side): n = 1 + p13.s9 Shaman_Totem_Chaos_Projectile_obj (Player_Damage_Parent, projType 1, 12 px/frame, singleHit, damage[1] = D = the main hit); the totem stands 24 px from the dummy centre (cursor (x, y-24)), the projectile spawns 8 px toward the dummy and its mask overlaps it from the start, so it always hits (hit 1, R3 235#0 C; the PDP hit check precedes the stop), then rule 33 (origin in the dummy mask) snaps it to the dummy and 3 frames later Destroy_0 creates an Explosion_Item_obj 24 px ahead along its direction (scale 1, r 32 + 12 = 44 px reach, hsextract 2026-10-29) with the same damage (own map) = hit 2 -> 2.0 per projectile. baseProjectiles = 1; perExtraProjectile = 2.0 (I): every extra projectile of the 10 deg fan (p13 Arcing Destruction = 1 + 2r) is assumed to behave like the first (the card gives x(1 + 2r) and does not simulate the fan against the dummy; p6 Chaos Arc +r at 3 r %). p7 Split Chaos (+2 hits at 3 r %), p5 aura meteors, p10 pulse, p11 mana-funnel growth, p12 (no cooldown, more totems) are subskill effects."},
+    "dummyHits": {"base": 2.0, "baseProjectiles": 1, "perExtraProjectile": 2.0, "confidence": "C", "note": "Per entity action (one shot of the Shaman_Totem_Chaos_obj; life 10 s*(1 + 0.1 r_p4) against a cooldown of 8 s*(1 - 0.05 r_p2), T_shot = max(0.25 - 0.8*RSS366/100, 0.2) s, engine side): n = 1 + p13.s9 Shaman_Totem_Chaos_Projectile_obj (Player_Damage_Parent, projType 1, 12 px/frame, singleHit, damage[1] = D = the main hit); the totem stands 24 px from the dummy centre (cursor (x, y-24)), the projectile spawns 8 px toward the dummy and its mask overlaps it from the start, so it always hits (hit 1, R3 235#0 C; the PDP hit check precedes the stop), then rule 33 (origin in the dummy mask) snaps it to the dummy and 3 frames later Destroy_0 creates an Explosion_Item_obj 24 px ahead along its direction (scale 1, r 32 + 12 = 44 px reach, hsextract 2026-10-29) with the same damage (own map) = hit 2 -> 2.0 per projectile. baseProjectiles = 1; perExtraProjectile = 2.0 (I): every extra projectile of the 10 deg fan (p13 Arcing Destruction = 1 + 2r) is assumed to behave like the first (the card gives x(1 + 2r) and does not simulate the fan against the dummy; p6 Chaos Arc +r at 3 r %). p7 Split Chaos (+2 hits at 3 r %), p5 aura meteors, p10 pulse, p11 mana-funnel growth, p12 (no cooldown, more totems) are subskill effects."},
     "classId": "shaman",
     "name": "Chaos Totem",
     "kind": "active",
@@ -2638,16 +2619,17 @@
     "tree": "Chieftain",
     "position": { "row": 4, "col": 1 },
     "damageType": "arcane",
+    "otherDamageTypes": ["cold", "fire", "lightning", "poison"],
     "damageFormula": { "base": 0, "perLevel": 15.75 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "baseCastRate": 1.75,
-    "baseCooldown": 15,
+    "baseCooldown": 8,
     "movementDuringUse": 85,
     "bonusSources": [
       { "source": "Earth Totem", "stat": "arcane_skill_damage", "value": 13, "per": "skill_level" },
       { "source": "Storm Totem", "stat": "arcane_skill_damage", "value": 13, "per": "skill_level" },
       { "source": "Fire Totem", "stat": "arcane_skill_damage", "value": 13, "per": "skill_level" },
-      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 7.85, "per": "attribute_point" }
+      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 9.5, "per": "attribute_point" }
     ],
     "subskills": [
       {
@@ -2672,7 +2654,7 @@
       {
         "id": "hour_of_chaos",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "cooldown_pct", "byRank": [-5, -10, -15, -20, -25], "note": "cooldown 30 s * (1 - 0.05r) (GetTalentCooldown#235 SUB(p2,s9)); uptime x1/(1-0.05r)"}], "confidence": "C", "note": "card table p2"},
+        "dummy": {"effects": [{"kind": "cooldown_pct", "byRank": [-5, -10, -15, -20, -25], "note": "cooldown 8 s * (1 - 0.05r) (GetTalentCooldown#235 SUB(p2,s9)); the totem stands all the time either way"}], "confidence": "C", "note": "card table p2"},
         "name": "Hour of Chaos",
         "description": "Decreases the cooldown of chaos totem.",
         "maxRank": 5,
@@ -2757,8 +2739,8 @@
         "description": "Chaos totem has a chance on hit to critically strike dealing increased damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 3, "crit_damage": 20}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 3, "spell_crit_damage": 20}
         }
       },
       {
@@ -2776,14 +2758,10 @@
       {
         "id": "chaos_pulse",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125, 0.162, 0.2205, 0.288], "per": "hit", "note": "chance 3r % per hit for a Chaos Pulse object (146x145, 1 s) with d1*0.15r: 0.03r*0.15r hits of D per hit; its burning floor(d1*0.15r*0.15r) is a DoT not included here"}], "confidence": "C", "note": "card table p10, handler L432", "plannerFix": "planner gives arcane_skill_damage +15%/r and burning 15/r on the proc; in game the pulse is an extra object of 0.15r*D at chance 3r % with a burn of d1*0.15r*0.15r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125, 0.162, 0.2205, 0.288], "per": "hit", "note": "chance 3r % per hit for a Chaos Pulse object (146x145, 1 s) with d1*0.15r: 0.03r*0.15r hits of D per hit; its burning floor(d1*0.15r*0.15r) is a DoT not included here"}], "confidence": "C", "note": "card table p10, handler L432", "plannerFix": "planner gives arcane_skill_damage +15%/r and burning 15/r on the proc; in game the pulse is an extra object of 0.15r*D at chance 3r % with a burn of d1*0.15r*0.15r"},
         "name": "Chaos Pulse",
         "description": "Chance to unleash a pulse of shadow on hit inflicting burning and dealing additional damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -2799,7 +2777,7 @@
       {
         "id": "manafunneled_chaos",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "duration_pct", "byRank": [-53, -53, -53], "note": "the totem pays (9 + r) % of max mana per second, the cost rising by 50 % of the base each second (assuming full mana, no regeneration) and dies without mana: life about 5.4 s (r = 0) .. 4 s (r = 5) instead of 10 s; midpoint 4.7 s = -53 % for r1..r3 (range 4-5.4 s, depends on max mana / regeneration, I)"}, {"kind": "other", "byRank": [0, 0, 0], "note": "projectile damage D + Mf*stack, Mf = floor(D*(maxMana*0.01)*(0.05r*0.01)) = D*maxMana*5e-6*r, stack +1 per 60 frames (0..4): at maxMana 1000 and r = 5 about +5 % on average (card); depends on the player max mana, so not quantified"}], "confidence": "I", "note": "card table p11, R4 Runda 4 235#1 (C formula, I life limit)", "plannerFix": "planner has mana_drain_pct 9 + 1/r and conversion_max_mana 0.05/r but not the stack formula nor the early death of the totem (net effect on the dummy is negative: shorter uptime)"},
+        "dummy": {"count": {"base": 2}, "effects": [{"kind": "duration_pct", "byRank": [-53, -53, -53], "note": "the totem pays (9 + r) % of max mana per second, the cost rising by 50 % of the base each second (assuming full mana, no regeneration) and dies without mana: life about 5.4 s (r = 0) .. 4 s (r = 5) instead of 10 s; midpoint 4.7 s = -53 % for r1..r3 (range 4-5.4 s, depends on max mana / regeneration, I)"}, {"kind": "other", "byRank": [0, 0, 0], "note": "projectile damage D + Mf*stack, Mf = floor(D*(maxMana*0.01)*(0.05r*0.01)) = D*maxMana*5e-6*r, stack +1 per 60 frames (0..4): at maxMana 1000 and r = 5 about +5 % on average (card); depends on the player max mana, so not quantified"}], "confidence": "I", "note": "card table p11, R4 Runda 4 235#1 (C formula, I life limit)", "plannerFix": "planner has mana_drain_pct 9 + 1/r and conversion_max_mana 0.05/r but not the stack formula nor the early death of the totem (net effect on the dummy is negative: shorter uptime)"},
         "name": "Manafunneled Chaos",
         "description": "Chaos totem deals increased damage based on your maximum mana for each second active but drains increasing amounts of mana per second. If you run out of mana the totem despawns.",
         "maxRank": 3,
@@ -2811,12 +2789,12 @@
       {
         "id": "chaos_embodied",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [-29.5, -29.5, -29.5], "note": "transformation: cooldown base 0.5 s instead of 30 s (uptime 1 instead of 1/3); destroys Earth/Storm/Fire totems; N > 1 (SUB position unread, I)"}, {"kind": "other", "byRank": [3, 5, 7], "note": "sentry count N = 1 + SUB(p12 s9) = 1 + 2r (ReturnSentryAmount case 9; p12 not p1), steady state (totem life 10 s*(1+0.1 r_p4) >= N * 34.3-frame cast period for N <= 17); cast period 34.3 frames (instant cast, cooldown 0.5 s < animation), T_shot 16 frames, first shot frame 17"}], "confidence": "C", "note": "card table p12, R4 Runda 4 235#2 (C)", "plannerFix": "planner chaos_embodied sentry_max_amount 2/r and cooldown_added -29.5 match the card (N = 1 + 2r, cooldown 0.5 s) only if the skill base N is 1; the exclusion of Earth/Storm/Fire totems is not modelled"},
+        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [-7.5, -7.5, -7.5], "note": "transformation: cooldown base 0.5 s instead of 8 s (uptime 1 either way); destroys Earth/Storm/Fire totems; N > 1 (SUB position unread, I)"}, {"kind": "other", "byRank": [3, 5, 7], "note": "sentry count N = 1 + SUB(p12 s9) = 1 + 2r (ReturnSentryAmount case 9; p12 not p1), steady state (totem life 10 s*(1+0.1 r_p4) >= N * 34.3-frame cast period for N <= 17); cast period 34.3 frames (instant cast, cooldown 0.5 s < animation), T_shot 16 frames, first shot frame 17"}], "confidence": "C", "note": "card table p12, R4 Runda 4 235#2 (C)", "plannerFix": "planner chaos_embodied sentry_max_amount 2/r and cooldown_added -7.5 match the card (N = 1 + 2r, cooldown 0.5 s) only if the skill base N is 1; the exclusion of Earth/Storm/Fire totems is not modelled"},
         "name": "Chaos Embodied",
         "description": "You can summon multiple chaos totems but you can no longer summon any other totems. Chaos totem no longer has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"sentry_max_amount": 0, "cooldown_added": -29.5},
+          "base": {"sentry_max_amount": 0, "cooldown_added": -7.5},
           "perRank": {"sentry_max_amount": 2, "cooldown_added": 0}
         }
       },

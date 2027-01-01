@@ -695,9 +695,13 @@ pub(super) fn rules() -> Vec<ParseRule> {
             "max_damage_flat_with_shield"
         ),
         mod_rule!(
-            r"(?i)^([+\-\d.]+)%?\s+Increased\s+(Total\s+)?Physical\s+Damage$",
-            "enhanced_damage",
-            "enhanced_damage_more"
+            r"(?i)^([+\-\d.]+)%\s+Increased\s+(Total\s+)?Physical\s+Damage$",
+            "attack_damage",
+            "attack_damage_more"
+        ),
+        mod_rule!(
+            r"(?i)^([+\-\d.]+)\s+Increased\s+Physical\s+Damage$",
+            "additive_physical_damage"
         ),
         mod_rule!(
             r"(?i)^([+\-\d.]+)%\s+Increased\s+(Total\s+)?Defense$",
@@ -711,7 +715,7 @@ pub(super) fn rules() -> Vec<ParseRule> {
         ),
         mod_rule!(
             r"(?i)^([+\-\d.]+)%\s+Increased\s+Projectile\s+Damage$",
-            "ranged_projectile_damage"
+            "projectile_damage_increase"
         ),
         mod_rule!(
             r"(?i)^([+\-\d.]+)%\s+Increased\s+(Total\s+)?Area\s+of\s+Effect\s+Spell\s+Damage$",
@@ -789,9 +793,8 @@ pub(super) fn rules() -> Vec<ParseRule> {
             "shield_skill_radius"
         ),
         mod_rule!(
-            r"(?i)^([+\-\d.]+)%\s+Increased\s+(Total\s+)?Sentry\s+Damage(?:\s+but\s+you\s+can\s+no\s+longer\s+deal\s+damage\s+your\s+self)?$",
-            "sentry_damage",
-            "sentry_damage_more"
+            r"(?i)^([+\-\d.]+)%\s+Increased\s+(?:Total\s+)?Sentry\s+Damage(?:\s+but\s+you\s+can\s+no\s+longer\s+deal\s+damage\s+your\s+self)?$",
+            "sentry_damage"
         ),
         mod_rule!(
             r"(?i)^([+\-\d.]+)%\s+Increased\s+Sentry\s+Attack\s+Speed$",
@@ -826,9 +829,8 @@ pub(super) fn rules() -> Vec<ParseRule> {
             "summon_melee_damage"
         ),
         mod_rule!(
-            r"(?i)^([+\-\d.]+)%\s+Increased\s+(Total\s+)?Summon\s+Projectile\s+Damage$",
-            "summon_projectile_damage",
-            "summon_projectile_damage_more"
+            r"(?i)^([+\-\d.]+)%\s+Increased\s+(?:Total\s+)?Summon\s+Projectile\s+Damage$",
+            "summon_projectile_damage"
         ),
         mod_rule!(
             r"(?i)^([+\-\d.]+)%\s+Increased\s+Summon\s+Projectile\s+Size$",
@@ -1562,7 +1564,7 @@ pub(super) fn rules() -> Vec<ParseRule> {
         ),
         cond_rule!(
             r"(?i)^([+\-\d.]+)%\s+Increased\s+Physical\s+Damage\s+while\s+below\s+40%\s+Maximum\s+Life$",
-            "enhanced_damage",
+            "attack_damage",
             SelfConditionKey::LifeBelow40
         ),
         fixed_rule!(
@@ -1726,7 +1728,7 @@ pub(super) fn rules() -> Vec<ParseRule> {
         ),
         mod_rule!(
             r"(?i)^([+\-\d.]+)%\s+Total\s+Summon\s+Projectile\s+Damage$",
-            "summon_projectile_damage_more"
+            "summon_projectile_damage"
         ),
     ]
 }

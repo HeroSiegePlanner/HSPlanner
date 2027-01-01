@@ -93,7 +93,7 @@ impl TryFrom<WorkspaceWire> for WorkspaceState {
     type Error = String;
     fn try_from(wire: WorkspaceWire) -> Result<Self, Self::Error> {
         if !matches!(wire.version, 1 | 2) {
-            return Err("Unsupported saved-data version. The original file is unchanged.".into());
+            return Err("Unsupported saved-data version".into());
         }
         let mut draft: Draft = if wire.draft.is_null() {
             Draft::default()
@@ -102,7 +102,7 @@ impl TryFrom<WorkspaceWire> for WorkspaceState {
         };
         if wire.draft.get("loadouts").is_none() {
             if wire.version == 2 && !wire.draft.is_null() {
-                return Err("Missing draft loadouts. The original file is unchanged.".into());
+                return Err("Missing draft loadouts".into());
             }
             if let Some(build) = draft
                 .build_id

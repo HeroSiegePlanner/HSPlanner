@@ -1,9 +1,14 @@
 use super::skills::Ranged;
 use super::star_scaling::{
-    stat_star_flat_bonus, stat_star_percent_bonus, stat_star_percent_multiplier,
+    level_unit, stat_star_flat_bonus, stat_star_percent_bonus, stat_star_percent_multiplier,
 };
+use super::types::ItemBase;
 pub use super::types::{Affix, AffixFormat, AffixSign};
 
+/// The grades of common bases, from tier 1 up.
+const GRADES: &str = "DCBAS";
+
+/// Flat amounts roll whole, unless the range has fractions itself.
 pub fn rolled_affix_value(affix: &Affix, roll: f64) -> f64 {
     let (Some(min), Some(max)) = (affix.value_min, affix.value_max) else {
         return 0.0;
@@ -13,9 +18,10 @@ pub fn rolled_affix_value(affix: &Affix, roll: f64) -> f64 {
     } else {
         min + (max - min) * roll
     };
+    let is_whole = min.fract() == 0.0 && max.fract() == 0.0;
     let rounded = match affix.format {
-        AffixFormat::Flat => raw.round(),
-        AffixFormat::Percent => raw,
+        AffixFormat::Flat if is_whole => raw.round(),
+        _ => raw,
     };
     match affix.sign {
         AffixSign::Minus => -rounded,
@@ -27,39 +33,52 @@ pub fn rolled_affix_range(affix: &Affix) -> Ranged {
     let (Some(min), Some(max)) = (affix.value_min, affix.value_max) else {
         return (0.0, 0.0);
     };
-    let round = |n: f64| -> f64 {
-        match affix.format {
-            AffixFormat::Flat => n.round(),
-            AffixFormat::Percent => n,
-        }
-    };
-    let lo = round(min);
-    let hi = round(max);
     match affix.sign {
-        AffixSign::Minus => (-hi, -lo),
-        AffixSign::Plus => (lo, hi),
+        AffixSign::Minus => (-max, -min),
+        AffixSign::Plus => (min, max),
     }
 }
 
-pub fn affix_star_multiplier(stat_key: Option<&str>, stars: Option<u32>) -> f64 {
+pub fn is_unholy_group(group_id: &str) -> bool {
+    group_id.starts_with("random_unholy")
+}
+
+/// Superior, Exceptional, Astral and Quantum. An item has one, in the tier of its base.
+pub fn is_quality_group(group_id: &str) -> bool {
+    group_id.starts_with("quality_")
+}
+
+/// Only a quality is bound to the grade of its base; a base without one takes any tier.
+pub fn tier_fits(base: &ItemBase, affix: &Affix) -> bool {
+    let tier = base.grade.as_deref().and_then(|grade| GRADES.find(grade));
+    !is_quality_group(&affix.group_id) || tier.is_none_or(|tier| affix.tier as usize == tier + 1)
+}
+
+/// The stars that raise the affix: Unholy rolls take none.
+pub fn affix_stars(affix: &Affix, stars: Option<f64>) -> Option<f64> {
+    stars.filter(|_| !is_unholy_group(&affix.group_id))
+}
+
+pub fn affix_star_multiplier(stat_key: Option<&str>, stars: Option<f64>) -> f64 {
     stat_star_percent_multiplier(stat_key, stars)
 }
 
 // CreateItemCheckGenerationCases (0x14070d1a6): floor only whole starting values.
 // Its percent helpers (0x14070d5a0 / 0x14070d640) add base * bonus * 0.01
 // to the base; preserving that order avoids losing whole points to float error.
-fn star_scaled(base: f64, percent: f64, flat: f64) -> f64 {
+fn star_scaled(base: f64, percent: f64, flat: f64, unit: f64) -> f64 {
     let scaled = base + (base * percent) * 0.01 + flat;
-    if base.fract() == 0.0 {
-        scaled.floor()
+    if (base / unit).fract() == 0.0 {
+        (scaled / unit).floor() * unit
     } else {
         scaled
     }
 }
 
-pub fn rolled_affix_value_with_stars(affix: &Affix, roll: f64, stars: Option<u32>) -> f64 {
+pub fn rolled_affix_value_with_stars(affix: &Affix, roll: f64, stars: Option<f64>) -> f64 {
     let base = rolled_affix_value(affix, roll);
     let stat_key = affix.stat_key.as_deref();
+    let stars = affix_stars(affix, stars);
     let percent = stat_star_percent_bonus(stat_key, stars);
     let flat = stat_star_flat_bonus(stat_key, stars);
     if base == 0.0 && flat == 0.0 {
@@ -71,28 +90,22 @@ pub fn rolled_affix_value_with_stars(affix: &Affix, roll: f64, stars: Option<u32
     };
     let stars_active = percent != 0.0 || flat != 0.0;
     if stars_active {
-        return star_scaled(base, percent, flat * direction);
+        return star_scaled(base, percent, flat * direction, level_unit(stat_key));
     }
-    match affix.format {
-        AffixFormat::Flat => base.round(),
-        AffixFormat::Percent => base,
-    }
+    base
 }
 
-pub fn apply_stars_to_ranged_value(value: Ranged, stat_key: &str, stars: Option<u32>) -> Ranged {
-    let s = stars.unwrap_or(0);
-    if s == 0 {
-        return value;
-    }
-    let flat = stat_star_flat_bonus(Some(stat_key), Some(s));
-    let percent = stat_star_percent_bonus(Some(stat_key), Some(s));
+pub fn apply_stars_to_ranged_value(value: Ranged, stat_key: &str, stars: Option<f64>) -> Ranged {
+    let flat = stat_star_flat_bonus(Some(stat_key), stars);
+    let percent = stat_star_percent_bonus(Some(stat_key), stars);
     if percent == 0.0 && flat == 0.0 {
         return value;
     }
+    let unit = level_unit(Some(stat_key));
     let (min, max) = value;
     (
-        star_scaled(min, percent, flat),
-        star_scaled(max, percent, flat),
+        star_scaled(min, percent, flat, unit),
+        star_scaled(max, percent, flat, unit),
     )
 }
 
@@ -122,6 +135,56 @@ mod tests {
         }
     }
 
+    // ---- stars ----
+
+    #[test]
+    fn stars_raise_amounts_per_level_as_the_game_keeps_them() {
+        for (key, at_100, stars, starred) in [
+            // 3 per level is whole, so 3.25 falls back to 3; 0.35 becomes 0.6.
+            ("energy_based_on_level", 300., 5., 300.),
+            ("intelligence_based_on_level", 75., 5., 100.),
+            ("magic_find_based_on_level", 35., 5., 60.),
+            ("life_based_on_level", 300., 3., 300.),
+            ("life_based_on_level", 125., 5., 225.),
+            ("mana_based_on_level", 3500., 5., 3600.),
+            ("enhanced_damage_based_on_level", 275., 5., 287.5),
+            ("defense_based_on_level", 125., 5., 150.),
+        ] {
+            let shown = apply_stars_to_ranged_value((at_100, at_100), key, Some(stars));
+            assert!(
+                (shown.0 - starred).abs() < 1e-9,
+                "{key} {at_100}: {shown:?}"
+            );
+            let row = aff(AffixSign::Plus, AffixFormat::Percent, at_100, at_100, key);
+            let rolled = rolled_affix_value_with_stars(&row, 1., Some(stars));
+            assert!((rolled - starred).abs() < 1e-9, "{key} {at_100}: {rolled}");
+        }
+    }
+
+    #[test]
+    fn stars_raise_what_the_game_upgrades_and_leave_open_wounds() {
+        for (key, plain, starred) in [
+            ("light_radius", 5., 10.),
+            ("intelligence_converted_to_fire_skill_dmg", 5., 10.),
+            ("intelligence_converted_to_lightning_skill_dmg", 5., 10.),
+            ("intelligence_converted_to_magic_skill_dmg", 5., 10.),
+            (
+                "faster_cast_rate_percent_converted_to_movement_speed",
+                45.,
+                50.,
+            ),
+            ("buffing_aura_effectiveness", 100., 115.),
+            ("buffing_aura_range", 40., 46.),
+            ("damage_reduced", 100., 120.),
+            ("damage_mitigation", 12., 14.),
+            ("damage_mitigation", -15., -13.),
+            ("open_wounds", 25., 25.),
+        ] {
+            let shown = apply_stars_to_ranged_value((plain, plain), key, Some(5.));
+            assert_eq!(shown, (starred, starred), "{key} {plain}");
+        }
+    }
+
     // ---- rolled_affix_value ----
 
     #[test]
@@ -143,6 +206,16 @@ mod tests {
         assert_eq!(rolled_affix_value(&a, 0.33), 13.0);
         assert_eq!(rolled_affix_value(&a, 1.0), 20.0);
         assert_eq!(rolled_affix_value(&a, 0.0), 10.0);
+    }
+
+    #[test]
+    fn rolled_value_flat_keeps_the_fractions_of_its_range() {
+        let flat = |min, max| aff(AffixSign::Plus, AffixFormat::Flat, min, max, "any");
+        let stacks = flat(0.05, 0.1);
+        assert_eq!(rolled_affix_value(&stacks, 1.0), 0.1);
+        assert_eq!(rolled_affix_range(&stacks), (0.05, 0.1));
+        let speed = flat(0.5, 0.5);
+        assert_eq!(rolled_affix_value_with_stars(&speed, 1.0, None), 0.5);
     }
 
     #[test]
@@ -253,7 +326,7 @@ mod tests {
         // stars=None and stars=Some(0) both fall through to format-aware rounding
         // (Flat → round, Percent → as-is) so the result equals rolled_affix_value.
         assert_eq!(rolled_affix_value_with_stars(&a, 0.5, None), 15.0);
-        assert_eq!(rolled_affix_value_with_stars(&a, 0.5, Some(0)), 15.0);
+        assert_eq!(rolled_affix_value_with_stars(&a, 0.5, Some(0.)), 15.0);
     }
 
     #[test]
@@ -267,7 +340,7 @@ mod tests {
             20.0,
             "to_strength",
         );
-        assert_eq!(rolled_affix_value_with_stars(&a, 0.5, Some(5)), 18.0);
+        assert_eq!(rolled_affix_value_with_stars(&a, 0.5, Some(5.)), 18.0);
     }
 
     #[test]
@@ -275,7 +348,7 @@ mod tests {
         // fire_skills = flat-skill-staircase. stars=5 → flat=+2, mult=1.
         // base=1, scaled = 1*1 + 2*1 = 3.
         let a = aff(AffixSign::Plus, AffixFormat::Flat, 1.0, 1.0, "fire_skills");
-        assert_eq!(rolled_affix_value_with_stars(&a, 0.5, Some(5)), 3.0);
+        assert_eq!(rolled_affix_value_with_stars(&a, 0.5, Some(5.)), 3.0);
     }
 
     #[test]
@@ -289,7 +362,7 @@ mod tests {
             1.4,
             "attacks_per_second",
         );
-        assert!((rolled_affix_value_with_stars(&a, 0.5, Some(5)) - 1.2).abs() < 1e-12);
+        assert!((rolled_affix_value_with_stars(&a, 0.5, Some(5.)) - 1.2).abs() < 1e-12);
     }
 
     #[test]
@@ -297,7 +370,7 @@ mod tests {
         // sign=-, fire_skills. base = -1, flat=2, direction=-1.
         // scaled = -1*1 + 2*(-1) = -3.
         let a = aff(AffixSign::Minus, AffixFormat::Flat, 1.0, 1.0, "fire_skills");
-        assert_eq!(rolled_affix_value_with_stars(&a, 0.5, Some(5)), -3.0);
+        assert_eq!(rolled_affix_value_with_stars(&a, 0.5, Some(5.)), -3.0);
     }
 
     // ---- apply_stars_to_ranged_value ----
@@ -308,12 +381,12 @@ mod tests {
         // at 0x14397261a / 0x14397271d / 0x1439727a0.
         for key in ["summon_skills", "sentry_skills", "sentry_max_amount"] {
             assert_eq!(
-                apply_stars_to_ranged_value((1., 3.), key, Some(4)),
+                apply_stars_to_ranged_value((1., 3.), key, Some(4.)),
                 (1., 3.),
                 "{key}"
             );
             assert_eq!(
-                apply_stars_to_ranged_value((1., 3.), key, Some(5)),
+                apply_stars_to_ranged_value((1., 3.), key, Some(5.)),
                 (2., 4.),
                 "{key}"
             );
@@ -330,14 +403,17 @@ mod tests {
             ("increased_strength", 45., 4, 63.),
         ] {
             assert_eq!(
-                apply_stars_to_ranged_value((base, base), key, Some(stars)),
+                apply_stars_to_ranged_value((base, base), key, Some(f64::from(stars))),
                 (expected, expected)
             );
             let a = aff(AffixSign::Plus, AffixFormat::Flat, base, base, key);
-            assert_eq!(rolled_affix_value_with_stars(&a, 1., Some(stars)), expected);
+            assert_eq!(
+                rolled_affix_value_with_stars(&a, 1., Some(f64::from(stars))),
+                expected
+            );
         }
         assert_eq!(
-            apply_stars_to_ranged_value((12.5, 12.5), "magic_find", Some(5)),
+            apply_stars_to_ranged_value((12.5, 12.5), "magic_find", Some(5.)),
             (14.375, 14.375)
         );
     }
@@ -346,7 +422,7 @@ mod tests {
     fn apply_stars_zero_returns_input() {
         let v = (10.0, 20.0);
         assert_eq!(apply_stars_to_ranged_value(v, "to_strength", None), v);
-        assert_eq!(apply_stars_to_ranged_value(v, "to_strength", Some(0)), v);
+        assert_eq!(apply_stars_to_ranged_value(v, "to_strength", Some(0.)), v);
     }
 
     #[test]
@@ -355,7 +431,7 @@ mod tests {
         // (10, 20) → (12.5, 25) → floor (12, 25)
         let v = (10.0, 20.0);
         assert_eq!(
-            apply_stars_to_ranged_value(v, "to_strength", Some(5)),
+            apply_stars_to_ranged_value(v, "to_strength", Some(5.)),
             (12.0, 25.0)
         );
     }
@@ -366,7 +442,7 @@ mod tests {
         // (2, 4) → (3, 5)
         let v = (2.0, 4.0);
         assert_eq!(
-            apply_stars_to_ranged_value(v, "fire_skills", Some(3)),
+            apply_stars_to_ranged_value(v, "fire_skills", Some(3.)),
             (3.0, 5.0)
         );
     }
@@ -377,7 +453,7 @@ mod tests {
         // 4 stars → +2 flat.
         let v = (1.0, 2.0);
         assert_eq!(
-            apply_stars_to_ranged_value(v, "item_granted_skill_rank", Some(4)),
+            apply_stars_to_ranged_value(v, "item_granted_skill_rank", Some(4.)),
             (3.0, 4.0)
         );
     }
@@ -387,7 +463,7 @@ mod tests {
         // attacks_per_second is kind None → mult=1, flat=0 → bail without floor
         let v = (1.0, 1.4);
         assert_eq!(
-            apply_stars_to_ranged_value(v, "attacks_per_second", Some(5)),
+            apply_stars_to_ranged_value(v, "attacks_per_second", Some(5.)),
             v
         );
     }
@@ -396,7 +472,7 @@ mod tests {
 
     #[test]
     fn wrappers_delegate_to_star_scaling() {
-        assert!((affix_star_multiplier(Some("to_strength"), Some(5)) - 1.25).abs() < 1e-12);
+        assert!((affix_star_multiplier(Some("to_strength"), Some(5.)) - 1.25).abs() < 1e-12);
         assert_eq!(affix_star_multiplier(Some("to_strength"), None), 1.0);
     }
 }

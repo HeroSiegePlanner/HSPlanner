@@ -124,7 +124,7 @@ pub(crate) fn body(preview: &AreaPreview, cx: &App) -> Div {
         .filter(|tag| SIZE_TAGS.contains(&tag.as_str()))
         .map(|tag| crate::skill_details::tag_name(tag).to_uppercase())
         .collect();
-    let mut content = div().px_3().py_2().flex().flex_col().gap_2().child(
+    let mut content = div().px_6().py_2().flex().flex_col().gap_2().child(
         div()
             .flex()
             .items_baseline()

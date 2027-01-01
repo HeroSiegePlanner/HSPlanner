@@ -127,7 +127,7 @@ impl<'a> Cast<'a> {
     fn new(base: &'a Spawn, tree: &'a Tree<'a>, rolls: Rolls) -> Self {
         let subtree = 100. + tree.stat("subtree_damage");
         let aftershock = tree
-            .proc(AFTERSHOCK, "fire_skill_damage")
+            .proc(AFTERSHOCK, "subtree_damage_on_proc")
             .filter(|_| rolls.aftershock)
             .map_or(0., |(_, damage)| damage);
         let area = tree.own(BLAST_RADIUS, "area_of_effect") + tree.own(CRUSHING, "projectile_size");

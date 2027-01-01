@@ -24,9 +24,9 @@ pub(crate) static CONVERSION_TARGET_STATS: LazyLock<HashMap<&'static str, &'stat
             ("increased maximum life", "increased_life"),
             ("maximum life", "life"),
             ("maximum mana", "mana"),
-            ("physical damage", "additive_physical_damage"),
+            ("physical damage", "attack_damage"),
             ("attack damage", "attack_damage"),
-            ("ranged physical damage", "flat_ranged_physical_damage"),
+            ("ranged physical damage", "ranged_projectile_damage"),
             ("increased life", "increased_life"),
             ("increased damage", "enhanced_damage"),
         ]

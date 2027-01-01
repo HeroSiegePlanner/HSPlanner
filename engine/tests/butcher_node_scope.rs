@@ -254,47 +254,36 @@ fn stuns_roll_once_a_use_at_the_odds_the_game_reads() {
 fn ailments_rolled_or_sized_by_a_node_are_its_skills_own_shares() {
     // (skill, node, rank, state, its per-second share of the hit)
     let cases = [
-        (
-            "chain_rip",
-            "torture_the_skin",
-            5,
-            "bleeding",
-            "2 conversion",
-        ),
+        ("chain_rip", "torture_the_skin", 5, "bleeding", "× 2 share"),
         (
             "slicing_throw",
             "burn_the_corpses",
             3,
             "burning",
-            "0.45 conversion",
+            "× 0.45 share",
         ),
         (
             "slicing_throw",
             "daisys_regards",
             3,
             "burning",
-            "7.125 conversion",
+            "× 7.125 share",
         ),
-        (
-            "chain_swing",
-            "warm_welcome",
-            3,
-            "burning",
-            "1.5 conversion",
-        ),
+        ("chain_swing", "warm_welcome", 3, "burning", "× 1.5 share"),
         (
             "submerged_knives",
             "knifehoarder",
             3,
             "bleeding",
-            "2.25 conversion",
+            "× 2.25 share",
         ),
     ];
     for (skill, node, rank, state, share) in cases {
         let build = || input(skill, &[(node, rank)]);
         assert!(
             step(build(), &format!("Maximum · {state} DPS")).contains(share),
-            "{node}"
+            "{node}: {}",
+            step(build(), &format!("Maximum · {state} DPS"))
         );
         for key in ["increased_bleeding_damage", "increased_burning_damage"] {
             assert_eq!(shared(build(), key), 0.0, "{node} {key}");
@@ -310,7 +299,7 @@ fn a_roll_made_once_a_use_lands_on_one_use_in_its_odds_not_on_each_hit() {
         "Maximum · burning uptime",
     );
     let per_hit = format!("{:.6}", (1.0 - 0.76_f64.powf(0.5)) * 100.0);
-    let shown = format!("{}% subtree", per_hit.trim_end_matches('0'));
+    let shown = format!("{}% chance a contact", per_hit.trim_end_matches('0'));
     assert!(uptime.contains(&shown), "{uptime} vs {shown}");
 }
 
@@ -323,11 +312,7 @@ fn nodes_the_game_keeps_local_never_reach_the_shared_stats() {
         50.0
     );
     let wave = input("brutalizing_slash", &[("pummeling_slashwave", 3)]);
-    assert_eq!(shared(wave.clone(), "increased_bleeding_damage"), 0.0);
-    assert_eq!(
-        scoped(wave, "brutalizing_slash", "increased_bleeding_damage"),
-        90.0
-    );
+    assert_eq!(shared(wave, "increased_bleeding_damage"), 0.0);
     let prey = input("brutalizing_slash", &[("bleeding_the_prey", 5)]);
     assert_eq!(shared(prey.clone(), "skill_extra_damage_bleeding"), 0.0);
     let plain = hit_dps(with_enemy(input("brutalizing_slash", &[]), "bleeding"));

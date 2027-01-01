@@ -52,9 +52,11 @@ fn emit_data_includes() {
 
     let singletons: &[(&str, &str)] = &[
         ("AFFIXES_JSON", "affixes.json"),
+        ("AFFIX_PROCS_JSON", "affix-procs.json"),
         ("AFFIX_TAGS_JSON", "affix-tags.json"),
         ("AUGMENTS_JSON", "augments.json"),
         ("CRYSTALS_JSON", "crystals.json"),
+        ("DROPS_JSON", "drops.json"),
         ("GAME_CONFIG_JSON", "game-config.json"),
         ("INCARNATION_NODES_JSON", "incarnation-nodes.json"),
         ("ITEM_GRANTED_SKILLS_JSON", "item-granted-skills.json"),

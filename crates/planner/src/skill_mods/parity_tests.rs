@@ -328,31 +328,15 @@ pub(crate) fn engine_weighted(class: &str, skill: &str, ranks: &[(&str, u32)]) -
     engine_hits(class, skill, ranks) * engine_rolls(class, skill, ranks)
 }
 
-/// The factor the engine folds into its hit for `node`'s cast roll when the roll's bonus is
-/// planner `<element>_skill_damage` that the game gives the whole cast: its chance-weighted
-/// share of the engine's skill-damage pool.
-pub(crate) fn engine_skill_roll(
-    class: &str,
-    skill: &str,
-    ranks: &[(&str, u32)],
-    node: &str,
-) -> f32 {
-    let Some(&(_, rank)) = ranks.iter().find(|(id, _)| *id == node) else {
-        return 1.;
-    };
-    let spec = data::get_skills_by_class(class)
-        .iter()
-        .find(|s| s.id == skill);
-    let element = spec
-        .and_then(|s| s.damage_type.as_deref())
-        .unwrap_or_default();
-    let found = nodes(class, skill).iter().find(|n| n.id == node);
-    let added = found.map_or(0., |n| {
-        n.planner_stat(&format!("{element}_skill_damage"), rank)
+/// The factor the engine folds into its hit for `node`'s roll when its bonus multiplies the hit:
+/// its chance-weighted of_total_damage.
+pub(crate) fn engine_hit_roll(class: &str, skill: &str, ranks: &[(&str, u32)], node: &str) -> f32 {
+    let rolled = ranks.iter().find(|(id, _)| *id == node);
+    let more = rolled.and_then(|&(id, rank)| {
+        let node = nodes(class, skill).iter().find(|n| n.id == id)?;
+        Some(node.planner_stat("of_total_damage", rank))
     });
-    let perf = performance(class, skill, ranks, None);
-    let pool = perf.damage.map_or(0., |d| d.skill_damage_max_pct);
-    ((100. + pool) / (100. + pool - added)) as f32
+    1. + more.unwrap_or(0.) as f32 / 100.
 }
 
 /// Each node of `class`'s `skill` at each rank up to `past` above its highest, learned alone,

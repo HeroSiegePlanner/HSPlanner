@@ -1,5 +1,6 @@
 //! Floating tree controls keep the graph as the main surface.
 use super::*;
+use gpui_kit::base::TestSupportExt;
 use gpui_kit::component::{Icon, IconName, Selectable};
 use gpui_kit::{
     Background, Focusable, FontWeight, Hsla, SharedString, Styled, linear_color_stop,
@@ -167,7 +168,7 @@ impl TreeView {
                             .label(tr("tree.suggest"))
                             .small()
                             .selected(self.suggest_open)
-                            .cursor_tooltip(tr("tree.suggest_hint"))
+                            .tooltip(tr("tree.suggest_hint"))
                             .on_click(
                                 cx.listener(|this, _, window, cx| this.toggle_suggest(window, cx)),
                             ),
@@ -203,6 +204,8 @@ impl TreeView {
         };
         let separator = || div().w_px().h_3().bg(palette.border);
         div()
+            .id("tree-status")
+            .test_support()
             .absolute()
             .bottom_3p5()
             .left_3p5()
@@ -436,8 +439,10 @@ impl TreeView {
                     .px_3()
                     .py_2()
                     .flex()
+                    .flex_wrap()
                     .items_center()
                     .justify_between()
+                    .gap_x_3()
                     .border_b_1()
                     .border_color(palette.border)
                     .child(

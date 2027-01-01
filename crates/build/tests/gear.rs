@@ -43,6 +43,66 @@ fn forge_removal_trims_the_extra_socket_and_preserves_other_rolls() {
     assert!(gear::set_socket(&mut item, base_max as usize, None).is_err());
 }
 
+#[test]
+fn a_common_base_takes_no_more_sockets_than_the_game_rolls_on_it() {
+    for (id, limit) in [
+        ("base_sword_war_sword", 6),
+        ("base_spell_magic_tome", 4),
+        ("base_dagger_kris", 3),
+        ("helmet_normal_cap", 3),
+        ("boots_normal_boots", 2),
+        ("rings_normal_socketed_ring", 1),
+        ("gloves_normal_leather_gloves", 0),
+        ("belts_normal_sash", 0),
+    ] {
+        let mut item = gear::make_item(id).unwrap();
+        gear::set_socket_count(&mut item, 6);
+        assert_eq!(item.socket_count, limit, "{id}");
+    }
+}
+
+#[test]
+fn a_base_with_several_variants_in_the_game_carries_the_strongest_one() {
+    for (id, min, max) in [
+        ("base_spell_magic_tome", 31., 35.),
+        ("base_spell_cane", 40., 46.),
+        ("base_flask_poison_flask", 9., 13.),
+        ("armors_normal_steel_armor", 22., 48.),
+        ("armors_wire_fleece", 130., 160.),
+        ("shields_normal_wooden_shield", 14., 18.),
+        ("shields_normal_buckler", 14., 18.),
+        ("shields_normal_steel_ward", 14., 18.),
+    ] {
+        let base = data::get_item(id).unwrap();
+        let low = base.damage_min.or(base.defense_min);
+        let high = base.damage_max.or(base.defense_max);
+        assert_eq!((low, high), (Some(min), Some(max)), "{id}");
+    }
+}
+
+#[test]
+fn a_common_shield_carries_the_block_of_its_strongest_variant() {
+    for (id, block) in [
+        ("shields_normal_wooden_shield", 18.),
+        ("shields_normal_buckler", 25.),
+        ("shields_normal_steel_ward", 30.),
+        ("shields_normal_aegis", 50.),
+        ("shields_normal_kite_shield", 55.),
+    ] {
+        let base = data::get_item(id).unwrap();
+        assert_eq!(base.block_chance, Some(block), "{id}");
+    }
+}
+
+#[test]
+fn a_war_trident_leaves_the_other_hand_for_a_shield() {
+    let mut snapshot = BuildSnapshot::default();
+    let trident = gear::make_item("base_polearm_war_trident").unwrap();
+    snapshot.inventory.insert("weapon".into(), trident);
+    let shield = data::get_item("shields_normal_wooden_shield").unwrap();
+    assert!(gear::accepts(&snapshot, "offhand", shield, false));
+}
+
 // The game slams a crystal on any rarity, but below Satanic and on charms it never rolls the socket (#244).
 #[test]
 fn common_items_take_a_crystal_stat_but_only_satanic_or_better_gear_rolls_its_socket() {
@@ -127,6 +187,42 @@ fn a_runeword_keeps_its_crystal_stat_in_either_order() {
         assert_eq!(detected_runeword(&parsed), Some(word.id.as_str()));
         assert_eq!(forged_ids(&parsed), vec![CRYSTAL_STAT]);
     }
+}
+
+fn saved_runeword(base_id: &str, word_id: &str) -> EquippedItem {
+    let word = data::runewords().iter().find(|w| w.id == word_id).unwrap();
+    let mut item = gear::make_item(base_id).unwrap();
+    item.socket_count = word.runes.len() as u32;
+    item.socketed = word.runes.iter().cloned().map(Some).collect();
+    item.socket_types = vec![SocketType::Normal; word.runes.len()];
+    item
+}
+
+fn edited_as_text(item: &EquippedItem) -> EquippedItem {
+    item_text::parse(&item_text::serialize(item).unwrap(), item)
+        .item
+        .expect("a saved runeword stays editable as text")
+}
+
+#[test]
+fn a_saved_runeword_over_its_base_limit_survives_a_crystal_and_the_text_editor() {
+    let mut item = saved_runeword("boots_normal_boots", "rw_flowing_agony");
+    assert!(item.socket_count > gear::max_sockets(&item));
+    gear::set_forge(&mut item, Some(CRYSTAL_STAT)).unwrap();
+    assert_eq!(detected_runeword(&item), Some("rw_flowing_agony"));
+    let edited = edited_as_text(&item);
+    assert_eq!(detected_runeword(&edited), Some("rw_flowing_agony"));
+}
+
+#[test]
+fn a_two_handed_runeword_saved_on_a_war_trident_becomes_its_one_handed_version() {
+    let mut item = saved_runeword("base_polearm_war_trident", "rw_preacher_2h");
+    item.runeword_overrides
+        .insert("enhanced_damage".into(), 880.);
+    assert_eq!(detected_runeword(&item), Some("rw_preacher"));
+    let edited = edited_as_text(&item);
+    assert_eq!(detected_runeword(&edited), Some("rw_preacher"));
+    assert_eq!(edited.runeword_overrides, item.runeword_overrides);
 }
 
 #[test]

@@ -4,13 +4,15 @@ use super::charge::Stops;
 use crate::skill_mods::parity_tests as parity;
 
 /// Class, skill and node of every node whose use period a `use_frames` row sets.
-const NODES: [(&str, &str, &str); 16] = [
+const NODES: [(&str, &str, &str); 18] = [
     ("amazon", "leaping_ambush", "ground_stomper"),
     ("exo", "solar_dash", "interstellar_traveller"),
     ("exo", "solar_dash", "cooldown_lap"),
     ("exo", "solar_dash", "shooting_star"),
     ("exo", "solar_dash", "the_sun_goddess"),
     ("exo", "solar_dash", "photon_dash"),
+    ("exo", "lunar_orbit", "crescent_moon"),
+    ("exo", "lunar_orbit", "full_moon"),
     ("marauder", "crazy_grapple", "high_rpm_reel"),
     ("marauder", "serrated_chains", "gladiators_dash"),
     ("marksman", "vault", "high_leap"),
@@ -67,6 +69,16 @@ fn solar_dash_frames(ranks: &[(&str, u32)]) -> f64 {
         .spawn;
     let spawns = crate::skill_mods::apply("solar_dash", base, &mods);
     f64::from(spawns[0].life.expect("a dash"))
+}
+
+/// Frames the moons of one use of Crescent Moon's toggle take in the sim, one an interval.
+fn crescent_moon_frames(ranks: &[(&str, u32)]) -> f64 {
+    let mods = parity::mods("lunar_orbit", ranks);
+    let base = &crate::skill_sim::skill("lunar_orbit")
+        .expect("lunar orbit")
+        .spawn;
+    let moons = crate::skill_mods::apply("lunar_orbit", base, &mods);
+    moons.len() as f64 * f64::from(moons[1].frame - moons[0].frame)
 }
 
 /// The engine's `usePeriod.extraFrames` for `skill` with `ranks` learned.
@@ -141,6 +153,18 @@ fn the_engines_solar_dash_period_follows_the_sims_dash() {
         }
     }
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
+}
+
+#[test]
+fn crescent_moons_use_lasts_as_long_as_its_moons_take() {
+    // Past rank 3 (granted ranks) no interval is left: one moon, priced for its life.
+    for crescent in 1..=3 {
+        for full in 0..=top("exo", "lunar_orbit", "full_moon") {
+            let ranks = [("crescent_moon", crescent), ("full_moon", full)];
+            let engine = engine_frames("exo", "lunar_orbit", &ranks);
+            assert_eq!(engine, crescent_moon_frames(&ranks), "{ranks:?}");
+        }
+    }
 }
 
 #[test]

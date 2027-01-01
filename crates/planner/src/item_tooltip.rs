@@ -1,23 +1,28 @@
 //! Item tooltip model and rendering.
 use crate::{
+    drop_text::{general_odds, source_lines},
     gear::{
-        editor::rarity_label,
+        editor::{rarity_label, socketable_name},
         presentation::{augment_icon, item_icon, socketable_icon},
     },
     skill_details::{is_percent, stat_name, units},
 };
+use gpui_kit::base::TestSupportExt;
 use gpui_kit::{prelude::*, *};
 use hsplanner_engine::calc::{
     affix::{apply_stars_to_ranged_value, rolled_affix_value_with_stars},
+    affix_skills::as_rolled,
     data,
-    rank::{item_skill_bonus_override, item_skill_rank_range},
-    stats::socket_stat_value,
+    flask::flask_effect,
+    rank::{RANDOM_SKILL_NAME, item_skill_bonus_override, item_skill_rank_range},
+    stats,
     types::{
         Affix, AffixFormat, AffixSign, AngelicAugment, AugmentCalc, AugmentLevel, EquippedAffix,
-        EquippedItem, ItemBase, ItemProcSpec, SocketType, StatMap,
+        EquippedItem, ItemBase, ItemProcSpec, PassiveConvert, StatMap,
     },
 };
 use hsplanner_ui::i18n::{tr, trf};
+use hsplanner_ui::numbers::range;
 use hsplanner_ui::tooltip::CursorTooltipExt;
 use hsplanner_ui::{
     theme::{self, TooltipTheme},
@@ -26,6 +31,7 @@ use hsplanner_ui::{
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     sync::{Arc, LazyLock},
+    time::Duration,
 };
 
 static ITEM_STAT_ORDER: LazyLock<HashMap<String, ItemStatOrder>> = LazyLock::new(|| {
@@ -52,7 +58,6 @@ static ITEM_STAT_ORDER: LazyLock<HashMap<String, ItemStatOrder>> = LazyLock::new
     .collect()
 });
 
-const RANDOM_SKILL_NAME: &str = "Random Skill";
 const RANDOM_ELEMENT_KEY: &str = "random_skill_element";
 const ALL_SKILLS_CLASS_KEY: &str = "all_skills_class";
 const SUBSKILL_BOOST_KEY: &str = "subskill_boost";
@@ -60,6 +65,8 @@ const UNHOLY_EFFECT: &str = "Unholy";
 const BONUS_SOCKET_MOD_ID: &str = "crystal_add_socket";
 const EQUIPPED_MARK: &str = "✓";
 const NOT_SUPPORTED_FOOTNOTE: &str = "item.unsupported_footnote";
+/// Only the focused element hears of a pressed Alt, so a shown tooltip looks for it itself.
+pub(crate) const ALT_CHECK: Duration = Duration::from_millis(50);
 const RECOGNIZED_EFFECTS: [&str; 10] = [
     "attacks can hit multiple enemies",
     "cannot be frozen",
@@ -137,17 +144,24 @@ pub(crate) fn implicit_keys(base: &ItemBase) -> Vec<&String> {
     })
 }
 
-/// Base skill bonuses in authored order, then the completed runeword's, if any.
+/// Base skill bonuses in authored order with the stars that raise them, then the completed
+/// runeword's, if any, which stars skip.
 fn skill_bonus_entries<'a>(
     base: &'a ItemBase,
     equipped: Option<&'a EquippedItem>,
-) -> Vec<(&'a String, &'a hsplanner_engine::calc::types::RangedValue)> {
+    stars: Option<f64>,
+) -> Vec<(
+    &'a String,
+    &'a hsplanner_engine::calc::types::RangedValue,
+    Option<f64>,
+)> {
     let mut entries: Vec<_> = skill_bonus_keys(base)
         .into_iter()
         .map(|name| {
             (
                 name,
                 &base.skill_bonuses.as_ref().expect("keys come from bonuses")[name],
+                stars,
             )
         })
         .collect();
@@ -157,7 +171,7 @@ fn skill_bonus_entries<'a>(
     {
         let mut extra: Vec<_> = runeword.iter().collect();
         extra.sort_by(|a, b| a.0.cmp(b.0));
-        entries.extend(extra);
+        entries.extend(extra.into_iter().map(|(name, value)| (name, value, None)));
     }
     entries
 }
@@ -255,6 +269,28 @@ pub(crate) struct ItemTooltipModel {
     pub footer: Option<String>,
 }
 
+/// "12–18 s", or "12 s" where both ends meet.
+pub(crate) fn conversion_line(convert: &PassiveConvert, rank: Ranged) -> String {
+    let percent = |rank: f64| (convert.share(rank) * 10_000.).round() / 100.;
+    let text = if convert.replaces {
+        "item.convert_damage"
+    } else {
+        "item.add_damage"
+    };
+    trf(
+        text,
+        &[
+            ("percent", span((percent(rank.0), percent(rank.1)), "%")),
+            ("from", stat_name(&convert.from)),
+            ("to", stat_name(&convert.to)),
+        ],
+    )
+}
+
+pub(crate) fn span((min, max): Ranged, unit: &str) -> String {
+    format!("{}{unit}", range(&num(min), &num(max)))
+}
+
 fn num(value: f64) -> String {
     let rounded = (value.abs() * 100.).round() / 100.;
     if rounded.fract() == 0. {
@@ -285,6 +321,10 @@ pub(crate) fn format_ranged(value: Ranged, key: &str) -> String {
     if min == max {
         return format!("{sign}{}{suffix}", plain(min));
     }
+    if min < 0. && max < 0. {
+        let (least, most) = (-min.max(max), -min.min(max));
+        return format!("-[{}-{}]{suffix}", plain(least), plain(most));
+    }
     format!("{sign}[{}-{}]{suffix}", plain(min), plain(max))
 }
 
@@ -300,13 +340,15 @@ fn range_token(min: f64, max: f64) -> String {
     }
 }
 
+/// An affix's value is the last number of its text; the chance to cast comes before it.
+pub(crate) fn replace_last(text: &str, from: &str, to: &str) -> Option<String> {
+    let (before, after) = text.rsplit_once(from)?;
+    Some(format!("{before}{to}{after}"))
+}
+
 pub(crate) fn describe_affix_value(affix: &Affix, value: f64) -> Option<String> {
     let (min, max) = affix.value_min.zip(affix.value_max)?;
-    let token = range_token(min, max);
-    affix
-        .description
-        .contains(&token)
-        .then(|| affix.description.replacen(&token, &num(value), 1))
+    replace_last(&affix.description, &range_token(min, max), &num(value))
 }
 
 // `descriptionWithoutValue`: strip a leading "+[1-3]% " or "-12 " style value.
@@ -325,7 +367,14 @@ pub(crate) fn description_without_value(description: &str) -> String {
         .join(" ")
 }
 
+/// Empty for a text that names no amount, like "Cannot be Frozen".
 pub(crate) fn format_affix_value(affix: &Affix, value: f64) -> String {
+    if !affix.description.contains(|c: char| c.is_ascii_digit()) {
+        return String::new();
+    }
+    if let Some(key) = &affix.stat_key {
+        return format_ranged((value, value), key);
+    }
     let display_minus =
         affix.description.trim_start().starts_with('-') || matches!(affix.sign, AffixSign::Minus);
     let sign = if value < 0. || display_minus {
@@ -377,7 +426,7 @@ fn subskill_boost_label(skill_id: Option<&str>) -> String {
     }
 }
 
-fn trigger_label(trigger: &str) -> Option<&'static str> {
+pub(crate) fn trigger_label(trigger: &str) -> Option<&'static str> {
     Some(match trigger {
         "on_hit" => tr("item.on_hit"),
         "on_attack" => tr("item.on_attack"),
@@ -461,7 +510,7 @@ pub(crate) fn runeword_for(
     data::detect_runeword(base, &socketed)
 }
 
-fn stat_line(key: &str, value: Ranged) -> String {
+pub(crate) fn stat_line(key: &str, value: Ranged) -> String {
     format!("{} {}", format_ranged(value, key), stat_name(key))
 }
 
@@ -499,39 +548,62 @@ pub(crate) fn build_model(
     } else {
         base.rarity.clone()
     };
-    let stars = stars_for(base, equipped);
-    let scale_implicit = runeword.is_none();
+    let stars = equipped.and_then(|item| data::effective_stars(&base.slot, base, item));
     let mut sections = Vec::new();
 
     let mut rows = Vec::new();
-    if let Some((min, max)) = base.defense_min.zip(base.defense_max) {
+    if let Some(defense) = stats::item_defense(&base.slot, base, equipped) {
         rows.push(Line::Row {
             label: tr("gear.defense").into(),
-            value: format!("{}–{}", num(min), num(max)),
+            value: span(defense, ""),
         });
     }
     if let Some((min, max)) = base.damage_min.zip(base.damage_max) {
         rows.push(Line::Row {
             label: tr("item.damage").into(),
-            value: format!("{}–{}", num(min), num(max)),
+            value: span((min, max), ""),
         });
     }
-    if let Some(block) = base.block_chance {
+    let block = stats::item_block(&base.slot, base, equipped);
+    if let Some(block) = block.filter(|_| base.block_chance.is_some()) {
         rows.push(Line::Row {
             label: tr("item.block").into(),
-            value: format!("{}%", num(block)),
+            value: span(block, "%"),
         });
     }
     if let Some(speed) = base.attack_speed {
-        let (min, max) = speed.as_ranged();
         rows.push(Line::Row {
             label: tr("item.attacks_per_second").into(),
-            value: if min == max {
-                num(min)
-            } else {
-                format!("{}-{}", num(min), num(max))
-            },
+            value: span(speed.as_ranged(), ""),
         });
+    }
+    let drunk = flask_effect(base, equipped);
+    let given = drunk.map(|effect| {
+        [
+            (
+                effect.life,
+                "item.potion_life_per_second",
+                "item.potion_life_at_once",
+            ),
+            (
+                effect.mana,
+                "item.potion_mana_per_second",
+                "item.potion_mana_at_once",
+            ),
+        ]
+    });
+    for (amount, per_second, at_once) in given.into_iter().flatten() {
+        let Some(amount) = amount else { continue };
+        rows.push(Line::Row {
+            label: tr(per_second).into(),
+            value: span(amount.per_second, ""),
+        });
+        if amount.at_once.1 > 0. {
+            rows.push(Line::Row {
+                label: tr(at_once).into(),
+                value: span(amount.at_once, ""),
+            });
+        }
     }
     if !rows.is_empty() {
         sections.push(Section::plain(rows));
@@ -542,6 +614,8 @@ pub(crate) fn build_model(
         .flatten()
         .filter_map(|e| flask_fact(e))
         .collect();
+    let duration = drunk.map(|effect| format!("{} s", num(effect.seconds)));
+    flask.extend(duration.map(|seconds| (0, seconds, "item.potion_duration")));
     flask.sort_by_key(|(order, _, _)| *order);
     if !flask.is_empty() {
         sections.push(Section::plain(vec![Line::Facts(
@@ -578,12 +652,7 @@ pub(crate) fn build_model(
                 }
                 continue;
             }
-            let value = implicit[key].as_ranged();
-            let shown = if scale_implicit {
-                apply_stars_to_ranged_value(value, &stat_key, stars)
-            } else {
-                value
-            };
+            let shown = apply_stars_to_ranged_value(implicit[key].as_ranged(), &stat_key, stars);
             if !is_zero(shown) {
                 implicit_values.push((key.clone(), shown, false));
             }
@@ -638,7 +707,16 @@ pub(crate) fn build_model(
         .map(|(skill, _, _)| skill.name.trim().to_lowercase())
         .collect();
     {
-        for (name, value) in skill_bonus_entries(base, equipped) {
+        let gems = equipped.map(|item| data::socket_skill_bonuses(base, item));
+        let mut from_gems: Vec<_> = gems.into_iter().flatten().collect();
+        from_gems.sort_by_key(|(name, _)| *name);
+        let own = skill_bonus_entries(base, equipped, stars).into_iter();
+        let bonuses = own.chain(
+            from_gems
+                .into_iter()
+                .map(|(name, value)| (name, value, None)),
+        );
+        for (name, value, stars) in bonuses {
             if granted_names.contains(&name.trim().to_lowercase()) {
                 continue;
             }
@@ -809,7 +887,7 @@ pub(crate) fn build_model(
                         lines: stats
                             .into_iter()
                             .filter(|_| runeword.is_none())
-                            .map(|(key, value)| stat_line(&key, (value, value)))
+                            .map(|(key, value)| stat_line(&key, value))
                             .collect(),
                     })
                     .collect(),
@@ -928,12 +1006,12 @@ pub(crate) fn build_model(
         });
     }
 
-    if let Some(procs) = base
-        .procs
-        .as_ref()
-        .filter(|p| base.rarity != "relic" && !p.is_empty())
-    {
-        sections.push(Section::plain(procs.iter().map(proc_line).collect()));
+    let procs: Vec<Line> = match equipped {
+        Some(item) => data::proc_entries(base, item).map(proc_line).collect(),
+        None => base.procs.iter().flatten().map(proc_line).collect(),
+    };
+    if base.rarity != "relic" && !procs.is_empty() {
+        sections.push(Section::plain(procs));
     }
 
     let effects: Vec<&String> = base
@@ -1018,7 +1096,12 @@ pub(crate) fn build_model(
     ItemTooltipModel {
         name: display_name(base, equipped, runeword.map(|r| r.name.as_str())),
         tone,
-        type_line: type_line(base, equipped, stars, runeword.is_some()),
+        type_line: type_line(
+            base,
+            equipped,
+            stars_for(base, equipped),
+            runeword.is_some(),
+        ),
         image_id: base.id.clone(),
         icon: None,
         sections,
@@ -1033,13 +1116,6 @@ pub(crate) fn augment_model(augment: &AngelicAugment) -> ItemTooltipModel {
     let last = augment.levels.last();
     let range = |pick: &dyn Fn(&AugmentLevel) -> Option<f64>| -> Option<Ranged> {
         Some((first.and_then(pick)?, last.and_then(pick)?))
-    };
-    let span = |(a, b): Ranged, unit: &str| {
-        if a == b {
-            format!("{}{unit}", num(a))
-        } else {
-            format!("{}–{}{unit}", num(a), num(b))
-        }
     };
 
     let mut facts = Vec::new();
@@ -1071,6 +1147,7 @@ pub(crate) fn augment_model(augment: &AngelicAugment) -> ItemTooltipModel {
     }
     let stack_keys = |key: &&String| key.starts_with("max_") && key.ends_with("_stacks");
     if let Some(stacks) = first
+        .filter(|tier| !tier.meta.contains_key("max_stacks"))
         .and_then(|tier| tier.stats.iter().find(|(key, _)| stack_keys(key)))
         .map(|(_, value)| *value)
     {
@@ -1157,7 +1234,7 @@ pub(crate) fn augment_model(augment: &AngelicAugment) -> ItemTooltipModel {
 }
 
 /// Augment-only stat keys read as the game describes them ("% Attack Speed per stack").
-fn augment_stat_line(key: &str, value: Ranged) -> String {
+pub(crate) fn augment_stat_line(key: &str, value: Ranged) -> String {
     let per = |label: &str, stat: &str| trf(label, &[("stat", stat_name(stat))]);
     let label = match key {
         "tempest_attack_speed" => per("item.per_stack", "increased_attack_speed"),
@@ -1188,22 +1265,22 @@ fn augment_stat_line(key: &str, value: Ranged) -> String {
 pub(crate) fn augment_tooltip(
     augment: &'static AngelicAugment,
 ) -> impl Fn(&mut Window, &mut App) -> AnyView {
-    move |_, cx| cx.new(|_| ItemTooltip::new(augment_model(augment))).into()
+    move |window, cx| ItemTooltip::view(augment_model(augment), window, cx)
 }
 
-/// A gem, jewel, soulgem or rune: what it adds when socketed.
-fn socketable_model(id: &str) -> Option<ItemTooltipModel> {
+/// A gem, jewel, soulgem or rune with the stats it gives in one socket.
+fn socketable_model(id: &str, stats: &SocketStats) -> Option<ItemTooltipModel> {
     let data = data::data();
-    let (name, tier, stats, kind) = match (data.gems.get(id), data.runes.get(id)) {
+    let (name, tier, kind) = match (data.gems.get(id), data.runes.get(id)) {
         (Some(gem), _) => {
             let kind = match crate::gear::gem_group(&gem.name) {
                 "Soulgems" => "jewelry.kind_soulgem",
                 "Jewels" => "jewelry.kind_jewel",
                 _ => "jewelry.kind_gem",
             };
-            (&gem.name, gem.tier, &gem.stats, kind)
+            (&gem.name, gem.tier, kind)
         }
-        (None, Some(rune)) => (&rune.name, rune.tier, &rune.stats, "jewelry.kind_rune"),
+        (None, Some(rune)) => (&rune.name, rune.tier, "jewelry.kind_rune"),
         (None, None) => return None,
     };
     let mut type_line = tr(kind).to_owned();
@@ -1223,7 +1300,7 @@ fn socketable_model(id: &str) -> Option<ItemTooltipModel> {
     } else {
         keys.into_iter()
             .map(|key| Line::Text {
-                text: stat_line(key, (stats[key], stats[key])),
+                text: stat_line(key, stats[key]),
                 style: LineStyle::Implicit,
                 custom: false,
             })
@@ -1241,9 +1318,12 @@ fn socketable_model(id: &str) -> Option<ItemTooltipModel> {
 }
 
 /// Picker rows for gems and runes: the item card instead of a text tooltip.
-pub(crate) fn socketable_tooltip(id: String) -> impl Fn(&mut Window, &mut App) -> AnyView {
-    move |_, cx| match socketable_model(&id) {
-        Some(model) => cx.new(|_| ItemTooltip::new(model)).into(),
+pub(crate) fn socketable_tooltip(
+    id: String,
+    stats: SocketStats,
+) -> impl Fn(&mut Window, &mut App) -> AnyView {
+    move |window, cx| match socketable_model(&id, &stats) {
+        Some(model) => ItemTooltip::view(model, window, cx),
         None => cx.new(|_| EmptyTooltip).into(),
     }
 }
@@ -1356,10 +1436,10 @@ type GrantedEntry = (
 fn granted_skill_entries(
     base: &ItemBase,
     equipped: Option<&EquippedItem>,
-    stars: Option<u32>,
+    stars: Option<f64>,
 ) -> Vec<GrantedEntry> {
     let mut out = Vec::new();
-    for (name, value) in skill_bonus_entries(base, equipped) {
+    for (name, value, stars) in skill_bonus_entries(base, equipped, stars) {
         if name == RANDOM_SKILL_NAME {
             continue;
         }
@@ -1376,34 +1456,11 @@ fn granted_skill_entries(
         if rank_max <= 0. {
             continue;
         }
-        let display_rank = if rank_min == rank_max {
-            num(rank_min)
-        } else {
-            format!("{}-{}", num(rank_min), num(rank_max))
-        };
+        let display_rank = span((rank_min, rank_max), "");
         let mut lines = Vec::new();
         if let Some(converts) = &skill.passive_converts {
-            for convert in &converts.per_rank {
-                let pct = |rank: f64| (convert.share(rank) * 10_000.).round() / 100.;
-                let (a, b) = (pct(rank_min), pct(rank_max));
-                let pct_text = if a == b {
-                    format!("{}%", num(a))
-                } else {
-                    format!("{}–{}%", num(a), num(b))
-                };
-                lines.push(trf(
-                    if convert.replaces {
-                        "item.convert_damage"
-                    } else {
-                        "item.add_damage"
-                    },
-                    &[
-                        ("percent", pct_text),
-                        ("from", stat_name(&convert.from)),
-                        ("to", stat_name(&convert.to)),
-                    ],
-                ));
-            }
+            let rank = (rank_min, rank_max);
+            lines.extend((converts.per_rank.iter()).map(|convert| conversion_line(convert, rank)));
         }
         if let Some(stats) = &skill.passive_stats {
             let mut totals: BTreeMap<&String, Ranged> = BTreeMap::new();
@@ -1426,12 +1483,7 @@ fn granted_skill_entries(
         for effect in &skill.effects {
             let value = |rank: f64| effect.base + effect.per_rank * rank;
             let (a, b) = (value(rank_min), value(rank_max));
-            let shown = if a == b {
-                num(a)
-            } else {
-                format!("{}–{}", num(a), num(b))
-            };
-            lines.push(format!("{shown}{} {}", effect.unit, effect.label));
+            lines.push(format!("{} {}", span((a, b), &effect.unit), effect.label));
         }
         out.push((skill, display_rank, lines));
     }
@@ -1448,11 +1500,7 @@ fn granted_skill_entries(
         if max <= 0. {
             continue;
         }
-        let rank = if min == max {
-            num(min)
-        } else {
-            format!("{}-{}", num(min), num(max))
-        };
+        let rank = span((min, max), "");
         out.push((skill, rank, Vec::new()));
     }
     if base.rarity == "relic" {
@@ -1474,7 +1522,7 @@ fn granted_skill_entries(
 
 fn affix_lines(
     affixes: &[EquippedAffix],
-    stars: Option<u32>,
+    stars: Option<f64>,
     random_element: Option<&str>,
 ) -> (Vec<Line>, Vec<Line>, Vec<Line>) {
     let (mut supported, mut unsupported, mut unholy) = (Vec::new(), Vec::new(), Vec::new());
@@ -1482,6 +1530,8 @@ fn affix_lines(
         let Some(affix) = data::get_affix(&eq.affix_id) else {
             continue;
         };
+        let affix = as_rolled(affix, eq, tr("item.random_skill_unrolled"));
+        let affix = affix.as_ref();
         let is_unholy = hsplanner_build::gear::is_unholy_group(&affix.group_id);
         let style = if is_unholy {
             LineStyle::Unholy
@@ -1502,10 +1552,7 @@ fn affix_lines(
         } else if let Some(described) = describe_affix_value(affix, value) {
             described
         } else {
-            let shown = match &affix.stat_key {
-                Some(key) => format_ranged((value, value), key),
-                None => format_affix_value(affix, value),
-            };
+            let shown = format_affix_value(affix, value);
             format!("{shown} {}", description_without_value(&affix.description))
                 .trim()
                 .to_owned()
@@ -1526,40 +1573,51 @@ fn affix_lines(
     (supported, unsupported, unholy)
 }
 
-type SocketGroup = (String, u32, Vec<(String, f64)>);
+pub(crate) type SocketStats = HashMap<String, Ranged>;
+
+/// A gem's or rune's own stats, outside any item.
+pub(crate) fn socketable_stats(id: &str) -> Option<SocketStats> {
+    let stats = data::get_socketable_by_id(id)?.stats().iter();
+    Some(stats.map(|(key, &v)| (key.clone(), (v, v))).collect())
+}
+
+/// What a gem or rune gives in the item's socket, with the Rainbow bonus and the item's own for it.
+pub(crate) fn socket_stats(
+    item: &EquippedItem,
+    base: &ItemBase,
+    index: usize,
+    id: &str,
+) -> SocketStats {
+    let mut totals = SocketStats::new();
+    for (key, value, _) in stats::socket_stats(item, base, index, id) {
+        add(totals.entry(key.clone()).or_default(), value);
+    }
+    totals
+}
+
+fn add(total: &mut Ranged, value: Ranged) {
+    *total = (total.0 + value.0, total.1 + value.1);
+}
+
+type SocketGroup = (String, u32, Vec<(String, Ranged)>);
 
 // Sockets holding the same gem or rune merge into one group, like the reference.
 fn socket_groups(item: &EquippedItem, base: &ItemBase) -> Vec<SocketGroup> {
-    let mut groups: BTreeMap<&String, (String, u32, BTreeMap<String, f64>)> = BTreeMap::new();
+    let mut groups: BTreeMap<&String, (String, u32, BTreeMap<String, Ranged>)> = BTreeMap::new();
     for (index, id) in item.socketed.iter().enumerate() {
         let Some(id) = id else { continue };
-        let (name, stats) = match (data::get_gem(id), data::get_rune(id)) {
-            (Some(gem), _) => (&gem.name, &gem.stats),
-            (None, Some(rune)) => (&rune.name, &rune.stats),
-            _ => continue,
-        };
-        let rainbow = base
-            .rainbow_sockets
-            .as_ref()
-            .is_some_and(|slots| slots.contains(&(index as u32 + 1)))
-            || item.socket_types.get(index) == Some(&SocketType::Rainbow);
-        let source = base
-            .socket_transforms
-            .as_ref()
-            .and_then(|t| t.get(id))
-            .unwrap_or(stats);
         let group = groups
             .entry(id)
-            .or_insert_with(|| (name.clone(), 0, BTreeMap::new()));
+            .or_insert_with(|| (socketable_name(id), 0, BTreeMap::new()));
         group.1 += 1;
-        for (key, value) in source {
-            *group.2.entry(key.clone()).or_default() += socket_stat_value(*value, rainbow);
+        for (key, value) in socket_stats(item, base, index, id) {
+            add(group.2.entry(key).or_default(), value);
         }
     }
     groups
         .into_values()
         .map(|(name, count, stats)| {
-            let stats: Vec<(String, f64)> = stats.into_iter().filter(|(_, v)| *v != 0.).collect();
+            let stats: Vec<_> = stats.into_iter().filter(|(_, v)| !is_zero(*v)).collect();
             (name, count, stats)
         })
         .filter(|(_, _, stats)| !stats.is_empty())
@@ -1601,14 +1659,63 @@ fn line_color(style: LineStyle, cx: &App) -> Hsla {
     }
 }
 
-pub(crate) struct ItemTooltip {
+struct ItemTooltip {
     model: ItemTooltipModel,
+    is_alt_held: bool,
+    _alt_check: Task<()>,
 }
 
 impl ItemTooltip {
-    pub(crate) fn new(model: ItemTooltipModel) -> Self {
-        Self { model }
+    fn view(model: ItemTooltipModel, window: &mut Window, cx: &mut App) -> AnyView {
+        cx.new(|cx| Self::new(model, window, cx)).into()
     }
+
+    fn new(model: ItemTooltipModel, window: &Window, cx: &Context<Self>) -> Self {
+        let _alt_check = cx.spawn_in(window, async move |this, cx| {
+            let mut is_shown = true;
+            while is_shown {
+                cx.background_executor().timer(ALT_CHECK).await;
+                is_shown = this.update_in(cx, Self::check_alt).is_ok();
+            }
+        });
+        Self {
+            model,
+            is_alt_held: window.modifiers().alt,
+            _alt_check,
+        }
+    }
+
+    fn check_alt(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let is_alt_held = window.modifiers().alt;
+        if self.is_alt_held != is_alt_held {
+            self.is_alt_held = is_alt_held;
+            cx.notify();
+        }
+    }
+}
+
+/// Where the game drops the item, rune or gem and how rarely; an augment is no drop.
+fn drop_section(id: &str) -> Option<Section> {
+    if data::get_augment(id).is_some() {
+        return None;
+    }
+    let lines = match data::get_drop_source(id) {
+        Some(source) => {
+            let chance = |odds| (tr("gear.drops.chance").to_owned(), odds);
+            let general = general_odds(source).map(chance);
+            let lines = general.into_iter().chain(source_lines(source));
+            lines
+                .map(|(label, value)| Line::Row { label, value })
+                .collect()
+        }
+        None => vec![Line::Text {
+            text: tr("gear.drops.unknown").to_owned(),
+            style: LineStyle::Muted,
+            custom: false,
+        }],
+    };
+    let title = tr("gear.drops.title");
+    Some(Section::titled(title, HeaderTone::Green, lines))
 }
 
 fn section_header(text: &str, tone: HeaderTone, trailing: Option<&str>, cx: &App) -> Div {
@@ -1630,13 +1737,23 @@ fn section_header(text: &str, tone: HeaderTone, trailing: Option<&str>, cx: &App
         .text_size(units(10.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(color)
-        .child(TooltipText::new(
-            SharedString::from(format!("tooltip-section-{text}")),
-            text.to_uppercase(),
-            0.12,
-        ))
+        .child(
+            div()
+                .id(SharedString::from(format!("section-{text}")))
+                .test_support()
+                .min_w_0()
+                .child(TooltipText::new(
+                    SharedString::from(format!("tooltip-section-{text}")),
+                    text.to_uppercase(),
+                    0.12,
+                )),
+        )
         .children(trailing.map(|trailing| {
             div()
+                .id("section-count")
+                .aria_label(trailing.to_owned())
+                .test_support()
+                .flex_none()
                 .font_family(theme::MONO_FONT_FAMILY)
                 .font_weight(FontWeight::NORMAL)
                 .text_color(p.text.opacity(0.7))
@@ -1913,7 +2030,14 @@ fn render_lines(lines: &[Line], cx: &App) -> Div {
         }))
 }
 
-fn render_panel(model: &ItemTooltipModel, embedded: bool, window: &Window, cx: &App) -> Div {
+/// `drops` comes first, as a card taller than the window is cut at its bottom.
+fn render_panel(
+    model: &ItemTooltipModel,
+    drops: Option<Section>,
+    embedded: bool,
+    window: &Window,
+    cx: &App,
+) -> Div {
     let p = cx.global::<TooltipTheme>();
     let rem = window.rem_size();
     let tone = tone_color(&model.tone, cx);
@@ -2025,7 +2149,7 @@ fn render_panel(model: &ItemTooltipModel, embedded: bool, window: &Window, cx: &
                         }),
                 ),
         );
-    for (index, section) in model.sections.iter().enumerate() {
+    for (index, section) in drops.iter().chain(&model.sections).enumerate() {
         let mut block = div().px_3().py_2().when(index > 0, |v| {
             v.border_t_1().border_color(p.border.opacity(0.7))
         });
@@ -2067,7 +2191,9 @@ fn render_panel(model: &ItemTooltipModel, embedded: bool, window: &Window, cx: &
 
 impl Render for ItemTooltip {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        render_panel(&self.model, false, window, cx)
+        let id = self.is_alt_held.then_some(&self.model.image_id);
+        let drops = id.and_then(|id| drop_section(id));
+        render_panel(&self.model, drops, false, window, cx)
     }
 }
 
@@ -2082,6 +2208,7 @@ pub(crate) fn item_card(
     match item.and_then(|item| data::get_item(&item.base_id).map(|base| (item, base))) {
         Some((item, base)) => render_panel(
             &build_model(base, Some(item), equipped_ids),
+            None,
             true,
             window,
             cx,
@@ -2111,35 +2238,31 @@ pub(crate) fn with_item_tooltip(
     equipped_ids: Vec<String>,
     child: impl IntoElement,
 ) -> Stateful<Div> {
-    let item = item.clone();
     div()
         .id(id)
         .flex()
-        .cursor_tooltip_view(move |_, cx| {
-            let Some(base) = data::get_item(&item.base_id) else {
-                return cx.new(|_| EmptyTooltip).into();
-            };
-            let model = build_model(base, Some(&item), &equipped_ids);
-            cx.new(|_| ItemTooltip::new(model)).into()
-        })
+        .cursor_tooltip_view(item_tooltip(item.clone(), equipped_ids))
         .child(child)
 }
 
-/// Like [`with_item_tooltip`] for a bare base (picker rows): no rolls, sockets or stars.
-pub(crate) fn with_base_tooltip(
-    id: impl Into<ElementId>,
+pub(crate) fn item_tooltip(
+    item: EquippedItem,
+    equipped_ids: Vec<String>,
+) -> impl Fn(&mut Window, &mut App) -> AnyView {
+    move |window, cx| {
+        let Some(base) = data::get_item(&item.base_id) else {
+            return cx.new(|_| EmptyTooltip).into();
+        };
+        ItemTooltip::view(build_model(base, Some(&item), &equipped_ids), window, cx)
+    }
+}
+
+/// The card of a base alone (picker rows): no rolls, sockets or stars.
+pub(crate) fn base_tooltip(
     base: &'static ItemBase,
     equipped_ids: Vec<String>,
-    child: impl IntoElement,
-) -> Stateful<Div> {
-    div()
-        .id(id)
-        .flex()
-        .cursor_tooltip_view(move |_, cx| {
-            let model = build_model(base, None, &equipped_ids);
-            cx.new(|_| ItemTooltip::new(model)).into()
-        })
-        .child(child)
+) -> impl Fn(&mut Window, &mut App) -> AnyView {
+    move |window, cx| ItemTooltip::view(build_model(base, None, &equipped_ids), window, cx)
 }
 
 struct EmptyTooltip;
@@ -2159,6 +2282,30 @@ pub(crate) fn equipped_ids(inventory: &hsplanner_engine::calc::types::Inventory)
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hsplanner_engine::calc::types::SocketType;
+
+    #[::core::prelude::v1::test]
+    fn alt_lists_an_items_drop_sources_or_says_it_has_none() {
+        let texts = |id| -> Vec<String> {
+            let lines = drop_section(id).unwrap().lines.into_iter();
+            let text = |line| match line {
+                Line::Row { label, value } => format!("{label} | {value}"),
+                Line::Text { text, .. } => text,
+                _ => panic!("{id} has another kind of line"),
+            };
+            lines.map(text).collect()
+        };
+        assert_eq!(
+            texts("amulet_heroic_philosopher_s_stone"),
+            ["Drop chance | 1 in 4,967,580", "Act 3 | 1 in 1,130,124"]
+        );
+        assert_eq!(texts("base_polearm_spear"), ["No odds in the game’s table"]);
+    }
+
+    #[::core::prelude::v1::test]
+    fn alt_says_nothing_about_an_augment_as_it_is_no_drop() {
+        assert!(drop_section("staticshot").is_none());
+    }
 
     #[::core::prelude::v1::test]
     fn granted_skill_tooltip_uses_normalized_final_pin() {
@@ -2171,7 +2318,7 @@ mod tests {
         for pin in [4., 0.] {
             item.skill_bonus_overrides
                 .insert("  HOLY AURA  ".into(), pin);
-            let entries = granted_skill_entries(base, Some(&item), item.stars);
+            let entries = granted_skill_entries(base, Some(&item), Some(5.));
             let aura = entries
                 .iter()
                 .find(|(skill, _, _)| skill.name == "Holy Aura");
@@ -2208,6 +2355,55 @@ mod tests {
     }
 
     #[::core::prelude::v1::test]
+    fn an_item_shows_its_defense_and_block_with_its_own_percents() {
+        let worn = |base_id: &str, affix_ids: &[&str]| {
+            let mut item = hsplanner_build::gear::make_item(base_id).unwrap();
+            item.affixes = affix_ids
+                .iter()
+                .map(|id| hsplanner_engine::calc::types::EquippedAffix {
+                    affix_id: (*id).into(),
+                    tier: data::get_affix(id).unwrap().tier,
+                    roll: 1.,
+                    ..Default::default()
+                })
+                .collect();
+            item
+        };
+        let rows = |base_id: &str, item: Option<&EquippedItem>| -> Vec<_> {
+            let base = data::get_item(base_id).unwrap();
+            let sections = build_model(base, item, &[]).sections.into_iter();
+            let lines = sections.flat_map(|section| section.lines);
+            lines
+                .filter_map(|line| match line {
+                    Line::Row { label, value } => Some(format!("{label} {value}")),
+                    _ => None,
+                })
+                .collect()
+        };
+        let (chest, half) = ("armors_boneweave", "gear_enhanced_defense_t1_armorer_s");
+        let per_level = "50_enhanced_defense_based_on_level_t1_fallen_sentry";
+        let (kite, wall) = (
+            "shields_normal_kite_shield",
+            "5_10_increased_chance_of_blocking_t5_shieldwall",
+        );
+        for (base_id, item, expected) in [
+            (chest, None, "Defense 210–240"),
+            (chest, Some(worn(chest, &[half])), "Defense 315–360"),
+            // An amount per level is shown as on level 100, like on its own line.
+            (chest, Some(worn(chest, &[per_level])), "Defense 315–360"),
+            ("helmet_satanic_helm_of_dominator", None, "Defense 69–116"),
+            (kite, None, "Block 55%"),
+            (kite, Some(worn(kite, &[wall])), "Block 83%"),
+        ] {
+            let rows = rows(base_id, item.as_ref());
+            assert!(
+                rows.iter().any(|row| row == expected),
+                "{expected}: {rows:?}"
+            );
+        }
+    }
+
+    #[::core::prelude::v1::test]
     fn rainbow_socket_groups_sum_individually_floored_bonuses() {
         for (base_id, socket_id, socket_types, count, expected) in [
             (
@@ -2229,7 +2425,7 @@ mod tests {
                 "gem_pristine_topaz",
                 vec![SocketType::Rainbow; 6],
                 6,
-                132.,
+                90.,
             ),
         ] {
             let base = data::get_item(base_id).unwrap();
@@ -2250,7 +2446,7 @@ mod tests {
                     .find(|(key, _)| key == "magic_find")
                     .unwrap()
                     .1,
-                expected,
+                (expected, expected),
                 "{base_id}"
             );
         }
@@ -2258,7 +2454,7 @@ mod tests {
 
     #[::core::prelude::v1::test]
     fn auroras_might_shows_lunar_aura_in_granted_skill_effects() {
-        let base = data::get_item("base_mace_cudgel").unwrap();
+        let base = data::get_item("base_mace_morning_star").unwrap();
         let mut item = hsplanner_build::gear::make_item(&base.id).unwrap();
         hsplanner_build::gear::apply_runeword(&mut item, "rw_aurora_s_might").unwrap();
         let model = build_model(base, Some(&item), &[]);
@@ -2276,10 +2472,63 @@ mod tests {
         assert!(section.lines.iter().any(|line| {
             matches!(line, Line::Entry { title, suffix, desc, lines, .. }
                 if title == "Lunar Aura"
-                    && suffix.as_deref() == Some("rank 12-28")
+                    && suffix.as_deref() == Some("rank 12–28")
                     && desc.as_ref().is_some_and(|desc| desc.contains("all resistances"))
                     && lines.len() == 3)
         }));
+    }
+
+    #[::core::prelude::v1::test]
+    fn stars_raise_the_shown_stats_of_the_item_but_not_those_of_its_runeword() {
+        for (id, runeword, expected) in [
+            (
+                "base_mace_flail",
+                Some("rw_will_of_thanos"),
+                &[
+                    "Flailstrike rank 4",
+                    "+[1-6] to Defensive Shout",
+                    "Combat Orders rank 2\u{2013}6",
+                ][..],
+            ),
+            (
+                "boots_normal_boneweave_boots",
+                Some("rw_quickstep"),
+                &[
+                    "Defense 109\u{2013}133",
+                    "+[18-36]% Movement Speed",
+                    "+[50-70]% Movement Speed",
+                ],
+            ),
+            (
+                "boots_satanic_rocket_boots",
+                None,
+                &["+[54-81]% Movement Speed", "Zoooooom rank 6\u{2013}8"],
+            ),
+        ] {
+            let base = data::get_item(id).unwrap();
+            let mut item = hsplanner_build::gear::make_item(id).unwrap();
+            if let Some(runeword) = runeword {
+                hsplanner_build::gear::apply_runeword(&mut item, runeword).unwrap();
+            }
+            item.stars = Some(5);
+            let lines: Vec<String> = build_model(base, Some(&item), &[])
+                .sections
+                .into_iter()
+                .flat_map(|section| section.lines)
+                .filter_map(|line| match line {
+                    Line::Text { text, .. } => Some(text),
+                    Line::Entry { title, suffix, .. } => Some(format!("{title} {}", suffix?)),
+                    Line::Row { label, value } => Some(format!("{label} {value}")),
+                    _ => None,
+                })
+                .collect();
+            for shown in expected {
+                assert!(
+                    lines.iter().any(|line| line == shown),
+                    "{shown}: {lines:#?}"
+                );
+            }
+        }
     }
 
     #[::core::prelude::v1::test]
@@ -2358,6 +2607,12 @@ mod tests {
             "{:?}",
             lines(&tempest)
         );
+        let stacks = tempest.sections.iter().flat_map(|section| &section.lines);
+        let stacks = stacks.filter_map(|line| match line {
+            Line::Facts(facts) => Some(facts.iter().filter(|(_, label)| label == "stacks")),
+            _ => None,
+        });
+        assert_eq!(stacks.flatten().count(), 1);
         let elementalist = augment_model(data::get_augment("elementalist").unwrap());
         assert!(
             lines(&elementalist)
@@ -2381,7 +2636,99 @@ mod tests {
     }
 
     #[::core::prelude::v1::test]
+    fn socket_stats_use_the_items_gem_effects_and_the_rainbow_bonus() {
+        let (sword, cleaver) = (
+            "sword_unholy_stormflix_cooking_cleaver",
+            "axe_heroic_gem_king_s_cleaver",
+        );
+        let (normal, rainbow) = (SocketType::Normal, SocketType::Rainbow);
+        for (base_id, kind, gem, expected) in [
+            (
+                sword,
+                normal,
+                "gem_pristine_ruby",
+                vec![
+                    ("additive_fire_damage", 512.),
+                    ("flat_fire_skill_damage", 20.),
+                ],
+            ),
+            (
+                sword,
+                rainbow,
+                "gem_pristine_ruby",
+                vec![
+                    ("additive_fire_damage", 768.),
+                    ("flat_fire_skill_damage", 30.),
+                ],
+            ),
+            // The cleaver's own sockets are rainbow, whatever the item stores; its bonus is not.
+            (
+                cleaver,
+                normal,
+                "gem_pristine_ruby",
+                vec![
+                    ("additive_fire_damage", 768.),
+                    ("flat_fire_skill_damage", 30.),
+                    ("attack_rating_pct", 5.),
+                    ("life_per_kill", 10.),
+                ],
+            ),
+            (
+                cleaver,
+                normal,
+                "gem_pristine_skull",
+                vec![
+                    ("life_steal", 18.),
+                    ("life_replenish_pct", 18.),
+                    ("attack_damage", 20.),
+                    ("crushing_blow_chance", 5.),
+                ],
+            ),
+        ] {
+            let item = EquippedItem {
+                base_id: base_id.into(),
+                socket_count: 1,
+                socket_types: vec![kind],
+                ..Default::default()
+            };
+            let stats = socket_stats(&item, data::get_item(base_id).unwrap(), 0, gem);
+            let expected = expected
+                .into_iter()
+                .map(|(key, value)| (key.to_owned(), (value, value)))
+                .collect::<SocketStats>();
+            assert_eq!(stats, expected, "{gem} in a {kind:?} socket of {base_id}");
+        }
+    }
+
+    #[::core::prelude::v1::test]
+    fn socketable_tooltip_shows_the_stats_the_socket_gives() {
+        let stats = SocketStats::from([
+            ("attack_rating_pct".to_owned(), (7., 7.)),
+            ("fire_skills".to_owned(), (6., 10.)),
+        ]);
+        let model = socketable_model("gem_pristine_ruby", &stats).unwrap();
+        let lines: Vec<&str> = model.sections[0]
+            .lines
+            .iter()
+            .filter_map(|line| match line {
+                Line::Text { text, .. } => Some(text.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(model.name, "Pristine Ruby");
+        assert_eq!(
+            lines,
+            ["+7% Increased Attack Rating", "+[6-10] to Fire Skills"]
+        );
+    }
+
+    #[::core::prelude::v1::test]
     fn socketable_tooltip_names_kind_tier_and_socketed_stats() {
+        // A socket of an item without gem effects of its own.
+        let socketable_model = |id: &str| {
+            let base = data::get_item("sword_unholy_stormflix_cooking_cleaver").unwrap();
+            socketable_model(id, &socket_stats(&EquippedItem::default(), base, 0, id))
+        };
         let lines = |id: &str| -> Vec<String> {
             socketable_model(id)
                 .unwrap()
@@ -2405,8 +2752,13 @@ mod tests {
             socketable_model("rune_drax").unwrap().type_line,
             "Rune · T3"
         );
-        assert_eq!(lines("gem_chipped_skull"), ["No stats the planner counts"]);
+        assert_eq!(lines("gem_chipped_skull"), ["+2% Life Stolen per Hit"]);
         assert!(socketable_model("not_a_gem").is_none());
+        let empty = super::socketable_model("gem_chipped_skull", &SocketStats::new()).unwrap();
+        assert!(matches!(
+            &empty.sections[0].lines[..],
+            [Line::Text { text, .. }] if text == "No stats the planner counts"
+        ));
     }
 
     #[::core::prelude::v1::test]
@@ -2481,6 +2833,100 @@ mod tests {
     }
 
     #[::core::prelude::v1::test]
+    fn an_affix_without_a_number_shows_only_its_text() {
+        for id in [
+            "half_freeze_duration_t1_tundra",
+            "half_freeze_duration_t2_freljord",
+            "movement_phasing_t1_phasing",
+        ] {
+            let worn = EquippedAffix {
+                affix_id: id.into(),
+                roll: 1.,
+                ..Default::default()
+            };
+            let (lines, _, _) = affix_lines(&[worn], None, None);
+            let [Line::Text { text, .. }] = &lines[..] else {
+                panic!("{id} has no line of its own");
+            };
+            assert_eq!(text, &data::get_affix(id).unwrap().description);
+        }
+    }
+
+    #[::core::prelude::v1::test]
+    fn a_rolled_skill_shows_its_name_level_and_chance() {
+        let ranks = "to_x_t4_atlantis";
+        let struck = "chance_when_struck_to_cast_x_level_x_t1_juggernaut_s";
+        let casting = "chance_when_casting_to_cast_x_level_x_t3_magewrath";
+        for (id, skill, chance, level, shown) in [
+            (ranks, Some("meteor"), None, None, "+6 to Meteor"),
+            (ranks, None, None, None, "+6 to Random Skill (not rolled)"),
+            (
+                struck,
+                Some("comet"),
+                None,
+                None,
+                "6% Chance when Struck to cast Comet Level 6",
+            ),
+            // The chance is the 10 of the level's text too.
+            (
+                casting,
+                Some("meteor"),
+                Some(10.),
+                Some(12.),
+                "10% Chance when Casting to cast Meteor Level 12",
+            ),
+        ] {
+            let worn = EquippedAffix {
+                affix_id: id.into(),
+                roll: 1.,
+                skill_id: skill.map(Into::into),
+                chance,
+                custom_value: level,
+                ..Default::default()
+            };
+            let (lines, _, _) = affix_lines(&[worn], None, None);
+            let [Line::Text { text, .. }] = &lines[..] else {
+                panic!("{id} has no line of its own");
+            };
+            assert_eq!(text, shown);
+        }
+    }
+
+    #[::core::prelude::v1::test]
+    fn a_common_potion_shows_what_it_gives() {
+        let base = data::get_item("potion_normal_lesser_life_potion").unwrap();
+        let mut item = hsplanner_build::gear::make_item(&base.id).unwrap();
+        for id in [
+            "17_faster_regeneration_t4_hyperloop",
+            "19_of_life_regeneration_happens_instantly_t1_vital_recon",
+        ] {
+            hsplanner_build::gear::add_affix(&mut item, id).unwrap();
+        }
+        let model = build_model(base, Some(&item), &[]);
+        let lines: Vec<_> = model.sections.iter().flat_map(|s| &s.lines).collect();
+        let rows: Vec<_> = lines
+            .iter()
+            .filter_map(|line| match line {
+                Line::Row { label, value } => Some((label.as_str(), value.as_str())),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(rows, [("Life / sec", "40–93"), ("Life at once", "20–47")]);
+        let facts = lines.iter().find_map(|line| match line {
+            Line::Facts(facts) => Some(facts.as_slice()),
+            _ => None,
+        });
+        let duration = ("2 s".to_owned(), "duration".to_owned());
+        assert_eq!(facts, Some(&[duration][..]));
+        let headers = model.sections.iter().filter_map(|s| s.header.as_ref());
+        assert!(
+            headers
+                .into_iter()
+                .all(|(title, _, _)| title != tr("item.not_supported"))
+        );
+    }
+
+    #[::core::prelude::v1::test]
     fn every_relic_skill_has_a_granted_effect_entry() {
         for base in data::data()
             .items
@@ -2515,7 +2961,7 @@ mod tests {
         assert!(granted.lines.iter().any(|line| {
             matches!(line, Line::Entry { title, suffix, desc, lines, .. }
                 if title == "Chilling Strike"
-                    && suffix.as_deref() == Some("rank 2-50")
+                    && suffix.as_deref() == Some("rank 2–50")
                     && desc.as_deref().is_some_and(|desc| desc.contains("freezing enemies"))
                     && lines.iter().any(|line| line == "0 [+30 per level] Cold Damage"))
         }));
@@ -2596,7 +3042,7 @@ mod tests {
         assert!(model.sections[granted].lines.iter().any(|line| {
             matches!(line, Line::Entry { title, suffix, lines, desc, .. }
                 if title == "Angel’s Vibrance Aura"
-                    && suffix.as_deref() == Some("rank 2-6") && !lines.is_empty() && desc.is_none())
+                    && suffix.as_deref() == Some("rank 2–6") && !lines.is_empty() && desc.is_none())
         }));
     }
 
@@ -2692,6 +3138,45 @@ mod tests {
     }
 
     #[::core::prelude::v1::test]
+    fn a_socketed_gem_shows_the_skills_and_procs_it_brings() {
+        let base = data::get_item("gun_heroic_dreadnought").unwrap();
+        let lines = |gem: Option<&str>| -> Vec<String> {
+            let item = EquippedItem {
+                base_id: base.id.clone(),
+                stars: Some(5),
+                socket_count: 1,
+                socketed: vec![gem.map(Into::into)],
+                ..Default::default()
+            };
+            build_model(base, Some(&item), &[])
+                .sections
+                .into_iter()
+                .flat_map(|section| section.lines)
+                .filter_map(|line| match line {
+                    Line::Text { text, .. } | Line::Entry { title: text, .. } => Some(text),
+                    _ => None,
+                })
+                .collect()
+        };
+        let skill = "+[15-20] to Freezing Chain Shot".to_owned();
+        let casts = [
+            "25% Chance when Attacking to cast Land Ahoy! Level [100-120]",
+            "40% Chance on Hit to cast Torrent Level [55-65]",
+        ]
+        .map(str::to_owned);
+        let sapphire = lines(Some("gem_pristine_sapphire"));
+        assert!(sapphire.contains(&skill), "{sapphire:?}");
+        assert!(
+            casts.iter().all(|cast| sapphire.contains(cast)),
+            "{sapphire:?}"
+        );
+        for other in [lines(None), lines(Some("gem_pristine_ruby"))] {
+            assert!(!other.contains(&skill), "{other:?}");
+            assert!(casts.iter().all(|cast| !other.contains(cast)), "{other:?}");
+        }
+    }
+
+    #[::core::prelude::v1::test]
     fn deleted_authored_mod_is_hidden_without_restoring_base_value() {
         let base = data::get_item("axe_angelic_st_rexis_sundering_axe").unwrap();
         let mut item = EquippedItem {
@@ -2754,6 +3239,8 @@ mod tests {
         assert_eq!(format_ranged((12., 12.), ""), "+12");
         assert_eq!(format_ranged((3., 5.), ""), "+[3-5]");
         assert_eq!(format_ranged((-4., -4.), ""), "-4");
+        assert_eq!(format_ranged((-30., -6.), ""), "-[6-30]");
+        assert_eq!(format_ranged((-6., -30.), ""), "-[6-30]");
         assert_eq!(
             description_without_value("+[1-3]% Chance to Block"),
             "Chance to Block"

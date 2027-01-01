@@ -16,6 +16,7 @@
     "tags": [
       "Passive"
     ],
+    "triggeredBuff": { "trigger": "when_struck", "chance": 100, "duration": 4 },
     "passiveStats": {
       "base": {
         "life_replenish": 3.5,
@@ -113,10 +114,6 @@
         "name": "Consuming Flames",
         "description": "Chance to inflict shadow burn on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_shadow_burning_damage": 0},
-          "perRank": {"increased_shadow_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -316,6 +313,7 @@
     "tags": [
       "Passive"
     ],
+    "triggeredBuff": { "trigger": "on_kill", "chance": 100, "duration": 6 },
     "passiveStats": {
       "base": {
         "movement_speed": 1,
@@ -448,8 +446,8 @@
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 30 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 30 }
           }
         }
       },
@@ -688,10 +686,6 @@
         "name": "Shadowflame Affliction",
         "description": "Chance to inflict shadow burn on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_shadow_burning_damage": 0},
-          "perRank": {"increased_shadow_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -772,8 +766,8 @@
         "description": "Increases the damage dealt by restless spirits over time.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 3}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 3}
         }
       },
       {
@@ -877,7 +871,7 @@
     ],
     "damageType": "arcane",
     "damageFormula": {
-      "base": 1,
+      "base": 0,
       "perLevel": 16.5
     },
     "bonusSources": [
@@ -1000,8 +994,8 @@
         "description": "Chance to critically hit with increased critical strike damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 3, "crit_damage": 20}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 3, "spell_crit_damage": 20}
         }
       },
       {
@@ -1092,10 +1086,6 @@
         "name": "Burning Darkness",
         "description": "Inflicts shadow burn and slow on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_shadow_burning_damage": 0},
-          "perRank": {"increased_shadow_burning_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1204,7 +1194,7 @@
       {
         "id": "mark_of_the_beast",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0, 0, 0, 0, 0], "per": "use", "note": "already modelled by planner summon_max_amount; crows (3r) orbit the cast point at 96 px; dummy is ~24 px from centre -> no contact (~72 px gap). If the dummy sat on the ring: ~4 hits per crow x 0.25r D x chance 4r %"}], "confidence": "I", "note": "card table p3 (geometry I)", "plannerFix": "planner gives crows 25 %/r of total per proc (chance 4r %); card's orbit radius 96 px never touches a centred dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "byRank": [0, 0, 0, 0, 0], "per": "use", "note": "already modelled by planner summon_max_amount; crows (3r) orbit the cast point at 96 px; dummy is ~24 px from centre -> no contact (~72 px gap). If the dummy sat on the ring: ~4 hits per crow x 0.25r D x chance 4r %"}], "confidence": "I", "note": "card table p3 (geometry I)", "plannerFix": "planner gives crows 25 %/r of total per proc (chance 4r %); card's orbit radius 96 px never touches a centred dummy"},
         "name": "Mark of the Beast",
         "description": "Chance on cast to spawn crows circling around the target location for a short duration dealing additional damage.",
         "maxRank": 5,
@@ -1299,10 +1289,6 @@
         "name": "False Prophecy",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1357,7 +1343,7 @@
       {
         "id": "soul_combustion",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1.63, 1.81, 2.0, 2.18, 2.37, 2.55], "per": "use", "note": "transformation: no mark; Stun_obj hit D + Soul_Combustion explosion floor(D*(1+0.4r)) x f_det. Uses the card's example f_det=0.45 (upper bound f_det=1: 2.4 / 2.8 / 3.2)"}], "confidence": "I", "note": "card table p14 (R3 class 'brak' for explosion)", "plannerFix": "planner has 0 hits and arcane 40 %/r (LSSD); card: 1 + f_det*(1+0.4r) hits per cast"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "set_hits", "byRank": [1.63, 1.81, 2.0, 2.18, 2.37, 2.55], "per": "use", "note": "transformation: no mark; Stun_obj hit D + Soul_Combustion explosion floor(D*(1+0.4r)) x f_det. Uses the card's example f_det=0.45 (upper bound f_det=1: 2.4 / 2.8 / 3.2)"}], "confidence": "I", "note": "card table p14 (R3 class 'brak' for explosion)", "plannerFix": "planner has 0 hits and arcane 40 %/r (LSSD); card: 1 + f_det*(1+0.4r) hits per cast"},
         "name": "Soul Combustion",
         "description": "Satan´s mark causes target souls to explode after a short delay dealing increased damage.",
         "maxRank": 3,
@@ -1390,7 +1376,7 @@
     "damageType": "arcane",
     "damageFormula": {
       "base": 0,
-      "perLevel": 28
+      "perLevel": 25
     },
     "bonusSources": [
       {
@@ -1670,8 +1656,8 @@
         "description": "Send forward a cult bishop inflicting burning, dealing increased damage according to your energy and stunning monsters on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "conversion_energy": 0, "cooldown_added": -13.5},
-          "perRank": {"increased_burning_damage": 50, "conversion_energy": 25, "cooldown_added": 0}
+          "base": {"conversion_energy": 0, "cooldown_added": -13.5},
+          "perRank": {"conversion_energy": 25, "cooldown_added": 0}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1757,7 +1743,7 @@
       {
         "id": "lamb_of_god",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Lamb of God: chance 3r % per hit, buff 72 (flames spread while the target moves); 0 on a stationary dummy"}], "confidence": "I", "note": "card table p1", "plannerFix": "planner adds +10 %/r of total per proc; card: buff 72 only matters for a moving target (0 on stationary dummy)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "Lamb of God: chance 3r % per hit, buff 72 (flames spread while the target moves); 0 on a stationary dummy"}], "confidence": "I", "note": "card table p1", "plannerFix": "planner adds +10 %/r of total per proc; card: buff 72 only matters for a moving target (0 on stationary dummy)"},
         "name": "Lamb of God",
         "description": "Chance on hit to set monsters on fire causing them to spread flames while moving.",
         "maxRank": 5,
@@ -1801,10 +1787,6 @@
         "name": "Scorched Retribution",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1911,7 +1893,7 @@
       {
         "id": "chain_of_fire",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0625, 0.15, 0.2625, 0.4, 0.5625, 0.75], "per": "hit", "note": "chain (N0, 1 hit of D*(1 + 0.25r)) with chance 5r % on EVERY flame hit: 0.05 r (1 + 0.25 r) per flame hit; was 0.35 r (1 + 0.25 r) per use assuming 7 flame hits, now per hit because the base is 0 (appears only with p10 r >= 2)"}], "confidence": "I", "note": "card table p12 (druga runda: chain N0 1 hit, chance 5r % per hit) re-based per flame hit since the dummy base is now 0 (Resztki E)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.0625, 0.15, 0.2625, 0.4, 0.5625, 0.75], "per": "hit", "note": "chain (N0, 1 hit of D*(1 + 0.25r)) with chance 5r % on EVERY flame hit: 0.05 r (1 + 0.25 r) per flame hit; was 0.35 r (1 + 0.25 r) per use assuming 7 flame hits, now per hit because the base is 0 (appears only with p10 r >= 2)"}], "confidence": "I", "note": "card table p12 (druga runda: chain N0 1 hit, chance 5r % per hit) re-based per flame hit since the dummy base is now 0 (Resztki E)"},
         "name": "Chain of Fire",
         "description": "Chance to unleash a chain of fire on hit dealing increased damage.",
         "maxRank": 3,
@@ -2092,8 +2074,8 @@
         "description": "Increases damage dealt by burst of light and a chance to inflict burning on hit.",
         "maxRank": 5,
         "effects": {
-          "base": {"increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_burning_damage": 20, "subtree_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         },
         "proc": {
           "trigger": "on_hit",
@@ -2206,7 +2188,7 @@
       {
         "id": "blinding_light",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.016, 0.064, 0.144, 0.256, 0.4, 0.576, 0.784, 1.024], "per": "hit", "note": "Blinding Light: chance 4r % per hit -> Universal Damage Return floor(D*0.4r) + stun 3 s: 0.04r*0.4r D per hit"}], "confidence": "C", "note": "card table p10 ([690])", "plannerFix": "planner adds +40 %/r arcane damage (LSSD) on the proc; card: separate return object of 0.4r*D with chance 4r %"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.016, 0.064, 0.144, 0.256, 0.4, 0.576, 0.784, 1.024], "per": "hit", "note": "Blinding Light: chance 4r % per hit -> Universal Damage Return floor(D*0.4r) + stun 3 s: 0.04r*0.4r D per hit"}], "confidence": "C", "note": "card table p10 ([690])", "plannerFix": "planner adds +40 %/r arcane damage (LSSD) on the proc; card: separate return object of 0.4r*D with chance 4r %"},
         "name": "Blinding Light",
         "description": "Chance to inflict stun and deal increased damage on hit.",
         "maxRank": 5,
@@ -2247,8 +2229,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
           "effects": {
-            "base": { "arcane_skill_damage": 0, "projectile_size": 0 },
-            "perRank": { "arcane_skill_damage": 100, "projectile_size": 100 }
+            "base": { "projectile_size": 0 },
+            "perRank": { "projectile_size": 100 }
           },
           "appliesStates": ["burning", "slow"]
         }
@@ -2440,7 +2422,7 @@
       {
         "id": "amplifying_prayer",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Amplifying Prayer: +3 %/r damage per bounce; a single dummy gets no bounce hit"}], "confidence": "C", "note": "card table p5", "plannerFix": "planner adds 3 %/r arcane damage to all hits; card: applies per bounce (0 on a lone dummy)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "Amplifying Prayer: +3 %/r damage per bounce; a single dummy gets no bounce hit"}], "confidence": "C", "note": "card table p5", "plannerFix": "planner adds 3 %/r arcane damage to all hits; card: applies per bounce (0 on a lone dummy)"},
         "name": "Amplifying Prayer",
         "description": "Increases the damage dealt by chain of holy light with each bounce.",
         "maxRank": 5,
@@ -2555,7 +2537,7 @@
       {
         "id": "gods_grasp",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.9, 2.8, 3.7, 4.6, 5.5, 6.4], "per": "use", "note": "God's Grasp: one-shot grasp with explosion floor(D*(1+0.9r)) per cast; value = 1+0.9r hits"}], "confidence": "C", "note": "R4 250#0 (Grasp_obj_Destroy_0 0x14b2dd610: Explosion_Item_obj idx 1492 at the dummy, scale 1.25, full modifiers, 1 hit, no dice, ~2 s after the cast; asm 0x145232d1c); C, explosion object now read", "plannerFix": "planner applies arcane 90 %/r (LSSD) to the chain; card: separate Explosion_Item_obj hit D*(1+0.9r) once per cast (Grasp -> explosion)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.9, 2.8, 3.7, 4.6, 5.5, 6.4], "per": "use", "note": "God's Grasp: one-shot grasp with explosion floor(D*(1+0.9r)) per cast; value = 1+0.9r hits"}], "confidence": "C", "note": "R4 250#0 (Grasp_obj_Destroy_0 0x14b2dd610: Explosion_Item_obj idx 1492 at the dummy, scale 1.25, full modifiers, 1 hit, no dice, ~2 s after the cast; asm 0x145232d1c); C, explosion object now read", "plannerFix": "planner applies arcane 90 %/r (LSSD) to the chain; card: separate Explosion_Item_obj hit D*(1+0.9r) once per cast (Grasp -> explosion)"},
         "name": "God's Grasp",
         "description": "Pull monsters towards the first target on hit unleashing a divine explosion dealing increased damage with increased area of effect radius.",
         "maxRank": 3,
@@ -2824,8 +2806,8 @@
         "description": "Chance to critically hit dealing increased critical strike damage according to your energy.",
         "maxRank": 5,
         "effects": {
-          "base": {"spell_crit_chance": 0, "conversion_energy": 0},
-          "perRank": {"spell_crit_chance": 3, "conversion_energy": 10}
+          "base": {"spell_crit_chance": 0, "skill_crit_damage_per_100_energy": 0},
+          "perRank": {"spell_crit_chance": 3, "skill_crit_damage_per_100_energy": 10}
         }
       },
       {
@@ -2931,8 +2913,8 @@
         "description": "Summon multiple mana orbs orbitting you and dealing damage based on your energy. Consumes all of your mana on cast.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_energy": 0, "projectile_count": 0, "subtree_damage": 0},
-          "perRank": {"conversion_energy": 35, "projectile_count": 1, "subtree_damage": 35}
+          "base": {"conversion_energy": 0, "projectile_count": 0},
+          "perRank": {"conversion_energy": 35, "projectile_count": 1}
         }
       },
       {
@@ -2962,7 +2944,7 @@
       {
         "id": "compacting_power",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.9, 5.64, 12.55, 20.73, 43.5, 75.5], "per": "use", "note": "Compacting Power: T x(1+30 %/r), pulses N = 7/8/10 at r1..3, damage x(1+0.04r)^k per pulse, sum over pulses = 7.9 / 10.6 / 17.6 hits; delta from 5"}], "confidence": "I", "note": "card table p14 (C)", "plannerFix": "planner gives skill_duration and projectile_size but keeps 5 pulses at fixed damage"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [2.9, 5.64, 12.55, 20.73, 43.5, 75.5], "per": "use", "note": "Compacting Power: T x(1+30 %/r), pulses N = 7/8/10 at r1..3, damage x(1+0.04r)^k per pulse, sum over pulses = 7.9 / 10.6 / 17.6 hits; delta from 5"}], "confidence": "I", "note": "card table p14 (C)", "plannerFix": "planner gives skill_duration and projectile_size but keeps 5 pulses at fixed damage"},
         "name": "Compacting Power",
         "description": "Summon a mana orb with increased duration and size. Each mana pulse now increases its damage but shrinks it in size.",
         "maxRank": 3,

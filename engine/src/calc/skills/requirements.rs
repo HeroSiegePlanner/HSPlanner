@@ -18,15 +18,7 @@ pub fn unmet_requirement(
     if restrictions_removed || skill.weapon_requirement == None {
         return Option::None;
     }
-    let weapon = inventory
-        .get("weapon")
-        .and_then(|item| data::get_item(&item.base_id));
-    let kind = weapon.map(|item| item.base_type.as_str()).unwrap_or("");
-    // Unlike Enhanced Damage's weapon grouping, cast requirements include Wand.
-    let ranged = matches!(
-        kind,
-        "Wand" | "Bow" | "Gun" | "Rifle Gun" | "Flask" | "Throwing" | "1-Handed Throwing Weapon"
-    );
+    let kind = held(inventory, "weapon");
     let allocated = |id| {
         subskills
             .get(&subskill_key(&skill.id, id))
@@ -47,20 +39,44 @@ pub fn unmet_requirement(
     }
     // Shield Slam additionally rejects ranged main-hand weapons before the
     // common shield check. Counter and Shield Wall only require the shield.
-    if skill.class_id == "shield_lancer" && skill.id == "shield_slam" && ranged {
+    if skill.class_id == "shield_lancer" && skill.id == "shield_slam" && is_ranged(kind) {
         return Some("Requires a melee main-hand weapon and a shield");
     }
-    match skill.weapon_requirement {
-        Melee if ranged => Some("Requires a melee main-hand weapon"),
-        Ranged if !ranged => Some("Requires a ranged main-hand weapon"),
-        Shield
-            if inventory
-                .get("offhand")
-                .and_then(|item| data::get_item(&item.base_id))
-                .is_none_or(|item| item.base_type != "Shield") =>
-        {
-            Some("Requires a shield")
-        }
-        _ => Option::None,
-    }
+    unmet_weapon(skill.weapon_requirement, inventory)
+}
+
+pub fn unmet_weapon(
+    requirement: SkillWeaponRequirement,
+    inventory: &Inventory,
+) -> Option<&'static str> {
+    use SkillWeaponRequirement::*;
+    let [weapon, offhand] = ["weapon", "offhand"].map(|slot| held(inventory, slot));
+    let (met, reason) = match requirement {
+        None => return Option::None,
+        Melee => (!is_ranged(weapon), "Requires a melee main-hand weapon"),
+        Ranged => (is_ranged(weapon), "Requires a ranged main-hand weapon"),
+        Shield => (offhand == "Shield", "Requires a shield"),
+        NoShield => (offhand != "Shield", "Requires no shield"),
+        Chainsaw => (
+            [weapon, offhand].contains(&"Chainsaw"),
+            "Requires a chainsaw",
+        ),
+        Mace => ([weapon, offhand].contains(&"Mace"), "Requires a mace"),
+        Sword => ([weapon, offhand].contains(&"Sword"), "Requires a sword"),
+    };
+    (!met).then_some(reason)
+}
+
+fn held<'a>(inventory: &Inventory, slot: &str) -> &'a str {
+    (inventory.get(slot))
+        .and_then(|item| data::get_item(&item.base_id))
+        .map_or("", |item| item.base_type.as_str())
+}
+
+/// Unlike Enhanced Damage's weapon grouping, cast requirements include Wand.
+fn is_ranged(kind: &str) -> bool {
+    matches!(
+        kind,
+        "Wand" | "Bow" | "Gun" | "Rifle Gun" | "Flask" | "Throwing" | "1-Handed Throwing Weapon"
+    )
 }

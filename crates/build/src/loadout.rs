@@ -137,7 +137,9 @@ struct Ether {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Gear {
+    #[serde(deserialize_with = "crate::saved_gear::inventory")]
     inventory: Inventory,
+    #[serde(deserialize_with = "crate::saved_gear::inventory")]
     merc_inventory: Inventory,
     #[serde(default)]
     disabled_potions: HashMap<String, bool>,

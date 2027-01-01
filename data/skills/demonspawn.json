@@ -111,10 +111,6 @@
         "name": "Blood Dipped Fragments",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -126,7 +122,7 @@
       {
         "id": "exoskeletal",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.009, 0.036, 0.081, 0.144, 0.225, 0.324, 0.441, 0.576], "per": "hit", "note": "per fragment hit: chance 3r% x extra Impale_Hitbox damage 30r% (value = c*m = 0.009*r^2); hitbox r=48 px at the dummy (ProjectileCollision12DemonSpawn L132-144); copies [22],[177]", "chain": true}], "confidence": "C", "note": "table row 7; Zmiany p7 / reguła 15", "plannerFix": "planner models exoskeletal as arcane_skill_damage +30%/r on a 3%/r proc; the game adds a separate hitbox hit (extra hit x 30r% dmg)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.009, 0.036, 0.081, 0.144, 0.225, 0.324, 0.441, 0.576], "per": "hit", "note": "per fragment hit: chance 3r% x extra Impale_Hitbox damage 30r% (value = c*m = 0.009*r^2); hitbox r=48 px at the dummy (ProjectileCollision12DemonSpawn L132-144); copies [22],[177]", "chain": true}], "confidence": "C", "note": "table row 7; Zmiany p7 / reguła 15", "plannerFix": "planner models exoskeletal as arcane_skill_damage +30%/r on a 3%/r proc; the game adds a separate hitbox hit (extra hit x 30r% dmg)"},
         "name": "Exoskeletal",
         "description": "Chance to impale targets on hit sending them airborne dealing increased damage.",
         "maxRank": 5,
@@ -142,7 +138,7 @@
       {
         "id": "bloodshed",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.08, 1.16, 1.24, 1.32, 1.4, 1.48, 1.56, 1.64, 1.72, 1.8], "per": "hit", "requires": "blood_dipped_fragments", "note": "one extra object per fragment hit while the dummy bleeds (no proc roll), damage floor(dmg*(1+8r%)); value = 1*(1+8r%) assumes bleeding on every hit (upper bound; bleed uptime from DoT model, not in card); [640][1] scale unclear (I)", "chain": true}], "confidence": "C", "note": "table row 8 (Bone_Fragment_Bloodshed_obj, singleHit 0.25 s, map 100x99 at the dummy)", "plannerFix": "planner models arcane_skill_damage +8%/r and area_of_effect +8%/r; game adds a bleeding-gated extra hit object (x(1+8r%)) that requires p6"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.08, 1.16, 1.24, 1.32, 1.4, 1.48, 1.56, 1.64, 1.72, 1.8], "per": "hit", "requires": "blood_dipped_fragments", "note": "one extra object per fragment hit while the dummy bleeds (no proc roll), damage floor(dmg*(1+8r%)); value = 1*(1+8r%) assumes bleeding on every hit (upper bound; bleed uptime from DoT model, not in card); [640][1] scale unclear (I)", "chain": true}], "confidence": "C", "note": "table row 8 (Bone_Fragment_Bloodshed_obj, singleHit 0.25 s, map 100x99 at the dummy)", "plannerFix": "planner models arcane_skill_damage +8%/r and area_of_effect +8%/r; game adds a bleeding-gated extra hit object (x(1+8r%)) that requires p6"},
         "name": "Bloodshed",
         "description": "Unleash a nova of blood on hit if the target is bleeding.",
         "maxRank": 7,
@@ -291,10 +287,6 @@
         "name": "Sharpened Bones",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -428,10 +420,6 @@
         "name": "Elemental Bone Magister",
         "description": "Impale inflicts stasis, bleeding and burning on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0, "increased_burning_damage": 0, "increased_stasis_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30, "increased_burning_damage": 30, "increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -523,10 +511,6 @@
         "name": "Razor Sharp",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -593,7 +577,7 @@
       {
         "id": "devils_favourite",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.009, 0.036, 0.081, 0.144, 0.225, 0.324, 0.441, 0.576], "per": "hit", "note": "per bone hit: chance 3r% x Universal_Damage_Return_obj hit of floor(dmg*30r%) (1 hit, 0.1 s object at dummy); value c*m = 0.009*r^2"}], "confidence": "C", "note": "table row 7 (Universal_Damage_Return_obj, L321-337)", "plannerFix": "planner models arcane_skill_damage +30%/r on a 3%/r proc (LSSD-like); the game adds a separate damage object hit (extra hit x 30r%)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.009, 0.036, 0.081, 0.144, 0.225, 0.324, 0.441, 0.576], "per": "hit", "note": "per bone hit: chance 3r% x Universal_Damage_Return_obj hit of floor(dmg*30r%) (1 hit, 0.1 s object at dummy); value c*m = 0.009*r^2"}], "confidence": "C", "note": "table row 7 (Universal_Damage_Return_obj, L321-337)", "plannerFix": "planner models arcane_skill_damage +30%/r on a 3%/r proc (LSSD-like); the game adds a separate damage object hit (extra hit x 30r%)"},
         "name": "Devils Favourite",
         "description": "Chance to knock monsters back on hit dealing increased damage.",
         "maxRank": 5,
@@ -714,8 +698,8 @@
     "position": { "row": 1, "col": 2 },
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
-      "base": { "enhanced_defense": 2.5, "movement_speed": 25 },
-      "perRank": { "enhanced_defense": 2.5, "movement_speed": 2 }
+      "base": { "defense_pct": 2.5, "enhanced_defense": 2.5, "movement_speed": 25 },
+      "perRank": { "defense_pct": 2.5, "enhanced_defense": 2.5, "movement_speed": 2 }
     }
   },
   {
@@ -732,7 +716,7 @@
     "tree": "Bone Conjurer",
     "position": { "row": 2, "col": 1 },
     "ranks": [{ "rank": 1 }],
-    "damageFormula": { "base": 0.4, "perLevel": 30.25 },
+    "damageFormula": { "base": 0, "perLevel": 25 },
     "proc": { "chance": 25, "trigger": "on_hit", "target": "Cartilage Build Up" },
     "bonusSources": [
       { "source": "Impale", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
@@ -928,10 +912,6 @@
         "name": "Violent Rip",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -960,8 +940,8 @@
         "description": "Spinal tap inflicts increased bleeding on hit. If the target is already bleeding, increase the tick frequency of existing bleed until it consumes the bleeding dealing increased damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_bleeding_damage": 0, "increased_bleeding_frequency": 0},
-          "perRank": {"increased_bleeding_damage": 32, "increased_bleeding_frequency": 8}
+          "base": {"increased_bleeding_frequency": 0},
+          "perRank": {"increased_bleeding_frequency": 8}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1297,10 +1277,6 @@
         "name": "Hemophilia",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1389,8 +1365,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 15 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 15 }
           }
         }
       },
@@ -1433,13 +1409,13 @@
       {
         "id": "wave_of_blood",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1, 1, 1, 1, 1, 1], "note": "transformation: one singleHit wave per cast (1 hit)", "requires": "!mark_of_the_demon"}, {"kind": "other", "note": "LSSD multiplied by (1 + 0.25*(3 + p1.s9)): x1.75 at p1=0 (x2 at p1 rank 1); applies to the LSSD sum (p5+p6+p12); scaled LSSD, not an extra hit. Trail buff (FCR, movement, arcane) only for the player, 0 on dummy"}], "confidence": "I", "note": "table row 14 (C/I)", "plannerFix": "planner gives faster_cast_rate 6/r, movement_speed 15/r and arcane 15/r as stats; game is 1 hit per cast with LSSD x(1+0.25(3+p1)) and the other buffs apply to the player on the trail only"},
+        "dummy": {"count": {"base": 3, "nodes": ["high_hemoglobin"]}, "effects": [{"kind": "set_hits", "byRank": [1, 1, 1, 1, 1, 1], "note": "transformation: one singleHit wave per cast (1 hit)", "requires": "!mark_of_the_demon"}, {"kind": "other", "note": "LSSD multiplied by (1 + 0.25*(3 + p1.s9)): x1.75 at p1=0 (x2 at p1 rank 1); applies to the LSSD sum (p5+p6+p12); scaled LSSD, not an extra hit. Trail buff (FCR, movement, arcane) only for the player, 0 on dummy"}], "confidence": "I", "note": "table row 14 (C/I)", "plannerFix": "planner gives faster_cast_rate 6/r, movement_speed 15/r and arcane 15/r as stats; game is 1 hit per cast with LSSD x(1+0.25(3+p1)) and the other buffs apply to the player on the trail only"},
         "name": "Wave of Blood",
         "description": "Unleash a wave of blood leaving a trail of blood behind it. Any player touching the trail gains increased movement speed, faster cast rate and increased arcane skill damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"faster_cast_rate": 0, "movement_speed": 0, "arcane_skill_damage": 0},
-          "perRank": {"faster_cast_rate": 6, "movement_speed": 15, "arcane_skill_damage": 15}
+          "base": {"faster_cast_rate": 0, "movement_speed": 0, "subtree_damage_more": 25},
+          "perRank": {"faster_cast_rate": 6, "movement_speed": 15, "subtree_damage_more": 0}
         }
       }
     ]
@@ -1568,7 +1544,7 @@
       { "source": "Blood Bolts", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
       { "source": "Gut Spread", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Blood Demons", "stat": "arcane_skill_damage", "value": 13.5, "per": "skill_level" },
-      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 6.66, "per": "attribute_point" }
+      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 9.5, "per": "attribute_point" }
     ],
     "subskills": [
       {
@@ -1633,10 +1609,6 @@
         "name": "Blood Fervor",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1780,7 +1752,7 @@
     "tree": "Blood Lord",
     "position": { "row": 3, "col": 1 },
     "ranks": [{ "rank": 1 }],
-    "damageFormula": { "base": 0.4, "perLevel": 17.57 },
+    "damageFormula": { "base": 0, "perLevel": 16 },
     "proc": { "chance": 40, "trigger": "on_cast", "target": "Blood Demons" },
     "bonusSources": [
       { "source": "Blood Surge", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
@@ -1803,8 +1775,8 @@
     "position": { "row": 4, "col": 1 },
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
-      "base": { "of_total_damage": 15 },
-      "perRank": { "of_total_damage": 3 }
+      "base": { "of_total_damage": 20 },
+      "perRank": { "of_total_damage": 8 }
     }
   }
 ]

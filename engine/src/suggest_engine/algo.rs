@@ -8,6 +8,7 @@ use super::types::{SuggestResult, SuggestStep, TreeGraph};
 const BEAM_WIDTH: usize = 6;
 const SEARCH_PROBES: usize = 12_000;
 const EPSILON: f64 = 1e-6;
+pub const INVALID_DPS: &str = "Cannot suggest nodes: calculated DPS is not finite.";
 
 pub struct SearchInput<'a> {
     pub graph: &'a TreeGraph,
@@ -139,7 +140,7 @@ where
             }
             let dps = oracle(nodes);
             if !dps.is_finite() {
-                return Err("Cannot suggest nodes: calculated DPS is not finite.".into());
+                return Err(INVALID_DPS.into());
             }
             Ok((ids, dps))
         })

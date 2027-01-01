@@ -2,17 +2,16 @@
 //! Pirate_Buckshot_obj, n0 = 1 + Stack of Slugs' r (L0x39), at 24 px a frame × (1 + Longshot's
 //! 18r % + Big Slugs' 35r %) (L0x3b, L0x4e, L0x67), 1 + Colossus Slugs' 0.1r + Big Slugs' 0.5r +
 //! One Slug's 0.4r big (L0x3c, L0x4d, L0x57, L0x8a). One Slug to End Them All folds the volley into
-//! one pellet dealing 0.85r × n0 (L0x55-L0x58); Circle of Slugs adds 5r pellets and 2r waves
-//! (L0x5d, L0x5e). The fan is D + (s/2)(j + 1 - n/2) with s = 6 + n0, each pellet s((n - 1)/2 - j)
-//! px across the aim (L0x79-L0x84); more than one wave turns it into a ring, pellet j of wave i
-//! heading D + 90 + 360j/n + 8i from 12 px out (L0x7c-L0x80), wave i waking 0.1 s × i later
-//! (alarm[1], L0x8c). ProjectileCollision04Pirate case 382 lets Slick Slugs' chain out of the
-//! first enemy a pellet hits, [382] = 3r jumps dealing [383] = 0.65r of it, and sets the pellet's
-//! alarm[10] so it ends there and its Destroy_0 explosion goes off on the enemy.
+//! one pellet dealing 0.85r × n0 (L0x55-L0x58), which the engine's hit counts; Circle of Slugs adds
+//! 5r pellets and 2r waves (L0x5d, L0x5e). The fan is D + (s/2)(j + 1 - n/2) with s = 6 + n0, each
+//! pellet s((n - 1)/2 - j) px across the aim (L0x79-L0x84); more than one wave turns it into a
+//! ring, pellet j of wave i heading D + 90 + 360j/n + 8i from 12 px out (L0x7c-L0x80), wave i
+//! waking 0.1 s × i later (alarm[1], L0x8c). ProjectileCollision04Pirate case 382 lets Slick Slugs'
+//! chain out of the first enemy a pellet hits, [382] = 3r jumps dealing [383] = 0.65r of it, and
+//! sets the pellet's alarm[10] so it ends there and its Destroy_0 explosion goes off on the enemy.
 //! XPR's extra pellets are left out, and the pellet ends on its hit, not the Step after.
 use crate::skill_chain::Chain;
 use crate::skill_mods::Tree;
-use crate::skill_mods::demonspawn::unless_one;
 use crate::skill_mods::pyro::lengthdir;
 use crate::skill_sim::{Placement, Spawn};
 
@@ -46,8 +45,11 @@ pub(super) fn apply(spawns: &[Spawn], tree: &Tree) -> Vec<Spawn> {
         return spawns.to_vec();
     };
     let pellet = loaded(pellet, tree);
-    let stacked = 1 + tree.own(STACK, "trail_count").round().max(0.) as u32;
-    let n0 = if tree.learned(ONE) { 1 } else { stacked };
+    let n0 = if tree.learned(ONE) {
+        1
+    } else {
+        1 + tree.own(STACK, "trail_count").round().max(0.) as u32
+    };
     let n = n0 + tree.own(CIRCLE, "projectile_count").round().max(0.) as u32;
     let waves = 1 + tree.own(CIRCLE, "wave_count").round().max(0.) as u32;
     let spacing = SPACING + n as f32;
@@ -69,16 +71,9 @@ pub(super) fn apply(spawns: &[Spawn], tree: &Tree) -> Vec<Spawn> {
             ..pellet.clone()
         }
     };
-    let share = if tree.learned(ONE) {
-        stacked as f32 * tree.own(ONE, "of_total_damage") * PERCENT
-    } else {
-        1.
-    };
-    let shot = |spawn: Spawn| shared(spawn, share);
     (0..waves)
         .flat_map(|i| (0..n).map(move |j| (i, j)))
         .map(placed)
-        .map(shot)
         .collect()
 }
 
@@ -114,35 +109,6 @@ fn loaded(pellet: &Spawn, tree: &Tree) -> Spawn {
         ends_on_contact: chain.is_some(),
         chain,
         ..pellet.clone()
-    }
-}
-
-/// The pellet dealing `share`, its explosion and chain too.
-fn shared(spawn: Spawn, share: f32) -> Spawn {
-    if share == 1. {
-        return spawn;
-    }
-    let scaled = |s: Option<f32>| unless_one(s.unwrap_or(1.) * share);
-    let chain = spawn.chain.map(|chain| {
-        Box::new(Chain {
-            spawn: Spawn {
-                share: scaled(chain.spawn.share),
-                ..chain.spawn
-            },
-            ..*chain
-        })
-    });
-    let on_end = (spawn.on_end.into_iter())
-        .map(|end| Spawn {
-            share: scaled(end.share),
-            ..end
-        })
-        .collect();
-    Spawn {
-        share: scaled(spawn.share),
-        chain,
-        on_end,
-        ..spawn
     }
 }
 

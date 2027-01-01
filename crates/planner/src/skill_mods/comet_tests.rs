@@ -361,7 +361,7 @@ fn damage_and_cast_rate_nodes_leave_the_use_as_it_is() {
 #[test]
 fn only_the_nodes_the_game_reads_its_own_way_keep_their_damage_off_the_hit() {
     let owned = crate::skill_mods::parity_tests::owned("pyromancer", "comet");
-    // Molten Aftershock's 35r% joins the whole cast's skill damage, which the engine averages.
+    // Molten Aftershock's 35r% joins the whole cast's subtree damage, which the engine averages.
     assert_eq!(
         owned,
         ["comet_fragments", "searing_shrapnel", "flaming_terrain"]
@@ -389,11 +389,8 @@ fn expected(ranks: &[(&str, u32)]) -> f32 {
     (0..1 << rolled.len()).map(corner).sum()
 }
 
-/// The engine averages Molten Aftershock's roll, which the sim draws as a share of the whole
-/// cast, into its hit as fire skill damage.
 fn engine(ranks: &[(&str, u32)]) -> f32 {
-    let aftershock = parity::engine_skill_roll(CLASS, "comet", ranks, "molten_aftershock");
-    parity::engine_weighted(CLASS, "comet", ranks) * aftershock
+    parity::engine_weighted(CLASS, "comet", ranks)
 }
 
 #[test]

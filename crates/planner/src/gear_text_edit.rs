@@ -1,16 +1,14 @@
 //! Retained text draft and validation for the item editor; Save updates only the gear draft.
 use super::*;
-use gpui_kit::component::button::ButtonVariants;
+use crate::text_window::{InsertStat, Problem, StatList, TextState, text_columns, text_footer};
 use gpui_kit::component::input::{
     Editor, EditorState, GutterDecoration, GutterDecorationCollection, OverviewRulerDecoration,
     OverviewRulerDecorationCollection, OverviewRulerLane,
 };
 use hsplanner_build::item_text::{self, ParseResult};
 use hsplanner_ui::components::{
-    ModalSize, PlannerDialogExt, modal_eyebrow, modal_footer, modal_header, modal_height,
-    modal_layout, modal_status,
+    ModalSize, PlannerDialogExt, modal_eyebrow, modal_header, modal_height, modal_layout,
 };
-use hsplanner_ui::controls::{ButtonTone, modal_button};
 use hsplanner_ui::theme;
 use std::ops::Range;
 
@@ -50,8 +48,7 @@ struct ItemTextEditor {
     text: Entity<EditorState>,
     gutter: GutterDecorationCollection,
     ruler: OverviewRulerDecorationCollection,
-    search: Entity<InputState>,
-    stats: Vec<(String, String, bool)>,
+    stats: Entity<StatList>,
     result: ParseResult,
     pending: bool,
     task: Option<Task<()>>,
@@ -81,21 +78,17 @@ impl ItemTextEditor {
                 state.create_overview_ruler_decorations_collection(Vec::new(), cx),
             )
         });
-        let search =
-            cx.new(|cx| InputState::new(window, cx).placeholder(tr("gear.search_custom_affixes")));
+        let title = "gear.custom_affixes_insert";
+        let stats = cx.new(|cx| StatList::new(title, item_text::custom_stats(), window, cx));
         let subscriptions = vec![
-            cx.observe_global_in::<hsplanner_ui::i18n::Locale>(window, |this, window, cx| {
-                this.search.update(cx, |input, cx| {
-                    input.set_placeholder(tr("gear.search_custom_affixes"), window, cx)
-                });
-                cx.notify();
-            }),
             cx.subscribe(&text, |this, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
                     this.validate(cx);
                 }
             }),
-            cx.subscribe(&search, |_, _, _: &InputEvent, cx| cx.notify()),
+            cx.subscribe_in(&stats, window, |this, _, stat: &InsertStat, window, cx| {
+                this.insert(stat, window, cx)
+            }),
         ];
         let editor = Self {
             original,
@@ -104,8 +97,7 @@ impl ItemTextEditor {
             text,
             gutter,
             ruler,
-            search,
-            stats: item_text::custom_stats(),
+            stats,
             result,
             pending: false,
             task: None,
@@ -157,7 +149,7 @@ impl ItemTextEditor {
         self.gutter.set(gutter, cx);
         self.ruler.set(ruler, cx);
     }
-    fn insert(&mut self, name: &str, percent: bool, window: &mut Window, cx: &mut Context<Self>) {
+    fn insert(&mut self, stat: &InsertStat, window: &mut Window, cx: &mut Context<Self>) {
         let value = self.text.read(cx).value().to_string();
         let start = value.find("Implicit:\n").map(|p| p + "Implicit:\n".len());
         let (offset, prefix) = match start {
@@ -169,10 +161,7 @@ impl ItemTextEditor {
             ),
             None => (value.len(), "\n--------\nImplicit:\n"),
         };
-        let line = format!(
-            "{prefix}+1{} {name} [custom]\n",
-            if percent { "%" } else { "" }
-        );
+        let line = format!("{prefix}{} {} [custom]\n", stat.value(), stat.name);
         self.text.update(cx, |state, cx| {
             state.set_selected_range(offset..offset, cx);
             state.replace(line, window, cx);
@@ -220,93 +209,24 @@ impl ItemTextEditor {
 impl Render for ItemTextEditor {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = cx.global::<TooltipTheme>();
-        let (border, muted, text, accent, negative, background) = (
-            p.border,
-            p.muted,
-            p.text,
-            p.accent_hot,
-            p.negative,
-            p.panel_secondary,
-        );
-        let ready = !self.pending && self.result.item.is_some();
-        let query = self.search.read(cx).value().to_lowercase();
-        let mut list = div()
-            .id("custom-affix-choices")
-            .flex_1()
-            .min_h_0()
-            .overflow_y_scroll();
-        let mut matches = 0;
-        for (key, name, percent) in &self.stats {
-            if !name.to_lowercase().contains(&query) && !key.contains(&query) {
-                continue;
-            }
-            matches += 1;
-            let name = name.clone();
-            let insert = name.clone();
-            let percent = *percent;
-            list = list.child(
-                Button::new(SharedString::from(format!("insert-{key}")))
-                    .ghost()
-                    .w_full()
-                    .flex_none()
-                    .h(rems(26. / 13.))
-                    .border_0()
-                    .rounded_none()
-                    .justify_start()
-                    .text_xs()
-                    .child(
-                        div()
-                            .w_full()
-                            .min_w_0()
-                            .truncate()
-                            .text_left()
-                            .child(format!(
-                                "+1{} {name} [custom]",
-                                if percent { "%" } else { "" }
-                            )),
-                    )
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.insert(&insert, percent, window, cx)
-                    })),
-            );
-        }
-        if matches == 0 {
-            list = list.child(
-                div()
-                    .p_3()
-                    .text_xs()
-                    .text_color(muted)
-                    .child(tr("gear.no_matching_stats")),
-            );
-        }
-        let mut validation = div()
-            .id("item-text-validation")
-            .max_h(rems(12.))
-            .overflow_y_scroll()
-            .p_3()
-            .text_xs();
-        if self.pending {
-            validation = validation.child(tr("gear.validating"))
-        } else if self.result.diagnostics.is_empty() {
-            validation = validation
-                .text_color(muted)
-                .child(tr("gear.validation_clear"))
-        }
-        for d in &self.result.diagnostics {
-            validation = validation.child(
-                div()
-                    .mb_2()
-                    .text_color(if d.warning { accent } else { negative })
-                    .child(trf(
-                        if d.warning {
-                            "gear.warning_line"
-                        } else {
-                            "gear.error_line"
-                        },
-                        &[("line", d.line.to_string()), ("message", d.message.clone())],
-                    )),
-            );
-        }
+        let text = Editor::new(&self.text)
+            .h_full()
+            .bordered(false)
+            .aria_label(tr("gear.item_text"))
+            .px_6()
+            .py_4()
+            .font_family(theme::MONO_FONT_FAMILY)
+            .text_sm()
+            .bg(p.background);
+        let problems = self.result.diagnostics.iter().map(problem).collect();
+        let state = if self.pending {
+            TextState::Checking
+        } else if self.result.item.is_none() {
+            TextState::Broken
+        } else {
+            TextState::Ready
+        };
+        let save = cx.listener(|this, _: &ClickEvent, window, cx| this.save(window, cx));
         // The fixed modal height bounds the textarea and list, so Save stays in the footer.
         div()
             .flex_1()
@@ -314,89 +234,28 @@ impl Render for ItemTextEditor {
             .overflow_hidden()
             .flex()
             .flex_col()
-            .text_color(text)
-            .child(
-                div()
-                    .flex_1()
-                    .min_h_0()
-                    .mx_6()
-                    .my_4()
-                    .flex()
-                    .border_1()
-                    .border_color(border)
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .flex()
-                            .flex_col()
-                            .border_r_1()
-                            .border_color(border)
-                            .child(
-                                div()
-                                    .p_2()
-                                    .text_xs()
-                                    .text_color(muted)
-                                    .child(tr("gear.text_fields")),
-                            )
-                            .child(
-                                div().flex_1().min_h_0().child(
-                                    Editor::new(&self.text)
-                                        .h_full()
-                                        .bordered(false)
-                                        .aria_label(tr("gear.item_text"))
-                                        .p_3()
-                                        .font_family(theme::MONO_FONT_FAMILY)
-                                        .text_sm()
-                                        .bg(background),
-                                ),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .w(rems(27.))
-                            .max_w(relative(0.42))
-                            .min_w_0()
-                            .flex()
-                            .flex_col()
-                            .child(
-                                div()
-                                    .p_2()
-                                    .text_xs()
-                                    .text_color(accent)
-                                    .child(tr("gear.validation")),
-                            )
-                            .child(validation)
-                            .child(
-                                div()
-                                    .p_2()
-                                    .border_t_1()
-                                    .border_color(border)
-                                    .text_xs()
-                                    .child(tr("gear.custom_affixes_insert")),
-                            )
-                            .child(Input::new(&self.search).planner_style(cx))
-                            .child(list),
-                    ),
-            )
-            .child(
-                modal_footer(cx)
-                    .child(modal_status(
-                        if self.pending {
-                            tr("gear.validating")
-                        } else if ready {
-                            tr("gear.ready_to_save")
-                        } else {
-                            tr("gear.fix_errors")
-                        },
-                        if ready { accent } else { muted },
-                    ))
-                    .child(
-                        modal_button("save-text-edit", tr("gear.save"), ButtonTone::Primary, cx)
-                            .disabled(!ready)
-                            .on_click(cx.listener(|this, _, window, cx| this.save(window, cx))),
-                    ),
-            )
+            .text_color(p.text)
+            .child(text_columns(text, problems, &self.stats, cx))
+            .child(text_footer("save-text-edit", state, save, cx))
+    }
+}
+
+fn problem(diagnostic: &item_text::Diagnostic) -> Problem {
+    let key = if diagnostic.warning {
+        "gear.warning_line"
+    } else {
+        "gear.error_line"
+    };
+    let line = diagnostic.line.to_string();
+    let message = tr_error(&diagnostic.message);
+    Problem {
+        // Line 0 stands for the whole item.
+        text: if diagnostic.line == 0 {
+            message
+        } else {
+            trf(key, &[("line", line), ("message", message)])
+        },
+        is_warning: diagnostic.warning,
     }
 }
 

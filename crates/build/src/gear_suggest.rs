@@ -22,7 +22,10 @@ use crate::{BuildSnapshot, gear, session::Session};
 
 #[path = "gear_suggest_changes.rs"]
 mod changes;
-pub use changes::GearChange;
+pub use changes::{GearChange, changes_between};
+#[path = "gear_suggest_finds.rs"]
+mod finds;
+pub use finds::{Find, Finds, SlotFinds, finds};
 
 /// Slots searched, in order; charms and potions are left alone.
 pub const SLOTS: [&str; 15] = [
@@ -223,6 +226,26 @@ fn adds_socket(item: &EquippedItem) -> bool {
     let mut forged = item.clone();
     gear::set_forge(&mut forged, Some(ADD_SOCKET)).is_ok()
         && gear::max_sockets(&forged) > gear::max_sockets(item)
+}
+
+/// The item with the crystal at its top roll; an extra socket comes with the best gem.
+fn forged(item: &EquippedItem, id: &str, scores: &Scores) -> Option<EquippedItem> {
+    let mut item = item.clone();
+    gear::set_forge(&mut item, Some(id)).ok()?;
+    // Unpinned crystals count at the middle of their range; pin the top roll.
+    if let Some(crystal) = data::get_crystal_mod(id).filter(|c| c.value_max.is_some()) {
+        gear::set_forge_value(&mut item, 0, rolled_affix_value(crystal, 1.));
+    }
+    if id == ADD_SOCKET {
+        let index = item.socket_count as usize;
+        gear::set_socket_count(&mut item, index as u32 + 1);
+        if item.socket_count as usize == index {
+            return None;
+        }
+        let gem = scores.socketables.first().map(|(id, _)| id.as_str());
+        gear::set_socket(&mut item, index, gem).ok()?;
+    }
+    Some(item)
 }
 
 fn rolls(base: &ItemBase, affix_id: &str) -> bool {
@@ -706,7 +729,7 @@ impl Search<'_> {
                     affix_id: affix.id.clone(),
                     tier: affix.tier,
                     roll: 1.,
-                    custom_value: None,
+                    ..Default::default()
                 };
                 Some((item, pick.augment_on))
             });
@@ -752,17 +775,21 @@ impl Search<'_> {
         better(better(pick, filled), runeword)
     }
 
-    fn runeword(&self, snapshot: &BuildSnapshot, slot: &str, pick: &Pick) -> Option<Pick> {
-        let words: Vec<&str> = data::data()
+    /// Runewords the build's level can make.
+    fn runewords(&self) -> Vec<&'static str> {
+        data::data()
             .runewords
             .iter()
             .filter(|rw| {
                 rw.requires_level
-                    .is_none_or(|level| level <= snapshot.level)
+                    .is_none_or(|level| level <= self.start.level)
             })
             .map(|rw| rw.id.as_str())
-            .collect();
-        self.best(snapshot, slot, &words, |id| {
+            .collect()
+    }
+
+    fn runeword(&self, snapshot: &BuildSnapshot, slot: &str, pick: &Pick) -> Option<Pick> {
+        self.best(snapshot, slot, &self.runewords(), |id| {
             let mut item = pick.item.clone();
             gear::apply_runeword(&mut item, id).ok()?;
             Some((item, pick.augment_on))
@@ -782,23 +809,8 @@ impl Search<'_> {
         if self.options.sockets && current != Some(ADD_SOCKET) {
             options.push(ADD_SOCKET);
         }
-        let gem = scores.socketables.first().map(|(id, _)| id.as_str());
         let next = self.best(snapshot, slot, &options, |id| {
-            let mut item = pick.item.clone();
-            gear::set_forge(&mut item, Some(*id)).ok()?;
-            // Unpinned crystals count at the middle of their range; pin the top roll.
-            if let Some(crystal) = data::get_crystal_mod(id).filter(|c| c.value_max.is_some()) {
-                gear::set_forge_value(&mut item, 0, rolled_affix_value(crystal, 1.));
-            }
-            if *id == ADD_SOCKET {
-                let index = item.socket_count as usize;
-                gear::set_socket_count(&mut item, index as u32 + 1);
-                if item.socket_count as usize == index {
-                    return None;
-                }
-                gear::set_socket(&mut item, index, gem).ok()?;
-            }
-            Some((item, pick.augment_on))
+            Some((forged(&pick.item, id, scores)?, pick.augment_on))
         });
         better(pick, next)
     }

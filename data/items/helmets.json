@@ -77,10 +77,11 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 12,
     "defenseMax": 20,
     "sockets": 0,
-    "maxSockets": 4
+    "maxSockets": 3
   },
   {
     "id": "helmet_normal_casque",
@@ -88,10 +89,11 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 12,
     "defenseMax": 20,
     "sockets": 0,
-    "maxSockets": 4
+    "maxSockets": 3
   },
   {
     "id": "helmet_normal_basinet",
@@ -99,10 +101,11 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 12,
     "defenseMax": 20,
     "sockets": 0,
-    "maxSockets": 4
+    "maxSockets": 3
   },
   {
     "id": "helmet_normal_war_hat",
@@ -110,6 +113,7 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 42,
     "defenseMax": 54,
     "sockets": 0,
@@ -121,6 +125,7 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 42,
     "defenseMax": 54,
     "sockets": 0,
@@ -132,6 +137,7 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 42,
     "defenseMax": 54,
     "sockets": 0,
@@ -143,6 +149,7 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 60,
     "defenseMax": 80,
     "sockets": 0,
@@ -154,6 +161,7 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 60,
     "defenseMax": 80,
     "sockets": 0,
@@ -165,6 +173,7 @@
     "baseType": "Helmet",
     "slot": "helmet",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 60,
     "defenseMax": 80,
     "sockets": 0,
@@ -491,6 +500,10 @@
         50,
         75
       ],
+      "damage_return_more": [
+        45,
+        60
+      ],
       "life_replenish_pct": [
         75,
         100
@@ -511,10 +524,7 @@
         1,
         3
       ]
-    },
-    "uniqueEffects": [
-      "+[45-60]% increased Damage Returned to the Attacker"
-    ]
+    }
   },
   {
     "id": "helmet_heroic_face_of_existence",
@@ -553,6 +563,11 @@
     },
     "sockets": 2,
     "maxSockets": 3,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ],
     "skillBonuses": {
       "Spacetime Equilibrium": 1,
       "Random Skill": [
@@ -763,6 +778,11 @@
     "defenseMax": 375,
     "sockets": 1,
     "maxSockets": 3,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ],
     "source": "Uber Gabriel",
     "procs": [
       {
@@ -2400,6 +2420,10 @@
     "defenseMax": 80,
     "implicit": {
       "damage_return": 65,
+      "damage_return_more": [
+        15,
+        80
+      ],
       "all_skills": [
         4,
         5
@@ -2422,8 +2446,7 @@
     "maxSockets": 4,
     "setId": "sheep_king_s_kingdom",
     "uniqueEffects": [
-      "Cannot be Frozen",
-      "+[15-80]% increased Damage Returned to the Attacker"
+      "Cannot be Frozen"
     ]
   },
   {

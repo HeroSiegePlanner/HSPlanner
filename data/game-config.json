@@ -22,6 +22,7 @@
     "faster_cast_rate": { "threshold": 350, "power": 0.75 },
     "deadly_blow": { "threshold": 50, "power": 0.75, "cap": 100 },
     "skill_haste": { "threshold": 100, "power": 0.75, "cap": 200 },
+    "block_chance": { "threshold": 90, "power": 1, "cap": 90 },
     "ignore_all_res": { "threshold": 100, "power": 1, "cap": 100 },
     "ignore_fire_res": { "threshold": 100, "power": 1, "cap": 100 },
     "ignore_cold_res": { "threshold": 100, "power": 1, "cap": 100 },
@@ -44,16 +45,6 @@
     "rabies_duration": 5,
     "shadowburn_duration": 7,
     "stasis_duration": 5
-  },
-  "ailmentBaseFraction": {
-    "burning": 0.2,
-    "bleeding": 0.2,
-    "poisoned": 0.2,
-    "shadow_burn": 0.15,
-    "frostbite": 0.1,
-    "stasis": 0.1,
-    "permafrost": 0.1,
-    "rabies": 0.2
   },
   "defaultBaseAttributes": {
     "strength": 2,
@@ -1601,13 +1592,6 @@
       "skillScoped": true
     },
     {
-      "key": "bounce_damage_increased",
-      "name": "Damage per Bounce",
-      "category": "offense",
-      "format": "percent",
-      "skillScoped": true
-    },
-    {
       "key": "secondary_damage_percent",
       "name": "Secondary Damage",
       "category": "offense",
@@ -1745,6 +1729,12 @@
     {
       "key": "block_chance",
       "name": "Chance to Block Attacks",
+      "category": "defense",
+      "format": "percent"
+    },
+    {
+      "key": "increased_block_chance",
+      "name": "Increased Chance of Blocking",
       "category": "defense",
       "format": "percent"
     },
@@ -2758,6 +2748,18 @@
       "format": "percent"
     },
     {
+      "key": "magnum_opus_chance",
+      "name": "Magnum Opus Chance",
+      "category": "offense",
+      "format": "percent"
+    },
+    {
+      "key": "reapers_culling",
+      "name": "Increased Physical Damage (Reaper's Culling)",
+      "category": "offense",
+      "format": "percent"
+    },
+    {
       "key": "colossus_damage",
       "name": "Colossus Damage",
       "category": "offense",
@@ -3349,8 +3351,7 @@
       "key": "enhanced_defense",
       "name": "Enhanced Defense",
       "category": "defense",
-      "format": "percent",
-      "itemOnly": true
+      "format": "percent"
     }
   ,
     {
@@ -3470,6 +3471,18 @@
     {
       "key": "phys_dmg_taken_as_cold",
       "name": "Phys Dmg Taken As Cold",
+      "category": "defense",
+      "format": "percent"
+    },
+    {
+      "key": "phys_dmg_taken_as_fire",
+      "name": "Phys Dmg Taken As Fire",
+      "category": "defense",
+      "format": "percent"
+    },
+    {
+      "key": "phys_dmg_taken_as_lightning",
+      "name": "Phys Dmg Taken As Lightning",
       "category": "defense",
       "format": "percent"
     },
@@ -4299,11 +4312,43 @@
       "skillScoped": true
     },
     {
+      "key": "weapon_subtree_damage_per_100_strength",
+      "name": "Weapon Bonus Damage per 100 Strength",
+      "category": "offense",
+      "format": "percent",
+      "description": "Added to the skill's own weapon bonus for every 100 points of your strength.",
+      "skillScoped": true
+    },
+    {
+      "key": "skill_crit_damage_per_100_energy",
+      "name": "Skill Critical Strike Damage per 100 Energy",
+      "category": "offense",
+      "format": "percent",
+      "description": "Added to the skill's critical strike damage for every 100 points of your energy.",
+      "skillScoped": true
+    },
+    {
+      "key": "skill_crit_damage_per_100_intelligence",
+      "name": "Skill Critical Strike Damage per 100 Intelligence",
+      "category": "offense",
+      "format": "percent",
+      "description": "Added to the skill's critical strike damage for every 100 points of your intelligence.",
+      "skillScoped": true
+    },
+    {
+      "key": "subtree_damage_more",
+      "name": "Skill Tree Damage Multiplier",
+      "category": "offense",
+      "format": "percent",
+      "description": "Multiplies the damage percents of the skill's own tree.",
+      "skillScoped": true
+    },
+    {
       "key": "conversion_max_life",
       "name": "Damage from Maximum Life",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your maximum life added as skill damage.",
+      "description": "Skill damage for every 100 points of your maximum life.",
       "skillScoped": true
     },
     {
@@ -4311,7 +4356,7 @@
       "name": "Damage from Maximum Mana",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your maximum mana added as skill damage.",
+      "description": "Skill damage for every 100 points of your maximum mana, multiplied with the skill's other tree damage.",
       "skillScoped": true
     },
     {
@@ -4319,7 +4364,7 @@
       "name": "Damage from Energy",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your energy added as skill damage.",
+      "description": "Skill damage for every 100 points of your energy.",
       "skillScoped": true
     },
     {
@@ -4327,7 +4372,7 @@
       "name": "Damage from Strength",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your strength added as skill damage.",
+      "description": "Skill damage for every 100 points of your strength.",
       "skillScoped": true
     },
     {
@@ -4335,7 +4380,7 @@
       "name": "Damage from Vitality",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your vitality added as skill damage.",
+      "description": "Skill damage for every 100 points of your vitality.",
       "skillScoped": true
     },
     {
@@ -4343,7 +4388,7 @@
       "name": "Damage from Dexterity",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your dexterity added as skill damage.",
+      "description": "Skill damage for every 100 points of your dexterity.",
       "skillScoped": true
     },
     {
@@ -4351,7 +4396,7 @@
       "name": "Damage from Intelligence",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your intelligence added as skill damage.",
+      "description": "Skill damage for every 100 points of your intelligence.",
       "skillScoped": true
     },
     {
@@ -4359,7 +4404,7 @@
       "name": "Damage from Armor",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your armor added as skill damage.",
+      "description": "Skill damage for every 100 points of your armor.",
       "skillScoped": true
     },
     {
@@ -4367,7 +4412,7 @@
       "name": "Damage from Block Rating",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your shield block rating added as skill damage.",
+      "description": "Skill damage for every 100% of your block chance.",
       "skillScoped": true
     },
     {
@@ -4375,7 +4420,7 @@
       "name": "Damage from Explosion Area of Effect",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your explosion area-of-effect stat added as skill damage.",
+      "description": "Skill damage for every 100% of your explosion area of effect.",
       "skillScoped": true
     },
     {
@@ -4383,15 +4428,7 @@
       "name": "Damage from Bonus Movement Speed",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your bonus movement speed added as skill damage.",
-      "skillScoped": true
-    },
-    {
-      "key": "conversion_attack_speed",
-      "name": "Damage from Attack Speed",
-      "category": "offense",
-      "format": "percent",
-      "description": "Portion of your total attack speed added as skill damage.",
+      "description": "Skill damage for every 100% of your bonus movement speed.",
       "skillScoped": true
     },
     {
@@ -4399,15 +4436,7 @@
       "name": "Damage from Damage Return",
       "category": "offense",
       "format": "percent",
-      "description": "Portion of your total damage return added as skill damage.",
-      "skillScoped": true
-    },
-    {
-      "key": "conversion_summon_count",
-      "name": "Damage from Summon Amount",
-      "category": "offense",
-      "format": "percent",
-      "description": "Portion of the skill's own maximum sentry, summon or guardian amount added as skill damage.",
+      "description": "Elemental skill damage for every 100 points of your damage return, multiplied with the skill's other tree damage.",
       "skillScoped": true
     },
     {
@@ -4431,7 +4460,7 @@
       "name": "Damage per 500 Maximum Life",
       "category": "offense",
       "format": "percent",
-      "description": "Added skill damage per full 500 points of maximum life.",
+      "description": "Flat skill damage for every full 500 points of maximum life.",
       "skillScoped": true
     },
     {
@@ -4866,7 +4895,6 @@
       "skillScoped": true
     },
     {"key": "self_damage_disabled", "name": "Cannot Deal Damage Yourself", "category": "offense", "format": "flat"},
-    {"key": "flat_ranged_physical_damage", "name": "Added Ranged Physical Damage", "category": "offense", "format": "flat"},
     {"key": "area_skill_damage", "name": "Area of Effect Skill Damage", "category": "offense", "format": "percent"},
     {"key": "charging_damage", "name": "Charge Skill Damage", "category": "offense", "format": "percent"},
     {"key": "quillboar_chance", "name": "Chance to Release Quillboar Spikes when Struck", "category": "offense", "format": "percent"},
@@ -4886,6 +4914,20 @@
     {"key": "skill_mana_recovery_from_max_mana_pct", "name": "Skill Mana Recovery from Maximum Mana", "category": "defense", "format": "percent", "skillScoped": true},
     {"key": "attacks_hit_multiple_enemies", "name": "Attacks Can Hit Multiple Enemies", "category": "offense", "format": "flat"},
     {"key": "cannot_be_frozen", "name": "Cannot Be Frozen", "category": "defense", "format": "flat"},
+    {"key": "half_freeze_duration", "name": "Half Freeze Duration", "category": "defense", "format": "flat"},
+    {"key": "flask_charge_on_kill", "name": "Chance to Regain a Potion Charge on Kill", "category": "item", "format": "percent"},
+    {"key": "flask_charges", "name": "Maximum Potion Charges", "category": "item", "format": "flat"},
+    {"key": "flask_charges_per_second", "name": "Potion Charges per Second", "category": "item", "format": "flat"},
+    {"key": "flask_duration", "name": "Potion Effect Duration (seconds)", "category": "item", "format": "flat"},
+    {"key": "flask_faster_regeneration", "name": "Faster Potion Regeneration", "category": "item", "format": "percent"},
+    {"key": "flask_increased_life", "name": "Increased Potion Life Regeneration", "category": "item", "format": "percent"},
+    {"key": "flask_increased_mana", "name": "Increased Potion Mana Regeneration", "category": "item", "format": "percent"},
+    {"key": "flask_instant_life", "name": "Potion Life Regeneration Happening Instantly", "category": "item", "format": "percent"},
+    {"key": "flask_instant_mana", "name": "Potion Mana Regeneration Happening Instantly", "category": "item", "format": "percent"},
+    {"key": "flask_life", "name": "Life Regenerated Over Time", "category": "item", "format": "flat"},
+    {"key": "flask_mana", "name": "Mana Regenerated Over Time", "category": "item", "format": "flat"},
+    {"key": "item_granted_skill_rank", "name": "Random Skill", "category": "item", "format": "flat"},
+    {"key": "item_proc_level", "name": "Level of the Cast Skill", "category": "item", "format": "flat"},
     {"key": "increased_stasis_frequency", "name": "Increased Stasis Frequency", "category": "offense", "format": "percent"}
   ],
   "slots": [

@@ -3,10 +3,10 @@ use gpui_kit::component::button::Button;
 use gpui_kit::{prelude::*, *};
 use hsplanner_build::{
     session::{Session, WorkspaceState},
-    storage::Writer,
+    storage::{LIBRARY_IN_USE, Writer, saved_language},
 };
 use hsplanner_ui::controls::PlannerControl;
-use hsplanner_ui::i18n::tr;
+use hsplanner_ui::i18n::{apply_language, tr, tr_error};
 use hsplanner_ui::theme::TooltipTheme;
 use std::path::PathBuf;
 
@@ -23,6 +23,11 @@ impl Startup {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        if loaded.is_err()
+            && let Some(language) = saved_language(&directory)
+        {
+            apply_language(&language, cx);
+        }
         let mut view = Self {
             directory,
             shell: None,
@@ -82,6 +87,7 @@ impl Render for Startup {
             return shell.clone().into_any_element();
         }
         let palette = cx.global::<TooltipTheme>();
+        let in_use = self.error.as_deref() == Some(LIBRARY_IN_USE);
         div()
             .size_full()
             .flex()
@@ -96,20 +102,25 @@ impl Render for Startup {
                     .flex()
                     .flex_col()
                     .gap_4()
-                    .child(
-                        div()
-                            .text_2xl()
-                            .child(gpui_kit::text!(id = "startup-title", tr("startup.failed"))),
-                    )
-                    .child(gpui_kit::text!(
-                        id = "startup-error",
-                        self.error.clone().unwrap_or_default()
-                    ))
-                    .child(
-                        div()
-                            .text_color(palette.muted)
-                            .child(tr("startup.recovery_hint")),
-                    )
+                    .child(div().text_2xl().child(gpui_kit::text!(
+                        id = "startup-title",
+                        if in_use {
+                            tr("startup.in_use")
+                        } else {
+                            tr("startup.failed")
+                        }
+                    )))
+                    .when(!in_use, |view| {
+                        view.child(gpui_kit::text!(
+                            id = "startup-error",
+                            self.error.as_deref().map(tr_error).unwrap_or_default()
+                        ))
+                    })
+                    .child(div().text_color(palette.muted).child(if in_use {
+                        tr("startup.in_use_hint")
+                    } else {
+                        tr("startup.recovery_hint")
+                    }))
                     .child(
                         div()
                             .flex()
@@ -126,14 +137,16 @@ impl Render for Startup {
                                         this.retry(false, window, cx)
                                     })),
                             )
-                            .child(
-                                Button::new("restore-backup")
-                                    .planner_style(cx)
-                                    .label(tr("startup.restore"))
-                                    .on_click(cx.listener(|this, _, window, cx| {
-                                        this.retry(true, window, cx)
-                                    })),
-                            ),
+                            .when(!in_use, |row| {
+                                row.child(
+                                    Button::new("restore-backup")
+                                        .planner_style(cx)
+                                        .label(tr("startup.restore"))
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            this.retry(true, window, cx)
+                                        })),
+                                )
+                            }),
                     ),
             )
             .into_any_element()

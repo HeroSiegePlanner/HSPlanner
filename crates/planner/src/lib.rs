@@ -1,11 +1,13 @@
 use hsplanner_ui::controls::PlannerControl;
-use hsplanner_ui::i18n::{Locale, tr, trf};
+use hsplanner_ui::i18n::{Locale, tr, tr_error, trf};
 use hsplanner_ui::tooltip::CursorTooltipExt;
 mod area_diagram;
 mod build_panel;
 mod build_session;
 pub mod character;
+mod choice_list;
 pub mod config;
+mod drop_text;
 pub mod editor;
 mod flight_diagram;
 pub mod gear;
@@ -13,6 +15,8 @@ mod gear_sections;
 mod gear_stash;
 mod hitbox;
 mod item_tooltip;
+#[cfg(test)]
+mod layout_tests;
 pub mod mercenary;
 mod node_tooltip;
 mod projectile;
@@ -45,9 +49,17 @@ mod source_preview;
 mod stat_labels;
 pub mod stats;
 pub mod stats_sidebar;
+#[cfg(test)]
+mod test_window;
+mod text_window;
+#[cfg(test)]
+mod text_window_tests;
 mod tree_chrome;
 mod tree_jewelry;
 mod tree_progression;
+mod tree_refund;
+#[cfg(test)]
+mod tree_refund_tests;
 mod tree_suggest;
 use hsplanner_ui::theme;
 use hsplanner_ui::tooltip_text;
@@ -78,6 +90,9 @@ use std::{
 use tree::{Camera, TreeKind};
 
 const EXAMPLES: &[usize] = &[0, 1025, 67, 5, 253, 853, 412, 90];
+/// The narrowest tree, in units, whose bar still clears the open Suggest panel.
+const STATUS_BESIDE_SUGGESTIONS: f32 = 690.;
+const PROGRESSION_BESIDE_SUGGESTIONS: f32 = 1030.;
 
 gpui_kit::actions!(
     tree_prototype,
@@ -740,18 +755,20 @@ impl TreeView {
             Command::ToggleNode => "toggle-inspected-node",
             Command::RetryCalculation => "retry-calculation",
         };
+        let hint = match command {
+            Command::Fit => Some(tr("chrome.shortcut_fit")),
+            Command::TooltipExample => Some(tr("tree.tooltip_example")),
+            Command::TextEffects => Some(tr("tree.text_effects")),
+            Command::ToggleNode => Some(tr("tree.apply_node_path")),
+            Command::ZoomIn => Some(tr("tree.zoom_in")),
+            Command::ZoomOut => Some(tr("tree.zoom_out")),
+            _ => None,
+        };
         hsplanner_ui::controls::planner_button(id, hsplanner_ui::controls::ButtonTone::Neutral, cx)
             .label(label)
             .disabled(matches!(command, Command::ToggleNode) && self.inspected.is_none())
             .small()
-            .cursor_tooltip(match command {
-                Command::TooltipExample => tr("tree.tooltip_example"),
-                Command::TextEffects => tr("tree.text_effects"),
-                Command::ToggleNode => tr("tree.apply_node_path"),
-                Command::ZoomIn => tr("tree.zoom_in"),
-                Command::ZoomOut => tr("tree.zoom_out"),
-                _ => label,
-            })
+            .when_some(hint, |button, hint| button.cursor_tooltip(hint))
             .on_click(cx.listener(move |this, _, window, cx| {
                 window.focus(&this.focus, cx);
                 this.command(command, cx);
@@ -790,6 +807,9 @@ impl Render for TreeView {
             self.fit_on_first_layout = false;
         }
         self.animate(window);
+        let width = self.dimensions()[0] / f32::from(window.rem_size()) * 13.;
+        let suggest_open = self.suggest_open;
+        let clears_suggestions = move |bar: f32| !suggest_open || width >= bar;
         let scene = self.scene.clone();
         let viewport = self.viewport.clone();
         let paint_stats = self.paint_stats.clone();
@@ -847,7 +867,7 @@ impl Render for TreeView {
         } else {
             HashSet::new()
         };
-        let excluded: HashSet<_> = if self.scene.graph.kind == TreeKind::Incarnation {
+        let mut excluded: HashSet<_> = if self.scene.graph.kind == TreeKind::Incarnation {
             self.build_input
                 .suggest_excluded_nodes
                 .iter()
@@ -856,6 +876,9 @@ impl Render for TreeView {
         } else {
             HashSet::new()
         };
+        if self.suggest_open && !progression_preview {
+            excluded.extend(self.leaving().into_iter().map(|id| id as usize));
+        }
         let tree_theme = self.tree_theme();
         let graph = div()
             .id("tree-canvas")
@@ -1024,16 +1047,19 @@ impl Render for TreeView {
             )
             .child(graph)
             .child(self.toolbar(cx))
-            .child(self.status_bar(cx))
-            .child(self.progression_bar(window, cx))
+            .when(clears_suggestions(STATUS_BESIDE_SUGGESTIONS), |view| {
+                view.child(self.status_bar(cx))
+            })
+            .when(clears_suggestions(PROGRESSION_BESIDE_SUGGESTIONS), |view| {
+                view.child(self.progression_bar(window, cx))
+            })
             .when(self.suggest_open, |view| {
                 view.child(
                     div()
                         .absolute()
                         .top_12()
-                        .bottom_16()
+                        .bottom_3p5()
                         .right_3()
-                        .occlude()
                         .child(self.suggest_panel(window, cx)),
                 )
             })

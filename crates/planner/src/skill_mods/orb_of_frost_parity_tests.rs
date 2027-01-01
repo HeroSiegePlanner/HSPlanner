@@ -30,8 +30,8 @@ type Gap = (&'static [(&'static str, u32)], f32, f32);
 const GAPS: [Gap; 6] = [
     (
         &[("frost_icicles", 5), ("frozen_mass", 5), ("icy_winds", 5)],
-        36.,
-        40.,
+        39.,
+        41.,
     ),
     (
         &[
@@ -41,8 +41,8 @@ const GAPS: [Gap; 6] = [
             ("multicicles", 5),
             ("enlargening_frost_orb", 3),
         ],
-        81.6425,
-        83.0658,
+        76.56248,
+        81.3503,
     ),
     (
         &[
@@ -72,8 +72,8 @@ const GAPS: [Gap; 6] = [
             ("multicicles", 5),
             ("enlargening_frost_orb", 3),
         ],
-        340.3329,
-        344.131,
+        339.768,
+        327.6948,
     ),
     (
         &[

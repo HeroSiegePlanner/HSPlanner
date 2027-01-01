@@ -223,11 +223,11 @@ fn cached(key: String, work: impl FnOnce() -> f32) -> f32 {
     value
 }
 
-/// The engine's damage-weighted hits, with Crackling Ice's averaged cold skill damage as the
-/// factor it folds into the hit.
+/// The engine's damage-weighted hits, with Crackling Ice's averaged damage as the factor it folds
+/// into the hit.
 fn engine(ranks: &[(&str, u32)]) -> f32 {
     parity::engine_weighted(CLASS, SKILL, ranks)
-        * parity::engine_skill_roll(CLASS, SKILL, ranks, CRACKLING)
+        * parity::engine_hit_roll(CLASS, SKILL, ranks, CRACKLING)
 }
 
 /// The highest rank of `node`, granted ranks included.

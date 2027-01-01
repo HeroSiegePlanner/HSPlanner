@@ -4,6 +4,7 @@ use gpui_kit::{prelude::*, *};
 use hsplanner_ui::controls::{self, ButtonSize, ButtonTone, command_button};
 use hsplanner_ui::{
     theme::{self, TooltipTheme},
+    tooltip::CursorTooltipExt,
     tooltip_text::TooltipText,
 };
 
@@ -93,7 +94,8 @@ impl Section {
     }
 }
 
-/// Collapsible card: darker header bar with a dot, sentence-case label, summary slot and chevron.
+/// Card with a darker header bar: a dot, the label, a slot for summary and controls. Only a
+/// section with a body folds and shows a chevron.
 pub(crate) fn section_card(
     section: Section,
     open: bool,
@@ -110,6 +112,7 @@ pub(crate) fn section_card(
     } = section;
     let p = cx.global::<TooltipTheme>();
     let colors = tone_colors(tone, cx);
+    let folds = body.is_some();
     div()
         .id(id)
         .flex()
@@ -125,15 +128,19 @@ pub(crate) fn section_card(
                 .flex()
                 .items_center()
                 .justify_between()
-                .gap_2()
+                .gap_3()
+                .min_h(units(38.))
                 .px_4()
-                .py_2p5()
+                .py_1p5()
                 .bg(p.shadow.opacity(0.2))
-                .hover(|v| v.bg(p.shadow.opacity(0.1)))
-                .cursor_pointer()
-                .on_click(on_toggle)
+                .when(folds, |view| {
+                    view.hover(|v| v.bg(p.shadow.opacity(0.1)))
+                        .cursor_pointer()
+                        .on_click(on_toggle)
+                })
                 .child(
                     div()
+                        .flex_none()
                         .flex()
                         .items_center()
                         .gap_2()
@@ -148,26 +155,31 @@ pub(crate) fn section_card(
                 )
                 .child(
                     div()
+                        .min_w_0()
                         .flex()
                         .items_center()
                         .gap_2p5()
                         .children(right.map(|right| {
                             // Header actions must not toggle the card.
                             div()
+                                .min_w_0()
                                 .flex()
                                 .items_center()
                                 .gap_2()
                                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                 .child(right)
                         }))
-                        .child(
-                            div()
-                                .font_family(theme::MONO_FONT_FAMILY)
-                                .text_size(units(13.))
-                                .line_height(relative(1.))
-                                .text_color(p.muted)
-                                .child(if open { "▾" } else { "▸" }),
-                        ),
+                        .when(folds, |view| {
+                            view.child(
+                                div()
+                                    .flex_none()
+                                    .font_family(theme::MONO_FONT_FAMILY)
+                                    .text_size(units(13.))
+                                    .line_height(relative(1.))
+                                    .text_color(p.muted)
+                                    .child(if open { "▾" } else { "▸" }),
+                            )
+                        }),
                 ),
         )
         .when(open, |card| {
@@ -177,6 +189,11 @@ pub(crate) fn section_card(
         })
 }
 
+/// The rows of a section, in line with its header.
+pub(crate) fn section_rows() -> Div {
+    div().px_4().py_3().flex().flex_col().gap_3()
+}
+
 /// Group heading in picker lists: "• Unholy", "• Gems".
 pub(crate) fn group_header(label: impl Into<SharedString>, cx: &App) -> Div {
     let p = cx.global::<TooltipTheme>();
@@ -184,7 +201,7 @@ pub(crate) fn group_header(label: impl Into<SharedString>, cx: &App) -> Div {
         .flex()
         .items_center()
         .gap_2()
-        .px_4()
+        .px_6()
         .py_1p5()
         .border_b_1()
         .border_color(p.border)
@@ -196,8 +213,23 @@ pub(crate) fn group_header(label: impl Into<SharedString>, cx: &App) -> Div {
         .child(label.into())
 }
 
+pub(crate) fn row_background(
+    row: Stateful<Div>,
+    selected: bool,
+    highlighted: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    let accent = cx.global::<TooltipTheme>().accent_hot;
+    if highlighted {
+        return row.bg(accent.opacity(0.12));
+    }
+    row.when(selected, |row| row.bg(accent.opacity(0.05)))
+        .hover(|row| row.bg(accent.opacity(0.05)))
+}
+
 pub(crate) fn mono_summary(text: impl Into<String>, color: Hsla) -> Div {
     div()
+        .min_w_0()
         .font_family(theme::MONO_FONT_FAMILY)
         .text_size(units(10.))
         .text_color(color)
@@ -219,9 +251,19 @@ pub(crate) fn chip(text: impl Into<String>, color: Hsla, border: Hsla) -> Div {
         .child(text.into())
 }
 
-/// Square 20px control for "−", "+", "×", "N", "R"; "×" removes, so its hover reddens.
-pub(crate) fn icon_button(id: impl Into<ElementId>, label: &str, cx: &App) -> Button {
-    controls::icon_button(id, label, label == "×", cx)
+/// Square 20px control for "−", "+" and "×"; `name` is its tooltip and what a screen reader
+/// says. "×" removes, so its hover reddens.
+pub(crate) fn icon_button(
+    id: impl Into<ElementId>,
+    glyph: &str,
+    name: impl Into<SharedString>,
+    cx: &App,
+) -> Button {
+    let name = name.into();
+    controls::icon_button(id, glyph, glyph == "×", cx)
+        .flex_none()
+        .accessibility_label(name.clone())
+        .cursor_tooltip(name)
 }
 
 pub(crate) fn ghost_button(id: impl Into<ElementId>, label: &str, cx: &App) -> Button {
@@ -235,28 +277,15 @@ pub(crate) fn ghost_button(id: impl Into<ElementId>, label: &str, cx: &App) -> B
 }
 
 /// Small action in section headers (tr("gear.add"), tr("gear.reset")).
-pub(crate) fn header_action(
-    id: impl Into<ElementId>,
-    label: &str,
-    danger: bool,
-    cx: &App,
-) -> Button {
-    let tone = if danger {
-        ButtonTone::Danger
-    } else {
-        ButtonTone::Neutral
-    };
-    command_button(id, label.to_owned(), tone, ButtonSize::Small, cx)
-}
-
-pub(crate) fn row_box(cx: &App) -> Div {
-    let p = cx.global::<TooltipTheme>();
-    div()
-        .rounded_sm()
-        .border_1()
-        .border_color(p.accent_deep.opacity(0.15))
-        .bg(p.background.opacity(0.4))
-        .p_1p5()
+pub(crate) fn header_action(id: impl Into<ElementId>, label: &str, cx: &App) -> Button {
+    command_button(
+        id,
+        label.to_owned(),
+        ButtonTone::Neutral,
+        ButtonSize::Small,
+        cx,
+    )
+    .flex_none()
 }
 
 pub(crate) fn row_index(index: usize, cx: &App) -> Div {
@@ -270,25 +299,16 @@ pub(crate) fn row_index(index: usize, cx: &App) -> Div {
         .child(format!("{}", index + 1))
 }
 
-pub(crate) fn hint(id: &'static str, text: &str, cx: &App) -> Div {
+pub(crate) fn hint(text: impl Into<SharedString>, cx: &App) -> Div {
     div()
-        .pt_0p5()
-        .font_family(theme::MONO_FONT_FAMILY)
-        .text_size(units(9.))
+        .text_size(units(11.))
         .line_height(relative(1.4))
-        .text_color(cx.global::<TooltipTheme>().faint)
-        .child(TooltipText::new(id, text.to_uppercase(), 0.14))
+        .text_color(cx.global::<TooltipTheme>().muted)
+        .child(text.into())
 }
 
-pub(crate) fn empty_note(id: &'static str, text: &str, cx: &App) -> Div {
-    div()
-        .px_3()
-        .py_2()
-        .font_family(theme::MONO_FONT_FAMILY)
-        .text_size(units(10.))
-        .italic()
-        .text_color(cx.global::<TooltipTheme>().faint)
-        .child(TooltipText::new(id, text.to_uppercase(), 0.14))
+pub(crate) fn empty_note(text: &'static str, cx: &App) -> Div {
+    hint(text, cx).px_4().py_3()
 }
 
 pub(crate) fn eyebrow(id: &'static str, text: &str, cx: &App) -> Div {

@@ -1,5 +1,6 @@
 use crate::build_session::DocumentKey;
-use gpui_kit::base::Disableable;
+use crate::choice_list::Choices;
+use gpui_kit::base::{Disableable, TestSupportExt};
 use gpui_kit::component::{
     Sizable, WindowExt,
     button::Button,
@@ -12,15 +13,19 @@ use hsplanner_engine::calc::{
     data,
     performance_diff::{PerformanceDiff, compare_planner},
     planner::evaluate,
-    types::{EquippedItem, SocketType},
+    types::{EquippedItem, ItemBase, SocketType},
 };
 use hsplanner_ui::controls::PlannerControl;
-use hsplanner_ui::i18n::{tr, trf};
+use hsplanner_ui::i18n::{tr, tr_error, trf};
 use hsplanner_ui::theme::{self, TooltipTheme};
 
 #[path = "gear_text_edit.rs"]
 mod text_edit;
 
+#[path = "gear_choices.rs"]
+pub(crate) mod choices;
+#[path = "gear_drops.rs"]
+mod drops;
 #[path = "gear_editor.rs"]
 pub(crate) mod editor;
 
@@ -31,10 +36,16 @@ mod import;
 mod modal_layer_tests;
 #[path = "gear_picker.rs"]
 pub(crate) mod picker;
+#[cfg(test)]
+#[path = "gear_picker_tests.rs"]
+mod picker_tests;
 #[path = "gear_presentation.rs"]
 pub(crate) mod presentation;
 #[path = "gear_suggest.rs"]
 mod suggest;
+#[cfg(test)]
+#[path = "gear_window_tests.rs"]
+mod window_tests;
 use std::{collections::HashMap, sync::Arc};
 
 include!(concat!(env!("OUT_DIR"), "/item-icons.rs"));
@@ -50,59 +61,20 @@ enum Picker {
     Forge,
     Augment,
     RandomSkill,
+    /// The skill the affix with this index rolled.
+    AffixSkill(usize),
     RandomElement,
     Subskill,
     Class,
 }
-#[derive(Clone)]
-struct Row {
-    id: String,
-    label: String,
-    detail: String,
-    icon: Option<ImageSource>,
-    tone: Option<Hsla>,
-    kind: &'static str,
-    tier: Option<u32>,
-    group: &'static str,
-    rank: u32,
-}
 
-impl Row {
-    fn new(id: impl Into<String>, label: impl Into<String>, detail: impl Into<String>) -> Self {
-        Self {
-            id: id.into(),
-            label: label.into(),
-            detail: detail.into(),
-            icon: None,
-            tone: None,
-            kind: "",
-            tier: None,
-            group: "",
-            rank: 0,
-        }
-    }
-
-    fn grouped(mut self, group: &'static str, rank: u32) -> Self {
-        self.group = group;
-        self.rank = rank;
-        self
-    }
-
-    fn modifier(mut self, kind: &'static str, tier: Option<u32>, group: &'static str) -> Self {
-        self.kind = kind;
-        self.tier = tier;
-        self.group = group;
-        self
-    }
-
-    fn icon(mut self, icon: Option<impl Into<ImageSource>>) -> Self {
-        self.icon = icon.map(Into::into);
-        self
-    }
-
-    fn tone(mut self, tone: Hsla) -> Self {
-        self.tone = Some(tone);
-        self
+impl Picker {
+    /// Lists a few names, so its window is smaller and needs no filters.
+    fn is_short(self) -> bool {
+        matches!(
+            self,
+            Self::RandomSkill | Self::RandomElement | Self::Subskill | Self::Class
+        )
     }
 }
 
@@ -128,28 +100,12 @@ pub(crate) fn element_label(element: &str) -> String {
     }
 }
 
-/// Short stat summary for list rows: "+12 Strength · +5% Attack Speed".
-fn stat_summary(stats: &hsplanner_engine::calc::types::StatMap) -> String {
-    let mut entries: Vec<_> = stats.iter().collect();
-    entries.sort_by(|a, b| a.0.cmp(b.0));
-    entries
-        .iter()
-        .take(3)
-        .map(|(key, value)| {
-            format!(
-                "{} {}",
-                crate::item_tooltip::format_ranged((**value, **value), key),
-                crate::skill_details::stat_name(key)
-            )
-        })
-        .collect::<Vec<_>>()
-        .join(" · ")
-}
-
-#[derive(Clone)]
+#[derive(Clone, Default)]
 struct RollTarget {
     affix: Option<usize>,
     forged: bool,
+    /// The chance of an affix that casts a skill, not its level.
+    chance: bool,
     stat: String,
     skill: bool,
     runeword: bool,
@@ -224,17 +180,19 @@ pub struct GearView {
     stash_list: ListState,
     stash_rem: Pixels,
     scroll: ScrollHandle,
+    editor_scroll: ScrollHandle,
     comparison_scroll: ScrollHandle,
     comparison_has_vertical_scroll: bool,
     editing: bool,
     choosing: bool,
     charm_layout: gear::CharmLayout,
     picker: Picker,
-    rows: Vec<Row>,
+    /// The rows of the choice pickers; the item picker shares their list and highlight.
+    choices: Choices,
     item_rows: Vec<picker::ItemRow>,
     visible_items: Vec<usize>,
-    picker_list: ListState,
     picker_rem: Pixels,
+    socket_focus: FocusHandle,
     sort_key: String,
     sort_options: Vec<(String, String)>,
     sort_select: Option<Entity<picker::SortSelect>>,
@@ -325,12 +283,19 @@ impl GearView {
                 this.refresh_stash_rows(cx);
                 cx.notify();
             }),
-            cx.subscribe(&search, |this, _, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
-                    this.refresh_rows(cx);
-                    cx.notify();
-                }
-            }),
+            cx.subscribe_in(
+                &search,
+                window,
+                |this, _, event: &InputEvent, window, cx| match event {
+                    InputEvent::Change => {
+                        this.refresh_rows(cx);
+                        this.reset_picker_list(this.choices.list.item_count(), cx);
+                        cx.notify();
+                    }
+                    InputEvent::PressEnter { .. } => this.pick_highlighted(window, cx),
+                    _ => {}
+                },
+            ),
         ];
         let mut view = Self {
             session,
@@ -351,17 +316,18 @@ impl GearView {
             stash_list: ListState::new(0, ListAlignment::Top, px(200.)),
             stash_rem: window.rem_size(),
             scroll: ScrollHandle::new(),
+            editor_scroll: ScrollHandle::new(),
             comparison_scroll: ScrollHandle::new(),
             comparison_has_vertical_scroll: false,
             editing: false,
             choosing: true,
             charm_layout: gear::charm_layout(&[], false),
             picker: Picker::Items,
-            rows: vec![],
+            choices: Choices::new(),
             item_rows: vec![],
             visible_items: vec![],
-            picker_list: ListState::new(0, ListAlignment::Top, px(200.)),
             picker_rem: window.rem_size(),
+            socket_focus: cx.focus_handle(),
             sort_key: "default".into(),
             sort_options: vec![],
             sort_select: None,
@@ -438,269 +404,46 @@ impl GearView {
     fn choose_picker(&mut self, picker: Picker, window: &mut Window, cx: &mut Context<Self>) {
         self.choosing = true;
         self.picker = picker;
-        self.picker_list.reset(0);
-        self.rows.clear();
+        self.choices.clear();
         self.search
             .update(cx, |input, cx| input.set_value("", window, cx));
-        self.refresh_rows(cx);
         if matches!(picker, Picker::Items | Picker::Stash) {
             self.prepare_item_picker(window, cx);
+        } else {
+            self.refresh_rows(cx);
         }
+        self.choices.highlight(self.current_pick().as_deref());
+        self.focus_search(window, cx);
         cx.notify();
-    }
-    fn refresh_rows(&mut self, cx: &Context<Self>) {
-        if matches!(self.picker, Picker::Items | Picker::Stash) {
-            self.rows.clear();
-            self.refresh_item_results(cx);
-            return;
-        }
-        let session = self.session.read(cx);
-        let snapshot = session.snapshot();
-        let query = self.search.read(cx).value().to_lowercase();
-        let base = self
-            .candidate
-            .as_ref()
-            .and_then(|item| data::get_item(&item.base_id));
-        let runeword_group = self.candidate.as_ref().and_then(gear::runeword_affix_group);
-        let mut rows: Vec<Row> = match self.picker {
-            Picker::Items | Picker::Stash => unreachable!(),
-            Picker::Socket(_) => data::data()
-                .gems
-                .values()
-                .map(|g| {
-                    Row::new(&g.id, &g.name, stat_summary(&g.stats))
-                        .icon(presentation::socketable_icon(&g.name))
-                        .grouped(gem_group(&g.name), g.tier)
-                })
-                .chain(data::data().runes.values().map(|r| {
-                    Row::new(&r.id, &r.name, stat_summary(&r.stats))
-                        .icon(presentation::socketable_icon(&r.name))
-                        .grouped("Runes", r.tier)
-                }))
-                .collect(),
-            Picker::Runeword => data::data()
-                .runewords
-                .iter()
-                .filter(|rw| {
-                    base.is_some_and(|base| {
-                        base.rarity == "common" && data::runeword_fits_base(rw, base)
-                    }) && self
-                        .candidate
-                        .as_ref()
-                        .is_some_and(|item| gear::max_sockets(item) >= rw.runes.len() as u32)
-                })
-                .map(|rw| {
-                    Row::new(&rw.id, &rw.name, rw.runes.join(" → "))
-                        .tone(theme::rarity_color("rare", cx))
-                })
-                .collect(),
-            Picker::Affix => data::data()
-                .affixes
-                .values()
-                .filter(|a| {
-                    (runeword_group == Some(a.group_id.as_str())
-                        || base.is_some_and(|base| {
-                            gear::affix_allowed(base, a, self.show_all_affixes)
-                        }))
-                        && (self.show_all_affixes
-                            || self
-                                .candidate
-                                .as_ref()
-                                .is_none_or(|item| gear::affix_element_fits(item, a)))
-                })
-                .map(|a| {
-                    use hsplanner_engine::calc::types::AffixKind;
-                    let (kind, group) = match a.kind {
-                        Some(AffixKind::Prefix) => ("PREFIX", "Prefixes"),
-                        Some(AffixKind::Suffix) => ("SUFFIX", "Suffixes"),
-                        None => ("AFFIX", ""),
-                    };
-                    Row::new(&a.id, &a.name, &a.description)
-                        .modifier(kind, Some(a.tier), group)
-                        .tone(if gear::is_unholy_group(&a.group_id) {
-                            theme::rarity_color("unholy", cx)
-                        } else {
-                            cx.global::<TooltipTheme>().text
-                        })
-                })
-                .collect(),
-            Picker::Forge => data::data()
-                .crystals
-                .values()
-                .filter(|a| {
-                    a.id != gear::ADD_SOCKET_CRYSTAL || base.is_some_and(gear::crystal_rolls_socket)
-                })
-                .map(|a| {
-                    let detail = base
-                        .and_then(|base| data::get_crystal_mod_on(base, &a.id))
-                        .map_or_else(|| a.description.clone(), |m| m.description.clone());
-                    Row::new(&a.id, &a.name, detail)
-                        .modifier("CRYSTAL", Some(a.tier), "")
-                        .tone(theme::rarity_color("satanic", cx))
-                })
-                .collect(),
-            Picker::Augment => data::data()
-                .augments
-                .values()
-                .map(|a| {
-                    let detail = a
-                        .levels
-                        .last()
-                        .map(|l| stat_summary(&l.stats))
-                        .unwrap_or_default();
-                    Row::new(&a.id, &a.name, detail)
-                        .modifier("AUGMENT", None, "")
-                        .icon(presentation::augment_icon(&a.id))
-                        .tone(theme::rarity_color("angelic", cx))
-                })
-                .collect(),
-            Picker::RandomSkill | Picker::Subskill => {
-                let mut rows = data::data()
-                    .skills_by_class
-                    .values()
-                    .flatten()
-                    .filter(|skill| {
-                        selector_accepts_skill(
-                            self.picker,
-                            base,
-                            snapshot.class_id.as_deref(),
-                            skill,
-                        )
-                    })
-                    .map(|s| {
-                        Row::new(&s.id, &s.name, &s.class_id)
-                            .icon(crate::skills::skill_icon(&s.class_id, &s.id))
-                    })
-                    .collect::<Vec<_>>();
-                rows.push(Row::new("", tr("gear.no_skill"), ""));
-                rows
-            }
-            Picker::RandomElement => std::iter::once(Row::new("", tr("gear.no_element"), ""))
-                .chain(
-                    ["fire", "cold", "lightning", "poison", "arcane"]
-                        .into_iter()
-                        .map(|element| {
-                            Row::new(
-                                element,
-                                trf(
-                                    "gear.element_skills",
-                                    &[("element", element_label(element))],
-                                ),
-                                "",
-                            )
-                        }),
-                )
-                .collect(),
-            Picker::Class => data::data()
-                .classes
-                .values()
-                .map(|c| Row::new(&c.id, &c.name, ""))
-                .chain(std::iter::once(Row::new("", tr("gear.no_class"), "")))
-                .collect(),
-        };
-        if self.picker == Picker::Affix {
-            let mut grouped: HashMap<String, Vec<Row>> = HashMap::new();
-            for row in rows {
-                let tiers = gear::affix_tiers(&row.id);
-                let key = if tiers.len() > 1 {
-                    tiers[0].group_id.clone()
-                } else {
-                    row.id.clone()
-                };
-                grouped.entry(key).or_default().push(row);
-            }
-            rows = grouped
-                .into_values()
-                .map(|mut members| {
-                    members.sort_by(|a, b| {
-                        let strength = |r: &Row| {
-                            data::get_affix(&r.id)
-                                .and_then(|a| a.value_max)
-                                .unwrap_or(f64::NEG_INFINITY)
-                        };
-                        strength(a).total_cmp(&strength(b)).then(a.id.cmp(&b.id))
-                    });
-                    let names = members
-                        .iter()
-                        .map(|r| r.label.clone())
-                        .collect::<Vec<_>>()
-                        .join(" · ");
-                    let multiple = members.len() > 1;
-                    let mut row = members.pop().unwrap();
-                    if multiple {
-                        let tiers = gear::affix_tiers(&row.id);
-                        let affix = tiers
-                            .iter()
-                            .copied()
-                            .find(|a| a.value_min.is_some() && a.value_max.is_some())
-                            .unwrap_or_else(|| data::get_affix(&row.id).unwrap());
-                        row.label = affix.description.clone();
-                        if let (Some(min), Some(max), Some((lo, hi))) = (
-                            affix.value_min,
-                            affix.value_max,
-                            gear::affix_roll_bounds(&row.id, None),
-                        ) {
-                            let token = |a: f64, b: f64| {
-                                if a.abs() == b.abs() {
-                                    format!("{}", a.abs())
-                                } else {
-                                    format!("[{}-{}]", a.abs(), b.abs())
-                                }
-                            };
-                            row.label = row.label.replacen(&token(min, max), &token(lo, hi), 1);
-                        }
-                        row.detail = names;
-                        row.tier = None;
-                    }
-                    row
-                })
-                .collect();
-        }
-        rows.retain(|row| {
-            format!("{} {}", row.label, row.detail)
-                .to_lowercase()
-                .contains(&query)
-        });
-        if self.picker != Picker::Stash {
-            rows.sort_by(|a, b| {
-                a.group
-                    .cmp(b.group)
-                    .then(a.rank.cmp(&b.rank))
-                    .then(a.label.cmp(&b.label))
-                    .then(a.id.cmp(&b.id))
-            });
-        }
-        if rows.len() != self.rows.len()
-            || rows.iter().zip(&self.rows).any(|(a, b)| {
-                a.id != b.id || a.label != b.label || a.detail != b.detail || a.group != b.group
-            })
-        {
-            self.picker_list.reset(rows.len());
-        }
-        self.rows = rows;
     }
     /// The candidate's current value for the open picker, for row highlighting.
     fn current_pick(&self) -> Option<String> {
         let item = self.candidate.as_ref()?;
+        // Until something is chosen, the "No …" row is the current one.
+        let or_none = |id: &Option<String>| Some(id.clone().unwrap_or_default());
         match self.picker {
             Picker::Socket(index) => item.socketed.get(index).cloned().flatten(),
-            Picker::Runeword => item.runeword_id.clone(),
+            Picker::Runeword => data::get_item(&item.base_id)
+                .and_then(|base| crate::item_tooltip::runeword_for(base, Some(item)))
+                .map(|runeword| runeword.id.clone()),
             Picker::Forge => item.forged_mods.first().map(|m| m.affix_id.clone()),
             Picker::Augment => item.augment.as_ref().map(|a| a.id.clone()),
-            Picker::RandomSkill => item.random_skill_id.clone(),
-            Picker::RandomElement => item.random_skill_element.clone(),
-            Picker::Subskill => item.subskill_boost_skill_id.clone(),
-            Picker::Class => item.all_skills_class_id.clone(),
+            Picker::RandomSkill => or_none(&item.random_skill_id),
+            Picker::AffixSkill(index) => or_none(&item.affixes.get(index)?.skill_id),
+            Picker::RandomElement => or_none(&item.random_skill_element),
+            Picker::Subskill => or_none(&item.subskill_boost_skill_id),
+            Picker::Class => or_none(&item.all_skills_class_id),
             Picker::Items | Picker::Stash | Picker::Affix => None,
         }
     }
 
-    fn pick(&mut self, id: &str, cx: &mut Context<Self>) {
+    fn pick(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         if matches!(self.picker, Picker::Items | Picker::Stash) {
             self.show_all_affixes = false;
             self.sections_mode = None;
             self.section_overrides.clear();
             self.sliders.clear();
+            self.scroll_to_top();
         }
         let result = match self.picker {
             Picker::Items => gear::make_item(id).map(|item| self.candidate = Some(item)),
@@ -722,6 +465,9 @@ impl GearView {
                             gear::add_affix_with_pool_override(item, id, self.show_all_affixes)
                         }
                         Picker::Forge => gear::set_forge(item, Some(id)),
+                        Picker::AffixSkill(index) => {
+                            gear::set_affix_skill(item, index, (!id.is_empty()).then_some(id))
+                        }
                         Picker::Augment => gear::set_augment(item, Some(id)),
                         Picker::RandomSkill => {
                             item.random_skill_id = (!id.is_empty()).then(|| id.into());
@@ -748,10 +494,15 @@ impl GearView {
         };
         self.error = result.err();
         if self.error.is_none() {
-            self.choosing = false;
+            self.leave_picker(window, cx);
         }
         self.load_icon();
         self.changed(cx);
+    }
+    /// Another item starts at the top; coming back from a list keeps the place.
+    fn scroll_to_top(&mut self) {
+        self.editor_scroll = ScrollHandle::new();
+        self.comparison_scroll = ScrollHandle::new();
     }
     fn edit(&mut self, cx: &mut Context<Self>, edit: impl FnOnce(&mut EquippedItem)) {
         if let Some(item) = &mut self.candidate {
@@ -928,12 +679,13 @@ impl GearView {
         label: &str,
         window: &Window,
         cx: &Context<Self>,
-    ) -> Stateful<Div> {
+    ) -> impl IntoElement {
         let binding = &self.sliders[key];
         let key = key.to_owned();
         let mouse_key = key.clone();
         div()
             .id(SharedString::from(format!("roll-control-{key}")))
+            .test_support()
             .flex_1()
             .min_w_0()
             .track_focus(&binding.focus)
@@ -980,17 +732,6 @@ impl GearView {
                 cx,
             ))
     }
-    fn picker_button(
-        &self,
-        id: &'static str,
-        label: &'static str,
-        picker: Picker,
-        cx: &Context<Self>,
-    ) -> Button {
-        hsplanner_ui::controls::segment(id, label, self.picker == picker, cx).on_click(
-            cx.listener(move |this, _, window, cx| this.choose_picker(picker, window, cx)),
-        )
-    }
 }
 
 impl Render for GearView {
@@ -1003,10 +744,10 @@ fn roll_slider_state((lo, hi): (f64, f64), value: f64) -> SliderState {
     SliderState::new()
         .min(lo as f32)
         .max(hi as f32)
-        .step(if lo.fract() == 0. && hi.fract() == 0. {
-            1.
-        } else {
-            0.1
+        .step(match (lo.fract(), hi.fract()) {
+            (0., 0.) => 1.,
+            _ if hi - lo < 1. => 0.01,
+            _ => 0.1,
         })
         .default_value(value.clamp(lo, hi) as f32)
 }
@@ -1040,12 +781,12 @@ fn apply_roll_value(
     if let Some(index) = target.affix {
         let changed = *observed != value || pointer;
         *observed = value;
-        return changed
-            && if target.forged {
-                gear::set_forge_value(item, index, f64::from(value))
-            } else {
-                gear::set_affix_value(item, index, f64::from(value))
-            };
+        let set = match target {
+            RollTarget { forged: true, .. } => gear::set_forge_value,
+            RollTarget { chance: true, .. } => gear::set_affix_chance,
+            _ => gear::set_affix_value,
+        };
+        return changed && set(item, index, f64::from(value));
     }
     if target.relic_tier {
         let changed = *observed != value || pointer;
@@ -1093,11 +834,15 @@ fn selector_accepts_skill(
 #[cfg(test)]
 mod control_tests {
     use super::*;
+    use hsplanner_engine::calc::types::StatMap;
 
     #[::core::prelude::v1::test]
     fn gems_have_no_tier_labels_and_group_by_kind() {
+        let summary = |stats: &StatMap| {
+            choices::stat_summary(stats.iter().map(|(key, value)| (key, (*value, *value))))
+        };
         for gem in data::data().gems.values() {
-            assert!(!stat_summary(&gem.stats).contains("Tier "));
+            assert!(!summary(&gem.stats).contains("Tier "));
             assert_eq!(editor::socketable_tier(&gem.id), None);
         }
         assert_eq!(gem_group("Chipped Ruby"), "Gems");
@@ -1105,7 +850,7 @@ mod control_tests {
         assert_eq!(gem_group("Anubis' Soulgem"), "Soulgems");
         assert_eq!(gem_group("Cthulhu's Soul Gem"), "Soulgems");
         let stats = HashMap::from([("attack_speed".to_string(), 7.)]);
-        assert!(stat_summary(&stats).starts_with("+7"));
+        assert!(summary(&stats).starts_with("+7"));
         let rune = data::data().runes.values().next().unwrap();
         assert_eq!(editor::socketable_tier(&rune.id), Some(rune.tier));
     }
@@ -1226,12 +971,9 @@ mod control_tests {
     #[::core::prelude::v1::test]
     fn a_runeword_slider_pins_the_runeword_roll() {
         let target = RollTarget {
-            affix: None,
-            forged: false,
             stat: "life".into(),
-            skill: false,
             runeword: true,
-            relic_tier: false,
+            ..Default::default()
         };
         let mut item = EquippedItem::default();
         let mut observed = 20.;
@@ -1249,12 +991,8 @@ mod control_tests {
     #[::core::prelude::v1::test]
     fn slider_keyboard_and_native_value_changes_edit_the_same_roll_and_reset_does_not_repin() {
         let target = RollTarget {
-            affix: None,
-            forged: false,
             stat: "life".into(),
-            skill: false,
-            runeword: false,
-            relic_tier: false,
+            ..Default::default()
         };
         let mut item = EquippedItem::default();
         let mut observed = 20.;
@@ -1350,6 +1088,13 @@ mod control_tests {
         sync_roll_slider_bounds(&mut state, (5., 10.), 15.);
         assert_eq!(state.max_value(), 10.);
         assert_eq!(state.value().start(), 10.);
+    }
+
+    #[::core::prelude::v1::test]
+    fn a_roll_slider_steps_as_finely_as_its_range_needs() {
+        for (bounds, step) in [((1., 5.), 1.), ((0.5, 2.5), 0.1), ((0.05, 0.25), 0.01)] {
+            assert_eq!(roll_slider_state(bounds, bounds.0).step_value(), step);
+        }
     }
 
     // Chronobreakers' -150..-90 Projectile Speed set max -90 under the default min 0.

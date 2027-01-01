@@ -93,6 +93,9 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "C",
+    "defenseMin": 22,
+    "defenseMax": 48,
     "sockets": 0,
     "maxSockets": 4
   },
@@ -102,6 +105,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 22,
     "defenseMax": 48,
     "sockets": 0,
@@ -113,6 +117,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 22,
     "defenseMax": 48,
     "sockets": 0,
@@ -124,6 +129,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 22,
     "defenseMax": 48,
     "sockets": 0,
@@ -135,6 +141,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 130,
     "defenseMax": 160,
     "sockets": 0,
@@ -146,6 +153,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 130,
     "defenseMax": 160,
     "sockets": 0,
@@ -157,6 +165,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 130,
     "defenseMax": 160,
     "sockets": 0,
@@ -168,6 +177,9 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "A",
+    "defenseMin": 130,
+    "defenseMax": 160,
     "sockets": 0,
     "maxSockets": 4
   },
@@ -177,6 +189,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 210,
     "defenseMax": 240,
     "sockets": 0,
@@ -188,6 +201,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 210,
     "defenseMax": 240,
     "sockets": 0,
@@ -199,6 +213,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 210,
     "defenseMax": 240,
     "sockets": 0,
@@ -210,6 +225,7 @@
     "baseType": "Armor",
     "slot": "armor",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 210,
     "defenseMax": 240,
     "sockets": 0,
@@ -409,6 +425,10 @@
         125,
         175
       ],
+      "damage_return_more": [
+        40,
+        50
+      ],
       "all_resistances": [
         25,
         50
@@ -440,10 +460,7 @@
         2,
         5
       ]
-    },
-    "uniqueEffects": [
-      "+[40-50]% increased Damage Returned to the Attacker"
-    ]
+    }
   },
   {
     "id": "body_armor_heroic_muspelheim_guardian_s_scorched_plate",
@@ -718,6 +735,14 @@
     "defenseMax": 820,
     "sockets": 2,
     "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "source": "Uber Gabriel",
     "skillBonuses": {
       "Wings of Hatred": 1,
@@ -770,6 +795,10 @@
         40,
         65
       ],
+      "damage_return_more": [
+        40,
+        65
+      ],
       "enhanced_defense": [
         880,
         1000
@@ -794,10 +823,7 @@
         1,
         3
       ]
-    },
-    "uniqueEffects": [
-      "+[40-65]% increased Damage Returned to the Attacker"
-    ]
+    }
   },
   {
     "id": "body_armor_heroic_grimbone_s_ribcage",
@@ -3158,7 +3184,15 @@
       ]
     },
     "sockets": 6,
-    "maxSockets": 6
+    "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
   },
   {
     "id": "body_armor_satanic_sacred_robe",
@@ -4083,6 +4117,14 @@
     },
     "sockets": 6,
     "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "skillBonuses": {
       "Radiant Power": [
         5,
@@ -4188,6 +4230,12 @@
       }
     ],
     "sockets": 2,
-    "maxSockets": 4
+    "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ]
   }
 ]

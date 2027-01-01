@@ -1488,7 +1488,11 @@
     "maxSockets": 0,
     "implicit": {
       "increased_attack_speed": [
-        3,
+        2,
+        20
+      ],
+      "defense_ignored": [
+        2,
         30
       ]
     }

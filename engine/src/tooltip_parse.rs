@@ -6,9 +6,13 @@ use regex::Regex;
 use serde::Serialize;
 use std::sync::LazyLock;
 
+use crate::calc::affix::{is_quality_group, tier_fits};
+use crate::calc::affix_skills::{accepts_skill, chance_range, kept_chance, rolls_a_skill};
 use crate::calc::data;
+use crate::calc::rank::RANDOM_SKILL_NAME;
 use crate::calc::types::{
-    Affix, AngelicAugment, CharacterClass, Gem, ItemBase, RangedValue, Runeword,
+    Affix, AffixKind, AngelicAugment, CharacterClass, Gem, ItemBase, RangedValue, Runeword,
+    SkillSpec,
 };
 
 const NAME_MATCH_THRESHOLD: f64 = 0.72;
@@ -56,6 +60,9 @@ static GAME_PHRASES: LazyLock<HashMap<&'static str, Vec<String>>> = LazyLock::ne
             phrases.push(phrase);
         }
     }
+    // No affix rolls it, so no description words it.
+    let increased_return = "increased damage returned to the attacker";
+    out.insert("damage_return_more", vec![increased_return.into()]);
     out
 });
 
@@ -112,12 +119,16 @@ pub struct TooltipLine {
     pub detail: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ParsedAffix {
     pub affix_id: String,
     pub tier: u32,
     pub roll: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skill_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chance: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -165,7 +176,9 @@ impl From<ParsedAffix> for crate::calc::types::EquippedAffix {
             affix_id: affix.affix_id,
             tier: affix.tier,
             roll: affix.roll,
-            custom_value: None,
+            skill_id: affix.skill_id,
+            chance: affix.chance,
+            ..Default::default()
         }
     }
 }
@@ -729,7 +742,7 @@ fn match_runeword_stat(rw: &Runeword, line: &str) -> Option<StatMatch> {
     let mut best: Option<(&String, f64)> = None;
     for (key, expected) in stats {
         let name = canon_phrase(&stat_name(key));
-        let sim = best_window_similarity(&phrase, &name);
+        let sim = best_window_similarity(&phrase, &name).max(implicit_score(key, &phrase, true));
         let overlap = word_overlap(&phrase, &name);
         let value_ok = candidates.iter().any(|(_, hi)| (hi - expected).abs() < 0.5)
             || value.is_some_and(|v| (v.abs() - expected).abs() < 0.5);
@@ -783,20 +796,17 @@ fn sorted_implicits(base: &ItemBase) -> Vec<(&String, (f64, f64))> {
 }
 
 fn is_percent_stat(key: &str) -> bool {
-    let defs = &data::game_config().stats;
-    defs.iter()
-        .find(|d| d.key == key)
-        .and_then(|d| d.format.as_deref())
-        == Some("percent")
+    crate::calc::stats::stat_def(key).and_then(|d| d.format.as_deref()) == Some("percent")
 }
 
-/// Also "<name> increased by N%" for percent stats, and game wording for a fixed implicit.
-fn implicit_score(key: &str, phrase: &str, fixed: bool) -> f64 {
+/// Also "<name> increased by N%" for percent stats, and the game's wording when the line shows
+/// the implicit's range or the implicit is fixed.
+fn implicit_score(key: &str, phrase: &str, game_wording: bool) -> f64 {
     let name = canon_phrase(&stat_name(key));
     let stem = name.strip_prefix("increased ").unwrap_or(&name);
     let game = GAME_PHRASES
         .get(key)
-        .filter(|_| fixed)
+        .filter(|_| game_wording)
         .into_iter()
         .flatten()
         .map(|p| similarity(p, phrase))
@@ -822,7 +832,7 @@ fn match_implicit(
                 continue;
             }
             let fit = is_percent_stat(key) == percent;
-            let score = implicit_score(key, phrase, false);
+            let score = implicit_score(key, phrase, true);
             if best.is_none_or(|(_, f, s)| (fit, score) > (f, s)) {
                 best = Some((key, fit, score));
             }
@@ -935,6 +945,7 @@ fn match_pool(
         affix_id: affix.id.clone(),
         tier: affix.tier,
         roll: roll_for(abs, lo, hi),
+        ..Default::default()
     };
     let kind = if forged { "forged" } else { "affix" };
     let apply = if forged {
@@ -948,10 +959,93 @@ fn match_pool(
     ))
 }
 
-fn match_proc_line(base: &ItemBase, line: &str) -> Option<StatMatch> {
+/// The quality of a common item is a word of its name, and its line prints the range it rolls
+/// on the grade of the base. An ordinary affix of the same stat has a line without that range.
+fn match_quality_line(base: &ItemBase, title: &[String], line: &str) -> Option<StatMatch> {
+    let (ranges, rest) = extract_trailing_range(&strip_trailing_tier(line));
+    let phrase = canon_phrase(&rest);
+    let value = extract_value(&rest)?;
+    let named = |name: &str| {
+        let mut lines = title.iter();
+        lines.any(|line| best_window_similarity(line, name) >= NAME_MATCH_THRESHOLD)
+    };
+    let row = data::data().affixes.values().find(|row| {
+        let rolls = row.value_min.zip(row.value_max);
+        let stat = row.stat_key.as_deref().map(stat_name).unwrap_or_default();
+        is_quality_group(&row.group_id)
+            && tier_fits(base, row)
+            && rolls.is_some_and(|range| ranges.contains(&range))
+            && similarity(&canon_phrase(&stat), &phrase) >= PHRASE_MATCH_THRESHOLD
+            && named(&row.name)
+    })?;
+    let (low, high) = row.value_min.zip(row.value_max)?;
+    let quality = ParsedAffix {
+        affix_id: row.id.clone(),
+        tier: row.tier,
+        roll: roll_for(value, low, high),
+        ..Default::default()
+    };
+    Some(StatMatch::matched(
+        format!("affix {}", row.id),
+        vec![Apply::Affix(quality)],
+    ))
+}
+
+/// An affix that rolled a skill: its own text says "random skill" where the line has the name.
+fn match_rolled_skill(
+    base: &ItemBase,
+    pool: &[AffixGroup<'static>],
+    phrase: &str,
+    value: Option<f64>,
+    chance: Option<f64>,
+) -> Option<StatMatch> {
+    let unnamed = canon_phrase(RANDOM_SKILL_NAME);
+    let skills = data::data().skills_by_class.values().flatten();
+    let skills = sorted_by_id(skills, |skill: &SkillSpec| &skill.id);
+    let mut best: Option<(&AffixGroup, &SkillSpec, f64)> = None;
+    for group in pool {
+        for skill in &skills {
+            let name = canon_phrase(&skill.name);
+            if best_window_similarity(phrase, &name) < SKILL_NAME_THRESHOLD
+                || !accepts_skill(group.entries[0], &skill.id)
+            {
+                continue;
+            }
+            let text = group.canon.replace(&unnamed, &name);
+            // The game leaves the "to cast" out.
+            let short = text.replace(" to cast", "");
+            let score = similarity(&text, phrase).max(similarity(&short, phrase));
+            if best.is_none_or(|(_, _, s)| score > s) {
+                best = Some((group, skill, score));
+            }
+        }
+    }
+    let (group, skill, _) = best.filter(|(_, _, score)| *score >= PHRASE_MATCH_THRESHOLD)?;
+    let group = std::slice::from_ref(group);
+    let mut found = match_pool(base, group, false, &group[0].canon, value, &[])?;
+    for apply in &mut found.apply {
+        if let Apply::Affix(affix) = apply {
+            affix.skill_id = Some(skill.id.clone());
+            affix.chance = chance.and_then(|chance| kept_chance(group[0].entries[0], chance));
+        }
+    }
+    Some(found)
+}
+
+fn match_proc_line(base: &ItemBase, line: &str, idx: &Indexes) -> Option<StatMatch> {
     let level = PROC_LEVEL.captures(line)?;
     if !PROC_CHANCE.is_match(line) {
         return None;
+    }
+    if !idx.casts.is_empty() {
+        let phrase = canon_phrase(line);
+        let rolled = level[1].parse().ok();
+        return match_rolled_skill(base, &idx.casts, &phrase, rolled, extract_value(line)).or_else(
+            || {
+                let detail = "no affix casts this skill at this level — fix manually after import";
+                Some(StatMatch::warning(detail.to_string(), None))
+            },
+        );
     }
     if base.skill_bonuses.is_none() {
         return Some(StatMatch::matched(
@@ -1011,6 +1105,9 @@ fn match_augment_line(line: &str) -> Option<StatMatch> {
 
 struct Indexes {
     affix: Vec<AffixGroup<'static>>,
+    /// What a common base without a runeword rolls: ranks of a skill, and casts of one.
+    ranks: Vec<AffixGroup<'static>>,
+    casts: Vec<AffixGroup<'static>>,
     crystal: Vec<AffixGroup<'static>>,
     /// The item's own random unholy pool; empty when it rolls none.
     unholy: Vec<AffixGroup<'static>>,
@@ -1060,6 +1157,10 @@ fn match_stat_line(
     };
     let Some(mut found) = found else {
         let group = best_group(&idx.affix, &phrase).or_else(|| best_group(&idx.crystal, &phrase));
+        let raised = || match_rolled_skill(base, &idx.ranks, &phrase, value, None);
+        if let Some(raised) = group.is_none().then(raised).flatten() {
+            return Some(raised);
+        }
         let mut stat_keys: Vec<String> = Vec::new();
         for entry in group.map(|g| g.entries.as_slice()).unwrap_or(&[]) {
             if let Some(key) = entry.stat_key.as_ref() {
@@ -1232,8 +1333,26 @@ pub fn parse_tooltip_colored(raw_lines: &[(String, Option<[u8; 3]>)]) -> Tooltip
 
     let game = data::data();
     let unholy = game.affixes.values().filter(|a| base.rolls_random_affix(a));
+    let (skilled, plain): (Vec<_>, Vec<_>) = game
+        .affixes
+        .values()
+        .partition(|affix| rolls_a_skill(affix));
+    // Chests raise a skill with a prefix, the others with a suffix.
+    let side = match base.slot.as_str() {
+        "armor" => Some(AffixKind::Prefix),
+        "belt" | "gloves" | "helmet" | "weapon" => Some(AffixKind::Suffix),
+        _ => None,
+    };
+    let rolls_affixes = base.rarity == "common" && header.is_none();
+    let (casts, ranks): (Vec<_>, Vec<_>) = skilled
+        .into_iter()
+        .filter(|_| rolls_affixes)
+        .partition(|affix| chance_range(affix).is_some());
+    let ranks = ranks.into_iter().filter(|affix| affix.kind == side);
     let idx = Indexes {
-        affix: build_group_index(&sorted_by_id(game.affixes.values(), |a: &Affix| &a.id)),
+        affix: build_group_index(&sorted_by_id(plain.into_iter(), |a: &Affix| &a.id)),
+        ranks: build_group_index(&sorted_by_id(ranks, |a: &Affix| &a.id)),
+        casts: build_group_index(&sorted_by_id(casts.into_iter(), |a: &Affix| &a.id)),
         crystal: build_group_index(&sorted_by_id(game.crystals.values(), |a: &Affix| &a.id)),
         unholy: build_group_index(&sorted_by_id(unholy, |a: &Affix| &a.id)),
     };
@@ -1270,11 +1389,16 @@ pub fn parse_tooltip_colored(raw_lines: &[(String, Option<[u8; 3]>)]) -> Tooltip
             );
             continue;
         }
+        let has_quality = acc.affixes.iter().any(|a| is_quality_group(&a.affix_id));
+        let quality = (base.rarity == "common" && !has_quality)
+            .then(|| match_quality_line(base, &lines[..=name_end], line))
+            .flatten();
         let found = header
             .as_ref()
             .and_then(|h| match_runeword_stat(h.rw, line))
             .or_else(|| match_augment_line(line))
-            .or_else(|| match_proc_line(base, line))
+            .or_else(|| match_proc_line(base, line, &idx))
+            .or(quality)
             .or_else(|| match_stat_line(base, line, &idx, colors[i].map(is_red)));
         let Some(found) = found else {
             push(&mut out, LineStatus::Ignored, None);
@@ -1583,6 +1707,8 @@ TO";
                 affix_id: "affix_a".into(),
                 tier: 3,
                 roll: 0.5,
+                skill_id: Some("meteor".into()),
+                chance: Some(4.),
             }],
             socket_count: 2,
             socketed: vec![None, Some("gem_x".into())],
@@ -1592,6 +1718,7 @@ TO";
                 affix_id: "crystal_b".into(),
                 tier: 1,
                 roll: 1.,
+                ..Default::default()
             }]),
             augment: Some(ParsedAugment {
                 id: "augment_c".into(),
@@ -1610,6 +1737,8 @@ TO";
         assert_eq!(item.affixes[0].tier, 3);
         assert_eq!(item.affixes[0].roll, 0.5);
         assert_eq!(item.affixes[0].custom_value, None);
+        assert_eq!(item.affixes[0].skill_id.as_deref(), Some("meteor"));
+        assert_eq!(item.affixes[0].chance, Some(4.));
         assert_eq!(item.socket_count, 2);
         assert_eq!(item.socketed, vec![None, Some("gem_x".to_string())]);
         assert_eq!(
@@ -1743,6 +1872,46 @@ TO";
         // Its fixed "Increased Attack Speed" and "Chance for a Crushing Blow" are implicits, not affixes.
         assert!(result.equipped.as_ref().unwrap().affixes.is_empty());
         assert_eq!(implicit(&result, "enhanced_damage"), Some(438.));
+    }
+
+    #[test]
+    fn both_damage_return_lines_of_an_item_match_their_own_stat() {
+        let result = parse(
+            "DRAGON KNIGHT'S VANGUARD\n\
+             +52% OF DAMAGE RETURNED TO THE ATTACKER [40-65]\n\
+             +61% INCREASED DAMAGE RETURNED TO THE ATTACKER [40-65]",
+        );
+        assert!(warnings(&result).is_empty(), "{:?}", warnings(&result));
+        assert_eq!(implicit(&result, "damage_return"), Some(52.));
+        assert_eq!(implicit(&result, "damage_return_more"), Some(61.));
+
+        let result = parse(
+            "SPIKED GREAVES\n\
+             +25% INCREASED DAMAGE RETURNED TO THE ATTACKER",
+        );
+        assert!(warnings(&result).is_empty(), "{:?}", warnings(&result));
+    }
+
+    #[test]
+    fn both_damage_return_lines_of_a_runeword_match_its_stats() {
+        let result = parse(
+            "COLOSSUS\n\
+             RUNEWORD SHIELD\n\
+             (FAWN, FAWN, JOL, DRAX, JAH)\n\
+             +130% OF DAMAGE RETURNED TO THE ATTACKER [100-150]\n\
+             +70% INCREASED DAMAGE RETURNED TO THE ATTACKER [55-80]",
+        );
+        let details: Vec<&str> = result.lines[3..]
+            .iter()
+            .filter_map(|l| l.detail.as_deref())
+            .collect();
+        assert_eq!(
+            details,
+            [
+                "runeword stat: damage_return",
+                "runeword stat: damage_return_more"
+            ]
+        );
     }
 
     #[test]
@@ -1907,6 +2076,127 @@ HEROIC BOW
     }
 
     #[test]
+    fn enhanced_lines_of_common_items_are_ordinary_affixes() {
+        for (text, id) in [
+            (
+                "BONEWEAVE\n+300% ENHANCED DEFENSE [175-350]",
+                "gear_enhanced_defense_t5_guardian_s",
+            ),
+            (
+                "BRONZE RING\n+150% ENHANCED DEFENSE [65-225]",
+                "large_grand_charm_enhanced_defense_t5_guardian_s",
+            ),
+            (
+                "HAND CANNON\n+140% ENHANCED DAMAGE [125-150]",
+                "25_50_enhanced_damage_t5_warlord_s",
+            ),
+        ] {
+            let affixes = parse(text).equipped.unwrap().affixes;
+            let ids: Vec<_> = affixes.iter().map(|affix| &affix.affix_id).collect();
+            assert_eq!(ids, [id], "{text}");
+        }
+    }
+
+    #[test]
+    fn a_quality_named_in_the_title_is_read_from_its_own_range() {
+        for (text, expected) in [
+            (
+                "QUANTUM BONEWEAVE\n+388% ENHANCED DEFENSE [200-400]",
+                &["quality_enhanced_defense_t5_quantum"][..],
+            ),
+            (
+                "SUPERIOR JAVELIN\n+80% ENHANCED DAMAGE [25-100]",
+                &["quality_enhanced_damage_t1_superior"],
+            ),
+            // The second line on the same range is an affix: an item has one quality.
+            (
+                "ASTRAL STEEL ARMOR\n+60% ENHANCED DEFENSE [50-100]\n+80% ENHANCED DEFENSE [50-100]",
+                &[
+                    "quality_enhanced_defense_t2_astral",
+                    "gear_enhanced_defense_t2_defender_s",
+                ],
+            ),
+            // No quality in the title, or a range the quality has only on other bases.
+            (
+                "STEEL ARMOR\n+60% ENHANCED DEFENSE [50-100]",
+                &["gear_enhanced_defense_t2_defender_s"],
+            ),
+            (
+                "QUANTUM BONEWEAVE\n+60% ENHANCED DEFENSE [50-100]",
+                &["gear_enhanced_defense_t2_defender_s"],
+            ),
+        ] {
+            let affixes = parse(text).equipped.unwrap().affixes;
+            let ids: Vec<_> = affixes.iter().map(|affix| &affix.affix_id).collect();
+            assert_eq!(ids, expected, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_skill_an_affix_rolled_is_read_by_its_name() {
+        let cast = |family: &str| format!("chance_when_{family}_to_cast_x_level_x");
+        for (text, id, skill, roll, chance) in [
+            (
+                "SASH\n+6 TO METEOR",
+                "to_x_t4_atlantis".to_owned(),
+                "meteor",
+                1.,
+                None,
+            ),
+            (
+                "STEEL ARMOR\n+8 TO METEQR",
+                "to_x_t5_sacrilegious".to_owned(),
+                "meteor",
+                1.,
+                None,
+            ),
+            // The game writes no "to cast".
+            (
+                "YEW WAND\n12% CHANCE WHEN CASTING METEOR LEVEL 6",
+                cast("casting") + "_t1_magewrath",
+                "meteor",
+                1.,
+                Some(12.),
+            ),
+            (
+                "STEEL ARMOR\n6% CHANCE WHEN STRUCK TO CAST COMET LEVEL 10",
+                cast("struck") + "_t3_juggernaut_s",
+                "comet",
+                1.,
+                None,
+            ),
+        ] {
+            let affixes = parse(text).equipped.unwrap().affixes;
+            let [affix] = &affixes[..] else {
+                panic!("{text}: {affixes:?}");
+            };
+            assert_eq!(affix.affix_id, id, "{text}");
+            assert_eq!(affix.skill_id.as_deref(), Some(skill), "{text}");
+            assert_eq!((affix.roll, affix.chance), (roll, chance), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_skill_no_affix_could_roll_here_stays_out() {
+        let of_a_runeword = format!("{AURORA}\n8% CHANCE WHEN STRIKING METEOR LEVEL 20");
+        for (text, is_warned) in [
+            // No armor rolls its own cast by this name, nor that level.
+            (
+                "STEEL ARMOR\n6% CHANCE WHEN STRUCK NO SUCH SPELL LEVEL 10",
+                true,
+            ),
+            ("STEEL ARMOR\n6% CHANCE WHEN STRUCK COMET LEVEL 90", true),
+            ("BRONZE RING\n+4 TO METEOR", true),
+            (of_a_runeword.as_str(), false),
+        ] {
+            let result = parse(text);
+            let affixes = &result.equipped.as_ref().unwrap().affixes;
+            assert!(affixes.iter().all(|affix| affix.skill_id.is_none()));
+            assert_eq!(!warnings(&result).is_empty(), is_warned, "{text}");
+        }
+    }
+
+    #[test]
     fn grimbone_survives_ocr_typos() {
         let result = parse(TOOLTIP2);
         assert_eq!(
@@ -1926,7 +2216,8 @@ HEROIC BOW
             Some(vec![ParsedAffix {
                 affix_id: "crystal_satanic_mana_based_on_level".into(),
                 tier: 1,
-                roll: 0.5
+                roll: 0.5,
+                ..Default::default()
             }])
         );
         assert_eq!(equipped.socket_count, 4);

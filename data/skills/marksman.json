@@ -20,11 +20,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 182, "perLevel": 24 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -155,10 +154,6 @@
         "name": "Maiming Shot",
         "description": "Trickshot inflicts a portion of its damage as bleeding.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -198,10 +193,6 @@
         "name": "Scorching Arrow",
         "description": "Trickshot now inflicts burning to monsters for a portion of its damage.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 200}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -218,8 +209,8 @@
         "description": "The initial projectile now pierces with increased range and damage unleashing bouncing arrows to monsters on hit dealing decreased damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"physical_skill_damage": 0, "projectile_speed_pct": 0},
-          "perRank": {"physical_skill_damage": 35, "projectile_speed_pct": 20}
+          "base": {"retained_damage_percent": 0, "projectile_speed_pct": 0},
+          "perRank": {"retained_damage_percent": 35, "projectile_speed_pct": 20}
         }
       }
     ]
@@ -246,9 +237,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "attackScaling": {
-      "weaponDamagePct": { "base": 82, "perLevel": 32 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11, "perLevel": 1 }
+      "weaponBonusScaling": true,
+      "weaponPercent": "whole",
+      "weaponSubtreeScalesFullHit": true,
+      "weaponDamagePct": { "base": 82, "perLevel": 32 }
     },
     "bonusSources": [
       { "source": "Trickshot", "stat": "attack_damage", "value": 4, "per": "skill_level" },
@@ -305,7 +297,7 @@
         "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 1}, {"kind": "extra_hits", "byRank": [1, 2, 3, 4, 5, 6, 7, 8], "per": "hit", "requires": "!leaping_cyclone", "replacesProjectileHits": true, "note": "[165] = 1 + r rows of each salvo's fan, row i held by alarm[0] = 1 + 6i: r more of every hit the fan lands; Leaping Cyclone's rows circle on the first row's pack, so only one counts (preview sim)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); dummy 157 px along the track, 29.5 px sideways, cursor (x, y-24)] Vault table p4 + Resztki E (N_s = 3). Was 2.5r (N_s 2.5).", "plannerFix": "planner adds projectile_count 1/r as a plain hit count; game: r extra arrows in each of the 3 salvos (3r per cast, N_s = 3 at cursor (x, y-24))"},
         "name": "Rapidshot",
         "description": "Increases the amount of projectiles fired when vaulting.",
-        "maxRank": 5,
+        "maxRank": 3,
         "effects": {
           "base": {"projectile_count": 0},
           "perRank": {"projectile_count": 1}
@@ -354,10 +346,6 @@
         "name": "Wounding Shot",
         "description": "Vault projectiles inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -461,11 +449,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 180, "perLevel": 28 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -548,10 +535,6 @@
         "name": "Wounding Impact",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -568,8 +551,8 @@
         "description": "Increases damage dealt to bleeding targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_bleeding": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_bleeding": 10, "subtree_damage": 10}
+          "base": {"extra_damage_bleeding": 0},
+          "perRank": {"extra_damage_bleeding": 10}
         }
       },
       {
@@ -640,8 +623,8 @@
         "description": "Multishot now fires a decreased amount of shotgunning projectiles in a narrow cone with decreased damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "physical_skill_damage": 0},
-          "perRank": {"of_total_damage": 50, "physical_skill_damage": 30}
+          "base": {"of_total_damage": 0, "retained_damage_percent": 0},
+          "perRank": {"of_total_damage": 50, "retained_damage_percent": 30}
         }
       },
       {
@@ -651,10 +634,6 @@
         "name": "Raining Inferno",
         "description": "Multishot now fires burning arrows inflicting burning for a portion of the damage.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 250}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -676,6 +655,7 @@
     "kind": "active",
     "description": "Launch a barrage of homing missiles which seeks down its target dealing area of effect arcane and physical damage.",
     "damageType": "arcane",
+    "otherDamageTypes": ["physical"],
     "tags": ["Attack", "Active", "Ranged", "Projectile", "Explosion", "Strike", "Hybrid"],
     "movementDuringUse": 65,
     "baseCooldown": 2,
@@ -691,8 +671,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 22 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 6, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 3 }
     },
     "bonusSources": [
@@ -749,8 +727,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 228, "perLevel": 28 },
-      "flatPhysicalMin": { "base": 5, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 14, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 3.75 }
     },
     "bonusSources": [
@@ -890,8 +866,8 @@
         "description": "Increases damage dealt to stunned targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_stunned": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_stunned": 15, "subtree_damage": 15}
+          "base": {"extra_damage_stunned": 0},
+          "perRank": {"extra_damage_stunned": 15}
         }
       },
       {
@@ -902,8 +878,8 @@
         "description": "Fire a massive arrow with increased damage and increased armor break duration. Volatile shot now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"skill_duration": 0, "subtree_damage": 0},
-          "perRank": {"skill_duration": 25, "subtree_damage": 45}
+          "base": {"skill_duration": 0, "subtree_damage": 0, "cooldown_added": 3},
+          "perRank": {"skill_duration": 25, "subtree_damage": 45, "cooldown_added": 0}
         }
       },
       {
@@ -938,8 +914,8 @@
         "description": "Fire multiple additional arrows raining from the sky covering a wide area. Volatile shot now has a short cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_count": 0, "subtree_damage": 0},
-          "perRank": {"projectile_count": 5, "subtree_damage": 150}
+          "base": {"projectile_count": 0, "subtree_damage": 0, "cooldown_added": 3},
+          "perRank": {"projectile_count": 5, "subtree_damage": 150, "cooldown_added": 0}
         }
       }
     ]
@@ -988,8 +964,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 100, "perLevel": 22 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 6, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 3 }
     },
     "bonusSources": [
@@ -1068,7 +1042,7 @@
       {
         "id": "split_fall",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.2025, 0.81, 1.8225, 3.24, 5.0625, 7.29, 9.9225, 12.96], "per": "use", "requires": "!contract_killer&!kill_command", "note": "Split Fall: on landing, chance [369] = 3r % of 5 Turret_Arrow children 8 px out at 120 deg steps (Destroy_0 L0x1c-0x1d: i < 5, direction 120 i, so 0 and 120 deg twice; damage x [368] = 15r %): 15 of the 130 children per wave hit the dummy, so per cast E = 3 waves x 15 x 0.03r hits of 0.15r main hits = 0.2025 r^2 (sim)"}, {"kind": "extra_hits", "byRank": [0.351, 1.404, 3.159, 5.616, 8.775, 12.636, 17.199, 22.464], "per": "use", "requires": "contract_killer&!kill_command", "note": "with Contract Killer's rings 26 children per wave hit: 0.351 r^2 (sim)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base rain (without p12/p13)] R4 41#1 (C mechanism, I geometry) + Resztki E (Split Fall 10 unchanged, kombinacje p12 14 / p13 37 children per wave). Was extra_hits per hit 0.0045 r^2 (x 6 base hits = 0.027 r^2)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.2025, 0.81, 1.8225, 3.24, 5.0625, 7.29, 9.9225, 12.96], "per": "use", "requires": "!contract_killer&!kill_command", "note": "Split Fall: on landing, chance [369] = 3r % of 5 Turret_Arrow children 8 px out at 120 deg steps (Destroy_0 L0x1c-0x1d: i < 5, direction 120 i, so 0 and 120 deg twice; damage x [368] = 15r %): 15 of the 130 children per wave hit the dummy, so per cast E = 3 waves x 15 x 0.03r hits of 0.15r main hits = 0.2025 r^2 (sim)"}, {"kind": "extra_hits", "byRank": [0.351, 1.404, 3.159, 5.616, 8.775, 12.636, 17.199, 22.464], "per": "use", "requires": "contract_killer&!kill_command", "note": "with Contract Killer's rings 26 children per wave hit: 0.351 r^2 (sim)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base rain (without p12/p13)] R4 41#1 (C mechanism, I geometry) + Resztki E (Split Fall 10 unchanged, kombinacje p12 14 / p13 37 children per wave). Was extra_hits per hit 0.0045 r^2 (x 6 base hits = 0.027 r^2)."},
         "name": "Split Fall",
         "description": "Chance on hit for arrows to split into multiple projectiles flying in all directions.",
         "maxRank": 5,
@@ -1100,10 +1074,6 @@
         "name": "Cutting Arrows",
         "description": "Chance to inflict bleed on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 12}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1120,8 +1090,8 @@
         "description": "Increases damage dealt to bleeding targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_bleeding": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_bleeding": 12, "subtree_damage": 12}
+          "base": {"extra_damage_bleeding": 0},
+          "perRank": {"extra_damage_bleeding": 12}
         }
       },
       {
@@ -1144,10 +1114,6 @@
         "name": "Scorching Volley",
         "description": "Raining arrows are now on fire dealing fire damage instead and lowering monster fire resistances on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 125}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1164,8 +1130,8 @@
         "description": "Unleash a long rain of arrows on a massive radius. Arrow rain now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_count": 0, "subtree_damage": 0},
-          "perRank": {"projectile_count": 5, "subtree_damage": 50}
+          "base": {"projectile_count": 0, "subtree_damage": 0, "cooldown_added": 4},
+          "perRank": {"projectile_count": 5, "subtree_damage": 50, "cooldown_added": 0}
         }
       },
       {
@@ -1183,7 +1149,7 @@
       {
         "id": "arrow_splinter",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.594, 4.752, 17.82, 34.848, 79.2, 142.56], "per": "use", "requires": "!contract_killer&!kill_command", "note": "Arrow Splinter: on landing, chance 12r % of [370][1] = r arrows every 360/n deg, damage x 55r %; hits per wave if every landing splinters: 3 / 6 / 10 / 11 / 16 / 20 (r = 1..6, each turret arrow colliding as its turned box); per cast E = 3 waves x H x 0.12r hits of 0.55r main hits (sim)"}, {"kind": "extra_hits", "byRank": [1.188, 9.504, 33.858, 76.032, 143.55, 270.864], "per": "use", "requires": "contract_killer&!kill_command", "note": "with Contract Killer's rings 6 / 12 / 19 / 24 / 29 / 38 per wave (sim)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base rain] R4 41#1 + Resztki E (Splinter 3, 6, 10, 11, 15). Was extra_hits per hit 0.066 r^3 (x 6 base hits = 0.396 / 3.17 / 10.7)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.594, 4.752, 17.82, 34.848, 79.2, 142.56], "per": "use", "requires": "!contract_killer&!kill_command", "note": "Arrow Splinter: on landing, chance 12r % of [370][1] = r arrows every 360/n deg, damage x 55r %; hits per wave if every landing splinters: 3 / 6 / 10 / 11 / 16 / 20 (r = 1..6, each turret arrow colliding as its turned box); per cast E = 3 waves x H x 0.12r hits of 0.55r main hits (sim)"}, {"kind": "extra_hits", "byRank": [1.188, 9.504, 33.858, 76.032, 143.55, 270.864], "per": "use", "requires": "contract_killer&!kill_command", "note": "with Contract Killer's rings 6 / 12 / 19 / 24 / 29 / 38 per wave (sim)"}], "confidence": "I", "note": "[dummy hits relative to planner base (per use); cursor (x, y-24), base rain] R4 41#1 + Resztki E (Splinter 3, 6, 10, 11, 15). Was extra_hits per hit 0.066 r^3 (x 6 base hits = 0.396 / 3.17 / 10.7)."},
         "name": "Arrow Splinter",
         "description": "When hitting the ground arrows split into multiple piercing arrows flying in all directions.",
         "maxRank": 3,
@@ -1209,6 +1175,7 @@
     "kind": "active",
     "description": "Unleash a swarm of arrows towards the direction aimed dealing arcane and physical damage.",
     "damageType": "arcane",
+    "otherDamageTypes": ["physical"],
     "tags": ["Cast", "Active", "Ranged", "Projectile", "Strike", "Hybrid"],
     "movementDuringUse": 85,
     "baseCastRate": 2,
@@ -1222,9 +1189,10 @@
     "damageFormula": { "base": 0, "perLevel": 16.75 },
     "manaCostFormula": { "base": 9, "perLevel": 1 },
     "attackScaling": {
-      "weaponDamagePct": { "base": 8, "perLevel": 22 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 6, "perLevel": 1 },
+      "weaponBonusScaling": true,
+      "weaponPercent": "whole",
+      "weaponSubtreeScalesFullHit": true,
+      "weaponDamagePct": { "base": 0, "perLevel": 22 },
       "attackRatingPct": { "base": 0, "perLevel": 3 }
     },
     "bonusSources": [
@@ -1249,8 +1217,8 @@
         "description": "Increases the damage dealt by arrow rampage.",
         "maxRank": 5,
         "effects": {
-          "base": {"subtree_damage": 0},
-          "perRank": {"subtree_damage": 8}
+          "base": {"weapon_subtree_damage": 0},
+          "perRank": {"weapon_subtree_damage": 8}
         }
       },
       {
@@ -1312,8 +1280,8 @@
         "description": "Projectiles explode on hit.",
         "maxRank": 5,
         "effects": {
-          "base": {"area_of_effect": 0, "subtree_damage": 0},
-          "perRank": {"area_of_effect": 10, "subtree_damage": 8}
+          "base": {"area_of_effect": 0, "weapon_subtree_damage": 0},
+          "perRank": {"area_of_effect": 10, "weapon_subtree_damage": 8}
         }
       },
       {
@@ -1348,8 +1316,8 @@
         "description": "Increases the arcane damage dealt by arrow rampage.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 15}
+          "base": {"elemental_subtree_damage": 0},
+          "perRank": {"elemental_subtree_damage": 15}
         }
       },
       {
@@ -1391,8 +1359,8 @@
         "description": "Arrow rampage now spawns from all directions flying towards target area for an extended period of time. Cooldown is increased.",
         "maxRank": 3,
         "effects": {
-          "base": {"skill_duration": 0},
-          "perRank": {"skill_duration": 15}
+          "base": {"skill_duration": 0, "cooldown_added": 3},
+          "perRank": {"skill_duration": 15, "cooldown_added": 0}
         }
       },
       {
@@ -1414,7 +1382,7 @@
       {
         "id": "arrow_mayhem",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.18, 1.44, 4.86, 11.52, 22.5, 32.4], "per": "hit", "requires": "!marked_for_destruction", "note": "child turret arrows: chance 20 %*r (always from r5) x count 2r x damage 45 %*r per dummy hit = 0.18 r^3 per hit (extra per base hit), every child meeting the dummy it starts on (skill_mods/marksman/arrow_rampage.rs sim); Marked's arrows never roll it"}], "confidence": "I", "note": "Arrow Mayhem, card table p13.", "plannerFix": "planner gives arcane_skill_damage 15/r and projectile_count 2/r; game gives child count 2r with damage 45 %*r and chance 20 %*r per hit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.18, 1.44, 4.86, 11.52, 22.5, 32.4], "per": "hit", "requires": "!marked_for_destruction", "note": "child turret arrows: chance 20 %*r (always from r5) x count 2r x damage 45 %*r per dummy hit = 0.18 r^3 per hit (extra per base hit), every child meeting the dummy it starts on (skill_mods/marksman/arrow_rampage.rs sim); Marked's arrows never roll it"}], "confidence": "I", "note": "Arrow Mayhem, card table p13.", "plannerFix": "planner gives arcane_skill_damage 15/r and projectile_count 2/r; game gives child count 2r with damage 45 %*r and chance 20 %*r per hit"},
         "name": "Arrow Mayhem",
         "description": "Arrow rampage projectiles have a chance to shatter into a spread of arrows when hitting a target.",
         "maxRank": 3,
@@ -1435,8 +1403,8 @@
         "description": "Arrow rampage area becomes much wider and deals a portion of its damage as fire causing burning on monsters hit based on fire damage dealt.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "area_of_effect": 0, "subtree_damage": 0},
-          "perRank": {"increased_burning_damage": 150, "area_of_effect": 35, "subtree_damage": 15}
+          "base": {"area_of_effect": 0, "weapon_subtree_damage": 0},
+          "perRank": {"area_of_effect": 35, "weapon_subtree_damage": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1546,10 +1514,6 @@
         "name": "Incendiary Grenade",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1590,8 +1554,8 @@
         "description": "Increased damage dealt to stunned targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_stunned": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_stunned": 10, "subtree_damage": 10}
+          "base": {"extra_damage_stunned": 0},
+          "perRank": {"extra_damage_stunned": 10}
         }
       },
       {
@@ -1614,8 +1578,8 @@
         "description": "Increases damage dealt to burning targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_burning": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_burning": 20, "subtree_damage": 20}
+          "base": {"extra_damage_burning": 0},
+          "perRank": {"extra_damage_burning": 20}
         }
       },
       {
@@ -1645,13 +1609,13 @@
       {
         "id": "flames_and_explosions",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [10.5, 15.0, 19.5, 24.0, 28.5, 33.0], "per": "use", "note": "Flames and Explosions: PC03 lights a Marksman_Frag_Grenade_Flames_obj where the explosion or a shard hits, damage floor(damage[1] * (1 + [377])) with [377] = 0.75r (L0xe0 0x145184e5a, Sep 16 exe), tick 30 for destroyTimer 150 + fade 20; skill sim: the shard's flame under the dummy hits 6 times, the explosion's 39.6 px away none -> 6 * (1 + 0.75r)."}, {"kind": "dot", "byRank": [0.3, 0.6, 0.9], "note": "burning [18] = floor(dmg*30 %*r) on hit (chance 100 %)"}], "confidence": "I", "note": "Flames and Explosions, card table p13 (C code, flame uptime I).", "plannerFix": "planner gives fire_skill_damage 75/r (as LSSD-like) and burn 30/r; game: 6 flame ticks of d1*(1+0.75r) under the target plus burn 30 %*r"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [10.5, 15.0, 19.5, 24.0, 28.5, 33.0], "per": "use", "note": "Flames and Explosions: PC03 lights a Marksman_Frag_Grenade_Flames_obj where the explosion or a shard hits, damage floor(damage[1] * (1 + [377])) with [377] = 0.75r (L0xe0 0x145184e5a, Sep 16 exe), tick 30 for destroyTimer 150 + fade 20; skill sim: the shard's flame under the dummy hits 6 times, the explosion's 39.6 px away none -> 6 * (1 + 0.75r)."}, {"kind": "dot", "byRank": [0.3, 0.6, 0.9], "note": "burning [18] = floor(dmg*30 %*r) on hit (chance 100 %)"}], "confidence": "I", "note": "Flames and Explosions, card table p13 (C code, flame uptime I).", "plannerFix": "planner gives fire_skill_damage 75/r (as LSSD-like) and burn 30/r; game: 6 flame ticks of d1*(1+0.75r) under the target plus burn 30 %*r"},
         "name": "Flames and Explosions",
         "description": "Incendiary grenades sets the area under monsters hit on fire dealing additional fire damage causing burning.",
         "maxRank": 3,
         "effects": {
-          "base": {"fire_skill_damage": 0, "increased_burning_damage": 0},
-          "perRank": {"fire_skill_damage": 75, "increased_burning_damage": 30}
+          "base": {"fire_skill_damage": 0},
+          "perRank": {"fire_skill_damage": 75}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1754,8 +1718,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 10 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 10 }
           }
         }
       },
@@ -1770,8 +1734,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 10 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 10 }
           },
           "appliesStates": ["frozen"]
         }
@@ -1832,20 +1796,20 @@
         "description": "Increases damage dealt to freezing targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_frozen": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_frozen": 10, "subtree_damage": 10}
+          "base": {"extra_damage_frozen": 0},
+          "perRank": {"extra_damage_frozen": 10}
         }
       },
       {
         "id": "colossalshot",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [0.25, 0.5, 0.75], "note": "Colossalshot: the n arrows of a volley are merged into one piercing arrow with damage[1] = floor(floor(d1*(1+B21)*(1+S)*n)*colossalShot), colossalShot = 0.25r (RV_mul2, asm 0x148889b04-0x148889b6e; NOT n*(1 + 0.25r)): one hit of n*0.25r arrow damage instead of n hits -> x0.25 / 0.5 / 0.75 of the volley damage (r4: x1.0, r5: x1.25; maxRank 3 here). A nerf below r4."}], "confidence": "C", "note": "Colossalshot, R4 47#1 (C). Was damage_mult [1.25, 1.5, 1.75] (variant 1 + 0.25r).", "plannerFix": "planner gives a damage bonus; game merges the volley into one arrow with n*0.25r damage = x0.25 / 0.5 / 0.75 of the damage of n separate arrows"},
+        "dummy": {"count": {"base": 1, "nodes": ["multishot"], "items": true}, "effects": [{"kind": "damage_mult", "byRank": [0.25, 0.5, 0.75], "note": "Colossalshot: the n arrows of a volley are merged into one piercing arrow with damage[1] = floor(floor(d1*(1+B21)*(1+S)*n)*colossalShot), colossalShot = 0.25r (RV_mul2, asm 0x148889b04-0x148889b6e; NOT n*(1 + 0.25r)): one hit of n*0.25r arrow damage instead of n hits -> x0.25 / 0.5 / 0.75 of the volley damage (r4: x1.0, r5: x1.25; maxRank 3 here). A nerf below r4."}], "confidence": "C", "note": "Colossalshot, R4 47#1 (C). Was damage_mult [1.25, 1.5, 1.75] (variant 1 + 0.25r).", "plannerFix": "planner gives a damage bonus; game merges the volley into one arrow with n*0.25r damage = x0.25 / 0.5 / 0.75 of the damage of n separate arrows"},
         "name": "Colossalshot",
         "description": "Arrow turret projectile is changed into a giant piercing arrow that deals increased damage based on the projectile amount scaling.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0},
-          "perRank": {"of_total_damage": 25}
+          "base": {"retained_damage_percent": 0},
+          "perRank": {"retained_damage_percent": 25}
         }
       },
       {
@@ -1875,13 +1839,13 @@
       {
         "id": "this_is_my_design",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 75, "note": "LSSD +75 %/r"}, {"kind": "other", "byRank": [0, 0, 0], "note": "myDesign branch (projectileAmount - 1 ...) not resolved (I); counted as 0"}], "confidence": "I", "note": "This is My Design, card table p14.", "plannerFix": "planner adds skill_haste 20/r which the card does not support; LSSD 75 %/r matches"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 75, "note": "LSSD +75 %/r"}, {"kind": "other", "byRank": [0, 0, 0], "note": "myDesign branch (projectileAmount - 1 ...) not resolved (I); counted as 0"}], "confidence": "I", "note": "This is My Design, card table p14.", "plannerFix": "LSSD 75 %/r matches; GetTalentCooldown gives the turret 8 s less 20 % a rank"},
         "name": "This is My Design",
         "description": "Now spawn a single arrow turret that fires towards all nearby monsters. Arrow turret now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"skill_haste": 0, "subtree_damage": 0},
-          "perRank": {"skill_haste": 20, "subtree_damage": 75}
+          "base": {"cooldown_added": 8, "subtree_damage": 0},
+          "perRank": {"cooldown_added": -1.6, "subtree_damage": 75}
         }
       }
     ]
@@ -2026,8 +1990,8 @@
         "description": "Increases damage dealt to stunned targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_stunned": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_stunned": 12, "subtree_damage": 12}
+          "base": {"extra_damage_stunned": 0},
+          "perRank": {"extra_damage_stunned": 12}
         }
       },
       {
@@ -2041,8 +2005,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
           "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 20 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 20 }
           }
         }
       },
@@ -2054,8 +2018,8 @@
         "description": "Increases damage dealt to burning targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_burning": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_burning": 12, "subtree_damage": 12}
+          "base": {"extra_damage_burning": 0},
+          "perRank": {"extra_damage_burning": 12}
         }
       },
       {
@@ -2090,8 +2054,8 @@
         "description": "Land mine now marks monster location on hit for an air raid dropping multiple bombs. Land mine now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_count": 0, "subtree_damage": 0},
-          "perRank": {"projectile_count": 4, "subtree_damage": 20}
+          "base": {"projectile_count": 0, "subtree_damage": 0, "cooldown_added": 2},
+          "perRank": {"projectile_count": 4, "subtree_damage": 20, "cooldown_added": 0}
         }
       },
       {
@@ -2102,8 +2066,8 @@
         "description": "Land mine ignites monsters on fire on a large radius dealing damage and inflicting burning.",
         "maxRank": 3,
         "effects": {
-          "base": {"area_of_effect": 0, "increased_burning_damage": 0},
-          "perRank": {"area_of_effect": 45, "increased_burning_damage": 150}
+          "base": {"area_of_effect": 0},
+          "perRank": {"area_of_effect": 45}
         },
         "proc": {
           "trigger": "on_hit",
@@ -2155,7 +2119,25 @@
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
       "base": { "arcane_skill_damage": 5, "increased_attack_speed": 5 },
-      "perRank": { "arcane_skill_damage": 1, "increased_attack_speed": 0.75 }
+      "perRank": { "arcane_skill_damage": 1, "increased_attack_speed": 0.75 },
+      "only": {
+        "arrow_turret": {
+          "arcane_skill_damage": "of_total_damage",
+          "increased_attack_speed": "sentry_attack_speed"
+        },
+        "cannon_turret": {
+          "arcane_skill_damage": "of_total_damage",
+          "increased_attack_speed": "sentry_attack_speed"
+        },
+        "rocket_turret": {
+          "arcane_skill_damage": "of_total_damage",
+          "increased_attack_speed": "sentry_attack_speed"
+        },
+        "gunner_drone": {
+          "arcane_skill_damage": "subtree_damage",
+          "increased_attack_speed": "sentry_attack_speed"
+        }
+      }
     }
   },
   {
@@ -2257,8 +2239,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 12.5 },
           "effects": {
-            "base": { "arcane_skill_damage": 0, "projectile_size": 0 },
-            "perRank": { "arcane_skill_damage": 27.5, "projectile_size": 15 }
+            "base": { "of_total_damage": 0, "projectile_size": 0 },
+            "perRank": { "of_total_damage": 27.5, "projectile_size": 15 }
           }
         }
       },
@@ -2270,8 +2252,8 @@
         "description": "Increases damage dealt to stunned targets.",
         "maxRank": 5,
         "effects": {
-          "base": {"extra_damage_stunned": 0, "subtree_damage": 0},
-          "perRank": {"extra_damage_stunned": 10, "subtree_damage": 10}
+          "base": {"extra_damage_stunned": 0},
+          "perRank": {"extra_damage_stunned": 10}
         }
       },
       {
@@ -2320,7 +2302,7 @@
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
-          "appliesStates": ["permafrost", "frozen"]
+          "appliesStates": [{ "state": "permafrost", "amount": { "base": 25, "perRank": 0 } }, "frozen"]
         }
       },
       {
@@ -2343,8 +2325,8 @@
         "description": "The bomb explodes into shrapnel mid-air that hits monsters below causing them to bleed based on your attack damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_bleeding_damage": 0, "projectile_count": 0},
-          "perRank": {"increased_bleeding_damage": 100, "projectile_count": 2}
+          "base": {"projectile_count": 0},
+          "perRank": {"projectile_count": 2}
         },
         "proc": {
           "trigger": "on_hit",
@@ -2401,7 +2383,25 @@
     "buffUptime": { "duration": 25, "cooldown": 40 },
     "passiveStats": {
       "base": { "arcane_skill_damage": 10, "increased_attack_speed": 8 },
-      "perRank": { "arcane_skill_damage": 1.5, "increased_attack_speed": 0.5 }
+      "perRank": { "arcane_skill_damage": 1.5, "increased_attack_speed": 0.5 },
+      "only": {
+        "arrow_turret": {
+          "arcane_skill_damage": "of_total_damage",
+          "increased_attack_speed": "sentry_attack_speed"
+        },
+        "cannon_turret": {
+          "arcane_skill_damage": "of_total_damage",
+          "increased_attack_speed": "sentry_attack_speed"
+        },
+        "rocket_turret": {
+          "arcane_skill_damage": "of_total_damage",
+          "increased_attack_speed": "sentry_attack_speed"
+        },
+        "gunner_drone": {
+          "arcane_skill_damage": "of_total_damage",
+          "increased_attack_speed": "sentry_attack_speed"
+        }
+      }
     }
   },
   {
@@ -2479,7 +2479,7 @@
       {
         "id": "explosive_toolkit",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0735, 0.174, 0.3015, 0.456, 0.6375, 0.846, 1.0815, 1.344], "per": "use", "requires": "!circuit_breaker|c_y_c_l_o_p_s", "note": "Explosive Toolkit: chance 3 %*r per bullet; PC03 case 379 makes an Explosion_Item_obj 1.75 big dealing (1 + 0.225r) of the hit on its carrier's first hit and zeroes [379], and the bullet's chain inherits it (InheritModifiers): 2 carriers a volley on the dummy (preview sim)"}, {"kind": "extra_hits", "byRank": [0.03675, 0.087, 0.15075, 0.228, 0.31875, 0.423, 0.54075, 0.672], "per": "use", "requires": "circuit_breaker&!c_y_c_l_o_p_s", "note": "Circuit Breaker's chain lightning carries it alone: 1 roll a volley (preview sim)"}, {"kind": "extra_hits", "byRank": [0.18375, 0.435, 0.75375, 1.14, 1.59375, 2.115, 2.70375, 3.36], "per": "use", "requires": "c_y_c_l_o_p_s", "note": "the C.Y.C.L.O.P.S. laser re-rolls it every tick (Step_1): 5 rolls a volley interval (preview sim)"}], "confidence": "C", "note": "Explosive Toolkit (maxRank 5), card table p4 (C/I)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.0735, 0.174, 0.3015, 0.456, 0.6375, 0.846, 1.0815, 1.344], "per": "use", "requires": "!circuit_breaker|c_y_c_l_o_p_s", "note": "Explosive Toolkit: chance 3 %*r per bullet; PC03 case 379 makes an Explosion_Item_obj 1.75 big dealing (1 + 0.225r) of the hit on its carrier's first hit and zeroes [379], and the bullet's chain inherits it (InheritModifiers): 2 carriers a volley on the dummy (preview sim)"}, {"kind": "extra_hits", "byRank": [0.03675, 0.087, 0.15075, 0.228, 0.31875, 0.423, 0.54075, 0.672], "per": "use", "requires": "circuit_breaker&!c_y_c_l_o_p_s", "note": "Circuit Breaker's chain lightning carries it alone: 1 roll a volley (preview sim)"}, {"kind": "extra_hits", "byRank": [0.18375, 0.435, 0.75375, 1.14, 1.59375, 2.115, 2.70375, 3.36], "per": "use", "requires": "c_y_c_l_o_p_s", "note": "the C.Y.C.L.O.P.S. laser re-rolls it every tick (Step_1): 5 rolls a volley interval (preview sim)"}], "confidence": "C", "note": "Explosive Toolkit (maxRank 5), card table p4 (C/I)."},
         "name": "Explosive Toolkit",
         "description": "Chance on hit for projectile to explode on impact dealing additional area of effect damage.",
         "maxRank": 5,
@@ -2523,10 +2523,6 @@
         "name": "Burning Shot",
         "description": "Chance on hit to inflict burning.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2554,7 +2550,7 @@
       {
         "id": "immolating_impact",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.144, 0.336, 0.576, 0.864, 1.2, 1.584, 2.016, 2.496], "per": "use", "requires": "burning_shot&!nanodrones|circuit_breaker|c_y_c_l_o_p_s", "note": "Immolating Impact: on an enemy Burning Shot set burning, PC03 case 380 rolls 4 %*r on each hit for a Pyromancer_Firenova_obj 0.5 big dealing (1 + 0.2r): the bullet's hit and its chain's 2, 3 rolls a volley (preview sim)"}, {"kind": "extra_hits", "byRank": [0.096, 0.224, 0.384, 0.576, 0.8, 1.056, 1.344, 1.664], "per": "use", "requires": "burning_shot&nanodrones&!circuit_breaker|c_y_c_l_o_p_s", "note": "with p14 Nanodrones the bullet and its explosion: 2 rolls (preview sim)"}, {"kind": "extra_hits", "byRank": [0.048, 0.112, 0.192, 0.288, 0.4, 0.528, 0.672, 0.832], "per": "use", "requires": "burning_shot&circuit_breaker&!c_y_c_l_o_p_s", "note": "Circuit Breaker's chain lightning: 1 roll (preview sim)"}, {"kind": "extra_hits", "byRank": [0.24, 0.56, 0.96, 1.44, 2, 2.64, 3.36, 4.16], "per": "use", "requires": "burning_shot&c_y_c_l_o_p_s", "note": "the C.Y.C.L.O.P.S. laser's 5 ticks (preview sim)"}], "confidence": "I", "note": "Immolating Impact, card table p9 (chance value from planner, I)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.144, 0.336, 0.576, 0.864, 1.2, 1.584, 2.016, 2.496], "per": "use", "requires": "burning_shot&!nanodrones|circuit_breaker|c_y_c_l_o_p_s", "note": "Immolating Impact: on an enemy Burning Shot set burning, PC03 case 380 rolls 4 %*r on each hit for a Pyromancer_Firenova_obj 0.5 big dealing (1 + 0.2r): the bullet's hit and its chain's 2, 3 rolls a volley (preview sim)"}, {"kind": "extra_hits", "byRank": [0.096, 0.224, 0.384, 0.576, 0.8, 1.056, 1.344, 1.664], "per": "use", "requires": "burning_shot&nanodrones&!circuit_breaker|c_y_c_l_o_p_s", "note": "with p14 Nanodrones the bullet and its explosion: 2 rolls (preview sim)"}, {"kind": "extra_hits", "byRank": [0.048, 0.112, 0.192, 0.288, 0.4, 0.528, 0.672, 0.832], "per": "use", "requires": "burning_shot&circuit_breaker&!c_y_c_l_o_p_s", "note": "Circuit Breaker's chain lightning: 1 roll (preview sim)"}, {"kind": "extra_hits", "byRank": [0.24, 0.56, 0.96, 1.44, 2, 2.64, 3.36, 4.16], "per": "use", "requires": "burning_shot&c_y_c_l_o_p_s", "note": "the C.Y.C.L.O.P.S. laser's 5 ticks (preview sim)"}], "confidence": "I", "note": "Immolating Impact, card table p9 (chance value from planner, I)."},
         "name": "Immolating Impact",
         "description": "Unleash a small fire nova when hitting a burning target.",
         "maxRank": 5,
@@ -2617,13 +2613,13 @@
       {
         "id": "m_e_c_h_a",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0.4, 0.7, 1], "note": "M.E.C.H.A.: one merged drone with damage = N * 0.4r * LTD (N drones in one); per action hits-equivalent 0.4r per drone-equivalent, entity count replaced by 1 (engine must not multiply by N); damage ratio approx 0.4r * N"}, {"kind": "extra_hits", "byRank": [4, 2, 4, 2, 4, 2], "per": "use", "requires": "!nanodrones|circuit_breaker|c_y_c_l_o_p_s", "note": "M.E.C.H.A. adds 1 + r bullets to the volley (Alarm_2 L0x30); on the pack they land no hit, but the fan's middle 3 (odd count) or 2 (even count) reach the dummy and leave their 2-hit chains; Circuit Breaker and C.Y.C.L.O.P.S. replace the bullets (preview sim)"}, {"kind": "extra_hits", "byRank": [2, 1, 2, 1, 2, 1], "per": "use", "requires": "nanodrones&!circuit_breaker|c_y_c_l_o_p_s", "note": "with p14 Nanodrones each of those bullets leaves a 1-hit explosion instead (preview sim)"}, {"kind": "cooldown_pct", "byRank": [-20, -40, -60], "entity": true, "note": "shootAS += 100 %*r: T = 1.35 - 0.27 r s (I)"}], "confidence": "I", "note": "M.E.C.H.A. (maxRank 3), card table p13 (transformation, C/I).", "plannerFix": "planner models of_total_damage 40/r with the normal drone count; the game merges the drones into one mech with damage N*0.4r and AS +100 %*r"},
+        "dummy": {"count": {"base": 1, "items": true, "entities": true}, "effects": [{"kind": "other", "byRank": [0.4, 0.7, 1], "note": "M.E.C.H.A.: one merged drone with damage = N * 0.4r * LTD (N drones in one); per action hits-equivalent 0.4r per drone-equivalent, entity count replaced by 1 (engine must not multiply by N); damage ratio approx 0.4r * N"}, {"kind": "extra_hits", "byRank": [4, 2, 4, 2, 4, 2], "per": "use", "requires": "!nanodrones|circuit_breaker|c_y_c_l_o_p_s", "note": "M.E.C.H.A. adds 1 + r bullets to the volley (Alarm_2 L0x30); on the pack they land no hit, but the fan's middle 3 (odd count) or 2 (even count) reach the dummy and leave their 2-hit chains; Circuit Breaker and C.Y.C.L.O.P.S. replace the bullets (preview sim)"}, {"kind": "extra_hits", "byRank": [2, 1, 2, 1, 2, 1], "per": "use", "requires": "nanodrones&!circuit_breaker|c_y_c_l_o_p_s", "note": "with p14 Nanodrones each of those bullets leaves a 1-hit explosion instead (preview sim)"}, {"kind": "cooldown_pct", "byRank": [-20, -40, -60], "entity": true, "note": "shootAS += 100 %*r: T = 1.35 - 0.27 r s (I)"}], "confidence": "I", "note": "M.E.C.H.A. (maxRank 3), card table p13 (transformation, C/I).", "plannerFix": "planner models of_total_damage 40/r with the normal drone count; the game merges the drones into one mech with damage N*0.4r and AS +100 %*r"},
         "name": "M.E.C.H.A.",
         "description": "Now only spawn a single drone scaling its damage based on the amount of drones and shooting at an increased rate of fire.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 10, "sentry_attack_speed": 0, "projectile_count": 1},
-          "perRank": {"of_total_damage": 30, "sentry_attack_speed": 100, "projectile_count": 1}
+          "base": {"sentry_attack_speed": 0, "projectile_count": 1, "retained_damage_percent": 10},
+          "perRank": {"sentry_attack_speed": 100, "projectile_count": 1, "retained_damage_percent": 30}
         }
       },
       {
@@ -2809,8 +2805,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 15 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 15 }
           },
           "appliesStates": ["stun"]
         }

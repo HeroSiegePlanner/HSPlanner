@@ -12,15 +12,27 @@ const RISE_HEIGHT: f32 = 24.;
 /// Game px above the dummy and the player at which numbers start.
 const ABOVE_DUMMY: f32 = 34.;
 const ABOVE_PLAYER: f32 = 48.;
-/// Uses drawn at once at most, the newest ones, however fast the skill is used.
-pub(crate) const MAX_OVERLAP: usize = 8;
+/// Uses drawn at once at least, the newest ones, however many objects each draws.
+const OVERLAP: usize = 8;
+/// Objects drawn at once up to which more uses than `OVERLAP` stay.
+const FEW_OBJECTS: usize = 200;
 /// Side steps that keep numbers of the same frame apart.
 const SPREAD: [f32; 3] = [0., -14., 14.];
 
-/// The uses on screen `t` frames into the loop, oldest first, each with its frame. Use `k` starts
-/// at `k * period` and plays `lengths[k % lengths.len()]` frames, so uses overlap when the period
-/// is shorter than a use.
-pub(crate) fn visible(lengths: &[usize], period: usize, t: usize) -> Vec<(usize, usize)> {
+/// The most uses drawn at once, each drawing up to `objects`.
+pub(crate) fn overlap(objects: usize) -> usize {
+    OVERLAP.max(FEW_OBJECTS / objects.max(1))
+}
+
+/// The uses on screen `t` frames into the loop, oldest first, each with its frame, the newest
+/// `most` of them. Use `k` starts at `k * period` and plays `lengths[k % lengths.len()]` frames,
+/// so uses overlap when the period is shorter than a use.
+pub(crate) fn visible(
+    lengths: &[usize],
+    period: usize,
+    t: usize,
+    most: usize,
+) -> Vec<(usize, usize)> {
     let period = period.max(1);
     let longest = lengths.iter().copied().max().unwrap_or(0);
     let mut shown: Vec<(usize, usize)> = (0..=t / period)
@@ -28,7 +40,7 @@ pub(crate) fn visible(lengths: &[usize], period: usize, t: usize) -> Vec<(usize,
         .map(|k| (k, t - k * period))
         .take_while(|&(_, frame)| frame < longest)
         .filter(|&(k, frame)| frame < lengths[k % lengths.len()])
-        .take(MAX_OVERLAP)
+        .take(most)
         .collect();
     shown.reverse();
     shown
@@ -128,9 +140,13 @@ pub(crate) fn pulls(moment: &[(&Timeline, usize)]) -> Vec<[f32; 2]> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Kind, RISE, rising, until_next, visible};
+    use super::{Kind, OVERLAP, RISE, overlap, rising, until_next};
     use crate::skill_effects::{Damage, Effects};
     use crate::skill_sim::Timeline;
+
+    fn visible(lengths: &[usize], period: usize, t: usize) -> Vec<(usize, usize)> {
+        super::visible(lengths, period, t, OVERLAP)
+    }
 
     #[test]
     fn a_long_pause_shows_one_use_and_a_short_period_overlaps_them() {
@@ -146,8 +162,19 @@ mod tests {
     #[test]
     fn at_most_a_few_uses_overlap_at_a_fast_period() {
         let shown = visible(&[300], 1, 1000);
-        assert_eq!(shown.len(), super::MAX_OVERLAP);
+        assert_eq!(shown.len(), OVERLAP);
         assert_eq!(shown.last(), Some(&(1000, 0)));
+    }
+
+    #[test]
+    fn uses_of_few_objects_all_stay_until_they_end_and_crowded_ones_do_not() {
+        // Lunar Orbit under Full Moon at its own cast speed: a moon outlives 13 more casts.
+        let moons = super::visible(&[572], 43, 1000, overlap(1));
+        assert_eq!(moons.len(), 14);
+        // With Devastating Nebula, at twice that speed: five objects a use.
+        let nebulas = super::visible(&[857], 22, 2000, overlap(5));
+        assert_eq!(nebulas.len(), 39);
+        assert_eq!(overlap(100), OVERLAP);
     }
 
     #[test]

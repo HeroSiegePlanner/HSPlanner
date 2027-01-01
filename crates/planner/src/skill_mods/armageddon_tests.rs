@@ -432,14 +432,7 @@ fn only_the_nodes_the_game_reads_its_own_way_keep_their_damage_off_the_hit() {
     let owned = crate::skill_mods::parity_tests::owned("pyromancer", "armageddon");
     assert_eq!(
         owned,
-        [
-            "pyrokinetic_madness",
-            "ball_of_fire",
-            "blazing_pulse",
-            "warm_shower",
-            "blistering_bolt",
-            "warped_doom"
-        ]
+        ["pyrokinetic_madness", "ball_of_fire", "blazing_pulse"]
     );
 }
 

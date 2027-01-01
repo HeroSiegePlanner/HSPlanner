@@ -75,9 +75,10 @@ fn parity_with_ts_fixtures() {
         correct_archived_cost_cadence(input_v, archived_expected, &mut expected);
         correct_archived_weapon_requirements(&entry.name, input_v, &mut expected);
         correct_archived_raw_mana_cost(&entry.name, input_v, archived_expected, &mut expected);
+        correct_archived_armor_reduction(&entry.name, archived_expected, &mut expected);
 
         let input: hsplanner_engine::calc::commands::BuildPerformanceInput =
-            match serde_json::from_value(input_v.clone()) {
+            match serde_json::from_value(with_archived_rolls(&entry.name, input_v)) {
                 Ok(v) => v,
                 Err(e) => {
                     diffs.push(format!(
@@ -237,6 +238,47 @@ fn rebaseline_dummy_hits(input: &Value, actual: &Value, expected: &mut Value) {
     ] {
         expected[field] = actual[field].clone();
     }
+}
+
+// Tier 1 of All Resistances ends at 3 in the game, but gave the archive its 5, and stars
+// raised no amount per level there. Both numbers are typed in, so every expectation stays
+// and the same math is compared.
+fn with_archived_rolls(name: &str, input: &Value) -> Value {
+    let mut input = input.clone();
+    if name == "class_with_stars_5" {
+        let amulet = &mut input["inventory"]["amulet"];
+        assert_eq!(amulet["implicitOverrides"], Value::Null);
+        amulet["implicitOverrides"] = serde_json::json!({ "magic_find_based_on_level": 35 });
+        let forest = &mut amulet["affixes"][0];
+        assert_eq!(forest["affixId"], "1_5_to_all_resistances_t1_forest");
+        assert_eq!(
+            (&forest["roll"], &forest["customValue"]),
+            (&serde_json::json!(1), &Value::Null)
+        );
+        forest["customValue"] = serde_json::json!(5);
+    }
+    input
+}
+
+// The archive left the Armor attribute out of effective HP. The game takes 0.2% of a physical
+// hit per point, rounded down, so these two characters gain a layer and lose more to elements.
+// The other snapshots have 4 Armor, not enough for 1%.
+fn correct_archived_armor_reduction(name: &str, archived: &Value, expected: &mut Value) {
+    let (armor, pct, multiplier) = match name {
+        "class_leveled_50" => (24.0, 4.0, 0.96),
+        "class_with_stars_5" => (40.0, 8.0, 0.92),
+        _ => return,
+    };
+    let old = &archived["ehp"];
+    assert_eq!(archived["attributes"]["armor"][1], armor);
+    assert_eq!(old["worst"], "physical");
+    assert_eq!(old["entries"][0]["type"], "physical");
+    assert_eq!(old["entries"][0]["layers"], serde_json::json!([]));
+    assert_eq!(old["entries"][0]["multiplier"], 1.0);
+    let physical = &mut expected["ehp"]["entries"][0];
+    physical["layers"] = serde_json::json!([{ "label": "Armor attribute", "pct": pct }]);
+    physical["multiplier"] = serde_json::json!(multiplier);
+    expected["ehp"]["worst"] = serde_json::json!("fire");
 }
 
 fn correct_archived_raw_mana_cost(

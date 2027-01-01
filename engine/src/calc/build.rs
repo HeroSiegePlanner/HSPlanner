@@ -7,10 +7,11 @@ use serde::Serialize;
 
 use super::data;
 use super::defense::{DefenseInsight, EhpResult};
+use super::granted_damage::{self, GrantedHit};
 use super::rank::normalize_skill_name;
 use super::skill_cost::SkillCost;
 use super::skills::{
-    ailment, compute_attack_skill_damage, compute_skill_damage, conversion, r_max, r_min, rg,
+    ailment, compute_attack_skill_damage, compute_skill_damage, conversion, r_max, rg, total_stat,
     AttackKind, AttackSkillDamageBreakdown, AttackSkillInput, AttackSkillScaling, BonusSource,
     DamageFormula, DamageRow, Ranged, Skill as CalcSkill, SkillDamageBreakdown, SkillInput,
     StatMap, Weapon,
@@ -21,8 +22,8 @@ use super::stats::{
 };
 use super::subskill::{is_use_trigger, rolls_timed_states, subskill_key};
 use super::types::{
-    augment_toggle_key, AugmentCalc, CustomStat, Inventory, SkillActivationKind, SkillKind,
-    SkillSpec, TreeSocketContent,
+    augment_toggle_key, AppliedStateValue, AugmentCalc, CustomStat, Inventory, SkillActivationKind,
+    SkillKind, SkillSpec, TreeSocketContent,
 };
 
 /// A build can never execute the whole life bar; 90% keeps the multiplier finite.
@@ -116,8 +117,10 @@ fn skill_spec_to_calc_skill(spec: &SkillSpec) -> CalcSkill {
         name: normalize_skill_name(&spec.name),
         tags: spec.tags.clone().unwrap_or_default(),
         damage_type: spec.damage_type.clone(),
+        other_damage_types: spec.other_damage_types.clone(),
+        summon_hit: spec.summon_hit.clone(),
+        base_cooldown: spec.base_cooldown.unwrap_or(0.0),
         damage_formula: spec.damage_formula.map(to_formula),
-        damage_scaling: spec.damage_scaling,
         damage_per_rank: spec.damage_per_rank.as_ref().map(|rows| {
             rows.iter()
                 .map(|r| DamageRow {
@@ -126,9 +129,8 @@ fn skill_spec_to_calc_skill(spec: &SkillSpec) -> CalcSkill {
                 })
                 .collect()
         }),
-        bonus_sources: spec
-            .bonus_sources
-            .as_ref()
+        bonus_sources: (spec.bonus_sources.as_ref())
+            .filter(|_| spec.form_raises().is_none())
             .map(|sources| {
                 sources
                     .iter()
@@ -152,13 +154,15 @@ fn skill_spec_to_calc_skill(spec: &SkillSpec) -> CalcSkill {
             super::types::AttackKindSpec::Attack => AttackKind::Attack,
             super::types::AttackKindSpec::Spell => AttackKind::Spell,
         }),
-        attack_scaling: spec.attack_scaling.map(|s| AttackSkillScaling {
+        attack_scaling: spec.attack_scaling.as_ref().map(|s| AttackSkillScaling {
             weapon_bonus_scaling: s.weapon_bonus_scaling,
             weapon_subtree_scales_full_hit: s.weapon_subtree_scales_full_hit,
+            weapon_percent: s.weapon_percent,
+            crit_pool: s.crit_pool,
+            weapon_elements: s.weapon_elements,
+            percents_of: s.percents_of.as_deref().map(normalize_skill_name),
             bonus_stacks: s.bonus_stacks,
             weapon_damage_pct: s.weapon_damage_pct.map(to_formula),
-            flat_physical_min: s.flat_physical_min.map(to_formula),
-            flat_physical_max: s.flat_physical_max.map(to_formula),
             attack_rating_pct: s.attack_rating_pct.map(to_formula),
             critical_chance: s.critical_chance.map(to_formula),
             critical_damage: s.critical_damage.map(to_formula),
@@ -591,14 +595,11 @@ fn attack_action_rate_override(
         return Some(gate);
     }
     let base = rg(stats, "attacks_per_second");
-    let ias = rg(stats, "increased_attack_speed");
-    let more = rg(stats, "increased_attack_speed_more");
-    let rate = |b: f64, i: f64, m: f64| {
-        (super::skills::attack_rate(b.max(0.0), i) * (1.0 + m / 100.0)).max(0.0)
-    };
+    let ias = total_stat(stats, "increased_attack_speed");
+    let rate = |b: f64, i: f64| super::skills::attack_rate(b.max(0.0), i).max(0.0);
     Some((
-        gate.0.min(rate(base.0, ias.0, more.0)),
-        gate.1.min(rate(base.1, ias.1, more.1)),
+        gate.0.min(rate(base.0, ias.0)),
+        gate.1.min(rate(base.1, ias.1)),
     ))
 }
 
@@ -731,45 +732,28 @@ fn augment_trigger_rate(
     }
 }
 
-/// One augment proc's damage: a share of the attack's contact hit, or flat
-/// elemental damage scaled like item-granted procs.
-fn augment_hit(
-    tier_stats: &HashMap<String, f64>,
-    contact: Ranged,
-    synergy: f64,
-    stats: &HashMap<String, Ranged>,
-    deps: &BuildPerformanceDeps<'_>,
-) -> Ranged {
-    let mut hit = (0.0, 0.0);
-    for (key, &value) in tier_stats.iter() {
-        if key == "enhanced_damage" {
-            hit.0 += contact.0 * value / 100.0;
-            hit.1 += contact.1 * value / 100.0;
-            continue;
-        }
-        let Some(element) = key
-            .strip_prefix("flat_")
-            .and_then(|k| k.strip_suffix("_skill_damage"))
-        else {
-            continue;
-        };
-        let (extra, _) =
-            super::skills::collect_extra_damage(stats, deps.enemy_conditions, Some(element));
-        let add = rg(stats, &format!("{element}_skill_damage"));
-        let more = rg(stats, &format!("{element}_skill_damage_more"));
-        let res = deps.enemy_resistances.get(element).copied().unwrap_or(0.0);
-        let scale = |add: f64, more: f64| {
-            value
-                * synergy
-                * (1.0 + add / 100.0)
-                * (1.0 + more / 100.0)
-                * extra
-                * (1.0 - res / 100.0)
-        };
-        hit.0 += scale(r_min(add), r_min(more));
-        hit.1 += scale(r_max(add), r_max(more));
-    }
-    hit
+/// The equipped weapon's own damage roll.
+fn equipped_weapon(deps: &BuildPerformanceDeps<'_>) -> Option<Weapon> {
+    let base = data::get_item(&deps.inventory.get("weapon")?.base_id)?;
+    Some(Weapon {
+        name: base.name.clone(),
+        damage_min: base.damage_min?,
+        damage_max: base.damage_max?,
+    })
+}
+
+/// The steps behind a proc's own hit, each named after the proc.
+fn nested_steps<'a>(
+    proc: &'a str,
+    steps: &'a [CalculationStep],
+) -> impl Iterator<Item = CalculationStep> + 'a {
+    steps.iter().map(move |step| {
+        CalculationStep::new(
+            format!("{proc} · {}", step.label()),
+            step.expression(),
+            step.value(),
+        )
+    })
 }
 
 fn proc_trigger_assumption(trigger: &str) -> &'static str {
@@ -779,38 +763,56 @@ fn proc_trigger_assumption(trigger: &str) -> &'static str {
     }
 }
 
-/// Per-state chance (%) a contact of the main skill inflicts a state with; nodes that
-/// apply a state without an amount count too. `ailment::AILMENTS` filters to damage.
-/// A roll made once a use counts as the chance each of its `contacts_per_use` would need.
-/// The second map holds the hit share a `conversion` state deals each second.
-fn subtree_apply_chances(
-    spec: Option<&SkillSpec>,
+/// The rolls one contact of the main skill makes to apply ailments. A roll made once a use
+/// counts as the chance each of its `contacts_per_use` would need. A node whose damage
+/// belongs to a separate object burns with that object, not with the skill's own hits.
+fn subtree_applications(
+    spec: &SkillSpec,
     subskill_ranks: &HashMap<String, u32>,
     enemy_conditions: &HashMap<String, bool>,
+    stats: &StatMap,
     contacts_per_use: f64,
-) -> (HashMap<String, f64>, HashMap<String, f64>) {
-    let mut chances: HashMap<String, f64> = HashMap::new();
-    let mut shares: HashMap<String, f64> = HashMap::new();
-    let Some(spec) = spec else {
-        return (chances, shares);
+    built_in: Option<ailment::Application>,
+) -> Vec<ailment::Application> {
+    let separate = |id: &str| {
+        let node = spec.subskills.iter().flatten().find(|node| node.id == id);
+        let states = node.and_then(|node| node.proc.as_ref()?.applies_states.as_ref());
+        (states.into_iter().flatten())
+            .any(|state| matches!(state, AppliedStateValue::Full { off_target, .. } if *off_target))
     };
-    let owner = super::stats::skill_spec_to_subskill_owner(spec);
+    let mut owner = super::stats::skill_spec_to_subskill_owner(spec);
+    owner.subskills.retain(|node| !separate(&node.id));
     let agg =
         super::subskill::aggregate_subskill_stats(&owner, subskill_ranks, Some(enemy_conditions));
-    for state in agg.applied_states {
-        if state.conversion {
-            *shares.entry(state.state.clone()).or_insert(0.0) +=
-                state.amount.unwrap_or(0.0) / 100.0;
-        }
-        let chance = if is_use_trigger(&state.trigger) && contacts_per_use > 0.0 {
-            let once = (state.chance / 100.0).clamp(0.0, 1.0);
-            (1.0 - (1.0 - once).powf(1.0 / contacts_per_use)) * 100.0
-        } else {
-            state.chance
-        };
-        *chances.entry(state.state).or_insert(0.0) += chance;
-    }
-    (chances, shares)
+    let (raises, shares): (Vec<_>, Vec<_>) =
+        (agg.applied_states.into_iter()).partition(|applied| applied.multiplies);
+    let raised = |state: &str| {
+        let of_state = raises.iter().filter(|raise| raise.state == state);
+        1.0 + (of_state.filter_map(|raise| Some(raise.amount? * raise.chance.min(100.0))))
+            .sum::<f64>()
+            / 1e4
+    };
+    (shares.into_iter())
+        .filter_map(|applied| {
+            let once = (applied.chance / 100.0).clamp(0.0, 1.0);
+            let chance = if is_use_trigger(&applied.trigger) && contacts_per_use > 0.0 {
+                1.0 - (1.0 - once).powf(1.0 / contacts_per_use)
+            } else {
+                once
+            };
+            let of = (applied.of).map_or(1.0, |key| stats.get(&key).map_or(0.0, |v| v.1));
+            Some(ailment::Application {
+                state: applied.state,
+                chance,
+                share: applied.amount? * of / 100.0,
+            })
+        })
+        .chain(built_in)
+        .map(|roll| ailment::Application {
+            share: roll.share * raised(&roll.state),
+            ..roll
+        })
+        .collect()
 }
 
 struct ProcContext<'a> {
@@ -892,6 +894,26 @@ impl ProcTargetDamage {
     }
 }
 
+/// What the learned nodes make of `spec`, its projectile setting and its entities counted.
+fn transformed_skill(
+    spec: &SkillSpec,
+    deps: &BuildPerformanceDeps<'_>,
+    scoped: &StatMap,
+    stats: &StatMap,
+) -> super::transformation::Transformed {
+    let own = spec.base_projectiles.unwrap_or(1);
+    let set = deps.skill_projectiles.get(&spec.id).copied();
+    let tags = spec.tags.as_deref().unwrap_or_default();
+    let entities = super::affix_tags::sum_for(super::types::AffixEffect::MaxAmount, tags, stats).1;
+    super::transformation::transformed(
+        spec,
+        deps.subskill_ranks,
+        scoped,
+        f64::from(set.unwrap_or(own)) - f64::from(own),
+        entities.max(0.0),
+    )
+}
+
 fn proc_target_damage(
     ctx: &ProcContext<'_>,
     target_name_norm: &str,
@@ -939,6 +961,12 @@ fn proc_target_damage(
             .get(&target_spec.id)
             .unwrap_or(ctx.empty_scoped)
     };
+    let transformed = if foreign {
+        Default::default()
+    } else {
+        transformed_skill(target_spec, &ctx.deps, scoped, &computed.stats)
+    };
+    let scoped = transformed.scoped.as_ref().unwrap_or(scoped);
     let subtree_stat = |key: &str| -> f64 { r_max(rg(scoped, key)).max(0.0) };
     let mut target_calc = skill_spec_to_calc_skill(target_spec);
     if !foreign {
@@ -948,12 +976,9 @@ fn proc_target_damage(
             ctx.deps.subskill_ranks,
         );
     }
-    let (conversions, conversion_steps) = conversion::resolve_with_calculation(
-        scoped,
-        &computed.attributes,
-        &computed.stats,
-        &target_calc.tags,
-    );
+    let (conversions, conversion_steps) =
+        conversion::resolve_with_calculation(scoped, &computed.attributes, &computed.stats);
+    let hit_scoped = conversions.settle(scoped);
     let input = SkillInput {
         skill: &target_calc,
         allocated_rank: rank,
@@ -964,19 +989,22 @@ fn proc_target_damage(
         enemy_conditions: ctx.deps.enemy_conditions,
         enemy_resistances: ctx.deps.enemy_resistances,
         skills_by_name: ctx.skills_by_name,
-        projectile_count: effective_projectile_count(
-            ctx.deps
-                .skill_projectiles
-                .get(&target_spec.id)
-                .copied()
-                .unwrap_or_else(|| target_spec.base_projectiles.unwrap_or(1)),
-            &subtree_stat,
-            target_spec
-                .uses_extra_spell_projectiles
-                .then_some(&computed.stats),
-        ),
+        projectile_count: match transformed.volley {
+            Some(_) => 1,
+            None => effective_projectile_count(
+                ctx.deps
+                    .skill_projectiles
+                    .get(&target_spec.id)
+                    .copied()
+                    .unwrap_or_else(|| target_spec.base_projectiles.unwrap_or(1)),
+                &subtree_stat,
+                target_spec
+                    .uses_extra_spell_projectiles
+                    .then_some(&computed.stats),
+            ),
+        },
         of_total_damage: r_max(rg(scoped, "of_total_damage")),
-        scoped,
+        scoped: &hit_scoped,
         conversion_flat: conversions.flat,
         conversion_skill_damage_pct: conversions.skill_damage_pct,
     };
@@ -1000,18 +1028,7 @@ fn proc_target_damage(
     scoped_inputs(&mut context_steps, scoped);
     context_steps.extend(conversion_steps);
     if target_calc.attack_kind == Some(AttackKind::Attack) {
-        let weapon = ctx
-            .deps
-            .inventory
-            .get("weapon")
-            .and_then(|equipped| data::get_item(&equipped.base_id))
-            .and_then(|base| {
-                Some(Weapon {
-                    name: base.name.clone(),
-                    damage_min: base.damage_min?,
-                    damage_max: base.damage_max?,
-                })
-            });
+        let weapon = equipped_weapon(&ctx.deps);
         let attack_input = AttackSkillInput {
             action_rate_override: Some((1.0, 1.0)),
             skill: &target_calc,
@@ -1025,7 +1042,7 @@ fn proc_target_damage(
             enemy_resistances: ctx.deps.enemy_resistances,
             weapon: weapon.as_ref(),
             poison_breakdown: damage.as_ref(),
-            scoped,
+            scoped: &hit_scoped,
             projectile_count: input.projectile_count,
             of_total_damage: input.of_total_damage,
             conversion_flat: if damage.is_some() {
@@ -1138,6 +1155,11 @@ pub(crate) fn performance_from_stats(
         .main_skill_id
         .and_then(|id| computed.skill_scoped.get(id))
         .unwrap_or(&empty_scoped);
+    let transformed = active_skill.map_or_else(Default::default, |s| {
+        transformed_skill(s, deps, main_scoped, &computed.stats)
+    });
+    let volley = transformed.volley;
+    let main_scoped = transformed.scoped.as_ref().unwrap_or(main_scoped);
     let subtree_stat = |key: &str| -> f64 { r_max(rg(main_scoped, key)).max(0.0) };
     // Subskills whose hits the dps_cards dummy model counts, or whose damage the game keeps
     // to their own objects, drop the planner's of_total_damage stand-in.
@@ -1286,6 +1308,14 @@ pub(crate) fn performance_from_stats(
             calculation.push(CalculationStep::new("Nanoblender blades", format!("{} small blenders × {} blades; their hits on the dummy come from the dummy rows", groups, blades.max(1)), scalar(count as f64)));
             return count;
         }
+        if let Some(shots) = volley {
+            calculation.push(CalculationStep::new(
+                "Volley folded into one projectile",
+                format!("its share of the hit counts all {} shots", number(shots)),
+                scalar(1.0),
+            ));
+            return 1;
+        }
         if circle_of_slugs {
             // The projectiles spread through 360 degrees. Each has its own
             // hit list, but that does not mean every projectile hits one target.
@@ -1328,28 +1358,11 @@ pub(crate) fn performance_from_stats(
     let active_calc_skill: Option<&CalcSkill> = effective_skill.as_ref();
     let is_attack_skill = active_calc_skill.and_then(|s| s.attack_kind) == Some(AttackKind::Attack);
 
-    let weapon_for_attack: Option<Weapon> = is_attack_skill
-        .then(|| {
-            deps.inventory
-                .get("weapon")
-                .and_then(|eq| data::get_item(&eq.base_id))
-                .and_then(|base| match (base.damage_min, base.damage_max) {
-                    (Some(min), Some(max)) => Some(Weapon {
-                        name: base.name.clone(),
-                        damage_min: min,
-                        damage_max: max,
-                    }),
-                    _ => None,
-                })
-        })
-        .flatten();
+    let weapon_for_attack = is_attack_skill.then(|| equipped_weapon(deps)).flatten();
 
-    let (conversions, conversion_steps) = conversion::resolve_with_calculation(
-        main_scoped,
-        &computed.attributes,
-        &computed.stats,
-        active_calc_skill.map(|s| s.tags.as_slice()).unwrap_or(&[]),
-    );
+    let (conversions, conversion_steps) =
+        conversion::resolve_with_calculation(main_scoped, &computed.attributes, &computed.stats);
+    let hit_scoped = conversions.settle(main_scoped);
 
     calculation.extend(conversion_steps);
 
@@ -1368,7 +1381,7 @@ pub(crate) fn performance_from_stats(
                 skills_by_name: &skills_by_name,
                 projectile_count: effective_projectiles.unwrap_or(1),
                 of_total_damage: active_of_total_damage,
-                scoped: main_scoped,
+                scoped: &hit_scoped,
                 conversion_flat: conversions.flat,
                 conversion_skill_damage_pct: conversions.skill_damage_pct,
             };
@@ -1448,7 +1461,7 @@ pub(crate) fn performance_from_stats(
                     weapon: weapon_for_attack.as_ref(),
                     enemy_resistances: deps.enemy_resistances,
                     poison_breakdown: damage.as_ref(),
-                    scoped: main_scoped,
+                    scoped: &hit_scoped,
                     projectile_count: effective_projectiles.unwrap_or(1),
                     // The elemental breakdown already consumed the conversion;
                     // adding it to the physical swing too would count it twice.
@@ -1490,7 +1503,7 @@ pub(crate) fn performance_from_stats(
         let (base_rate, rate_bonus) = if active_skill.is_some_and(|s| s.uses_attack_speed) {
             (
                 Some(r_max(stat("attacks_per_second"))),
-                stat("increased_attack_speed"),
+                total_stat(&computed.stats, "increased_attack_speed"),
             )
         } else if active_skill.is_some_and(|s| s.uses_skill_haste) {
             // Cooldown-gated cast: one cast per cooldown, and skill haste is what shortens it.
@@ -1505,7 +1518,7 @@ pub(crate) fn performance_from_stats(
         } else {
             (
                 active_skill.and_then(|s| s.base_cast_rate),
-                stat("faster_cast_rate"),
+                total_stat(&computed.stats, "faster_cast_rate"),
             )
         };
         let base_rate_min = if active_skill.is_some_and(|s| s.uses_attack_speed) {
@@ -1514,7 +1527,7 @@ pub(crate) fn performance_from_stats(
             base_rate
         };
         // Game rates: attacks add IAS on ≤0.75 APS, casts add FCR/100 to
-        // abilityCastSpeed, haste scales the cooldown rate; "more" multiplies after.
+        // abilityCastSpeed, haste scales the cooldown rate; the skill's own speed multiplies after.
         let scale = |r: f64, bonus: f64, more: f64| -> f64 {
             let rate = match active_skill {
                 Some(s) if s.uses_attack_speed => super::skills::attack_rate(r, bonus),
@@ -1532,8 +1545,7 @@ pub(crate) fn performance_from_stats(
                 );
                 super::skills::attack_speed_more(&merged)
             }
-            Some(s) if s.uses_skill_haste => (0.0, 0.0),
-            _ => stat("faster_cast_rate_more"),
+            _ => (0.0, 0.0),
         };
         let animation_rate = (
             base_rate_min.map(|r| scale(r, rate_bonus.0, more.0)),
@@ -1557,6 +1569,13 @@ pub(crate) fn performance_from_stats(
         } else {
             animation_rate
         };
+        let period = active_skill.and_then(|s| s.use_period.as_ref());
+        let toggle = period.filter(|p| p.is_toggle()).map(|p| {
+            format!(
+                "60 / {} frames of the toggle; cast speed and cooldown do not apply",
+                number(p.extra_frames)
+            )
+        });
         // Skills with a speed path from the game data: the game's own gating
         // (cooldown floor, skill haste, use animation, leap flight).
         let effective_rate = match active_skill
@@ -1565,9 +1584,9 @@ pub(crate) fn performance_from_stats(
             Some(rate) => {
                 let spec = active_skill.unwrap();
                 let speed = super::skill_cost::sequence_speed(spec, &computed.stats, main_scoped);
-                calculation.push(CalculationStep::new(
-                    "Game use rate",
-                    format!(
+                let text = match &toggle {
+                    Some(text) => text.clone(),
+                    None => format!(
                         "S = {} ({} path); min(cooldown floor or hasted cooldown, use animation 60 / (ceil(72/S) + 1){}{})",
                         range(speed),
                         spec.speed_path.as_deref().unwrap_or("cast"),
@@ -1578,8 +1597,8 @@ pub(crate) fn performance_from_stats(
                             format!(", {} flight {} frames after floor(24/S) + 1 trigger frames", p.kind, number(p.extra_frames))
                         })
                     ),
-                    rate,
-                ));
+                };
+                calculation.push(CalculationStep::new("Game use rate", text, rate));
                 (Some(rate.0), Some(rate.1))
             }
             None => effective_rate,
@@ -1618,7 +1637,9 @@ pub(crate) fn performance_from_stats(
                 stat_inputs(&mut calculation, &computed.stats, ["skill_haste"]);
             }
             if let Some(rate) = effective_rate.0.zip(effective_rate.1) {
-                let expression = if let Some(cd) = cooldown {
+                let expression = if let Some(text) = toggle {
+                    text
+                } else if let Some(cd) = cooldown {
                     format!("Cooldown ceiling (1 + {} skill haste × 0.005) / {}s; limited by the configured action rate when present", range(stat("skill_haste")), number(cd))
                 } else {
                     format!(
@@ -1636,9 +1657,8 @@ pub(crate) fn performance_from_stats(
     // Sentries, summons and guardians are counted apart: each entity the skill
     // fields is a full extra DPS source.
     // A "one massive X scaling with the maximum amount" note fields a single
-    // entity; the count feeds its damage through conversion_summon_count instead.
-    let is_single_entity = subtree_stat("conversion_summon_count") > 0.0;
-    let (count_min, count_max) = if is_entity && !is_single_entity {
+    // entity; the count feeds its damage instead.
+    let (count_min, count_max) = if is_entity && !transformed.lone {
         let extra = super::affix_tags::sum_for(
             super::types::AffixEffect::MaxAmount,
             entity_tags,
@@ -2083,7 +2103,7 @@ pub(crate) fn performance_from_stats(
         let Some(base) = data::get_item(&eq.base_id) else {
             continue;
         };
-        for proc in base.procs.as_deref().unwrap_or(&[]) {
+        for proc in data::worn_procs(base, eq) {
             let (Some(target), Some(level)) = (proc.target.as_ref(), proc.cast_level) else {
                 continue;
             };
@@ -2114,13 +2134,8 @@ pub(crate) fn performance_from_stats(
                 (rate.0 * chance).min(1.0 / ITEM_PROC_ICD_SECS),
                 (rate.1 * chance).min(1.0 / ITEM_PROC_ICD_SECS),
             );
-            for step in target_dmg.calculation() {
-                calculation.push(CalculationStep::new(
-                    format!("Item proc {} / {} · {}", base.name, target, step.label()),
-                    step.expression(),
-                    step.value(),
-                ));
-            }
+            let name = format!("Item proc {} / {}", base.name, target);
+            calculation.extend(nested_steps(&name, target_dmg.calculation()));
             calculation.push(CalculationStep::new(format!("Item proc · {} / {}", base.name, target), format!("min({} triggers/s{} × {}% / 100, 1 / {}s cooldown) × {} target average damage at rank {}", range(rate), proc_trigger_assumption(&proc.trigger), number(proc.chance), number(ITEM_PROC_ICD_SECS), range((target_dmg.avg_min() as f64, target_dmg.avg_max() as f64)), level), (factor.0 * target_dmg.avg_min() as f64, factor.1 * target_dmg.avg_max() as f64)));
             proc_dps_min += factor.0 * target_dmg.avg_min() as f64;
             proc_dps_max += factor.1 * target_dmg.avg_max() as f64;
@@ -2128,7 +2143,6 @@ pub(crate) fn performance_from_stats(
     }
 
     {
-        // No ignore_res / crit parity with class skills — add when a proc build cares.
         // Granted effects share gear and global buffs, but never inherit the
         // selected class skill's subtree. Build this context only when needed.
         let mut granted_computed = None;
@@ -2156,39 +2170,47 @@ pub(crate) fn performance_from_stats(
                 .proc_cooldown
                 .unwrap_or(ITEM_PROC_ICD_SECS)
                 .max(ITEM_PROC_ICD_SECS);
-            for p in proc_damage.iter() {
-                let (extra_mult, _) = super::skills::collect_extra_damage(
-                    &granted_computed.stats,
-                    deps.enemy_conditions,
-                    Some(&p.damage_type),
-                );
-                let add = rg(
-                    &granted_computed.stats,
-                    &format!("{}_skill_damage", p.damage_type),
-                );
-                let more = rg(
-                    &granted_computed.stats,
-                    &format!("{}_skill_damage_more", p.damage_type),
-                );
-                let res = deps
-                    .enemy_resistances
-                    .get(p.damage_type.as_str())
-                    .copied()
-                    .unwrap_or(0.0);
-                let res_mult = 1.0 - res / 100.0;
-                let dmg_min = (p.base + p.per_rank * rank_min)
-                    * (1.0 + r_min(add) / 100.0)
-                    * (1.0 + r_min(more) / 100.0)
-                    * extra_mult
-                    * res_mult;
-                let dmg_max = (p.base + p.per_rank * rank_max)
-                    * (1.0 + r_max(add) / 100.0)
-                    * (1.0 + r_max(more) / 100.0)
-                    * extra_mult
-                    * res_mult;
-                calculation.push(CalculationStep::new(format!("Granted proc · {} / {}", granted.name, p.damage_type), format!("({} base + {} per rank × {} rank) × (1 + {}% increased / 100) × (1 + {}% more / 100) × {} generic/conditional damage × {} resistance / {}s interval", number(p.base), number(p.per_rank), range((rank_min, rank_max)), range(add), range(more), number(extra_mult), number(res_mult), number(interval)), (dmg_min / interval, dmg_max / interval)));
-                proc_dps_min += dmg_min / interval;
-                proc_dps_max += dmg_max / interval;
+            // An item can grant a class skill, which keeps its own formula.
+            let class_skill = |rank| proc_target_damage(&ctx, &key, Some(rank));
+            let hits: Vec<GrantedHit> = match class_skill(rank_max) {
+                Some(high) => vec![GrantedHit {
+                    average: (
+                        class_skill(rank_min).map_or(0.0, |low| low.avg_min() as f64),
+                        high.avg_max() as f64,
+                    ),
+                    steps: high.calculation().to_vec(),
+                }],
+                None => (proc_damage.iter())
+                    .map(|p| {
+                        let formula = DamageFormula {
+                            base: p.base,
+                            per_level: p.per_rank,
+                        };
+                        let skill = granted_damage::elemental_skill(
+                            &p.damage_type,
+                            &granted.tags,
+                            formula,
+                            granted.synergy_per_level,
+                        );
+                        granted_damage::cast(&skill, (rank_min, rank_max), granted_computed, deps)
+                    })
+                    .collect(),
+            };
+            let name = format!("Granted proc {}", granted.name);
+            for hit in hits {
+                calculation.extend(nested_steps(&name, &hit.steps));
+                let dps = (hit.average.0 / interval, hit.average.1 / interval);
+                calculation.push(CalculationStep::new(
+                    format!("Granted proc · {}", granted.name),
+                    format!(
+                        "{} average damage / {}s interval",
+                        range(hit.average),
+                        number(interval)
+                    ),
+                    dps,
+                ));
+                proc_dps_min += dps.0;
+                proc_dps_max += dps.1;
             }
         }
     }
@@ -2200,7 +2222,7 @@ pub(crate) fn performance_from_stats(
     };
 
     // Angelic augment procs: their own hit on the item-proc cooldown, gated by an
-    // `augment:{id}` toggle. Attack-damage procs scale one contact's mean hit.
+    // `augment:{id}` toggle. Zapper passes on a share of one contact's mean hit.
     if !super::skills::self_damage_disabled(&computed.stats, &[]) {
         let contact = (
             hit_avg_min / (projectiles * multicast),
@@ -2300,12 +2322,14 @@ pub(crate) fn performance_from_stats(
                 (rate.0 * chance / 100.0).min(1.0 / interval),
                 (rate.1 * chance / 100.0).min(1.0 / interval),
             );
-            let stats = &granted_stats
-                .get_or_insert_with(|| compute_stats_for_skill(deps, None))
-                .stats;
-            let level = aug_ref.level.clamp(1, aug.levels.len() as u32) as f64;
-            let synergy = 1.0 + aug.synergy_per_level.unwrap_or(0.0) * level / 100.0;
-            let hit = augment_hit(&tier.stats, contact, synergy, stats, deps);
+            let stats = granted_stats.get_or_insert_with(|| compute_stats_for_skill(deps, None));
+            let weapon = equipped_weapon(deps);
+            let GrantedHit {
+                average: hit,
+                steps,
+            } = granted_damage::augment_hit(aug, aug_ref.level, weapon.as_ref(), stats, deps);
+            let name = format!("Augment {}", aug.name);
+            calculation.extend(nested_steps(&name, &steps));
             calculation.push(CalculationStep::new(
                 format!("Augment proc · {}", aug.name),
                 format!(
@@ -2327,64 +2351,88 @@ pub(crate) fn performance_from_stats(
     } else {
         1.0
     };
-    let (apply_chances, hit_shares) = subtree_apply_chances(
-        active_skill,
-        deps.subskill_ranks,
-        deps.enemy_conditions,
-        contacts_per_use,
-    );
-    // Volley averages include projectiles and repeated casts; ailments use
-    // one contact's mean damage and the same individual-contact rate as procs.
-    let ailment_contacts_per_action = projectiles * multicast;
+    let hit_ranks = (attack_damage.as_ref())
+        .map(|hit| (hit.effective_rank_min, hit.effective_rank_max))
+        .or((damage.as_ref()).map(|hit| (hit.effective_rank_min, hit.effective_rank_max)));
+    let mut built_in = None;
+    if let (Some(inflicts), Some(skill), Some(own_ranks)) = (
+        active_skill.and_then(|spec| spec.inflicts.as_ref()),
+        active_calc_skill,
+        hit_ranks,
+    ) {
+        let ranks = inflicts.rank_of.as_deref().map_or(own_ranks, |name| {
+            let name = super::rank::normalize_skill_name(name);
+            let learned = skill_ranks_by_name.get(&name).copied().unwrap_or(0.0);
+            skills_by_name.get(&name).map_or((0.0, 0.0), |lender| {
+                let stats = &computed.stats;
+                super::rank::effective_rank_range_for(lender, learned, stats, item_skill_bonuses)
+            })
+        });
+        let (synergy, steps) = super::skills::damage::bonus_source_synergy_pct(
+            skill,
+            &computed.attributes,
+            &computed.stats,
+            &skill_ranks_by_name,
+            &skills_by_name,
+            item_skill_bonuses,
+            super::skills::damage::SynergyTarget::Ailment,
+            None,
+        );
+        calculation.extend(steps);
+        let percent = &inflicts.percent;
+        let share = |rank: f64, synergy: f64| ailment::Application {
+            state: inflicts.state.clone(),
+            chance: 1.0,
+            share: (percent.base + percent.per_level * rank + synergy) / 100.0,
+        };
+        built_in = (ranks.1 > 0.0).then(|| (share(ranks.0, synergy.0), share(ranks.1, synergy.1)));
+    }
+    let (lowest, highest) = built_in.unzip();
+    let applications = |built_in| {
+        active_skill.map_or_else(Vec::new, |spec| {
+            subtree_applications(
+                spec,
+                deps.subskill_ranks,
+                deps.enemy_conditions,
+                &computed.stats,
+                contacts_per_use,
+                built_in,
+            )
+        })
+    };
     let target_dot_immune = deps.enemy_conditions.get("dot_immune") == Some(&true);
-    let mut ailment_sources_min = vec![(
-        hit_avg_min / ailment_contacts_per_action,
-        modeled_contacts.0,
-    )];
-    let mut ailment_sources_max = vec![(
-        hit_avg_max / ailment_contacts_per_action,
-        modeled_contacts.1,
-    )];
+    let raw_hit = match (attack_damage.as_ref(), damage.as_ref()) {
+        (Some(attack), _) => attack.raw_hit,
+        (None, Some(damage)) => damage.raw_hit,
+        _ => (0.0, 0.0),
+    };
+    let mut ailment_sources_min = vec![(raw_hit.0, modeled_contacts.0)];
+    let mut ailment_sources_max = vec![(raw_hit.1, modeled_contacts.1)];
     if let Some((min, max, min_enabled)) = echo_damage.as_ref() {
-        // Repeats do not multicast. Their volley average includes projectiles;
-        // divide it once to recover one contact's damage for the shared ailment.
+        // Repeats do not multicast.
+        let uses = if *min_enabled { player_actions.0 } else { 0.0 };
         ailment_sources_min.push((
-            min.avg_min as f64 / expected_projectiles.0,
-            if *min_enabled {
-                player_actions.0 / 6.0 * hits_min * expected_projectiles.0
-            } else {
-                0.0
-            },
+            min.raw_hit.0,
+            uses / 6.0 * hits_min * expected_projectiles.0,
         ));
         ailment_sources_max.push((
-            max.avg_max as f64 / expected_projectiles.1,
+            max.raw_hit.1,
             player_actions.1 / 6.0 * hits_max * expected_projectiles.1,
         ));
     }
-    let calculate_ailments = |sources: &[(f64, f64)]| {
-        if echo_damage.is_some() {
-            ailment::replacing_ailment_calculation(
-                sources,
-                &computed.stats,
-                main_scoped,
-                &apply_chances,
-                &hit_shares,
-                target_dot_immune,
-            )
-        } else {
-            ailment::ailment_calculation(
-                sources[0].0,
-                sources[0].1,
-                &computed.stats,
-                main_scoped,
-                &apply_chances,
-                &hit_shares,
-                target_dot_immune,
-            )
-        }
+    let calculate_ailments = |sources: &[(f64, f64)], built_in| {
+        ailment::ailment_calculation(
+            sources,
+            &computed.stats,
+            main_scoped,
+            &applications(built_in),
+            deps.enemy_resistances,
+            target_dot_immune,
+        )
     };
-    let (ailment_min, ailment_min_steps) = calculate_ailments(&ailment_sources_min);
-    let (ailment_max, ailment_max_steps) = calculate_ailments(&ailment_sources_max);
+    let (ailment_min, ailment_min_steps) = calculate_ailments(&ailment_sources_min, lowest);
+    let (ailment_max, ailment_max_steps) = calculate_ailments(&ailment_sources_max, highest);
+    let contacts_per_volley = projectiles * multicast;
     let curse = active_skill
         .filter(|_| !target_dot_immune)
         .and_then(|spec| {
@@ -2395,7 +2443,10 @@ pub(crate) fn performance_from_stats(
                     duration_scoped.0 + duration_global.0,
                     duration_scoped.1 + duration_global.1,
                 ),
-                (ailment_sources_min[0].0, ailment_sources_max[0].0),
+                (
+                    hit_avg_min / contacts_per_volley,
+                    hit_avg_max / contacts_per_volley,
+                ),
                 player_actions,
             )
         });
@@ -2481,8 +2532,8 @@ pub(crate) fn performance_from_stats(
     );
     calculation.push(CalculationStep::new(
         "Entity count",
-        if is_single_entity {
-            "One massive entity: maximum count scales conversion damage instead"
+        if transformed.lone {
+            "One massive entity: the maximum count scales its damage instead"
         } else {
             "1 + matching maximum entity amount; ordinary skills use 1"
         },
@@ -2689,6 +2740,42 @@ mod scorching_aura_tests;
 #[cfg(test)]
 #[path = "own_damage_tests.rs"]
 mod own_damage_tests;
+
+#[cfg(test)]
+#[path = "cooldown_tests.rs"]
+mod cooldown_tests;
+
+#[cfg(test)]
+#[path = "skill_data_tests.rs"]
+mod skill_data_tests;
+
+#[cfg(test)]
+#[path = "skill_node_tests.rs"]
+mod skill_node_tests;
+
+#[cfg(test)]
+#[path = "skill_pool_tests.rs"]
+mod skill_pool_tests;
+
+#[cfg(test)]
+#[path = "passive_scope_tests.rs"]
+mod passive_scope_tests;
+
+#[cfg(test)]
+#[path = "damage_pool_tests.rs"]
+mod damage_pool_tests;
+
+#[cfg(test)]
+#[path = "gear_flat_tests.rs"]
+mod gear_flat_tests;
+
+#[cfg(test)]
+#[path = "form_tests.rs"]
+mod form_tests;
+
+#[cfg(test)]
+#[path = "relic_damage_tests.rs"]
+mod relic_damage_tests;
 
 #[cfg(test)]
 #[path = "proc_chain_tests.rs"]

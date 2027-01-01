@@ -2,12 +2,13 @@ use super::calculation::{number, range, scalar, stat_inputs, CalculationStep};
 use std::collections::HashMap;
 
 use super::{
-    collect_extra_damage_with_scoped, r_max, r_min, rg, AttrMap, BonusSource, ConditionMap,
-    ExtraSource, ItemSkillBonuses, Ranged, ResistMap, Skill, SkillDamageBreakdown, SkillRanks,
-    StatMap, ELEMENTS,
+    collect_extra_damage_with_scoped, r_max, r_min, rg, total_stat, AttrMap, BonusSource,
+    ConditionMap, ExtraSource, ItemSkillBonuses, Ranged, ResistMap, Skill, SkillDamageBreakdown,
+    SkillRanks, StatMap, ELEMENTS,
 };
 use crate::calc::affix_tags;
-use crate::calc::types::{AffixEffect, DamageScaling};
+use crate::calc::rank::type_skills_sum;
+use crate::calc::types::{AffixEffect, CritPool};
 
 const ELEMENT_KEYS: &[(&str, ElementKeys)] = &[
     (
@@ -120,45 +121,50 @@ fn tag_skills_bonus(stats: &StatMap, skill: &Skill) -> (f64, f64) {
     crate::calc::rank::tag_skills_sum(stats, &skill.tags)
 }
 
-// Tag-gated "increased skill damage" for the caster's own hit. Returns
-// (additive_pct, more_multiplier). Which stat belongs to which tag lives in
-// data/affix-tags.json; flat "+X to Guardian Damage" lands in the flat slot of
-// compute_skill_damage, not here.
-fn archetype_skill_damage(stats: &StatMap, tags: &[String]) -> (Ranged, Ranged) {
-    (
-        affix_tags::sum_for(AffixEffect::Damage, tags, stats),
-        affix_tags::more_for(AffixEffect::DamageMore, tags, stats),
-    )
+/// Which of a skill's percents a synergy adds to.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SynergyTarget {
+    Spell,
+    Weapon,
+    Ailment,
 }
 
-// Shared by the spell and attack paths: each bonus source contributes
-// value% per effective source rank (or per attribute point). The attack path
-// consumes only attack_damage synergies; the spell path everything else
-// (attack_rating is no damage stat on either side).
+impl SynergyTarget {
+    /// Summons keep attack_damage synergies in their spell hit; for attack-kind skills
+    /// the weapon percent takes them. attack_rating is no damage stat anywhere.
+    fn of(source: &BonusSource, is_attack: bool) -> Option<Self> {
+        match source.stat() {
+            "attack_rating" => None,
+            "attack_damage" if is_attack => Some(Self::Weapon),
+            stat if super::ailment::AILMENTS
+                .iter()
+                .any(|a| a.damage_key == stat) =>
+            {
+                Some(Self::Ailment)
+            }
+            _ => Some(Self::Spell),
+        }
+    }
+}
+
+// Each bonus source contributes value% per effective source rank (or per attribute point).
 #[allow(clippy::too_many_arguments)]
-pub(super) fn bonus_source_synergy_pct(
+pub(crate) fn bonus_source_synergy_pct(
     s: &Skill,
     attributes: &AttrMap,
     stats: &StatMap,
     skill_ranks_by_name: &SkillRanks,
     skills_by_name: &HashMap<String, Skill>,
     item_skill_bonuses: &ItemSkillBonuses,
-    for_attack: bool,
+    target: SynergyTarget,
     repeated_rank: Option<f64>,
 ) -> (Ranged, Vec<CalculationStep>) {
     let mut trace = Vec::new();
     let mut synergy_min = 0.0;
     let mut synergy_max = 0.0;
     for bs in &s.bonus_sources {
-        // Summons keep attack_damage synergies in their spell hit; for
-        // attack-kind skills the attack path consumes them instead.
-        let is_attack_kind = s.attack_kind == Some(super::AttackKind::Attack);
-        let wanted = if for_attack {
-            bs.stat() == "attack_damage"
-        } else {
-            bs.stat() != "attack_rating" && !(bs.stat() == "attack_damage" && is_attack_kind)
-        };
-        if !wanted {
+        let is_attack = s.attack_kind == Some(super::AttackKind::Attack);
+        if SynergyTarget::of(bs, is_attack) != Some(target) {
             continue;
         }
         match bs {
@@ -194,24 +200,19 @@ pub(super) fn bonus_source_synergy_pct(
                     continue;
                 }
                 let br = *skill_ranks_by_name.get(source).unwrap_or(&0.0);
-                if br <= 0.0 {
+                let it = item_skill_bonuses
+                    .get(source)
+                    .copied()
+                    .unwrap_or((0.0, 0.0));
+                if br <= 0.0 && it.1 <= 0.0 {
                     continue;
                 }
                 if let Some(s2) = skills_by_name.get(source) {
-                    let all = rg(stats, "all_skills");
-                    let (el_min, el_max): Ranged =
-                        match s2.damage_type.as_deref().and_then(element_keys) {
-                            Some(k) => {
-                                let e = rg(stats, k.skills);
-                                (r_min(e), r_max(e))
-                            }
-                            None => (0.0, 0.0),
-                        };
-                    let it = item_skill_bonuses
-                        .get(source)
-                        .copied()
-                        .unwrap_or((0.0, 0.0));
-                    let (tg_min, tg_max) = tag_skills_bonus(stats, s2);
+                    // ReturnTalentLevel opens "+X to skills" only to a skill with its own points.
+                    let opened = |ranks: Ranged| if br > 0.0 { ranks } else { (0.0, 0.0) };
+                    let all = opened(rg(stats, "all_skills"));
+                    let (el_min, el_max) = opened(type_skills_sum(s2.damage_types(), stats));
+                    let (tg_min, tg_max) = opened(tag_skills_bonus(stats, s2));
                     let ranks = (
                         br + r_min(all) + el_min + tg_min + it.0,
                         br + r_max(all) + el_max + tg_max + it.1,
@@ -298,18 +299,11 @@ fn compute_skill_damage_with_rank(
     }
 
     let keys = s.damage_type.as_deref().and_then(element_keys);
-    let staged_elemental = s.damage_scaling == DamageScaling::RankAndFlat;
     let is_spell = s.tags.iter().any(|t| t == "Spell");
     let takes_spell_nodes = affix_tags::has_tag(&s.tags, "Spell");
 
     let all_skills = rg(input.stats, "all_skills");
-    let (elem_min, elem_max): Ranged = match keys {
-        Some(k) => {
-            let e = rg(input.stats, k.skills);
-            (r_min(e), r_max(e))
-        }
-        None => (0.0, 0.0),
-    };
+    let (elem_min, elem_max) = type_skills_sum(s.damage_types(), input.stats);
 
     let item = input
         .item_skill_bonuses
@@ -366,11 +360,19 @@ fn compute_skill_damage_with_rank(
         .damage_type
         .as_deref()
         .is_some_and(|dt| ELEMENTS.contains(&dt));
+    // A Shaman totem lists all five elements and takes the bonuses of each.
+    let pools: Vec<_> = if is_elemental {
+        (s.damage_types().filter(|dt| ELEMENTS.contains(dt)))
+            .filter_map(element_keys)
+            .collect()
+    } else {
+        keys.into_iter().collect()
+    };
     let mut flat_keys = vec!["flat_skill_damage"];
     if is_elemental {
         flat_keys.extend(["flat_elemental_skill_damage", "flat_magic_skill_damage"]);
     }
-    flat_keys.extend(keys.map(|k| k.flat_skill_damage));
+    flat_keys.extend(pools.iter().map(|k| k.flat_skill_damage));
     let mut flat_min = 0.0;
     let mut flat_max = 0.0;
     for k in flat_keys {
@@ -378,9 +380,6 @@ fn compute_skill_damage_with_rank(
         flat_min += r_min(v);
         flat_max += r_max(v);
     }
-    let (bound_flat, bound_multiplier) = super::damage_bound_bonuses(input.stats);
-    flat_min += bound_flat.0;
-    flat_max += bound_flat.1;
     let tag_flat = affix_tags::sum_for(AffixEffect::FlatDamage, &s.tags, input.stats);
     flat_min += tag_flat.0;
     flat_max += tag_flat.1;
@@ -394,117 +393,65 @@ fn compute_skill_damage_with_rank(
         input.skill_ranks_by_name,
         input.skills_by_name,
         input.item_skill_bonuses,
-        false,
+        SynergyTarget::Spell,
         fixed_rank.filter(|_| repeated),
     );
 
     let magic = if is_elemental {
-        rg(input.stats, "magic_skill_damage")
+        total_stat(input.stats, "magic_skill_damage")
     } else {
         (0.0, 0.0)
     };
-    let elem = keys
-        .map(|k| rg(input.stats, k.skill_damage))
-        .unwrap_or((0.0, 0.0));
-    let (arch_add, arch_more) = if staged_elemental {
-        // Runtime 255 and Spell-gated 256 belong to later whole-value stages.
-        // Keep other tag sources in their existing stages until source-audited.
-        let add = affix_tags::keys_for(AffixEffect::Damage, &s.tags)
-            .into_iter()
-            .filter(|key| *key != "spell_damage")
-            .fold((0.0, 0.0), |acc, key| {
-                let value = rg(input.stats, key);
-                (acc.0 + value.0, acc.1 + value.1)
-            });
-        let more = affix_tags::keys_for(AffixEffect::DamageMore, &s.tags)
-            .into_iter()
-            .filter(|key| *key != "spell_damage_more")
-            .fold((1.0, 1.0), |acc, key| {
-                let value = rg(input.stats, key);
-                (
-                    acc.0 * (1.0 + value.0 / 100.0),
-                    acc.1 * (1.0 + value.1 / 100.0),
-                )
-            });
-        (add, more)
-    } else {
-        archetype_skill_damage(input.stats, &s.tags)
-    };
+    let elem = pools.iter().fold((0.0, 0.0), |sum, k| {
+        let v = total_stat(input.stats, k.skill_damage);
+        (sum.0 + v.0, sum.1 + v.1)
+    });
+    let arch_add = affix_tags::sum_for(AffixEffect::Damage, &s.tags, input.stats);
     let skill_dmg_min = r_min(magic) + r_min(elem) + arch_add.0 + input.conversion_skill_damage_pct;
     let skill_dmg_max = r_max(magic) + r_max(elem) + arch_add.1 + input.conversion_skill_damage_pct;
 
-    let magic_more = if is_elemental {
-        rg(input.stats, "magic_skill_damage_more")
-    } else {
-        (0.0, 0.0)
-    };
-    let elem_more = keys
-        .map(|k| rg(input.stats, k.skill_damage_more))
-        .unwrap_or((0.0, 0.0));
-    let skill_more_min =
-        (1.0 + r_min(magic_more) / 100.0) * (1.0 + r_min(elem_more) / 100.0) * arch_more.0;
-    let skill_more_max =
-        (1.0 + r_max(magic_more) / 100.0) * (1.0 + r_max(elem_more) / 100.0) * arch_more.1;
-
     let (mut extra_mult, mut extra_sources) = collect_extra_damage_with_scoped(
+        input.stats,
+        input.scoped,
+        s,
+        input.enemy_conditions,
+        s.damage_type.as_deref(),
+    );
+    let (finish, finish_step) = super::finishing_mult(
         input.stats,
         input.scoped,
         input.enemy_conditions,
         s.damage_type.as_deref(),
     );
-    let total_damage = if staged_elemental {
-        let total = rg(input.stats, "damage");
-        let spell_total = if takes_spell_nodes {
-            rg(input.stats, "spell_damage_more")
-        } else {
-            (0.0, 0.0)
-        };
-        // Target conditions are evaluated later, independently of runtime190.
-        // Preserve their existing additive pool while removing the known total
-        // damage source before forming the generic helper's T pool.
-        extra_mult = 1.0
-            + extra_sources
-                .iter()
-                .filter(|source| source.stat_key != Some("damage"))
-                .map(|source| source.pct)
-                .sum::<f64>()
-                / 100.0;
-        (total.0 + spell_total.0, total.1 + spell_total.1)
-    } else {
-        (0.0, 0.0)
-    };
-    // Drawbacks such as Belt of Skulls' -666% floor a hit at zero, never below.
-    let total_mult = (
-        (1.0 + total_damage.0 / 100.0).max(0.0),
-        (1.0 + total_damage.1 / 100.0).max(0.0),
-    );
-    let spell_damage = if staged_elemental {
-        rg(input.stats, "spell_damage")
-    } else {
-        (0.0, 0.0)
-    };
+    let total_damage = affix_tags::sum_for(AffixEffect::TotalDamage, &s.tags, input.stats);
+    let total_mult = super::total_damage_factor(total_damage);
+    let spell_damage = rg(input.stats, "spell_damage");
+    let mut whole_mult = (1.0 + input.of_total_damage / 100.0).max(0.0);
     if input.of_total_damage != 0.0 {
         extra_sources.push(ExtraSource {
             stat_key: None,
             label: "Subtree",
             pct: input.of_total_damage,
         });
-        extra_mult *= (1.0 + input.of_total_damage / 100.0).max(0.0);
     }
     if super::self_damage_disabled(input.stats, &s.tags) {
-        extra_mult = 0.0;
+        whole_mult = 0.0;
         extra_sources.push(ExtraSource {
             stat_key: Some("self_damage_disabled"),
             label: "Mechanical Engineering: self damage disabled",
             pct: -100.0,
         });
     }
+    extra_mult *= whole_mult;
 
     let extra_pct = (extra_mult * (total_mult.0 + total_mult.1) * 0.5 - 1.0) * 100.0;
 
     // Crit belongs to the weapon swing the attack path computes; an attack's
     // elemental member only crits on the share a subskill converts.
-    let crit_portion = if s.attack_kind == Some(super::AttackKind::Attack) {
+    let crit_pool = (s.attack_scaling.as_ref()).map_or(CritPool::Attack, |s| s.crit_pool);
+    let is_plain_attack =
+        s.attack_kind == Some(super::AttackKind::Attack) && crit_pool == CritPool::Attack;
+    let crit_portion = if is_plain_attack {
         (r_max(rg(input.scoped, "crit_damage_portion"))
             + r_max(rg(input.stats, "crit_damage_portion")))
         .clamp(0.0, 100.0)
@@ -516,20 +463,26 @@ fn compute_skill_damage_with_rank(
     // attack crit, every element uses spell crit, whatever the skill's tags. An
     // attack's elemental member crits before conversion, on attack crit.
     let spell_crit = match s.damage_type.as_deref() {
-        _ if s.attack_kind == Some(super::AttackKind::Attack) => false,
+        _ if is_plain_attack => false,
         Some("physical") => false,
         Some(_) => true,
         None => is_spell,
     };
-    let crit = {
-        let base = super::crit_factors_with_tags(input.stats, spell_crit, &s.tags);
+    // Beside a physical part the game loads no spell crit, so only a node's own is left.
+    let crit = if is_plain_attack && crit_portion == 0.0 {
+        super::CritFactors::NONE.with_skill_bonuses(
+            r_max(rg(input.scoped, "spell_crit_chance")),
+            r_max(rg(input.scoped, "spell_crit_damage")),
+        )
+    } else {
+        let mut base = super::crit_factors_with_tags(input.stats, spell_crit, &s.tags);
+        if spell_crit {
+            base = base.with_skill_bonuses(
+                r_max(rg(input.scoped, "skill_crit_chance")),
+                r_max(rg(input.scoped, "skill_crit_damage")),
+            );
+        }
         super::CritFactors {
-            chance: if crit_portion > 0.0 { base.chance } else { 0.0 },
-            damage_pct: if crit_portion > 0.0 {
-                base.damage_pct
-            } else {
-                0.0
-            },
             on_crit_mult: 1.0 - crit_portion + crit_portion * base.on_crit_mult,
             avg_mult: 1.0 - crit_portion + crit_portion * base.avg_mult,
             ..base
@@ -558,17 +511,17 @@ fn compute_skill_damage_with_rank(
     // Res·(1 − Pen); ignore stops at 100% like attacks and the weapon panel (#205).
     let ignore_res_pct = raw_ignore.min(100.0);
     let eff_res_pct = enemy_res_pct * (1.0 - ignore_res_pct / 100.0);
-    let resistance_mult = 1.0 - eff_res_pct / 100.0;
+    let resistance_mult = (1.0 - eff_res_pct / 100.0).max(0.0);
 
     // LoadAllModifiers selects stat235 when the owning skill's damage types
     // include physical, otherwise stat236. Spell tags do not decide this:
     // Blade Barrier is a Spell with physical + arcane damage.
-    let elemental_break_source =
-        if s.attack_scaling.is_some() || s.damage_type.as_deref() == Some("physical") {
-            "elemental_break_on_strike"
-        } else {
-            "elemental_break_on_spell"
-        };
+    let is_strike = s.attack_scaling.is_some() || s.damage_type.as_deref() == Some("physical");
+    let elemental_break_source = if is_strike && crit_pool != CritPool::Spell {
+        "elemental_break_on_strike"
+    } else {
+        "elemental_break_on_spell"
+    };
     let elemental_break_pct = if is_elemental {
         let base =
             r_max(rg(input.stats, "elemental_break")) + r_max(rg(input.scoped, "elemental_break"));
@@ -624,15 +577,8 @@ fn compute_skill_damage_with_rank(
         input.scoped,
     );
 
-    // The runtime elemental path adds the intercept after the rank/flat
-    // term's synergy and generic modifiers. Only verified metadata opts in.
-    let unscaled_base = if staged_elemental {
-        s.damage_formula
-            .as_ref()
-            .map_or(0.0, |formula| formula.base)
-    } else {
-        0.0
-    };
+    // The formula's constant joins after the ranked and flat part's synergy and increased bonuses.
+    let unscaled_base = (s.damage_formula.as_ref()).map_or(0.0, |formula| formula.base);
     // LoadAura case 32: a damaging aura's pulse is floor(LTD × (1 + effectiveness)).
     let aura_effectiveness = if s.tags.iter().any(|tag| tag == "Aura") {
         let e = rg(input.stats, "damaging_aura_effectiveness");
@@ -652,20 +598,10 @@ fn compute_skill_damage_with_rank(
         * aura_effectiveness.1;
     let common_subtree = rg(input.scoped, "subtree_damage");
     let elemental_subtree = rg(input.scoped, "elemental_subtree_damage");
-    let movement_conversion = rg(input.scoped, "subtree_damage_per_movement_speed");
-    let movement_speed = rg(input.stats, "movement_speed");
-    // Burning Soul: m += value% × maximum life / 100, inside the subtree multiplier.
-    let life_conversion = rg(input.scoped, "subtree_damage_per_100_max_life");
-    let life = rg(input.stats, "life");
+    let summon = super::summon_bonus(s, input.stats);
     let subtree = (
-        common_subtree.0
-            + elemental_subtree.0
-            + movement_conversion.0 * movement_speed.0.max(0.0) / 100.0
-            + life_conversion.0 * life.0.max(0.0) / 100.0,
-        common_subtree.1
-            + elemental_subtree.1
-            + movement_conversion.1 * movement_speed.1.max(0.0) / 100.0
-            + life_conversion.1 * life.1.max(0.0) / 100.0,
+        common_subtree.0 + elemental_subtree.0 + summon.0,
+        common_subtree.1 + elemental_subtree.1 + summon.1,
     );
     let subtree_mult = (
         (1.0 + subtree.0 / 100.0).max(0.0),
@@ -673,31 +609,17 @@ fn compute_skill_damage_with_rank(
     );
     // LoadTalentDamage's ordinary elemental branch uses ceil; positive stat255
     // first multiplies and floors. The class then floors after its own S pool.
-    let generic_damage = |scaled: f64, more: f64, total: f64, spell: f64| {
-        let value = scaled * more * total;
-        if staged_elemental {
-            if spell > 0.0 {
-                (value * (1.0 + spell / 100.0)).floor()
-            } else {
-                value.ceil()
-            }
+    let generic_damage = |scaled: f64, total: f64, spell: f64| {
+        let value = scaled * total;
+        if spell > 0.0 {
+            (value * (1.0 + spell / 100.0)).floor()
         } else {
-            value
+            value.ceil()
         }
     };
     let generic_rounded = (
-        generic_damage(
-            scaled_min * bound_multiplier.0,
-            skill_more_min,
-            total_mult.0,
-            spell_damage.0,
-        ),
-        generic_damage(
-            scaled_max * bound_multiplier.1,
-            skill_more_max,
-            total_mult.1,
-            spell_damage.1,
-        ),
+        generic_damage(scaled_min, total_mult.0, spell_damage.0),
+        generic_damage(scaled_max, total_mult.1, spell_damage.1),
     );
 
     // Movement transformations retain this fraction of the helper result;
@@ -715,16 +637,19 @@ fn compute_skill_damage_with_rank(
     } else {
         generic_rounded
     };
-    let target_mult = extra_mult * damage_taken_mult * combined_break_mult * resistance_mult;
-    let cast_hit = |value: f64| {
-        if staged_elemental {
-            value.floor()
-        } else {
-            value
-        }
+    let target_mult =
+        extra_mult * damage_taken_mult * combined_break_mult * resistance_mult * finish;
+    let on_target = super::gear_flat::Target {
+        skill: s,
+        stats: input.stats,
+        scoped: input.scoped,
+        enemy_conditions: input.enemy_conditions,
+        enemy_resistances: input.enemy_resistances,
+        break_key: elemental_break_source,
     };
-    let hit_min = cast_hit(before_subtree.0 * subtree_mult.0) * target_mult;
-    let hit_max = cast_hit(before_subtree.1 * subtree_mult.1) * target_mult;
+    let flat = on_target.flat_damage(s.summon_flat(), (whole_mult, whole_mult), crit.avg_mult);
+    let hit_min = (before_subtree.0 * subtree_mult.0).floor() * target_mult + flat.hit.0;
+    let hit_max = (before_subtree.1 * subtree_mult.1).floor() * target_mult + flat.hit.1;
     // These are positive bonuses in the same additive subtree pool, weighted
     // by their independent cast rolls during aggregation. They affect the
     // expectation, not every ordinary hit. Do not multiply them by S again.
@@ -733,6 +658,10 @@ fn compute_skill_damage_with_rank(
     let expected_subtree_mult = (
         (1.0 + (subtree.0 + proc_subtree.0 + third_attack.0 / 3.0) / 100.0).max(0.0),
         (1.0 + (subtree.1 + proc_subtree.1 + third_attack.1 / 3.0) / 100.0).max(0.0),
+    );
+    let raw_hit = (
+        (before_subtree.0 * expected_subtree_mult.0).floor() * whole_mult + flat.raw.0,
+        (before_subtree.1 * expected_subtree_mult.1).floor() * whole_mult + flat.raw.1,
     );
     let expected_hit = (
         before_subtree.0 * expected_subtree_mult.0 * target_mult * critical_break_average.0,
@@ -770,16 +699,19 @@ fn compute_skill_damage_with_rank(
         double_damage.0 * (1.0 + elemental_double.0.clamp(0.0, 100.0) / 100.0),
         double_damage.1 * (1.0 + elemental_double.1.clamp(0.0, 100.0) / 100.0),
     );
-    let avg_min_f =
-        expected_hit.0 * crit.avg_mult * double_damage.0 * multicast_mult * expected_projectiles.0;
-    let avg_max_f =
-        expected_hit.1 * crit.avg_mult * double_damage.1 * multicast_mult * expected_projectiles.1;
+    let avg_min_f = (expected_hit.0 * crit.avg_mult + flat.average.0)
+        * double_damage.0
+        * multicast_mult
+        * expected_projectiles.0;
+    let avg_max_f = (expected_hit.1 * crit.avg_mult + flat.average.1)
+        * double_damage.1
+        * multicast_mult
+        * expected_projectiles.1;
 
     let mut calculation = Vec::new();
     stat_inputs(&mut calculation, input.stats, ["all_skills"]);
-    if let Some(keys) = keys {
-        stat_inputs(&mut calculation, input.stats, [keys.skills]);
-    }
+    let typed_ranks = s.damage_types().filter_map(element_keys).map(|k| k.skills);
+    stat_inputs(&mut calculation, input.stats, typed_ranks);
     stat_inputs(
         &mut calculation,
         input.stats,
@@ -810,24 +742,6 @@ fn compute_skill_damage_with_rank(
         base_formula,
         (base_min, base_max),
     ));
-    stat_inputs(
-        &mut calculation,
-        input.stats,
-        [
-            "minimum_damage_flat",
-            "maximum_damage_flat",
-            "minimum_damage_pct",
-            "maximum_damage_pct",
-        ],
-    );
-    if bound_flat != (0.0, 0.0) || bound_multiplier != (1.0, 1.0) {
-        calculation.push(CalculationStep::new(
-            "Minimum/maximum damage bonuses",
-            format!("{} flat added to the matching bound in this component's damage type; {} bound multipliers apply before final damage stages", range(bound_flat), range(bound_multiplier)),
-            (scaled_min * bound_multiplier.0, scaled_max * bound_multiplier.1),
-        ));
-    }
-
     stat_inputs(&mut calculation, input.stats, ["flat_skill_damage"]);
     if is_elemental {
         stat_inputs(
@@ -841,17 +755,16 @@ fn compute_skill_damage_with_rank(
             ],
         );
     }
+    for pool in &pools {
+        let keys = [
+            pool.flat_skill_damage,
+            pool.skill_damage,
+            pool.skill_damage_more,
+        ];
+        stat_inputs(&mut calculation, input.stats, keys);
+    }
     if let Some(keys) = keys {
-        stat_inputs(
-            &mut calculation,
-            input.stats,
-            [
-                keys.flat_skill_damage,
-                keys.skill_damage,
-                keys.skill_damage_more,
-                keys.ignore_res,
-            ],
-        );
+        stat_inputs(&mut calculation, input.stats, [keys.ignore_res]);
         if is_elemental {
             stat_inputs(
                 &mut calculation,
@@ -860,11 +773,7 @@ fn compute_skill_damage_with_rank(
             );
         }
     }
-    for effect in [
-        AffixEffect::FlatDamage,
-        AffixEffect::Damage,
-        AffixEffect::DamageMore,
-    ] {
+    for effect in [AffixEffect::FlatDamage, AffixEffect::Damage] {
         stat_inputs(
             &mut calculation,
             input.stats,
@@ -904,16 +813,6 @@ fn compute_skill_damage_with_rank(
         (1.0 + skill_dmg_min / 100.0, 1.0 + skill_dmg_max / 100.0),
     ));
     calculation.push(CalculationStep::new(
-        "More skill damage multiplier",
-        format!(
-            "(1 + {}% / 100) × (1 + {}% / 100) × {} tag multipliers",
-            range(magic_more),
-            range(elem_more),
-            range(arch_more)
-        ),
-        (skill_more_min, skill_more_max),
-    ));
-    calculation.push(CalculationStep::new(
         "Damage after synergy and generic bonuses",
         format!(
             "{} unscaled base + ({} base − {} unscaled base + {} flat) × {} synergy × {} increased",
@@ -926,6 +825,19 @@ fn compute_skill_damage_with_rank(
         ),
         (scaled_min, scaled_max),
     ));
+    if s.summon_hit.is_some() {
+        let keys = [
+            "summon_damage",
+            "summon_melee_damage",
+            "summon_projectile_damage",
+        ];
+        stat_inputs(&mut calculation, input.stats, keys);
+        calculation.push(CalculationStep::new(
+            "Summon damage beside the subtree",
+            "Summon Damage, a second time after the skill damage pool, with the melee or projectile bonus of the summon's attack",
+            summon,
+        ));
+    }
     calculation.push(CalculationStep::new(
         "Own subtree damage multiplier",
         format!(
@@ -934,23 +846,25 @@ fn compute_skill_damage_with_rank(
         ),
         subtree_mult,
     ));
-    if staged_elemental {
-        stat_inputs(
-            &mut calculation,
-            input.stats,
-            ["damage", "spell_damage_more", "spell_damage"],
-        );
-        calculation.push(CalculationStep::new(
-            "Total damage multiplier",
-            "1 + (damage + Spell-tagged total magic damage) / 100; additive runtime190 + 256 pool",
-            total_mult,
-        ));
-        calculation.push(CalculationStep::new(
-            "Damage after generic helper rounding",
-            format!("ceil(damage after generic bonuses × more × total); if spell damage {}% is positive, multiply by it and floor first", range(spell_damage)),
-            generic_rounded,
-        ));
-    }
+    stat_inputs(
+        &mut calculation,
+        input.stats,
+        affix_tags::keys_for(AffixEffect::TotalDamage, &s.tags),
+    );
+    stat_inputs(&mut calculation, input.stats, ["spell_damage"]);
+    calculation.push(CalculationStep::new(
+        "Total damage multiplier",
+        format!(
+            "max(0, 1 + {}% / 100); Total Damage with the total bonuses this skill's tags take",
+            range(total_damage)
+        ),
+        total_mult,
+    ));
+    calculation.push(CalculationStep::new(
+        "Damage after generic helper rounding",
+        format!("ceil(damage after generic bonuses × total); if spell damage {}% is positive, multiply by it and floor first", range(spell_damage)),
+        generic_rounded,
+    ));
     if input.scoped.contains_key("retained_damage_percent") {
         calculation.push(CalculationStep::new(
             "Damage retained by transformation",
@@ -973,14 +887,12 @@ fn compute_skill_damage_with_rank(
     }
     calculation.push(CalculationStep::new(
         "Extra damage multiplier",
-        if staged_elemental {
-            format!("Target-condition damage pool × max(0, 1 + {}% legacy subtree / 100); total damage has its own earlier stage", number(input.of_total_damage))
-        } else { format!(
-            "(1 + sum of applicable build extra damage % / 100) × max(0, 1 + {}% subtree / 100)",
-            number(input.of_total_damage)
-        ) },
+        format!("Target-condition damage pool × max(0, 1 + {}% subtree / 100); total damage has its own earlier stage", number(input.of_total_damage)),
         scalar(extra_mult),
     ));
+    if finish != 1.0 {
+        calculation.push(finish_step);
+    }
     calculation.push(CalculationStep::new(
         "Enemy damage taken (break total)",
         format!(
@@ -1049,14 +961,9 @@ fn compute_skill_damage_with_rank(
     calculation.push(CalculationStep::new(
         "Hit before rounding",
         format!(
-            "{} generic damage × {} own subtree {}; then × {} target modifiers",
+            "floor({} generic damage × {} own subtree); then × {} target modifiers",
             range(before_subtree),
             range(subtree_mult),
-            if staged_elemental {
-                "(floor at cast)"
-            } else {
-                ""
-            },
             number(target_mult)
         ),
         (hit_min, hit_max),
@@ -1075,11 +982,6 @@ fn compute_skill_damage_with_rank(
             ["crit_chance", "crit_damage"]
         },
     );
-    let crit_more = if is_spell {
-        0.0
-    } else {
-        r_max(rg(input.stats, "crit_damage_more"))
-    };
     if !is_spell {
         stat_inputs(
             &mut calculation,
@@ -1090,11 +992,10 @@ fn compute_skill_damage_with_rank(
     calculation.push(CalculationStep::new(
         "Critical damage multiplier",
         format!(
-            "1 − {} share + {} share × (1 + {}% critical damage / 100) × (1 + {}% more / 100)",
+            "1 − {} share + {} share × (1 + {}% critical damage / 100)",
             number(crit_portion),
             number(crit_portion),
-            number(crit.damage_pct),
-            number(crit_more)
+            number(crit.damage_pct)
         ),
         scalar(crit.on_crit_mult),
     ));
@@ -1147,12 +1048,14 @@ fn compute_skill_damage_with_rank(
         format!("{} generic damage × {} expected subtree × {} target modifiers × {} Critical Break adjustment; proc expectations are averaged before the final floor", range(before_subtree), range(expected_subtree_mult), number(target_mult), range(critical_break_average)),
         expected_hit,
     ));
+    calculation.extend(flat.steps);
     calculation.push(CalculationStep::new(
         "Average damage per cast",
         format!(
-            "floor({} expected hit × {} average crit × {} double damage expectation × {} multicast × {} projectiles)",
+            "floor(({} expected hit × {} average crit + {} average flat damage) × {} double damage expectation × {} multicast × {} projectiles)",
             range(expected_hit),
             number(crit.avg_mult),
+            range(flat.average),
             range(double_damage),
             number(multicast_mult),
             range(expected_projectiles)
@@ -1161,6 +1064,7 @@ fn compute_skill_damage_with_rank(
     ));
 
     Some(SkillDamageBreakdown {
+        raw_hit,
         calculation,
         effective_rank_min: eff_min,
         effective_rank_max: eff_max,
@@ -1222,14 +1126,10 @@ mod tests {
             tags: tags(&["Spell"]),
             damage_type: Some("lightning".into()),
             damage_formula: Some(crate::calc::skills::DamageFormula {
-                base: 100.0,
-                per_level: 0.0,
+                base: 0.0,
+                per_level: 100.0,
             }),
-            damage_scaling: DamageScaling::Full,
-            damage_per_rank: None,
-            bonus_sources: Vec::new(),
-            attack_kind: None,
-            attack_scaling: None,
+            ..Default::default()
         }
     }
 
@@ -1311,7 +1211,7 @@ mod tests {
         assert_eq!(echo.base_max, 58.0);
         assert_eq!(echo.synergy_max_pct, 65.0); // 3 × 15 + 2 × 10
         assert_eq!(echo.multicast_multiplier, 1.0);
-        assert_eq!(echo.avg_max, 95); // floor(58 × 1.65)
+        assert_eq!(echo.avg_max, 94); // ceil(4 + 54 × 1.65)
 
         let ordinary = compute_skill_damage_at_rank(&input, 3.0).unwrap();
         assert_eq!(
@@ -1592,39 +1492,6 @@ mod tests {
         assert_eq!(hit_max_with(-150.0), 0);
     }
 
-    #[test]
-    fn archetype_orbital_applies_additive_and_more() {
-        let s = stats(&[
-            ("orbital_skill_damage", 30.0),
-            ("orbital_skill_damage_more", 50.0),
-        ]);
-        let (add, more) = archetype_skill_damage(&s, &tags(&["Orbital"]));
-        assert_eq!(add, (30.0, 30.0));
-        assert_eq!(more, (1.5, 1.5));
-    }
-
-    #[test]
-    fn archetype_ignored_when_tag_absent() {
-        let s = stats(&[("orbital_skill_damage", 30.0), ("explosion_damage", 40.0)]);
-        let (add, more) = archetype_skill_damage(&s, &tags(&["Spell"]));
-        assert_eq!(add, (0.0, 0.0));
-        assert_eq!(more, (1.0, 1.0));
-    }
-
-    #[test]
-    fn archetype_spell_aoe_requires_both_tags() {
-        let s = stats(&[("spell_aoe_damage", 20.0)]);
-        assert_eq!(
-            archetype_skill_damage(&s, &tags(&["Spell"])).0,
-            (0.0, 0.0),
-            "AoE damage must not apply to a non-AoE spell",
-        );
-        assert_eq!(
-            archetype_skill_damage(&s, &tags(&["Spell", "Area of Effect"])).0,
-            (20.0, 20.0),
-        );
-    }
-
     // Weakening Precision converts 75% of Frost Sunder's cold hit into damage
     // that can crit; without it an attack's elemental member never crits.
     #[test]
@@ -1673,59 +1540,18 @@ mod tests {
     }
 
     #[test]
-    fn archetype_spell_damage_needs_the_spell_tag() {
-        let s = stats(&[("spell_damage", 10.0), ("spell_damage_more", 25.0)]);
-        assert_eq!(
-            archetype_skill_damage(&s, &tags(&["Spell"])),
-            ((10.0, 10.0), (1.25, 1.25))
-        );
-        assert_eq!(
-            archetype_skill_damage(&s, &tags(&["Attack", "Melee"])),
-            ((0.0, 0.0), (1.0, 1.0)),
-        );
-    }
-
-    #[test]
-    fn archetype_sentry_applies_additive_and_more() {
-        let s = stats(&[("sentry_damage", 30.0), ("sentry_damage_more", 50.0)]);
-        let (add, more) = archetype_skill_damage(&s, &tags(&["Sentry"]));
-        assert_eq!(add, (30.0, 30.0));
-        assert_eq!(more, (1.5, 1.5));
-    }
-
-    #[test]
-    fn archetype_summon_is_additive_only() {
-        let s = stats(&[("summon_damage", 25.0)]);
-        let (add, more) = archetype_skill_damage(&s, &tags(&["Summon"]));
-        assert_eq!(add, (25.0, 25.0));
-        assert_eq!(more, (1.0, 1.0));
-    }
-
-    #[test]
-    fn guardian_flat_damage_lands_in_the_flat_slot_for_guardian_skills() {
+    fn guardian_damage_is_a_percent_of_guardian_skills_alone() {
         let b = breakdown(&Case {
             tags: tags(&["Spell", "Guardian"]),
             stats: stats(&[("guardian_damage", 50.0)]),
             ..Default::default()
         });
-        assert_eq!(b.flat_max, 50.0);
-        assert_eq!(b.hit_max, 150);
+        assert_eq!((b.flat_max, b.hit_max), (0.0, 150));
         let plain = breakdown(&Case {
             stats: stats(&[("guardian_damage", 50.0)]),
             ..Default::default()
         });
-        assert_eq!(
-            plain.hit_max, 100,
-            "flat must not leak to non-Guardian skills"
-        );
-    }
-
-    #[test]
-    fn archetype_explosion_is_additive_only() {
-        let s = stats(&[("explosion_damage", 40.0)]);
-        let (add, more) = archetype_skill_damage(&s, &tags(&["Explosion"]));
-        assert_eq!(add, (40.0, 40.0));
-        assert_eq!(more, (1.0, 1.0));
+        assert_eq!(plain.hit_max, 100);
     }
 
     // LoadMonsterBreaks returns separate fractions; CalculateEndDamage adds
@@ -1756,12 +1582,7 @@ mod tests {
             name: "Test Throw".to_string(),
             tags: tags(&["Active", "Projectile"]),
             damage_type: Some("physical".to_string()),
-            damage_formula: None,
-            damage_scaling: DamageScaling::Full,
-            damage_per_rank: None,
-            bonus_sources: Vec::new(),
-            attack_kind: None,
-            attack_scaling: None,
+            ..Default::default()
         };
         assert_eq!(tag_skills_bonus(&s, &skill), (4.0, 4.0));
         skill.tags = tags(&["Active", "Projectile", "Sentry"]);
@@ -1774,11 +1595,7 @@ mod tests {
     // skill's elemental member counts like any other elemental hit.
     #[test]
     fn magic_skill_damage_follows_the_damage_type_not_the_tags() {
-        for key in [
-            "magic_skill_damage",
-            "magic_skill_damage_more",
-            "flat_magic_skill_damage",
-        ] {
+        for key in ["magic_skill_damage", "flat_magic_skill_damage"] {
             let attack_tags = tags(&["Attack", "Melee"]);
             let cold_baseline = breakdown(&Case {
                 damage_type: "cold",
@@ -1958,7 +1775,7 @@ mod tests {
         assert_eq!(physical.resistance_ignored_pct, 0.0);
     }
     #[test]
-    fn explanation_keeps_more_extra_crit_and_conversion_stages_reconcilable() {
+    fn explanation_keeps_total_extra_crit_and_conversion_stages_reconcilable() {
         let d = breakdown(&Case {
             stats: stats(&[
                 ("lightning_skill_damage", 50.0),
@@ -1979,10 +1796,13 @@ mod tests {
                 .find(|step| step.label() == label)
                 .unwrap()
         };
-        assert_eq!(step("More skill damage multiplier").value(), (2.0, 2.0));
+        assert_eq!(
+            step("Increased skill damage multiplier").value(),
+            (2.0, 2.0)
+        );
         assert_eq!(step("Extra damage multiplier").value(), (1.5, 1.5));
-        assert_eq!(step("Average critical multiplier").value(), (1.95, 1.95));
-        assert_eq!(step("Hit before rounding").value(), (540.0, 540.0));
+        assert_eq!(step("Average critical multiplier").value(), (2.0, 2.0));
+        assert_eq!(step("Hit before rounding").value(), (360.0, 360.0));
         assert_eq!(
             step("Average damage per cast").value(),
             (d.avg_min as f64, d.avg_max as f64)

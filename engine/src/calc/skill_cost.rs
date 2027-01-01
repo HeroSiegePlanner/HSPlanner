@@ -7,8 +7,8 @@ use serde::Serialize;
 use super::affix_tags;
 use super::build::DEFAULT_ENTITY_RATE;
 use super::passive::{self, ManaCostFormula, PassiveSkill, SkillRank};
-use super::skills::{r_max, rg, Ranged, StatMap};
-use super::types::{AffixEffect, AttackKindSpec, SkillSpec};
+use super::skills::{r_max, rg, total_stat, Ranged, StatMap};
+use super::types::{AffixEffect, AttackKindSpec, SkillSpec, UsePeriodSpec};
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -114,13 +114,18 @@ pub fn entity_rate(
 
 /// A skill's declared cooldown plus a cooldown introduced by its own subtree.
 /// At <= 0.5s the runtime replaces this with action-speed timing. Keep that
-/// base in the sum before checking the threshold (e.g. Circle: 0.25 + 5).
+/// base in the sum before checking the threshold (e.g. Circle: 0.25 + 5); a
+/// node that takes the cooldown away leaves none for the others to shorten.
 pub fn effective_cooldown(skill: &SkillSpec, stats: &StatMap) -> Option<f64> {
     // GetTalentCooldown: cd = base − base·reduction% + added, then a raw result
     // under 0.5s from a base above 0.5s becomes 0.51s.
     let base = skill.base_cooldown.unwrap_or(0.0);
+    let added = r_max(rg(stats, "cooldown_added"));
+    if base + added <= 0.5 {
+        return None;
+    }
     let reduction = r_max(rg(stats, "cooldown_reduction_pct"));
-    let mut cooldown = base - base * reduction / 100.0 + r_max(rg(stats, "cooldown_added"));
+    let mut cooldown = base - base * reduction / 100.0 + added;
     if cooldown < 0.5 && base > 0.5 {
         cooldown = 0.51;
     }
@@ -164,17 +169,18 @@ pub fn sequence_speed(skill: &SkillSpec, stats: &StatMap, scoped: &StatMap) -> R
         );
         let more = crate::calc::skills::attack_speed_more(&merged);
         let base = rg(stats, "attacks_per_second");
-        let ias = rg(stats, "increased_attack_speed");
+        let ias = total_stat(stats, "increased_attack_speed");
         let s = |b: f64, i: f64, m: f64| {
             (crate::calc::skills::attack_rate(b.max(0.0), i) * (1.0 + m / 100.0)).max(0.0)
         };
         (s(base.0, ias.0, more.0), s(base.1, ias.1, more.1))
     } else {
         let base = skill.base_cast_rate.unwrap_or(1.75);
-        let fcr = rg(stats, "faster_cast_rate");
-        let more = rg(stats, "faster_cast_rate_more");
-        let s = |f: f64, m: f64| ((base + f / 100.0) * (1.0 + m / 100.0)).max(0.0);
-        (s(fcr.0, more.0), s(fcr.1, more.1))
+        let fcr = total_stat(stats, "faster_cast_rate");
+        (
+            (base + fcr.0 / 100.0).max(0.0),
+            (base + fcr.1 / 100.0).max(0.0),
+        )
     }
 }
 
@@ -196,9 +202,12 @@ pub fn animation_lock(skill: &SkillSpec, stats: &StatMap, scoped: &StatMap) -> O
 /// a cooldown of 0.5 s or less is replaced by the animation period 0.75 / S
 /// (attack) or 1 / S (cast); a longer one ticks with skill haste; a non-
 /// Movement/Blink skill also waits for its use animation; a leap/charge for its
-/// flight. None for skills without a speed path (legacy cadence).
+/// flight. A toggle waits for none of them. None for skills without a speed path (legacy cadence).
 pub fn game_use_rate(skill: &SkillSpec, stats: &StatMap, scoped: &StatMap) -> Option<Ranged> {
     let path = skill.speed_path.as_deref()?;
+    if (skill.use_period.as_ref()).is_some_and(UsePeriodSpec::is_toggle) {
+        return use_period_rate(skill, stats, scoped);
+    }
     let speed = sequence_speed(skill, stats, scoped);
     let floor = |s: f64| if path == "attack" { s / 0.75 } else { s };
     let mut rate = (floor(speed.0), floor(speed.1));
@@ -256,7 +265,7 @@ pub fn cast_rate(skill: &SkillSpec, stats: &StatMap) -> (Option<f64>, Ranged) {
         } else {
             skill.base_cast_rate
         };
-        return (base, rg(stats, "increased_attack_speed"));
+        return (base, total_stat(stats, "increased_attack_speed"));
     }
     if skill.uses_skill_haste {
         let base = effective_cooldown(skill, stats)
@@ -269,7 +278,7 @@ pub fn cast_rate(skill: &SkillSpec, stats: &StatMap) -> (Option<f64>, Ranged) {
         };
         return (base, (haste.0 * 0.5, haste.1 * 0.5));
     }
-    (skill.base_cast_rate, rg(stats, "faster_cast_rate"))
+    (skill.base_cast_rate, total_stat(stats, "faster_cast_rate"))
 }
 
 /// Applies the speed stat returned by `cast_rate`: weapon attacks add IAS on at most
@@ -289,10 +298,8 @@ pub fn scaled_rate(skill: &SkillSpec, base: f64, speed: f64, more: f64) -> f64 {
 pub fn rate_more(skill: &SkillSpec, stats: &StatMap) -> Ranged {
     if uses_weapon_rate(skill) {
         crate::calc::skills::attack_speed_more(stats)
-    } else if skill.uses_skill_haste {
-        (0.0, 0.0)
     } else {
-        rg(stats, "faster_cast_rate_more")
+        (0.0, 0.0)
     }
 }
 
@@ -702,8 +709,9 @@ mod tests {
         };
         let cd = |pairs: &[(&str, f64)]| effective_cooldown(&skill, &stats(pairs));
         assert_eq!(cd(&[("cooldown_reduction_pct", 25.0)]), Some(3.0));
-        // A negative subtree addition is kept, then an under-0.5 result becomes 0.51.
-        assert_eq!(cd(&[("cooldown_added", -3.8)]), Some(0.51));
+        // Reductions stop at 0.51; seconds that take the cooldown away leave none.
+        assert_eq!(cd(&[("cooldown_reduction_pct", 95.0)]), Some(0.51));
+        assert_eq!(cd(&[("cooldown_added", -3.8)]), None);
         let short = SkillSpec {
             base_cooldown: Some(0.5),
             ..Default::default()

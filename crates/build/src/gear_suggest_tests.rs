@@ -1,6 +1,6 @@
 use super::*;
 
-fn starter() -> BuildSnapshot {
+pub(super) fn starter() -> BuildSnapshot {
     let skill = data::get_skills_by_class("amazon")
         .iter()
         .find(|s| s.damage_formula.is_some() || s.damage_per_rank.is_some())
@@ -34,7 +34,7 @@ fn starter() -> BuildSnapshot {
     panic!("no common weapon lets {} deal damage", skill.id);
 }
 
-fn only(enable: impl FnOnce(&mut SuggestOptions)) -> SuggestOptions {
+pub(super) fn only(enable: impl FnOnce(&mut SuggestOptions)) -> SuggestOptions {
     let mut options = SuggestOptions {
         other_items: false,
         sockets: false,

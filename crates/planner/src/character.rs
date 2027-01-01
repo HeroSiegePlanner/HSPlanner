@@ -1,5 +1,5 @@
 //! Read-only character overview, composed from the shared planner result.
-use crate::TreeView;
+use crate::{TreeView, skill_details::is_percent};
 use gpui_kit::{prelude::*, *};
 use hsplanner_build::{BuildSnapshot, session::Session};
 use hsplanner_engine::calc::{
@@ -11,7 +11,7 @@ use hsplanner_ui::scroll::PageScroll;
 use hsplanner_ui::{
     assets::class_portrait,
     components::{corner_marks, panel_with_heading_style, section_heading},
-    numbers::compact_range,
+    numbers::{compact_range, number, signed_stat},
     theme::{self, TooltipTheme},
     tooltip_text::TooltipText,
 };
@@ -306,10 +306,7 @@ impl CharacterView {
                     .child(caption(
                         format!("{key}-delta"),
                         if delta > 0. {
-                            trf(
-                                "planner.character.added",
-                                &[("delta", format!("{:.0}", delta))],
-                            )
+                            trf("planner.character.added", &[("delta", number(delta, 0))])
                         } else {
                             tr("planner.common.base").into()
                         },
@@ -439,7 +436,7 @@ impl CharacterView {
                         .text_size(rems(11. / 13.))
                         .children(
                             [
-                                ("character-average-hit", integer(hit), p.muted),
+                                ("character-average-hit", number(hit, 0), p.muted),
                                 (
                                     "character-average-label",
                                     tr("planner.common.average_hit_factor").into(),
@@ -511,7 +508,8 @@ impl CharacterView {
                     .child(metric(
                         "hit",
                         tr("planner.common.hit_damage"),
-                        hit.map(integer_range).unwrap_or_else(|| "—".into()),
+                        hit.map(|hit| compact_range(hit, "none"))
+                            .unwrap_or_else(|| "—".into()),
                         p.text,
                         cx,
                     ))
@@ -714,7 +712,9 @@ impl CharacterView {
             for (label, value) in ehp_rows(&result.ehp) {
                 defense_rows = defense_rows.child(defense_row(
                     &label,
-                    value.map(integer).unwrap_or_else(|| "∞".into()),
+                    value
+                        .map(|value| number(value, 0))
+                        .unwrap_or_else(|| "∞".into()),
                     p.accent_hot,
                     cx,
                 ));
@@ -1307,50 +1307,13 @@ fn formatted_stat(value: (f64, f64), key: &str) -> String {
     formatted_stat_parts(value, key).concat()
 }
 fn formatted_stat_parts(value: (f64, f64), key: &str) -> Vec<String> {
-    let percent = data::game_config()
-        .stats
-        .iter()
-        .find(|stat| stat.key == key)
-        .is_some_and(|stat| stat.format.as_deref() == Some("percent"));
-    let sign = if value.0 >= 0. { "+" } else { "" };
-    let suffix = if percent { "%" } else { "" };
-    if value.0 == value.1 {
-        vec![format!("{sign}{}{suffix}", decimal(value.0))]
-    } else {
-        vec![
-            format!("{sign}[{}-", decimal(value.0)),
-            format!("{}]{suffix}", decimal(value.1)),
-        ]
-    }
+    signed_stat(value, is_percent(key))
+        .split_inclusive('–')
+        .map(str::to_owned)
+        .collect()
 }
-fn integer_range(value: (f64, f64)) -> String {
-    if (value.1 - value.0).abs() < 0.5 {
-        integer(value.1)
-    } else {
-        format!("{}–{}", integer(value.0), integer(value.1))
-    }
-}
-
 fn decimal(value: f64) -> String {
-    format!("{value:.2}")
-        .trim_end_matches('0')
-        .trim_end_matches('.')
-        .to_owned()
-}
-fn integer(value: f64) -> String {
-    let text = format!("{value:.0}");
-    let mut result = String::new();
-    for (ix, ch) in text.chars().enumerate() {
-        if ix > 0
-            && (text.len() - ix).is_multiple_of(3)
-            && ch.is_ascii_digit()
-            && text.as_bytes()[ix - 1].is_ascii_digit()
-        {
-            result.push(',')
-        }
-        result.push(ch);
-    }
-    result
+    number(value, 2)
 }
 fn ehp_rows(result: &defense::EhpResult) -> Vec<(String, Option<f64>)> {
     if result.entries.is_empty() {
@@ -1390,6 +1353,22 @@ fn ehp_rows(result: &defense::EhpResult) -> Vec<(String, Option<f64>)> {
             )
         })
         .collect()
+}
+
+#[cfg(test)]
+mod number_tests {
+    use super::*;
+
+    #[::core::prelude::v1::test]
+    fn a_card_writes_a_stat_like_the_sidebar_and_wraps_after_the_dash() {
+        assert_eq!(formatted_stat((326., 473.), "strength"), "+326–473");
+        assert_eq!(formatted_stat((66., 66.), "strength"), "+66");
+        assert_eq!(formatted_stat((29.12, 30.06), "crit_damage"), "+29.1–30.1%");
+        assert_eq!(
+            formatted_stat_parts((1326., 1473.), "strength"),
+            ["+1,326–", "1,473"]
+        );
+    }
 }
 
 #[cfg(test)]

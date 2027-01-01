@@ -255,7 +255,7 @@ impl<'a> Cast<'a> {
     /// Crackling Ice (L0x20a-L0x20b, controller L0x3e-L0x44): a lucky flake deals 1 + its share
     /// of the hit; its odds and that share.
     pub(super) fn crackle(&self) -> Option<(f32, f32)> {
-        let (chance, bonus) = self.tree.proc(CRACKLING, "cold_skill_damage")?;
+        let (chance, bonus) = self.tree.proc(CRACKLING, "of_total_damage")?;
         Some((chance, 1. + bonus / 100.))
     }
 

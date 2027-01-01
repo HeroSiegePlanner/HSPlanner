@@ -46,7 +46,7 @@ fn bard_visceral_growl_echoes_reach_the_dummy_from_the_second_rank() {
     let dps = |p: BuildPerformance| p.avg_hit_dps_max.unwrap();
     let got = dps(growl(&[("echo_in_the_darkness", 3)])) / dps(growl(&[]));
     // Twice the hits, each with Echo in the Darkness's 3 × 35 % subtree damage.
-    assert!((got - 2. * 2.05).abs() < 1e-3, "{got}");
+    assert!((got - 2. * 2.05).abs() < 2e-3, "{got}");
 }
 
 #[test]

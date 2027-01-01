@@ -50,6 +50,8 @@ const PERCENT: f32 = 0.01;
 const BLAST: f32 = 0.75;
 /// Tiny Storms' bolts are 0.75 as big (L0x28a).
 const TINY_SCALE: f32 = 0.75;
+/// The hits Storm Breeds Storm's cloud deals its damage in.
+const CLOUD_HITS: f32 = 3.;
 const FAN: [f32; 5] = [0., 8., 16., -16., -8.];
 const ON_THE_AIM: u32 = 2;
 const LIFE: u32 = 180;
@@ -192,9 +194,9 @@ impl Storm<'_> {
             .tree
             .proc(UNLEASH, "discharge_damage")
             .map(|(chance, _)| proc(UNLEASH, chance, true, storm_cloud::thunder(share)));
-        let cloud = self.tree.proc(BREEDS, "secondary_damage_percent");
+        let cloud = self.tree.proc(BREEDS, "of_total_damage");
         let cloud = cloud.map(|(chance, damage)| {
-            let cloud = lightning_surge::summoned(share * damage * PERCENT);
+            let cloud = lightning_surge::summoned(share * damage * PERCENT / CLOUD_HITS);
             proc(BREEDS, chance, false, cloud)
         });
         let claw = self.tree.proc(CLAW, "secondary_projectile_count");

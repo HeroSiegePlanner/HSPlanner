@@ -149,17 +149,12 @@ const MODELLED: &[Modelled] = &[
     ("supernova", "exo", supernova::apply, &[]),
     ("scorching_whip", "exo", scorching_whip::apply, &[]),
     ("lunar_orbit", "exo", lunar_orbit::apply, &[]),
-    (
-        "solar_flare",
-        "exo",
-        solar_flare::apply,
-        &["burst_of_power"],
-    ),
+    ("solar_flare", "exo", solar_flare::apply, &[]),
     ("solar_dash", "exo", solar_dash::apply, &[]),
     ("fireball", "pyromancer", fireball::apply, &[]),
     ("breath_of_fire", "pyromancer", breath_of_fire::apply, &[]),
     ("hydra", "pyromancer", hydra::apply, &[]),
-    ("comet", "pyromancer", comet::apply, &["molten_aftershock"]),
+    ("comet", "pyromancer", comet::apply, &[]),
     ("fire_nova", "pyromancer", fire_nova::apply, &[]),
     ("volcano", "pyromancer", volcano::apply, &[]),
     ("armageddon", "pyromancer", armageddon::apply, &[]),
@@ -169,12 +164,7 @@ const MODELLED: &[Modelled] = &[
     ("scorching_aura", "pyromancer", scorching_aura::apply, &[]),
     ("breath_of_ice", "jotunn", breath_of_ice::apply, &[]),
     ("avalanche", "jotunn", avalanche::apply, &[]),
-    (
-        "frozen_boulder",
-        "jotunn",
-        frozen_boulder::apply,
-        &["demolishing_frostone"],
-    ),
+    ("frozen_boulder", "jotunn", frozen_boulder::apply, &[]),
     ("orb_of_frost", "jotunn", orb_of_frost::apply, &[]),
     ("blizzard", "jotunn", blizzard::apply, &["crackling_ice"]),
     ("flash_freeze", "jotunn", flash_freeze::apply, &[]),
@@ -584,29 +574,19 @@ impl Tree<'_> {
     }
 }
 
-/// Percent in the two additive pools that planner damage joins in a hit: skill damage and
-/// of_total_damage.
+/// Percent in the additive of_total_damage pool that planner damage joins in a hit.
 #[derive(Clone, Copy, Default, PartialEq, Debug)]
 pub(crate) struct Pools {
-    pub skill: f64,
     pub of_total: f64,
 }
 
 impl Pools {
-    /// What is left of the skill-damage and of_total_damage parts of a hit with these pools once
-    /// `drawn` leaves them.
-    fn left(self, drawn: Pools) -> [f64; 2] {
-        let left = |pool: f64, part: f64| {
-            if part == 0. || pool <= -100. {
-                1.
-            } else {
-                ((100. + pool - part) / (100. + pool)).max(0.)
-            }
-        };
-        [
-            left(self.skill, drawn.skill),
-            left(self.of_total, drawn.of_total),
-        ]
+    /// What is left of a hit with this pool once `drawn` leaves it.
+    fn left(self, drawn: Pools) -> f64 {
+        if drawn.of_total == 0. || self.of_total <= -100. {
+            return 1.;
+        }
+        ((100. + self.of_total - drawn.of_total) / (100. + self.of_total)).max(0.)
     }
 }
 
@@ -632,9 +612,6 @@ impl Hit {
         let sources = elemental.map(|d| &d.extra_damage_sources);
         let sources = sources.or(attack.map(|a| &a.extra_damage_sources));
         let pools = Pools {
-            skill: elemental.map_or(0., |d| {
-                (d.skill_damage_min_pct + d.skill_damage_max_pct) / 2.
-            }),
             of_total: (sources.into_iter().flatten())
                 .filter(|source| source.label == "Subtree")
                 .map(|source| source.pct)
@@ -649,8 +626,7 @@ impl Hit {
             .then(|| Self::split(full, part, multiplier, pools, drawn))
     }
 
-    /// An attack's `full` hit, or a spell's elemental `part`: skill damage reaches only the
-    /// elemental part, of_total_damage every part.
+    /// An attack's `full` hit, or a spell's elemental `part`.
     fn split(
         full: Option<f64>,
         part: Option<f64>,
@@ -658,17 +634,16 @@ impl Hit {
         pools: Pools,
         drawn: Pools,
     ) -> Self {
-        let [skill, of_total] = pools.left(drawn);
-        let kept = part.unwrap_or(0.) * skill;
-        let whole = full.map_or(kept, |full| (full - part.unwrap_or(0.)).max(0.) + kept);
-        let elemental = if whole > 0. { kept / whole } else { 1. };
+        let part = part.unwrap_or(0.);
+        let whole = full.map_or(part, |full| full.max(part));
+        let elemental = if whole > 0. { part / whole } else { 1. };
         let weapon_bonus = if multiplier > 0. {
             1. - 1. / multiplier
         } else {
             0.
         };
         Self {
-            damage: whole * of_total,
+            damage: whole * pools.left(drawn),
             elemental: elemental as f32,
             weapon_bonus: weapon_bonus.max(0.) as f32,
         }
@@ -685,21 +660,15 @@ pub(crate) fn drawn_damage(skill_id: &str, mods: &Mods) -> Pools {
     let Some(skill) = skills.iter().find(|skill| skill.id == skill_id) else {
         return Pools::default();
     };
-    let key = format!(
-        "{}_skill_damage",
-        skill.damage_type.as_deref().unwrap_or_default()
-    );
     let nodes = skill.subskills.iter().flatten();
     let drawn_nodes = nodes.filter(|node| drawn.contains(&node.id.as_str()));
     drawn_nodes.fold(Pools::default(), |pools, node| {
-        let rank = mods.rank(&node.id);
         let of_total = if node.counts_dummy_hits() {
             0.
         } else {
-            node.planner_stat("of_total_damage", rank)
+            node.planner_stat("of_total_damage", mods.rank(&node.id))
         };
         Pools {
-            skill: pools.skill + node.planner_stat(&key, rank),
             of_total: pools.of_total + of_total,
         }
     })

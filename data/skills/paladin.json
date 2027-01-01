@@ -10,6 +10,7 @@
     "kind": "active",
     "description": "Strike monsters with a lightning shock that splits towards nearby monsters, dealing physical damage and lightning damage.",
     "damageType": "lightning",
+    "otherDamageTypes": ["physical"],
     "tags": ["Attack", "Active", "Melee", "Strike", "Hybrid"],
     "movementDuringUse": 65,
     "maxRank": 20,
@@ -21,11 +22,10 @@
     "damageFormula": { "base": 5.75, "perLevel": 9.25 },
     "manaCostFormula": { "base": 4.5, "perLevel": 0.75 },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 122.5, "perLevel": 17.5 },
-      "flatPhysicalMin": { "base": 1.63, "perLevel": 0.37 },
-      "flatPhysicalMax": { "base": 6.95, "perLevel": 1.05 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -74,8 +74,8 @@
         "description": "Increases the lightning damage dealt by vengeance.",
         "maxRank": 5,
         "effects": {
-          "base": {"subtree_damage": 0},
-          "perRank": {"subtree_damage": 20}
+          "base": {"elemental_subtree_damage": 0},
+          "perRank": {"elemental_subtree_damage": 20}
         }
       },
       {
@@ -86,8 +86,8 @@
         "description": "Increases the attack damage dealt by vengeance according to your strength.",
         "maxRank": 5,
         "effects": {
-          "base": {"attack_damage": 0},
-          "perRank": {"attack_damage": 15}
+          "base": {"weapon_subtree_damage_per_100_strength": 0},
+          "perRank": {"weapon_subtree_damage_per_100_strength": 15}
         }
       },
       {
@@ -117,13 +117,14 @@
       {
         "id": "copper_plated_blade_edge",
         "positionIndex": 7,
+        "local": true,
         "dummy": {"effects": [{"kind": "crit", "byRank": [4, 8, 12, 16, 20], "note": "Copper-plated Blade Edge: spell crit chance +4 %/r on strike bolt and bolts; crit damage +30 %/r (planner crit_damage); attack crit on the strike ([1018]/[1019]) not quantified"}], "confidence": "C", "note": "card Vengeance p7"},
         "name": "Copper-plated Blade Edge",
         "description": "Chance to critically spell hit with increased critical strike damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 4, "crit_damage": 30}
+          "base": {"skill_crit_chance": 0, "spell_crit_chance": 0, "skill_crit_damage": 0, "spell_crit_damage": 0},
+          "perRank": {"skill_crit_chance": 4, "spell_crit_chance": 4, "skill_crit_damage": 30, "spell_crit_damage": 30}
         }
       },
       {
@@ -163,7 +164,7 @@
       {
         "id": "alternative_current",
         "positionIndex": 10,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.01974684, 0.03949368, 0.05924052, 0.07898736, 0.0987342, 0.11848104, 0.13822788, 0.15797472], "per": "hit", "note": "Alternative Current: the cast rolls 3r % once (TalentsPaladin 146 L0x4b); on a cast it came up every hit of the swing, the bolts and the objects they make, but those an Alternative_Current_obj made, runs PC09 521: an Alternative_Current_obj on the enemy dealing the hit's lightning d4 once. countByRank 0.03r per hit; byRank = countByRank x 0.658228, the parity build's lightning share of the hit (the base split; a build with another split deals its own share)", "chain": true, "absolute": true, "countByRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24]}], "confidence": "C", "note": "PC09 521 (L0xe-L0x17): d4 copied, InheritModifiers hands the object every handler but 521, so it rolls Charge Release, Thunderbolt and Electric Pillars (chain); absolute: it deals the carrier's lightning d4, whatever the carrier dealt", "plannerFix": "planner models an on-hit 3r % proc adding 35r % lightning skill damage; the game never reads that 35r % as damage (ownDamage) and makes the object on every hit of a cast whose roll came up"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.02756044, 0.05512088, 0.08268132, 0.11024176, 0.1378022, 0.16536264, 0.19292308, 0.22048352], "per": "hit", "note": "Alternative Current: the cast rolls 3r % once (TalentsPaladin 146 L0x4b); on a cast it came up every hit of the swing, the bolts and the objects they make, but those an Alternative_Current_obj made, runs PC09 521: an Alternative_Current_obj on the enemy dealing the hit's lightning d4 once. countByRank 0.03r per hit; byRank = countByRank x 0.91868132, the parity build's lightning share of the hit (the base split; a build with another split deals its own share)", "chain": true, "absolute": true, "countByRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24]}], "confidence": "C", "note": "PC09 521 (L0xe-L0x17): d4 copied, InheritModifiers hands the object every handler but 521, so it rolls Charge Release, Thunderbolt and Electric Pillars (chain); absolute: it deals the carrier's lightning d4, whatever the carrier dealt", "plannerFix": "planner models an on-hit 3r % proc adding 35r % lightning skill damage; the game never reads that 35r % as damage (ownDamage) and makes the object on every hit of a cast whose roll came up"},
         "name": "Alternative Current",
         "description": "Vengeance's lightning bolts have a chance to zap monsters on hit dealing additional damage.",
         "maxRank": 5,
@@ -179,7 +180,7 @@
       {
         "id": "charge_release",
         "positionIndex": 11,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.5265824, 1.0531648, 1.5797472, 2.1063296, 2.632912, 3.1594944], "per": "hit", "note": "Charge Release: every hit of the swing, the bolts and the objects they make, but those a Charge_release_obj made, runs PC09 522: a Charge_release_obj on the enemy dealing floor(d4 x 0.8r) once. countByRank 0.8r per hit; byRank = countByRank x 0.658228, the parity build's lightning share of the hit (the base split; a build with another split deals its own share)", "chain": true, "absolute": true, "countByRank": [0.8, 1.6, 2.4, 3.2, 4.0, 4.8]}], "confidence": "C", "note": "PC09 522 (L0x1e-L0x27): d4 x [522], InheritModifiers hands the object every handler but 522 (chain); absolute: it deals 0.8r of the carrier's lightning d4", "plannerFix": "planner models +80r % lightning skill damage on the whole skill; the game gives the 0.8r only to the object (ownDamage)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.73494506, 1.46989011, 2.20483517, 2.93978022, 3.67472528, 4.40967034], "per": "hit", "note": "Charge Release: every hit of the swing, the bolts and the objects they make, but those a Charge_release_obj made, runs PC09 522: a Charge_release_obj on the enemy dealing floor(d4 x 0.8r) once. countByRank 0.8r per hit; byRank = countByRank x 0.91868132, the parity build's lightning share of the hit (the base split; a build with another split deals its own share)", "chain": true, "absolute": true, "countByRank": [0.8, 1.6, 2.4, 3.2, 4.0, 4.8]}], "confidence": "C", "note": "PC09 522 (L0x1e-L0x27): d4 x [522], InheritModifiers hands the object every handler but 522 (chain); absolute: it deals 0.8r of the carrier's lightning d4", "plannerFix": "planner models +80r % lightning skill damage on the whole skill; the game gives the 0.8r only to the object (ownDamage)"},
         "name": "Charge Release",
         "description": "Lightning now releases pulses of lightning on hit dealing area of effect damage.",
         "maxRank": 3,
@@ -191,7 +192,7 @@
       {
         "id": "thunderbolt",
         "positionIndex": 12,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.09215192, 0.55291152, 1.65873456, 3.6860768, 6.911394, 11.61114192], "per": "hit", "note": "Thunderbolt: 7r % per hit (PC09 523): a Thunder_Bolt_obj on the enemy dealing ceil(d4 x r) for 1 + r hits (pulses r; Other_7 clears its hit list every 16 Steps), each rolling the other handlers. countByRank 0.07r x (1 + r) x r per hit; byRank = countByRank x 0.658228, the parity build's lightning share of the hit (the base split; a build with another split deals its own share)", "chain": true, "absolute": true, "countByRank": [0.14, 0.84, 2.52, 5.6, 10.5, 17.64]}], "confidence": "C", "note": "PC09 523 (L0x66-L0x75): [523] = [100r %, r pulses, 7r % chance], InheritModifiers hands the object every handler but 523 (chain); absolute: it deals r of the carrier's lightning d4", "plannerFix": "planner models an on-hit 7r % proc adding 100r % lightning skill damage and r projectiles to the whole skill; the game gives them only to the Thunder_Bolt_obj (ownDamage)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.12861538, 0.77169231, 2.31507693, 5.14461539, 9.64615386, 16.20553848], "per": "hit", "note": "Thunderbolt: 7r % per hit (PC09 523): a Thunder_Bolt_obj on the enemy dealing ceil(d4 x r) for 1 + r hits (pulses r; Other_7 clears its hit list every 16 Steps), each rolling the other handlers. countByRank 0.07r x (1 + r) x r per hit; byRank = countByRank x 0.91868132, the parity build's lightning share of the hit (the base split; a build with another split deals its own share)", "chain": true, "absolute": true, "countByRank": [0.14, 0.84, 2.52, 5.6, 10.5, 17.64]}], "confidence": "C", "note": "PC09 523 (L0x66-L0x75): [523] = [100r %, r pulses, 7r % chance], InheritModifiers hands the object every handler but 523 (chain); absolute: it deals r of the carrier's lightning d4", "plannerFix": "planner models an on-hit 7r % proc adding 100r % lightning skill damage and r projectiles to the whole skill; the game gives them only to the Thunder_Bolt_obj (ownDamage)"},
         "name": "Thunderbolt",
         "description": "Strike monsters with additional bolts of thunder on hit.",
         "maxRank": 3,
@@ -207,7 +208,7 @@
       {
         "id": "electric_pillars",
         "positionIndex": 13,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.05924052, 0.23696208, 0.53316468, 0.94784832, 1.481013, 2.13265872], "per": "hit", "note": "Electric Pillars: 3r % per hit (PC09 524): a Paladin_Vengeance_Electric_Pillar_obj 64 px from the enemy for its destroyTimer 3.5 s, shooting a Paladin_Vengeance_Lightning_obj of floor(d4 x r) at Steps 17, 93 and 169 (Totem Step_0, shootFrequency 1.25 s); the shots run Alternative Current, Charge Release and Thunderbolt. countByRank 0.03r x 3 x r per hit; byRank = countByRank x 0.658228, the parity build's lightning share of the hit (the base split; a build with another split deals its own share). Leaves off one pillar alive per number (PC09 L0x92-L0x97), a carrier's r pillars and Skill Duration's 4th shot", "chain": true, "absolute": true, "countByRank": [0.09, 0.36, 0.81, 1.44, 2.25, 3.24]}], "confidence": "C", "note": "PC09 524 (L0x8f-L0xb1): d4 x [525], [521]-[523] copied, InheritModifiers hands the pillar every handler but 524 (chain); absolute: its shots deal r of the carrier's lightning d4", "plannerFix": "planner models an on-hit 3r % proc adding 100r % lightning skill damage and r targets to the whole skill; the game gives them only to the pillar's shots (ownDamage)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.08268132, 0.33072528, 0.74413187, 1.3229011, 2.06703297, 2.97652748], "per": "hit", "note": "Electric Pillars: 3r % per hit (PC09 524): a Paladin_Vengeance_Electric_Pillar_obj 64 px from the enemy for its destroyTimer 3.5 s, shooting a Paladin_Vengeance_Lightning_obj of floor(d4 x r) at Steps 17, 93 and 169 (Totem Step_0, shootFrequency 1.25 s); the shots run Alternative Current, Charge Release and Thunderbolt. countByRank 0.03r x 3 x r per hit; byRank = countByRank x 0.91868132, the parity build's lightning share of the hit (the base split; a build with another split deals its own share). Leaves off one pillar alive per number (PC09 L0x92-L0x97), a carrier's r pillars and Skill Duration's 4th shot", "chain": true, "absolute": true, "countByRank": [0.09, 0.36, 0.81, 1.44, 2.25, 3.24]}], "confidence": "C", "note": "PC09 524 (L0x8f-L0xb1): d4 x [525], [521]-[523] copied, InheritModifiers hands the pillar every handler but 524 (chain); absolute: its shots deal r of the carrier's lightning d4", "plannerFix": "planner models an on-hit 3r % proc adding 100r % lightning skill damage and r targets to the whole skill; the game gives them only to the pillar's shots (ownDamage)"},
         "name": "Electric Pillars",
         "description": "Summon pillars of electricity to nearby monsters on hit.",
         "maxRank": 3,
@@ -251,7 +252,7 @@
     "tree": "Justiciar",
     "position": { "row": 0, "col": 2 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": 0, "perLevel": 56.5 },
+    "damageFormula": { "base": 0, "perLevel": 8.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "passiveStats": {
       "base": { "damage_reduction": 5 },
@@ -318,10 +319,6 @@
         "name": "Charged Cells",
         "description": "Chance on hit to inflict stasis for a portion of the damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -544,7 +541,7 @@
     "tree": "Justiciar",
     "position": { "row": 2, "col": 1 },
     "ranks": [{ "rank": 1 }],
-    "damageFormula": { "base": 1, "perLevel": 48 },
+    "damageFormula": { "base": 0, "perLevel": 7.25 },
     "bonusSources": [
       { "source": "Vengeance", "stat": "lightning_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Thunder Shield", "stat": "lightning_skill_damage", "value": 15, "per": "skill_level" },
@@ -645,10 +642,6 @@
         "name": "Charge Mark",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -958,13 +951,14 @@
     "id": "lightning_fury",
     "activationKind": "attack",
     "speedPath": "attack",
-    "dummyHits": {"base": 1.95, "baseProjectiles": 1, "perExtraProjectile": 0.0, "chain": 0.8077803, "confidence": "C", "note": "Per attack, melee attack skill counted IN-ZONE (dummy inside the weapon reach); at the strict 160 px the strike does not reach and no chain is created (value 0). 1 weapon strike (rule 6; physical W*(1+V2'/100) + [995]-type lightning V1') + 1 Paladin_Lightning_Fury_obj chain: ProjectileCollision00Skills L2182-2200 creates a chain per hit while projEffect[177] (the [201] of an older build; hsextract 2026-10-29) = 1 + p1.s9 > 0 (one dummy = 1 chain), N0 chain (projTravel 0, chainType -1: no map clear, rule 23) = exactly 1 hit; byPassHit is a dead flag (R3 148#0, C). Chain damage = damage[4] = V1' = floor(LTD(V1)*(1+LSSD)) lightning only, no weapon part, while the strike is W*(1+V2'/100) + V1' with V1 = 16.5*L, V2 = 18*L: at rank 20 with the planner's unarmed W = 4: strike = 4*(1+3.6) + 330 = 348.4, chain = 330 -> ratio 0.947, base = 1 + 0.947 = 1.95 (the ratio depends on W: 330/(4.6*W + 330); equal to 1.0 only at W = 0 and 0.97 at W = 2). Before resistances (the chain is lightning only, the strike mostly physical + lightning). perExtraProjectile 0: p1 Lightning Stasis only adds chains per enemy hit (0 on one dummy); p12 Concentrated Fury (9 chains per ball), p6/p7/p9 procs, p11 beam are subskill effects."},
+    "dummyHits": {"base": 1.95, "baseProjectiles": 1, "perExtraProjectile": 0.0, "chain": 0.95033557, "confidence": "C", "note": "Per attack, melee attack skill counted IN-ZONE (dummy inside the weapon reach); at the strict 160 px the strike does not reach and no chain is created (value 0). 1 weapon strike (rule 6; physical W*(1+V2'/100) + [995]-type lightning V1') + 1 Paladin_Lightning_Fury_obj chain: ProjectileCollision00Skills L2182-2200 creates a chain per hit while projEffect[177] (the [201] of an older build; hsextract 2026-10-29) = 1 + p1.s9 > 0 (one dummy = 1 chain), N0 chain (projTravel 0, chainType -1: no map clear, rule 23) = exactly 1 hit; byPassHit is a dead flag (R3 148#0, C). Chain damage = damage[4] = V1' = floor(LTD(V1)*(1+LSSD)) lightning only, no weapon part, while the strike is W*(1+V2'/100) + V1' with V1 = 16.5*L, V2 = 18*L: at rank 20 with the planner's unarmed W = 4: strike = 4*(1+3.6) + 330 = 348.4, chain = 330 -> ratio 0.947, base = 1 + 0.947 = 1.95 (the ratio depends on W: 330/(4.6*W + 330); equal to 1.0 only at W = 0 and 0.97 at W = 2). Before resistances (the chain is lightning only, the strike mostly physical + lightning). perExtraProjectile 0: p1 Lightning Stasis only adds chains per enemy hit (0 on one dummy); p12 Concentrated Fury (9 chains per ball), p6/p7/p9 procs, p11 beam are subskill effects."},
     "weaponRequirement": "melee",
     "classId": "paladin",
     "name": "Lightning Fury",
     "kind": "active",
     "description": "Strike monsters with increased attack damage causing lightning to chain between them dealing lightning damage.",
     "damageType": "lightning",
+    "otherDamageTypes": ["physical"],
     "tags": ["Attack", "Active", "Melee", "Chain Lightning", "Strike", "Hybrid"],
     "movementDuringUse": 65,
     "maxRank": 20,
@@ -976,11 +970,11 @@
     "damageFormula": { "base": 0, "perLevel": 16.5 },
     "manaCostFormula": { "base": 3.5, "perLevel": 0.6, "rankIndexing": "fullRank" },
     "attackScaling": {
+      "weaponElements": true,
+      "critPool": "both",
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 18 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 6, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -1029,8 +1023,8 @@
         "description": "Increases lightning damage dealt by lightning fury.",
         "maxRank": 5,
         "effects": {
-          "base": {"subtree_damage": 0},
-          "perRank": {"subtree_damage": 12}
+          "base": {"elemental_subtree_damage": 0},
+          "perRank": {"elemental_subtree_damage": 12}
         }
       },
       {
@@ -1074,7 +1068,7 @@
       {
         "id": "electro_pulse",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03231121, 0.06462242, 0.09693364, 0.12924485, 0.16155606, 0.19386727, 0.22617848, 0.2584897], "per": "hit", "chain": true, "absolute": true, "countByRank": [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32], "note": "Electro Pulse: [548] = 4r % per hit (PC09): a Paladin_Vengeance_Charge_release_obj on the enemy dealing the hit's lightning part d4, one hit. Made from the swing it keeps [201] and lets a chain out too; InheritModifiers drops 548 from what it makes. Absolute at the parity build's lightning part 0.8077803."}], "confidence": "C", "note": "card Lightning Fury p6 ([548], ProjectileCollision09Paladin L63)", "plannerFix": "planner models on_hit proc with no damage; card: extra object with 100 % of d4 on each hit"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03801342, 0.07602685, 0.11404027, 0.15205369, 0.19006711, 0.22808054, 0.26609396, 0.30410738], "per": "hit", "chain": true, "absolute": true, "countByRank": [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32], "note": "Electro Pulse: [548] = 4r % per hit (PC09): a Paladin_Vengeance_Charge_release_obj on the enemy dealing the hit's lightning part d4, one hit. Made from the swing it keeps [201] and lets a chain out too; InheritModifiers drops 548 from what it makes. Absolute at the parity build's lightning part 0.95033557."}], "confidence": "C", "note": "card Lightning Fury p6 ([548], ProjectileCollision09Paladin L63)", "plannerFix": "planner models on_hit proc with no damage; card: extra object with 100 % of d4 on each hit"},
         "name": "Electro Pulse",
         "description": "Chance on chain lightning hit to unleash electric pulses dealing area of effect damage.",
         "maxRank": 5,
@@ -1083,7 +1077,7 @@
       {
         "id": "forking_bolt",
         "positionIndex": 7,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.03231121, 0.06462242, 0.09693364, 0.12924485, 0.16155606, 0.19386727, 0.22617848, 0.2584897], "per": "hit", "chain": true, "absolute": true, "countByRank": [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32], "note": "Forking Bolt: [549] = 4r % per hit (PC09): another Paladin_Lightning_Fury_obj on the enemy dealing d4, one hit (the game zeroes [549] on the carrier after a fork; one hit each here). The proc's 50 % of total damage is the tooltip's: the game deals d4. Absolute at the lightning part 0.8077803."}], "confidence": "I", "note": "card Lightning Fury p7 ([549], L81); card marks C/I, approximation", "plannerFix": "planner models on_hit 4r % with of_total_damage 50 (a damage %); card: an extra chain of d4 (1 hit) on each hit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.03801342, 0.07602685, 0.11404027, 0.15205369, 0.19006711, 0.22808054, 0.26609396, 0.30410738], "per": "hit", "chain": true, "absolute": true, "countByRank": [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32], "note": "Forking Bolt: [549] = 4r % per hit (PC09): another Paladin_Lightning_Fury_obj on the enemy dealing d4, one hit (the game zeroes [549] on the carrier after a fork; one hit each here). The proc's 50 % of total damage is the tooltip's: the game deals d4. Absolute at the lightning part 0.95033557."}], "confidence": "I", "note": "card Lightning Fury p7 ([549], L81); card marks C/I, approximation", "plannerFix": "planner models on_hit 4r % with of_total_damage 50 (a damage %); card: an extra chain of d4 (1 hit) on each hit"},
         "name": "Forking Bolt",
         "description": "Chance on hit to fork into an additional chain lightning.",
         "maxRank": 5,
@@ -1111,7 +1105,7 @@
       {
         "id": "double_conduit",
         "positionIndex": 9,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.02423341, 0.04846682, 0.07270023, 0.09693364, 0.12116705, 0.14540045, 0.16963386, 0.19386727], "per": "hit", "chain": true, "absolute": true, "countByRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "note": "Double Conduit: [550] = 3r % per hit (PC09): a Paladin_Vengenace_Thunder_Bolt_obj on the enemy dealing d4, pulses 0 = one hit. The proc's 50 % of total damage is the tooltip's. Absolute at the lightning part 0.8077803."}], "confidence": "C", "note": "card Lightning Fury p9 ([550], L125)", "plannerFix": "planner models on_hit 3r % with of_total_damage 50 (a damage %); card: an extra 1-hit d4 Thunder_Bolt on each hit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.02851007, 0.05702013, 0.0855302, 0.11404027, 0.14255034, 0.1710604, 0.19957047, 0.22808054], "per": "hit", "chain": true, "absolute": true, "countByRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "note": "Double Conduit: [550] = 3r % per hit (PC09): a Paladin_Vengenace_Thunder_Bolt_obj on the enemy dealing d4, pulses 0 = one hit. The proc's 50 % of total damage is the tooltip's. Absolute at the lightning part 0.95033557."}], "confidence": "C", "note": "card Lightning Fury p9 ([550], L125)", "plannerFix": "planner models on_hit 3r % with of_total_damage 50 (a damage %); card: an extra 1-hit d4 Thunder_Bolt on each hit"},
         "name": "Double Conduit",
         "description": "Chance to call down bolts of thunder on hit dealing additional damage.",
         "maxRank": 5,
@@ -1132,14 +1126,14 @@
         "description": "Increases spell critical chance and damage when using lightning.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 3, "crit_damage": 25}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 3, "spell_crit_damage": 25}
         }
       },
       {
         "id": "storm_surge",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40, 60], "note": "Storm Surge: LSSD += 20 %/r (lightning part, V1')"}, {"kind": "extra_hits", "byRank": [0.8077803, 0.8077803, 0.8077803, 0.8077803, 1.6155606, 1.6155606], "per": "use", "rolls": ["electro_pulse", "forking_bolt", "double_conduit"], "countByRank": [1, 1, 1, 1, 2, 2], "note": "Storm Surge: a Paladin_Lightning_Fury_Augment_obj along the aim dealing V1' (lightning part 0.8077803), made by SetAllModifiersNew, so it rolls 548-550 and lets no chain out. It lives 36/39/42/44/47/49 Steps at r1-6 and alarm[1] = 45 clears its hit list: a second hit from r5."}], "confidence": "I", "note": "card Lightning Fury p11 (L431); beam hit count and lifetime I", "plannerFix": "lightning_skill_damage 20r and area_of_effect 30r match the card, but the augment beam hit (1 per use) is not counted by the planner"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40, 60], "note": "Storm Surge: LSSD += 20 %/r (lightning part, V1')"}, {"kind": "extra_hits", "byRank": [0.95033557, 0.95033557, 0.95033557, 0.95033557, 1.90067114, 1.90067114], "per": "use", "rolls": ["electro_pulse", "forking_bolt", "double_conduit"], "countByRank": [1, 1, 1, 1, 2, 2], "note": "Storm Surge: a Paladin_Lightning_Fury_Augment_obj along the aim dealing V1' (lightning part 0.95033557), made by SetAllModifiersNew, so it rolls 548-550 and lets no chain out. It lives 36/39/42/44/47/49 Steps at r1-6 and alarm[1] = 45 clears its hit list: a second hit from r5."}], "confidence": "I", "note": "card Lightning Fury p11 (L431); beam hit count and lifetime I", "plannerFix": "lightning_skill_damage 20r and area_of_effect 30r match the card, but the augment beam hit (1 per use) is not counted by the planner"},
         "name": "Storm Surge",
         "description": "Unleash a wide surge of lightning on hit with increased area of effect and dealing additional damage.",
         "maxRank": 3,
@@ -1151,7 +1145,7 @@
       {
         "id": "concentrated_fury",
         "positionIndex": 12,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [9.6933636, 11.3089242, 12.9244848, 14.5400454, 16.155606, 17.7711666], "per": "use", "rolls": ["electro_pulse", "forking_bolt", "double_conduit"], "countByRank": [12.0, 14.0, 16.0, 18.0, 20.0, 22.0], "note": "Concentrated Fury: a Paladin_Lightning_Fury_Concentration_obj circles the player 64 px out (8 deg a Step, 1.4 s), lets 3 chains out at Steps 1, 32 and 63 and touches the dummy once, on its second pass: 10 objects dealing floor(V1' (1 + 0.2r)) (S11 20 %/r), made by SetAllModifiersNew, each rolling 548-550 at its own damage, so the count weighs each by 1 + 0.2r. Lightning part 0.8077803."}], "confidence": "C", "note": "card Lightning Fury p12 (L449; R3 148#0 correction: 9 chains, not about 3)", "plannerFix": "planner adds lightning_skill_damage 25r to the whole skill (LSSD-type); card: not LSSD, 9 separate chain hits per cast each of (1+0.25r) damage"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [11.40402684, 13.30469798, 15.20536912, 17.10604026, 19.0067114, 20.90738254], "per": "use", "rolls": ["electro_pulse", "forking_bolt", "double_conduit"], "countByRank": [12.0, 14.0, 16.0, 18.0, 20.0, 22.0], "note": "Concentrated Fury: a Paladin_Lightning_Fury_Concentration_obj circles the player 64 px out (8 deg a Step, 1.4 s), lets 3 chains out at Steps 1, 32 and 63 and touches the dummy once, on its second pass: 10 objects dealing floor(V1' (1 + 0.2r)) (S11 20 %/r), made by SetAllModifiersNew, each rolling 548-550 at its own damage, so the count weighs each by 1 + 0.2r. Lightning part 0.95033557."}], "confidence": "C", "note": "card Lightning Fury p12 (L449; R3 148#0 correction: 9 chains, not about 3)", "plannerFix": "planner adds lightning_skill_damage 25r to the whole skill (LSSD-type); card: not LSSD, 9 separate chain hits per cast each of (1+0.25r) damage"},
         "name": "Concentrated Fury",
         "description": "Summon an orb of lightning orbiting you and zapping nearby monsters.",
         "maxRank": 3,
@@ -1163,14 +1157,10 @@
       {
         "id": "ionizing_fury",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [0.925, 0.85, 0.775, 0.7, 0.625, 0.55], "note": "Ionizing Fury: a per-cast roll of 15r % halves V1 (TalentsPaladin#148 L0x169), so every lightning hit of the cast halves: 1 - 0.075r expected on the lightning."}, {"kind": "extra_hits", "byRank": [0.01558538, 0.03392112, 0.05580572, 0.08237987, 0.11533182, 0.15727066], "per": "use", "note": "Ionizing Fury: the swing's physical part (1 - 0.8077803) is not halved; 0.075r of it put back before the multiplier, 0.075r (1 - 0.8077803) / (1 - 0.075r)."}], "confidence": "C", "note": "card Lightning Fury p13 (L358)", "plannerFix": "planner models increased_stasis_damage 75r with on_hit chance 8r % and bounces; card: lightning x0.5 with chance per cast and a shock DoT, without damage increase"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [0.925, 0.85, 0.775, 0.7, 0.625, 0.55], "note": "Ionizing Fury: a per-cast roll of 15r % halves V1 (TalentsPaladin#148 L0x169), so every lightning hit of the cast halves: 1 - 0.075r expected on the lightning."}, {"kind": "extra_hits", "byRank": [0.00402685, 0.00876431, 0.01441871, 0.02128476, 0.02979866, 0.04063453], "per": "use", "note": "Ionizing Fury: the swing's physical part (1 - 0.95033557) is not halved; 0.075r of it put back before the multiplier, 0.075r (1 - 0.95033557) / (1 - 0.075r)."}], "confidence": "C", "note": "card Lightning Fury p13 (L358)", "plannerFix": "planner models increased_stasis_damage 75r with on_hit chance 8r % and bounces; card: lightning x0.5 with chance per cast and a shock DoT, without damage increase"},
         "name": "Ionizing Fury",
         "description": "Chance on hit to halve the damage but double the amount of bounces and inflicting stasis.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 75}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 15 },
@@ -1301,10 +1291,6 @@
         "name": "Divine Combustion",
         "description": "Inflicts burning for a portion of the damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 22.5}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1368,7 +1354,7 @@
       {
         "id": "call_of_justice",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Call of Justice: on hit, a bolt redirects to a second-nearest enemy within 280 px ([552] = 40 %/r damage). With a lone dummy the second-nearest clamp returns the struck dummy itself, and the card reads this as 0 extra hits on the dummy (I: the redirect-to-self case is not confirmed)"}], "confidence": "I", "note": "card Holy Bolt p6 ([552], line not given); card gives 0 on the dummy (C/I)", "plannerFix": "planner applies arcane_skill_damage 40/r on proc (on_hit chance 4r); card: 0 extra hits on the lone dummy (second-nearest clamp returns the struck dummy)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "Call of Justice: on hit, a bolt redirects to a second-nearest enemy within 280 px ([552] = 40 %/r damage). With a lone dummy the second-nearest clamp returns the struck dummy itself, and the card reads this as 0 extra hits on the dummy (I: the redirect-to-self case is not confirmed)"}], "confidence": "I", "note": "card Holy Bolt p6 ([552], line not given); card gives 0 on the dummy (C/I)", "plannerFix": "planner applies arcane_skill_damage 40/r on proc (on_hit chance 4r); card: 0 extra hits on the lone dummy (second-nearest clamp returns the struck dummy)"},
         "name": "Call of Justice",
         "description": "Chance to ricochet into a nerby monster with increased damage on hit.",
         "maxRank": 5,
@@ -1508,8 +1494,8 @@
     "position": { "row": 1, "col": 0 },
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
-      "base": { "cast_rate": 5 },
-      "perRank": { "cast_rate": 0.5 }
+      "base": { "faster_cast_rate": 5 },
+      "perRank": { "faster_cast_rate": 0.5 }
     }
   },
   {
@@ -2194,13 +2180,13 @@
       {
         "id": "immaculate_warrior",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [150, 300, 450], "note": "Immaculate Warrior (transformation): Warrior object at the player with damage[1] = floor(V1 * (1 + LSSD + n * 0.4r)); n = 3 at p1 rank 0 gives +120 %/r. Arcane break 50 %/r ([979]). The bolts are replaced by the warrior object"}, {"kind": "set_hits", "byRank": [3, 3, 3, 3, 3, 3], "note": "Immaculate Warrior (transformation): Warrior Step_0 (Sep 16 exe, L0x4-L0xc) creates Paladin_Fist_of_Heavens_Divine_Explosion_obj at host + lengthdir(myRadius, direction) once myAngle passes 200 (about frame 23, myRadius 184 px along the aim), scaled like the warrior, with damage floor(damage * projectiles): one hit of n = 3 main hits, the dummy 40 px from it at the 160 px convention (mask 14815, 112 px). The bolts are replaced by the warrior (the base salvo does not exist). Two warriors with p8"}], "confidence": "I", "note": "card Fist p13 + R4 161#3 (zawezone: C code, I thresholds) + Resztki E (explosion at (host.x, host.y+6), 154-166 px from the centre, unchanged); was effect \"other\" (reach-dependent, not quantified) S11: n * 0.5r per projectile, +150 %/r at n = 3.", "plannerFix": "planner has arcane 40/r and arcane_break 50/r; card: warrior object (transformation, damage with n * 0.4r) replacing the bolts, reach-dependent hits"},
+        "dummy": {"count": {"base": 3, "nodes": ["one_with_the_faith"]}, "effects": [{"kind": "damage_pct", "byRank": [150, 300, 450], "note": "Immaculate Warrior (transformation): Warrior object at the player with damage[1] = floor(V1 * (1 + LSSD + n * 0.4r)); n = 3 at p1 rank 0 gives +120 %/r. Arcane break 50 %/r ([979]). The bolts are replaced by the warrior object"}, {"kind": "set_hits", "byRank": [3, 3, 3, 3, 3, 3], "note": "Immaculate Warrior (transformation): Warrior Step_0 (Sep 16 exe, L0x4-L0xc) creates Paladin_Fist_of_Heavens_Divine_Explosion_obj at host + lengthdir(myRadius, direction) once myAngle passes 200 (about frame 23, myRadius 184 px along the aim), scaled like the warrior, with damage floor(damage * projectiles): one hit of n = 3 main hits, the dummy 40 px from it at the 160 px convention (mask 14815, 112 px). The bolts are replaced by the warrior (the base salvo does not exist). Two warriors with p8"}], "confidence": "I", "note": "card Fist p13 + R4 161#3 (zawezone: C code, I thresholds) + Resztki E (explosion at (host.x, host.y+6), 154-166 px from the centre, unchanged); was effect \"other\" (reach-dependent, not quantified) S11: n * 0.5r per projectile, +150 %/r at n = 3.", "plannerFix": "planner has arcane 40/r and arcane_break 50/r; card: warrior object (transformation, damage with n * 0.4r) replacing the bolts, reach-dependent hits"},
         "name": "Immaculate Warrior",
         "description": "Smash with the fist dealing increased damage based on projectile amount inflicting arcane break and knocking back targets.",
         "maxRank": 3,
         "effects": {
           "base": {"arcane_break": 0, "subtree_damage": 0},
-          "perRank": {"arcane_break": 50, "subtree_damage": 150}
+          "perRank": {"arcane_break": 50, "subtree_damage": 50}
         },
         "proc": {
           "trigger": "on_hit",
@@ -2248,8 +2234,8 @@
     "manaCostFormula": { "base": 13, "perLevel": 1 },
     "buffUptime": { "duration": 25, "cooldown": 70 },
     "passiveStats": {
-      "base": { "cast_rate": 18, "mana_replenish": 4 },
-      "perRank": { "cast_rate": 2, "mana_replenish": 4 }
+      "base": { "faster_cast_rate": 18, "mana_replenish": 4 },
+      "perRank": { "faster_cast_rate": 2, "mana_replenish": 4 }
     }
   }
 ]

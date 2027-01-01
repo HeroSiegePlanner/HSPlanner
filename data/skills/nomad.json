@@ -20,11 +20,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.75, "perLevel": 0.95 },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 206, "perLevel": 32 },
-      "flatPhysicalMin": { "base": 3, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 12, "perLevel": 2 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -71,10 +70,6 @@
         "name": "Glass Shards",
         "description": "Thrown sand has a chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 40}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 6 },
@@ -248,6 +243,7 @@
     "kind": "active",
     "description": "Unleash a cloud of sand that travels forwards dealing arcane damage, by casting the skill again Nomad will re-locate on the sand clouds position dealing area of effect arcane damage and stunning nearby monsters.",
     "damageType": "arcane",
+    "otherDamageTypes": ["physical"],
     "tags": ["Cast", "Active", "Spell", "Projectile", "Movement", "Blink"],
     "movementDuringUse": 85,
     "baseCastRate": 2.5,
@@ -257,11 +253,18 @@
     "position": { "row": 0, "col": 2 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
     "damageFormula": { "base": 4.75, "perLevel": 15.25 },
+    "attackKind": "attack",
+    "attackScaling": {
+      "weaponBonusScaling": true,
+      "weaponPercent": "whole",
+      "weaponSubtreeScalesFullHit": true,
+      "weaponDamagePct": { "base": 67, "perLevel": 33 }
+    },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
-      { "source": "Sand Carver", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
+      { "source": "Sand Carver", "stat": "attack_damage", "value": 10, "per": "skill_level" },
       { "source": "Sand Entombment", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
-      { "source": "Sand Tremors", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
+      { "source": "Sand Tremors", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 7.25, "per": "attribute_point" }
     ],
     "subskills": [
@@ -470,9 +473,11 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.25, "perLevel": 0.55, "rankIndexing": "fullRank" },
     "attackScaling": {
-      "weaponDamagePct": { "base": 46.5, "perLevel": 16.5 },
-      "flatPhysicalMin": { "base": 3, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 8, "perLevel": 1 },
+      "weaponElements": true,
+      "weaponBonusScaling": true,
+      "percentsOf": "Sand Carver",
+      "weaponSubtreeScalesFullHit": true,
+      "weaponDamagePct": { "base": 143.5, "perLevel": 16.5 },
       "attackRatingPct": { "base": 0, "perLevel": 4.5 }
     },
     "bonusSources": [
@@ -523,10 +528,6 @@
         "name": "Oasis Impaler",
         "description": "Chance on hit to inflict bleeding for a portion of the damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -655,8 +656,8 @@
         "description": "Tremors deal increased damage and inflict permafrost on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_permafrost_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_permafrost_damage": 115, "subtree_damage": 30}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 30}
         },
         "proc": {
           "trigger": "on_hit",
@@ -695,7 +696,8 @@
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
       "base": { "damage": 15, "area_of_effect": 10, "proc_chance": 10 },
-      "perRank": { "damage": 15, "area_of_effect": 1, "proc_chance": 0.25 }
+      "perRank": { "damage": 15, "area_of_effect": 1, "proc_chance": 0.25 },
+      "only": {}
     }
   },
   {
@@ -712,8 +714,8 @@
     "position": { "row": 2, "col": 0 },
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
-      "base": { "arcane_skill_damage": 2.5, "cast_rate": 5 },
-      "perRank": { "arcane_skill_damage": 2.5, "cast_rate": 0.5 }
+      "base": { "arcane_skill_damage": 2.5, "faster_cast_rate": 5 },
+      "perRank": { "arcane_skill_damage": 2.5, "faster_cast_rate": 0.5 }
     }
   },
   {
@@ -854,10 +856,6 @@
         "name": "Overwhelming Sand",
         "description": "Tornados have a chance on hit to inflict bleeding for a portion of the damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -959,7 +957,7 @@
     "tree": "Wanderer",
     "position": { "row": 3, "col": 1 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": 0, "perLevel": 22 },
+    "damageFormula": { "base": 0, "perLevel": 18.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
       { "source": "Sand Gush", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
@@ -1178,7 +1176,7 @@
       {
         "id": "cycloning_kraken",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [9.0, 15.6, 27.2, 46.2, 85.0, 237.8], "per": "use", "requires": "!accelerated_sand", "note": "Kraken tornadoes: Sand_Vortex_obj Step_0 sends one at 15 frames and then every 60*(1-0.15r) frames while the vortex lasts, its fade included: 5/6/8, granted 11/17/41 per vortex, each landing once with damage d1*(1+0.8r) (sim, skill_mods/nomad/sand_vortex.rs)"}, {"kind": "extra_hits", "byRank": [3.6, 7.8, 10.2, 16.8, 30.0, 87.0], "per": "use", "requires": "accelerated_sand", "note": "with accelerated_sand the vortex lasts 0.33 of its timer and sends 2/3/3, granted 4/6/15 tornadoes at any of its ranks (sim)"}, {"kind": "extra_hits", "byRank": [18.0, 31.2, 54.4, 92.4, 170.0, 475.6], "per": "use", "requires": "sunken_field=1&!accelerated_sand", "note": "with sunken_field 1: each ring vortex sends its own tornadoes, those of 2 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [36.0, 62.4, 108.8, 184.8, 340.0, 951.2], "per": "use", "requires": "sunken_field=2&!accelerated_sand", "note": "with sunken_field 2: each ring vortex sends its own tornadoes, those of 4 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [72.0, 124.8, 217.6, 369.6, 680.0, 1902.4], "per": "use", "requires": "sunken_field=3&!accelerated_sand", "note": "with sunken_field 3: each ring vortex sends its own tornadoes, those of 8 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [108.0, 187.2, 326.4, 554.4, 1020.0, 2853.6], "per": "use", "requires": "sunken_field=4&!accelerated_sand", "note": "with sunken_field 4: each ring vortex sends its own tornadoes, those of 12 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [153.0, 265.2, 462.4, 785.4, 1445.0, 4042.6], "per": "use", "requires": "sunken_field=5&!accelerated_sand", "note": "with sunken_field 5: each ring vortex sends its own tornadoes, those of 17 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [189.0, 327.6, 571.2, 970.2, 1785.0, 4993.8], "per": "use", "requires": "sunken_field=6&!accelerated_sand", "note": "with sunken_field 6: each ring vortex sends its own tornadoes, those of 21 more vortices reaching the dummy (the pair's sim over both singles)"}], "confidence": "C", "note": "sim rows; earlier card row 23.8/42/80/220.4 stopped the tornadoes at the destroyTimer", "plannerFix": "planner gives faster_cast_rate 15r and arcane 80r; card: extra orbiting tornadoes with d1*(1+0.8r) and frequency 1/(1-0.15r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [9.0, 15.6, 27.2, 46.2, 85.0, 237.8], "per": "use", "requires": "!accelerated_sand", "note": "Kraken tornadoes: Sand_Vortex_obj Step_0 sends one at 15 frames and then every 60*(1-0.15r) frames while the vortex lasts, its fade included: 5/6/8, granted 11/17/41 per vortex, each landing once with damage d1*(1+0.8r) (sim, skill_mods/nomad/sand_vortex.rs)"}, {"kind": "extra_hits", "byRank": [3.6, 7.8, 10.2, 16.8, 30.0, 87.0], "per": "use", "requires": "accelerated_sand", "note": "with accelerated_sand the vortex lasts 0.33 of its timer and sends 2/3/3, granted 4/6/15 tornadoes at any of its ranks (sim)"}, {"kind": "extra_hits", "byRank": [18.0, 31.2, 54.4, 92.4, 170.0, 475.6], "per": "use", "requires": "sunken_field=1&!accelerated_sand", "note": "with sunken_field 1: each ring vortex sends its own tornadoes, those of 2 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [36.0, 62.4, 108.8, 184.8, 340.0, 951.2], "per": "use", "requires": "sunken_field=2&!accelerated_sand", "note": "with sunken_field 2: each ring vortex sends its own tornadoes, those of 4 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [72.0, 124.8, 217.6, 369.6, 680.0, 1902.4], "per": "use", "requires": "sunken_field=3&!accelerated_sand", "note": "with sunken_field 3: each ring vortex sends its own tornadoes, those of 8 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [108.0, 187.2, 326.4, 554.4, 1020.0, 2853.6], "per": "use", "requires": "sunken_field=4&!accelerated_sand", "note": "with sunken_field 4: each ring vortex sends its own tornadoes, those of 12 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [153.0, 265.2, 462.4, 785.4, 1445.0, 4042.6], "per": "use", "requires": "sunken_field=5&!accelerated_sand", "note": "with sunken_field 5: each ring vortex sends its own tornadoes, those of 17 more vortices reaching the dummy (the pair's sim over both singles)"}, {"kind": "extra_hits", "byRank": [189.0, 327.6, 571.2, 970.2, 1785.0, 4993.8], "per": "use", "requires": "sunken_field=6&!accelerated_sand", "note": "with sunken_field 6: each ring vortex sends its own tornadoes, those of 21 more vortices reaching the dummy (the pair's sim over both singles)"}], "confidence": "C", "note": "sim rows; earlier card row 23.8/42/80/220.4 stopped the tornadoes at the destroyTimer", "plannerFix": "planner gives faster_cast_rate 15r and arcane 80r; card: extra orbiting tornadoes with d1*(1+0.8r) and frequency 1/(1-0.15r)"},
         "name": "Cycloning Kraken",
         "description": "Sand vortex now spawns cycling tornados from its center.",
         "maxRank": 3,
@@ -1194,15 +1192,11 @@
         "name": "Slow Burn",
         "description": "Sand vortex now doesn’t pull monsters but slows them and inflicts burning for a portion of the damage on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 80}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 80 } }
+            { "state": "burning", "amount": { "base": 0, "perRank": 80 }, "offTarget": true }
           ]
         }
       }
@@ -1229,9 +1223,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackScaling": {
+      "weaponElements": true,
+      "weaponBonusScaling": true,
+      "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 100, "perLevel": 0 },
-      "flatPhysicalMin": { "base": 0, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 0, "perLevel": 0 },
       "attackRatingPct": { "base": 0, "perLevel": 5 },
       "criticalChance": { "base": 50, "perLevel": 0 },
       "criticalDamage": { "base": 67.5, "perLevel": 22.5 }
@@ -1458,11 +1453,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 188, "perLevel": 24 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 10, "perLevel": 2 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -1498,8 +1492,8 @@
         "description": "Increases damage dealt by sun rays based on your energy.",
         "maxRank": 5,
         "effects": {
-          "base": {"conversion_energy": 0, "subtree_damage": 0},
-          "perRank": {"conversion_energy": 2, "subtree_damage": 2}
+          "base": {"conversion_energy": 0},
+          "perRank": {"conversion_energy": 2}
         }
       },
       {
@@ -1521,10 +1515,6 @@
         "name": "Ultra Violet Radiation",
         "description": "Chance on hit to inflict burning for a portion of the damage dealt by eye of ra.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
@@ -1697,8 +1687,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 190, "perLevel": 26 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 12, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -1779,10 +1767,6 @@
         "name": "Rupturing Flyby",
         "description": "Chance on attack for flying scimitar to inflict bleeding on hit.",
         "maxRank": 2,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 70}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 12.5 },
@@ -1928,11 +1912,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 225, "perLevel": 25 },
-      "flatPhysicalMin": { "base": 5, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 14, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -2034,10 +2017,6 @@
         "name": "Poisoned Shiv",
         "description": "Chance on hit to inflict poisoned.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2131,11 +2110,7 @@
         "maxRank": 3,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 12 },
-          "effects": {
-            "base": { "physical_skill_damage": 0 },
-            "perRank": { "physical_skill_damage": 25 }
-          }
+          "chance": { "base": 0, "perRank": 12 }
         }
       }
     ]
@@ -2160,16 +2135,17 @@
     "ranks": [{ "rank": 1, "manaCost": 4 }],
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
+    "inflicts": { "state": "bleeding", "percent": { "base": 77.5, "perLevel": 22.5 } },
     "attackScaling": {
-      "weaponDamagePct": { "base": 77.5, "perLevel": 22.5 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11, "perLevel": 1 },
+      "weaponElements": true,
+      "weaponBonusScaling": true,
+      "weaponDamagePct": { "base": 100, "perLevel": 0 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
-      { "source": "Chainslice", "stat": "attack_damage", "value": 3.5, "per": "skill_level" },
-      { "source": "Hemorrhage", "stat": "attack_damage", "value": 8, "per": "skill_level" },
-      { "source": "Blade Strike", "stat": "attack_damage", "value": 5.75, "per": "skill_level" }
+      { "source": "Chainslice", "stat": "increased_bleeding_damage", "value": 3.5, "per": "skill_level" },
+      { "source": "Hemorrhage", "stat": "increased_bleeding_damage", "value": 8, "per": "skill_level" },
+      { "source": "Blade Strike", "stat": "increased_bleeding_damage", "value": 5.75, "per": "skill_level" }
     ]
   },
   {
@@ -2196,8 +2172,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 100, "perLevel": 23.5 },
-      "flatPhysicalMin": { "base": 1, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 5, "perLevel": 2 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -2357,10 +2331,6 @@
         "name": "Slow Painful Death",
         "description": "Deal a portion of your damage as bleeding with increased effectiveness.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 75}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -2423,6 +2393,7 @@
     "kind": "active",
     "description": "Spawn a ghostly blade that attacks nearby monsters dealing physical damage and additional arcane damage.",
     "damageType": "arcane",
+    "otherDamageTypes": ["physical"],
     "tags": ["Cast", "Active", "Spell", "Sentry", "Strike", "Hybrid"],
     "movementDuringUse": 85,
     "baseCastRate": 1.85,
@@ -2439,8 +2410,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 100, "perLevel": 20 },
-      "flatPhysicalMin": { "base": 1, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 5, "perLevel": 2 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -2583,10 +2552,6 @@
         "name": "Psychosis",
         "description": "Inflicts bleeding on hit.",
         "maxRank": 4,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -2610,7 +2575,7 @@
       {
         "id": "terrorized_mind",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "other", "note": "Terrorized Mind: consumes the bleed on the target and hits once with floor(B3*0.6r); B3 value not readable in the card"}], "confidence": "C", "note": "card row p12", "plannerFix": "planner gives arcane +60r and area 25r; card: one-off hit of bleed value * 0.6r and bleed removal (replaces p10 DoT)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "Terrorized Mind: consumes the bleed on the target and hits once with floor(B3*0.6r); B3 value not readable in the card"}], "confidence": "C", "note": "card row p12", "plannerFix": "planner gives arcane +60r and area 25r; card: one-off hit of bleed value * 0.6r and bleed removal (replaces p10 DoT)"},
         "name": "Terrorized Mind",
         "description": "When a phantom blade strikes a bleeding target the bleeding is consumed unleashing a vorpal pulse dealing increased damage based on the bleeding value.",
         "maxRank": 3,
@@ -2627,8 +2592,8 @@
         "description": "Phantom blades deal increased damage based on your energy.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_energy": 0, "subtree_damage": 0},
-          "perRank": {"conversion_energy": 4, "subtree_damage": 4}
+          "base": {"conversion_energy": 0},
+          "perRank": {"conversion_energy": 4}
         }
       },
       {

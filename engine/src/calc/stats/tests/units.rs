@@ -31,7 +31,7 @@ fn augment_stats_apply_and_level_clamps() {
         );
         let mut attr: SourceMap = HashMap::new();
         let mut stats: SourceMap = HashMap::new();
-        apply_inventory(&inv, &mut attr, &mut stats);
+        apply_inventory(&inv, 100, &mut attr, &mut stats);
         sum_contributions(stats.get(key).map(|v| v.as_slice()).unwrap_or(&[]))
     };
 
@@ -106,19 +106,19 @@ fn stats_combined_only_emits_keys_with_more_twin() {
     stats.insert("faster_cast_rate_more".into(), (50.0, 50.0));
     stats.insert("life".into(), (100.0, 100.0));
     let out = stats_combined_map(&stats);
-    // (1.10 * 1.50 - 1) * 100 = 65
-    assert_eq!(out.get("faster_cast_rate"), Some(&(65.0, 65.0)));
+    // 10 * 1.50 = 15
+    assert_eq!(out.get("faster_cast_rate"), Some(&(15.0, 15.0)));
     assert!(!out.contains_key("life"));
     assert!(!out.contains_key("faster_cast_rate_more"));
     assert_eq!(out.len(), 1);
 }
 
 #[test]
-fn stats_combined_more_without_base_uses_zero_additive() {
+fn a_total_bonus_without_the_stat_it_raises_is_nothing() {
     let mut stats: HashMap<String, Ranged> = HashMap::new();
     stats.insert("spell_damage_more".into(), (25.0, 30.0));
     let out = stats_combined_map(&stats);
-    assert_eq!(out.get("spell_damage"), Some(&(25.0, 30.0)));
+    assert_eq!(out.get("spell_damage"), Some(&(0.0, 0.0)));
 }
 
 #[test]
@@ -133,35 +133,29 @@ fn stats_combined_matches_combine_additive_and_more() {
     );
 }
 
-// ---- compute_item_effective_defense ----
+// ---- item_total ----
 
 #[test]
-fn effective_defense_none_when_base_missing() {
-    assert_eq!(compute_item_effective_defense(None, None, None), None);
-    assert_eq!(compute_item_effective_defense(Some(10.0), None, None), None);
-    assert_eq!(compute_item_effective_defense(None, Some(10.0), None), None);
-}
-
-#[test]
-fn effective_defense_no_enhancement_floors_to_base() {
-    assert_eq!(
-        compute_item_effective_defense(Some(10.0), Some(20.0), None),
-        Some((10.0, 20.0))
-    );
+fn effective_defense_no_enhancement_keeps_the_base() {
+    let defense = item_total((10.0, 20.0), (0.0, 0.0));
+    assert_eq!(defense, (10.0, 20.0));
 }
 
 #[test]
 fn effective_defense_applies_enhanced_percent() {
     // base 10..20, +50% min .. +100% max → 15..40
-    assert_eq!(
-        compute_item_effective_defense(Some(10.0), Some(20.0), Some((50.0, 100.0))),
-        Some((15.0, 40.0))
-    );
-    // fractional product (10 * 1.33 = 13.3) gets floor'd
-    assert_eq!(
-        compute_item_effective_defense(Some(10.0), Some(10.0), Some((33.0, 33.0))),
-        Some((13.0, 13.0))
-    );
+    let defense = item_total((10.0, 20.0), (50.0, 100.0));
+    assert_eq!(defense, (15.0, 40.0));
+    // The game rounds each item up; its tooltips show 1333 for 227 at 487% and 135 for 63 at 113%.
+    for (base, enhanced, expected) in [
+        (10.0, 33.0, 14.0),
+        (227.0, 487.0, 1333.0),
+        (63.0, 113.0, 135.0),
+        (100.0, 10.0, 110.0),
+    ] {
+        let defense = item_total((base, base), (enhanced, enhanced));
+        assert_eq!(defense, (expected, expected));
+    }
 }
 
 // ---- combine_additive_and_more ----
@@ -178,24 +172,24 @@ fn combine_additive_only() {
 fn combine_more_only() {
     assert_eq!(
         combine_additive_and_more((0.0, 0.0), (30.0, 30.0)),
-        (30.0, 30.0)
+        (0.0, 0.0)
     );
 }
 
 #[test]
 fn combine_additive_and_more_compounds() {
-    // 50% additive × 30% more → (1.5)(1.3)-1 = 95%
+    // 50% additive × 30% more → 50 × 1.3 = 65%
     let v = combine_additive_and_more((50.0, 50.0), (30.0, 30.0));
-    assert!((v.0 - 95.0).abs() < 1e-9, "got {v:?}");
-    assert!((v.1 - 95.0).abs() < 1e-9, "got {v:?}");
+    assert!((v.0 - 65.0).abs() < 1e-9, "got {v:?}");
+    assert!((v.1 - 65.0).abs() < 1e-9, "got {v:?}");
 }
 
 #[test]
 fn combine_ranged_endpoints_independent() {
-    // min: (1.5)(1.3)-1 = 95   max: (2.0)(1.5)-1 = 200
+    // min: 50 × 1.3 = 65   max: 100 × 1.5 = 150
     let v = combine_additive_and_more((50.0, 100.0), (30.0, 50.0));
-    assert!((v.0 - 95.0).abs() < 1e-9);
-    assert!((v.1 - 200.0).abs() < 1e-9);
+    assert!((v.0 - 65.0).abs() < 1e-9);
+    assert!((v.1 - 150.0).abs() < 1e-9);
 }
 
 // ---- apply_multiplier ----
@@ -550,7 +544,7 @@ fn apply_inventory_empty_is_noop() {
     let inv: Inventory = HashMap::new();
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    let weapon_aps = apply_inventory(&inv, &mut attrs, &mut stats);
+    let weapon_aps = apply_inventory(&inv, 100, &mut attrs, &mut stats);
     assert!(!weapon_aps);
     assert!(attrs.is_empty());
     assert!(stats.is_empty());
@@ -568,7 +562,7 @@ fn apply_inventory_unknown_base_is_skipped() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    let weapon_aps = apply_inventory(&inv, &mut attrs, &mut stats);
+    let weapon_aps = apply_inventory(&inv, 100, &mut attrs, &mut stats);
     assert!(!weapon_aps);
     assert!(attrs.is_empty());
     assert!(stats.is_empty());
@@ -607,7 +601,7 @@ fn apply_inventory_pushes_defense_source_for_armor_with_defense_range() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
 
     let def_entries = stats.get("defense").expect("expected defense source");
     assert_eq!(def_entries.len(), 1);
@@ -646,7 +640,7 @@ fn apply_inventory_weapon_slot_with_weapon_item_flags_attack_speed() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    let weapon_aps = apply_inventory(&inv, &mut attrs, &mut stats);
+    let weapon_aps = apply_inventory(&inv, 100, &mut attrs, &mut stats);
     assert!(
         weapon_aps,
         "weapon item with APS should flip weapon_has_attack_speed"
@@ -696,16 +690,16 @@ fn apply_diminishing_returns_folds_more_twin_and_zeroes_it() {
     let mut defs = HashMap::new();
     defs.insert("faster_cast_rate".to_string(), dr(350.0, 0.8, None));
     let raw = apply_diminishing_returns(&mut stats, &defs);
-    // combined raw = (1+3)*(1+0.5)-1 = 500% -> 350 + 150^0.8 ~= 405.06
+    // combined raw = 300 * (1 + 0.5) = 450% -> 350 + 100^0.8 ~= 389.81
     let eff = stats["faster_cast_rate"];
     assert!(
-        (eff.1 - 405.06).abs() < 0.05,
-        "500% raw FCR -> {}, expected ~405.06",
+        (eff.1 - 389.81).abs() < 0.05,
+        "450% raw FCR -> {}, expected ~389.81",
         eff.1
     );
     assert_eq!(stats["faster_cast_rate_more"], (0.0, 0.0));
     // pre-diminish total exposed for the UI's "eff (raw)" display
-    assert_eq!(raw["faster_cast_rate"], (500.0, 500.0));
+    assert_eq!(raw["faster_cast_rate"], (450.0, 450.0));
 }
 
 #[test]
@@ -720,7 +714,7 @@ fn apply_diminishing_returns_skips_unconfigured_and_absent_keys() {
 }
 
 // Season 11 config: four original curves, FCR, deadly blow, skill haste,
-// physical/magic damage reduction and six Ignore Resistance caps.
+// physical/magic damage reduction, six Ignore Resistance caps and that of block.
 #[test]
 fn diminishing_returns_config_has_season_curves() {
     let curves = crate::calc::data::data()
@@ -728,7 +722,7 @@ fn diminishing_returns_config_has_season_curves() {
         .diminishing_returns
         .as_ref()
         .unwrap();
-    assert_eq!(curves.len(), 15);
+    assert_eq!(curves.len(), 16);
     let db = &curves["deadly_blow"];
     assert_eq!((db.threshold, db.power, db.cap), (50.0, 0.75, Some(100.0)));
     assert_eq!(curves["magic_find"].power, 0.8);

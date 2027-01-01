@@ -1,5 +1,9 @@
 //! Gear affix-pool restrictions, shared by the picker and edit validation.
+use super::affix_versions::own_version;
+pub use hsplanner_engine::calc::affix::is_unholy_group;
 use hsplanner_engine::calc::{
+    affix::{is_quality_group, tier_fits},
+    affix_skills::{accepts_skill, chance_range, kept_chance},
     data,
     types::{Affix, ItemBase},
 };
@@ -7,6 +11,12 @@ use std::{
     collections::{HashMap, HashSet},
     sync::LazyLock,
 };
+
+/// Families the jewel list once took from a wrong table.
+const RETIRED_JEWEL_GROUPS: [&str; 2] = [
+    "jewel_increased_critical_strike_damage",
+    "jewel_increased_movement_speed",
+];
 
 static POOLS: LazyLock<Pools> = LazyLock::new(|| Pools {
     groups: serde_json::from_str(include_str!("../../../data/affix-pools.json"))
@@ -35,8 +45,9 @@ pub fn jewel_affix_allowed(affix: &Affix) -> bool {
             .is_some_and(|types| types.iter().any(|kind| kind == "Socketable"))
 }
 
-pub fn is_unholy_group(group_id: &str) -> bool {
-    group_id.starts_with("random_unholy")
+/// Saved jewels keep every roll they once could have; new ones take what the game rolls.
+pub fn jewel_affix_offered(affix: &Affix) -> bool {
+    jewel_affix_allowed(affix) && !RETIRED_JEWEL_GROUPS.contains(&affix.group_id.as_str())
 }
 
 pub fn affix_pool_type(base: &ItemBase) -> Option<&'static str> {
@@ -81,16 +92,20 @@ pub fn affix_allowed(base: &ItemBase, affix: &Affix, allow_outside_pool: bool) -
     if base.rarity != "common"
         || pools.random.contains(&affix.group_id)
         || group.is_some_and(|types| types.iter().any(|kind| kind == "Socketable"))
+        || !tier_fits(base, affix)
     {
         return false;
     }
-    allow_outside_pool
-        || affix_pool_type(base)
-            .is_none_or(|kind| group.is_none_or(|types| types.iter().any(|value| value == kind)))
+    affix_pool_type(base)
+        .is_none_or(|kind| group.is_none_or(|types| types.iter().any(|value| value == kind)))
+        || (allow_outside_pool && own_version(base, affix).is_none())
 }
 
+/// A charm rolls one element, while a ring may mix them.
 pub fn affix_element_fits(item: &super::EquippedItem, affix: &Affix) -> bool {
-    let Some(element) = &affix.element else {
+    let is_charm =
+        data::get_item(&item.base_id).is_some_and(|base| super::slot_group(&base.slot) == "charm");
+    let Some(element) = affix.element.as_ref().filter(|_| is_charm) else {
         return true;
     };
     item.affixes
@@ -105,19 +120,148 @@ mod tests {
     use crate::gear::{
         add_affix, add_affix_with_pool_override, apply_runeword, make_item, set_socket,
     };
+    use hsplanner_engine::calc::types::AffixKind;
 
-    /// Superior's groups: any common base rolls them.
-    const SUPERIOR_GROUPS: &str = "enhanced_defense_damage_and_";
+    /// Extra affixes of Superior, Exceptional, Astral and Quantum.
+    const QUALITIES: [(&str, &str); 4] = [
+        ("Superior", "+1 Affix"),
+        ("Exceptional", "+2 Affixes"),
+        ("Astral", "+3 Affixes"),
+        ("Quantum", "+4 Affixes"),
+    ];
+
+    /// What the base rolls of the affixes that fit, by tier.
+    fn rolls(base: &str, fits: impl Fn(&Affix) -> bool) -> Vec<(u32, f64, f64)> {
+        let base = data::get_item(base).unwrap();
+        let mut rolls: Vec<_> = data::data()
+            .affixes
+            .values()
+            .filter(|affix| affix_allowed(base, affix, false) && fits(affix))
+            .map(|affix| {
+                let (min, max) = (affix.value_min.unwrap(), affix.value_max.unwrap());
+                let range = format!("+[{min}-{max}]% ");
+                assert!(affix.description.starts_with(&range), "{}", affix.id);
+                (affix.tier, min, max)
+            })
+            .collect();
+        rolls.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        rolls
+    }
 
     #[test]
-    fn only_superior_groups_are_offered_on_every_base() {
+    fn enhanced_defense_rolls_the_ranges_of_the_game() {
+        let armor = [
+            (1, 25., 50.),
+            (2, 50., 100.),
+            (3, 80., 160.),
+            (4, 110., 220.),
+            (5, 175., 350.),
+        ];
+        let ring = [
+            (1, 10., 25.),
+            (2, 20., 50.),
+            (3, 35., 80.),
+            (4, 50., 110.),
+            (5, 65., 225.),
+        ];
+        for (base, expected) in [
+            ("armors_boneweave", armor),
+            ("amulets_normal_golden_amulet", armor),
+            ("gloves_normal_demonbraces", armor),
+            ("rings_normal_bronze_ring", ring),
+            ("charms_normal_large_charm", ring),
+        ] {
+            let rolls = rolls(base, |affix| {
+                affix.stat_key.as_deref() == Some("enhanced_defense")
+                    && affix.kind == Some(AffixKind::Prefix)
+            });
+            assert_eq!(rolls, expected, "{base}");
+        }
+    }
+
+    #[test]
+    fn a_quality_rolls_the_stat_and_the_tier_of_its_base() {
+        let armor = |min: f64| [(min, min * 2.); 4];
+        for (base, key, tier, expected) in [
+            (
+                "base_throwing_javelin",
+                "enhanced_damage",
+                1,
+                [(25., 100.), (25., 100.), (50., 150.), (75., 200.)],
+            ),
+            (
+                "base_dagger_dagger",
+                "enhanced_damage",
+                2,
+                [(50., 125.), (50., 125.), (75., 175.), (100., 225.)],
+            ),
+            (
+                "base_polearm_fuscina",
+                "enhanced_damage",
+                3,
+                [(75., 175.), (75., 175.), (100., 225.), (125., 325.)],
+            ),
+            (
+                "base_dagger_dirge",
+                "enhanced_damage",
+                4,
+                [(100., 225.), (100., 225.), (125., 275.), (175., 375.)],
+            ),
+            (
+                "base_flask_achemists_flask",
+                "enhanced_damage",
+                5,
+                [(125., 275.), (125., 275.), (150., 325.), (200., 425.)],
+            ),
+            ("boots_normal_boots", "enhanced_defense", 1, armor(25.)),
+            (
+                "armors_normal_steel_armor",
+                "enhanced_defense",
+                2,
+                armor(50.),
+            ),
+            (
+                "boots_normal_mesh_boots",
+                "enhanced_defense",
+                3,
+                armor(100.),
+            ),
+            (
+                "helmet_normal_great_helm",
+                "enhanced_defense",
+                4,
+                armor(150.),
+            ),
+            ("shields_normal_luna", "enhanced_defense", 5, armor(200.)),
+        ] {
+            for ((name, extra), (min, max)) in QUALITIES.into_iter().zip(expected) {
+                let id = format!("quality_{key}_t{tier}_{}", name.to_lowercase());
+                let affix = data::get_affix(&id).expect("a quality");
+                assert_eq!(rolls(base, |affix| affix.name == name), [(tier, min, max)]);
+                assert_eq!(affix.stat_key.as_deref(), Some(key));
+                assert!(affix.description.ends_with(&format!(" ({name}, {extra})")));
+                assert_eq!(affix_roll_bounds(&id, None), Some((min, max)), "{id}");
+            }
+        }
+        for base in [
+            "amulets_normal_golden_amulet",
+            "belts_normal_sash",
+            "charms_normal_grand_charm",
+            "gloves_normal_demonbraces",
+            "rings_normal_bronze_ring",
+        ] {
+            assert_eq!(rolls(base, |affix| affix.name == "Superior"), [], "{base}");
+        }
+    }
+
+    #[test]
+    fn every_group_has_a_pool() {
         let pools = pools();
         let mut loose: Vec<_> = data::data()
             .affixes
             .values()
             .map(|affix| affix.group_id.as_str())
             .filter(|group| !pools.groups.contains_key(*group) && !pools.random.contains(*group))
-            .filter(|group| !group.starts_with(SUPERIOR_GROUPS))
             .collect();
         loose.sort_unstable();
         loose.dedup();
@@ -289,7 +433,7 @@ mod tests {
     fn fog_flowing_agony_and_babylons_fall_take_one_unholy_roll() {
         for (base, runeword) in [
             ("armors_normal_steel_armor", "rw_fog"),
-            ("boots_normal_boots", "rw_flowing_agony"),
+            ("boots_normal_war_boots", "rw_flowing_agony"),
             ("armors_normal_steel_armor", "rw_babylon_s_fall"),
         ] {
             let mut item = make_item(base).unwrap();
@@ -308,12 +452,15 @@ mod tests {
     }
 }
 
-/// Random pools contain unrelated effects; only ordinary groups form tier ladders.
+/// Random pools and qualities contain unrelated effects; only ordinary groups form tier ladders.
 pub fn affix_tiers(id: &str) -> Vec<&'static Affix> {
     let Some(affix) = data::get_affix(id) else {
         return vec![];
     };
-    if pools().random.contains(&affix.group_id) || affix.group_id.is_empty() {
+    if pools().random.contains(&affix.group_id)
+        || is_quality_group(&affix.group_id)
+        || affix.group_id.is_empty()
+    {
         return vec![affix];
     }
     let mut tiers: Vec<_> = data::data()
@@ -325,14 +472,14 @@ pub fn affix_tiers(id: &str) -> Vec<&'static Affix> {
     tiers
 }
 
-pub fn affix_roll_bounds(id: &str, stars: Option<u32>) -> Option<(f64, f64)> {
+pub fn affix_roll_bounds(id: &str, stars: Option<f64>) -> Option<(f64, f64)> {
     affix_tiers(id)
         .into_iter()
         .filter_map(|a| tier_bounds(a, stars))
         .reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))
 }
 
-fn tier_bounds(affix: &Affix, stars: Option<u32>) -> Option<(f64, f64)> {
+fn tier_bounds(affix: &Affix, stars: Option<f64>) -> Option<(f64, f64)> {
     affix.value_min?;
     affix.value_max?;
     let a = hsplanner_engine::calc::affix::rolled_affix_value_with_stars(affix, 0., stars).abs();
@@ -346,19 +493,47 @@ pub fn set_affix_value(item: &mut super::EquippedItem, index: usize, value: f64)
         return false;
     };
     let stars = data::get_item(&item.base_id)
-        .filter(|base| data::can_star_forge(&base.slot, &base.rarity))
-        .and(item.stars);
+        .and_then(|base| data::effective_stars(&base.slot, base, item));
     let tiers = affix_tiers(&eq.affix_id);
     apply_affix_value(&mut item.affixes[index], &tiers, stars, value)
 }
 
-fn nearest_affix_roll(affix: &Affix, stars: Option<u32>, target: f64) -> Option<(f64, f64)> {
+/// Names the skill a worn affix rolled; `None` takes the name back.
+pub fn set_affix_skill(
+    item: &mut super::EquippedItem,
+    index: usize,
+    skill_id: Option<&str>,
+) -> Result<(), String> {
+    let worn = item.affixes.get_mut(index).ok_or("Unknown affix.")?;
+    let affix = data::get_affix(&worn.affix_id).ok_or("Unknown affix.")?;
+    if skill_id.is_some_and(|id| !accepts_skill(affix, id)) {
+        return Err("This affix cannot roll that skill.".into());
+    }
+    worn.skill_id = skill_id.map(Into::into);
+    Ok(())
+}
+
+/// Sets the chance of an affix that casts a skill, within what the game rolls.
+pub fn set_affix_chance(item: &mut super::EquippedItem, index: usize, chance: f64) -> bool {
+    let Some(worn) = item.affixes.get_mut(index) else {
+        return false;
+    };
+    let casts = |affix: &&Affix| chance_range(affix).is_some();
+    let Some(affix) = data::get_affix(&worn.affix_id).filter(casts) else {
+        return false;
+    };
+    worn.chance = kept_chance(affix, chance);
+    true
+}
+
+fn nearest_affix_roll(affix: &Affix, stars: Option<f64>, target: f64) -> Option<(f64, f64)> {
     use hsplanner_engine::calc::{
-        affix::{affix_star_multiplier, rolled_affix_value_with_stars},
+        affix::{affix_star_multiplier, affix_stars, rolled_affix_value_with_stars},
         star_scaling::stat_star_flat_bonus,
     };
     let (min, max) = (affix.value_min?, affix.value_max?);
     let key = affix.stat_key.as_deref();
+    let stars = affix_stars(affix, stars);
     let raw = (target - stat_star_flat_bonus(key, stars)) / affix_star_multiplier(key, stars);
     let mut best = None;
     // Flat rolls round before stars and whole scaled values floor afterward.
@@ -386,10 +561,10 @@ fn nearest_affix_roll(affix: &Affix, stars: Option<u32>, target: f64) -> Option<
     best.map(|(roll, _, distance)| (roll, distance))
 }
 
-fn apply_affix_value(
+pub(super) fn apply_affix_value(
     eq: &mut hsplanner_engine::calc::types::EquippedAffix,
     tiers: &[&Affix],
-    stars: Option<u32>,
+    stars: Option<f64>,
     value: f64,
 ) -> bool {
     if !value.is_finite() {
@@ -417,190 +592,8 @@ fn apply_affix_value(
 }
 
 #[cfg(test)]
-mod tier_roll_tests {
-    use super::*;
-    use hsplanner_engine::calc::{affix::rolled_affix_value_with_stars, types::EquippedAffix};
-
-    #[test]
-    fn starred_strength_editor_preserves_reachable_value_and_lowest_tier() {
-        let mut item = super::super::make_item("base_flask_achemists_flask").unwrap();
-        item.stars = Some(5);
-        item.affixes.push(EquippedAffix {
-            affix_id: "1_5_to_strength_t3_force".into(),
-            tier: 3,
-            roll: 1.,
-            custom_value: Some(999.),
-        });
-        assert!(set_affix_value(&mut item, 0, 15.));
-        let eq = &item.affixes[0];
-        assert_eq!(eq.tier, 3);
-        assert_eq!(eq.custom_value, None);
-        assert_eq!(
-            rolled_affix_value_with_stars(
-                data::get_affix(&eq.affix_id).unwrap(),
-                eq.roll,
-                item.stars
-            ),
-            15.
-        );
-    }
-
-    #[test]
-    fn starred_flat_values_choose_nearest_reachable_and_lower_magnitude_on_ties() {
-        use hsplanner_engine::calc::types::{AffixFormat, AffixSign};
-        for (sign, cases) in [
-            (AffixSign::Plus, [(13.8, 13.), (14., 13.), (14.2, 15.)]),
-            (
-                AffixSign::Minus,
-                [(-15.8, -15.), (-16., -15.), (-16.2, -17.)],
-            ),
-        ] {
-            let affix = Affix {
-                id: "strength".into(),
-                value_min: Some(5.),
-                value_max: Some(15.),
-                stat_key: Some("to_strength".into()),
-                format: AffixFormat::Flat,
-                sign,
-                ..Default::default()
-            };
-            let mut eq = EquippedAffix::default();
-            for (requested, expected) in cases {
-                assert!(apply_affix_value(&mut eq, &[&affix], Some(5), requested));
-                assert_eq!(
-                    rolled_affix_value_with_stars(&affix, eq.roll, Some(5)),
-                    expected
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn starred_percent_values_preserve_fractional_rolls_and_sign() {
-        use hsplanner_engine::calc::types::{AffixFormat, AffixSign};
-        for sign in [AffixSign::Plus, AffixSign::Minus] {
-            let affix = Affix {
-                id: "cast-rate".into(),
-                value_min: Some(5.),
-                value_max: Some(15.),
-                stat_key: Some("faster_cast_rate".into()),
-                format: AffixFormat::Percent,
-                sign,
-                ..Default::default()
-            };
-            let mut eq = EquippedAffix::default();
-            assert!(apply_affix_value(&mut eq, &[&affix], Some(5), 12.5));
-            let expected = if sign == AffixSign::Minus {
-                -12.5
-            } else {
-                12.5
-            };
-            assert!(
-                (rolled_affix_value_with_stars(&affix, eq.roll, Some(5)) - expected).abs() < 1e-10
-            );
-        }
-    }
-
-    #[test]
-    fn fractional_roundoff_does_not_select_a_higher_overlapping_tier() {
-        let low = Affix {
-            id: "low".into(),
-            tier: 1,
-            value_min: Some(0.),
-            value_max: Some(11.),
-            stat_key: Some("faster_cast_rate".into()),
-            format: hsplanner_engine::calc::types::AffixFormat::Percent,
-            ..Default::default()
-        };
-        let high = Affix {
-            id: "high".into(),
-            tier: 2,
-            value_max: Some(1.),
-            ..low.clone()
-        };
-        let mut eq = EquippedAffix::default();
-        assert!(apply_affix_value(&mut eq, &[&low, &high], Some(5), 1.));
-        assert_eq!(eq.tier, 1);
-        assert!((rolled_affix_value_with_stars(&low, eq.roll, Some(5)) - 1.).abs() < 1e-10);
-    }
-
-    #[test]
-    fn defense_family_changes_tier_and_roll_and_clears_override() {
-        let id = "25_50_enhanced_defense_t1_armorer_s";
-        let tiers = affix_tiers(id);
-        assert_eq!(tiers.len(), 5);
-        assert_eq!(affix_roll_bounds(id, None), Some((20., 225.)));
-        let mut item = super::super::EquippedItem::default();
-        item.affixes.push(EquippedAffix {
-            affix_id: id.into(),
-            tier: 1,
-            roll: 1.,
-            custom_value: Some(999.),
-        });
-        for (value, tier) in [(40., 1), (20., 2), (70., 3), (100., 4), (225., 5)] {
-            assert!(set_affix_value(&mut item, 0, value));
-            let eq = &item.affixes[0];
-            assert_eq!(eq.tier, tier);
-            assert_eq!(eq.custom_value, None);
-            assert!(
-                (rolled_affix_value_with_stars(
-                    data::get_affix(&eq.affix_id).unwrap(),
-                    eq.roll,
-                    None
-                ) - value)
-                    .abs()
-                    < 0.001
-            );
-        }
-    }
-
-    #[test]
-    fn random_pool_effects_do_not_become_tiers_of_other_stats() {
-        let affix = data::data()
-            .affixes
-            .values()
-            .find(|a| a.group_id == "random_unholy")
-            .unwrap();
-        assert_eq!(affix_tiers(&affix.id).len(), 1);
-    }
-
-    #[test]
-    fn negative_values_and_gaps_resolve_to_reachable_rolls() {
-        use hsplanner_engine::calc::types::{AffixFormat, AffixSign};
-        let low = Affix {
-            id: "low".into(),
-            tier: 1,
-            value_min: Some(10.),
-            value_max: Some(20.),
-            sign: AffixSign::Minus,
-            format: AffixFormat::Percent,
-            ..Default::default()
-        };
-        let high = Affix {
-            id: "high".into(),
-            tier: 2,
-            value_min: Some(30.),
-            value_max: Some(40.),
-            ..low.clone()
-        };
-        let mut eq = EquippedAffix::default();
-        for (requested, expected, tier) in [
-            (0., -10., 1),
-            (25., -20., 1),
-            (28., -30., 2),
-            (100., -40., 2),
-        ] {
-            assert!(apply_affix_value(&mut eq, &[&low, &high], None, requested));
-            assert_eq!(eq.tier, tier);
-            let affix = if tier == 1 { &low } else { &high };
-            assert_eq!(
-                rolled_affix_value_with_stars(affix, eq.roll, None),
-                expected
-            );
-        }
-        assert!(!apply_affix_value(&mut eq, &[&low], None, f64::NAN));
-    }
-}
+#[path = "gear_affix_roll_tests.rs"]
+mod tier_roll_tests;
 
 /// Pin a crystal's value as it rolls on this item; the engine uses custom_value to replace its range.
 pub fn set_forge_value(item: &mut super::EquippedItem, index: usize, value: f64) -> bool {

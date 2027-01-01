@@ -1,5 +1,8 @@
 //! Incarnation jewelry edits. The build document owns socket contents, including dormant slots.
-use crate::{BuildSnapshot, gear::jewel_affix_allowed};
+use crate::{
+    BuildSnapshot,
+    gear::{jewel_affix_allowed, jewel_affix_offered},
+};
 use hsplanner_engine::calc::{
     data,
     types::{EquippedAffix, TreeSocketContent},
@@ -36,7 +39,7 @@ pub fn same_content(a: Option<&TreeSocketContent>, b: Option<&TreeSocketContent>
 
 pub fn add_affix(content: &mut Option<TreeSocketContent>, id: &str) -> Result<(), String> {
     let def = data::get_affix(id)
-        .filter(|a| jewel_affix_allowed(a))
+        .filter(|a| jewel_affix_offered(a))
         .ok_or("Choose a jewel affix.")?;
     let mut affixes = match content.as_ref() {
         Some(TreeSocketContent::Uncut { affixes }) => affixes.clone(),
@@ -56,7 +59,7 @@ pub fn add_affix(content: &mut Option<TreeSocketContent>, id: &str) -> Result<()
         affix_id: def.id.clone(),
         tier: def.tier,
         roll: 1.,
-        custom_value: None,
+        ..Default::default()
     });
     *content = Some(TreeSocketContent::Uncut { affixes });
     Ok(())
@@ -178,7 +181,7 @@ mod tests {
         let pool: Vec<_> = data::data()
             .affixes
             .values()
-            .filter(|a| jewel_affix_allowed(a) && groups.insert(a.group_id.clone()))
+            .filter(|a| jewel_affix_offered(a) && groups.insert(a.group_id.clone()))
             .take(5)
             .collect();
         for def in &pool[..4] {
@@ -200,6 +203,30 @@ mod tests {
             affixes[1] = affixes[0].clone();
         }
         assert!(commit(&mut snapshot, id, content).is_err());
+    }
+
+    #[test]
+    fn a_roll_the_game_lacks_stays_in_a_saved_jewel_but_cannot_be_added() {
+        for id in [
+            "jewel_increased_movement_speed_t5_phasing",
+            "jewel_increased_critical_strike_damage_t2_hitman",
+        ] {
+            assert!(add_affix(&mut None, id).is_err(), "{id}");
+            let saved = EquippedAffix {
+                affix_id: id.into(),
+                tier: data::get_affix(id).unwrap().tier,
+                roll: 1.,
+                ..Default::default()
+            };
+            let affixes = vec![saved];
+            let (mut snapshot, node) = socket();
+            commit(
+                &mut snapshot,
+                node,
+                Some(TreeSocketContent::Uncut { affixes }),
+            )
+            .unwrap();
+        }
     }
 
     #[test]

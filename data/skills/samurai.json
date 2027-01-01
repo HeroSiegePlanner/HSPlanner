@@ -31,17 +31,10 @@
     "damageType": "physical",
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 124, "perLevel": 26 },
-      "flatPhysicalMin": {
-        "base": 3,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 8,
-        "perLevel": 1
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -164,10 +157,6 @@
         "name": "Spinning Katanas",
         "description": "Chance on attack to summon a rotating blade orbiting around you for a short period inflicting bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -219,7 +208,7 @@
       {
         "id": "shadow_from_within",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.08, 0.16, 0.24, 0.32, 0.4, 0.48], "per": "use", "note": "proc 8%/r per attack -> Samurai_Battle_Glance_Shadow_Within_obj: one extra hit of D (damage[0] = the strike) (C)"}, {"kind": "extra_hits", "byRank": [0.012, 0.048, 0.108, 0.192, 0.3, 0.432], "per": "use", "note": "summoner Shadow_Within_obj (minionType 31, 3 s, life min(max_hp, 1e6)) made by the [486] handler: damage per summoner attack = floor((X + d0*0.2)*[486]), [486] = 0.75r, X = element of the dummy's damage array (not read, most likely 0) -> ~0.15r*d0 per attack; per player attack the expected value with ONE summoner attack per proc = 0.08r * 0.15r = 0.012 r^2 D (r = 3: 0.108). LOWER BOUND: the attack interval (copied dummy attack sprite) is unknown, N attacks in 3 s multiply this term by N; r = 5 would be 0.30 D (planner maxRank 3) (I)"}], "confidence": "I", "note": "card p11 + R4 129#1 [narrowed]; Planer paragraph. Hits relative to dummyHits.base = 2 (per attack, dummy in reach).", "plannerFix": "planner puts 75%/r as physical_skill_damage on the main hit; card has it as an extra 0.08r hit per attack plus a summoner whose attack is ~0.15r*d0 (R4, interval unresolved)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.08, 0.16, 0.24, 0.32, 0.4, 0.48], "per": "use", "note": "proc 8%/r per attack -> Samurai_Battle_Glance_Shadow_Within_obj: one extra hit of D (damage[0] = the strike) (C)"}, {"kind": "extra_hits", "byRank": [0.012, 0.048, 0.108, 0.192, 0.3, 0.432], "per": "use", "note": "summoner Shadow_Within_obj (minionType 31, 3 s, life min(max_hp, 1e6)) made by the [486] handler: damage per summoner attack = floor((X + d0*0.2)*[486]), [486] = 0.75r, X = element of the dummy's damage array (not read, most likely 0) -> ~0.15r*d0 per attack; per player attack the expected value with ONE summoner attack per proc = 0.08r * 0.15r = 0.012 r^2 D (r = 3: 0.108). LOWER BOUND: the attack interval (copied dummy attack sprite) is unknown, N attacks in 3 s multiply this term by N; r = 5 would be 0.30 D (planner maxRank 3) (I)"}], "confidence": "I", "note": "card p11 + R4 129#1 [narrowed]; Planer paragraph. Hits relative to dummyHits.base = 2 (per attack, dummy in reach).", "plannerFix": "planner puts 75%/r as physical_skill_damage on the main hit; card has it as an extra 0.08r hit per attack plus a summoner whose attack is ~0.15r*d0 (R4, interval unresolved)."},
         "name": "Shadow From Within",
         "description": "Chance on attack to unleash a shadowy ball of energy traveling towards your blade causing monsters to be cloned to harm them selves on hit.",
         "maxRank": 3,
@@ -259,7 +248,7 @@
       {
         "id": "evasive_prodigy",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "needs player dodge; dummy never attacks (C)"}], "confidence": "C", "note": "card p14.", "plannerFix": "planner adds +7%/r physical and +2 projectiles/r; card: 0 on the dummy (no dodge on a training dummy)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "needs player dodge; dummy never attacks (C)"}], "confidence": "C", "note": "card p14.", "plannerFix": "planner adds +7%/r physical and +2 projectiles/r; card: 0 on the dummy (no dodge on a training dummy)."},
         "name": "Evasive Prodigy",
         "description": "Dodging or blocking an attack causes your next battle glance to unleash bouncing katanas in an arc infront of you dealing increased damage.",
         "maxRank": 3,
@@ -307,14 +296,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 135.5, "perLevel": 17.5 },
-      "flatPhysicalMin": {
-        "base": 3,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 8,
-        "perLevel": 1
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -479,10 +460,7 @@
         "name": "Manainfused Shurikens",
         "description": "Increases the damage dealt by shurikens according to mana spent.",
         "maxRank": 5,
-        "effects": {
-          "base": {"conversion_max_mana": 0},
-          "perRank": {"conversion_max_mana": 20}
-        }
+        "tooltipNote": "The game reads the mana missing from your maximum; the planner assumes full mana, so it counts nothing."
       },
       {
         "id": "shadow_shuriken",
@@ -527,10 +505,6 @@
         "name": "Slicing Ricochet",
         "description": "Shurikens now ricochet from monster hits and terrain inflicting bleeding on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 40}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -578,14 +552,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 100, "perLevel": 23.5 },
-      "flatPhysicalMin": {
-        "base": 1,
-        "perLevel": 1
-      },
-      "flatPhysicalMax": {
-        "base": 5,
-        "perLevel": 2
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -741,8 +707,8 @@
         "description": "Quickslash no longer deals damage in a circle and instead deals damage to the closest target and a cone behind them firing multiple piercing kunai.",
         "maxRank": 5,
         "effects": {
-          "base": {"of_total_damage": 0, "projectile_count": 0},
-          "perRank": {"of_total_damage": 10, "projectile_count": 1}
+          "base": {"retained_damage_percent": 0, "projectile_count": 0},
+          "perRank": {"retained_damage_percent": 10, "projectile_count": 1}
         }
       },
       {
@@ -1022,10 +988,6 @@
         "name": "Feel the Heat",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1080,7 +1042,7 @@
       {
         "id": "monster_cleansing",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "dot", "note": "detonation [496] = 0.5r13: effect registration order 75, 53, 969, 979, 18 (burn), 180, 986, 496, so on EVERY one of the 4 cloud hits the fresh burn (5 s, value v = floor(D*0.15*r9)) is applied and at once detonated: Universal_Damage_Return_obj damage[3] = floor(v * 5 * 0.5*r13) and the buff is removed; the p9 burn DoT therefore NEVER ticks while p13 is ranked. Detonation sum per cast = 4 * floor(v*5*0.5*r13) = ~0.375*r9*r13 D per cloud hit when v is a per-second value (needs p9 ranked; D units). Handler order is I (iteration over the source's collisionEffect list)"}], "confidence": "I", "note": "card p13 + R4 131#1 [resolved C/I]. Requires p9 (feel_the_heat) for the burn to detonate.", "plannerFix": "planner models of_total_damage 50/r; card: per-hit detonation of the fresh p9 burn (5 s * 0.5r), and the p9 DoT is removed while p13 is ranked."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "dot", "note": "detonation [496] = 0.5r13: effect registration order 75, 53, 969, 979, 18 (burn), 180, 986, 496, so on EVERY one of the 4 cloud hits the fresh burn (5 s, value v = floor(D*0.15*r9)) is applied and at once detonated: Universal_Damage_Return_obj damage[3] = floor(v * 5 * 0.5*r13) and the buff is removed; the p9 burn DoT therefore NEVER ticks while p13 is ranked. Detonation sum per cast = 4 * floor(v*5*0.5*r13) = ~0.375*r9*r13 D per cloud hit when v is a per-second value (needs p9 ranked; D units). Handler order is I (iteration over the source's collisionEffect list)"}], "confidence": "I", "note": "card p13 + R4 131#1 [resolved C/I]. Requires p9 (feel_the_heat) for the burn to detonate.", "plannerFix": "planner models of_total_damage 50/r; card: per-hit detonation of the fresh p9 burn (5 s * 0.5r), and the p9 DoT is removed while p13 is ranked."},
         "name": "Monster Cleansing",
         "description": "Smoke bomb consumes damage over time debuffs from monsters inside of it dealing full damage instantly.",
         "maxRank": 3,
@@ -1317,7 +1279,7 @@
       {
         "id": "doubleforking_kunai",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "2 copies with map copy, D*(1+3r%) and no hit on the dummy (C/I)"}], "confidence": "I", "note": "card p11 (C/I).", "plannerFix": "planner applies +3/r arcane damage as if copies hit; card: 0 on dummy."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "2 copies with map copy, D*(1+3r%) and no hit on the dummy (C/I)"}], "confidence": "I", "note": "card p11 (C/I).", "plannerFix": "planner applies +3/r arcane damage as if copies hit; card: 0 on dummy."},
         "name": "Doubleforking Kunai",
         "description": "Explosive kunai split an additional time dealing increased damage each time they split.",
         "maxRank": 3,
@@ -1358,8 +1320,8 @@
         "description": "Explosive kunai no longer explode but instead pierces with increased projectile speed slicing monsters inflicting bleeding.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_bleeding_damage": 0, "projectile_speed_pct": 0},
-          "perRank": {"increased_bleeding_damage": 50, "projectile_speed_pct": 15}
+          "base": {"projectile_speed_pct": 0},
+          "perRank": {"projectile_speed_pct": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1396,11 +1358,11 @@
     "passiveStats": {
       "base": {
         "increased_attack_speed": 5,
-        "crit_damage": 10
+        "spell_crit_damage": 10
       },
       "perRank": {
         "increased_attack_speed": 0.5,
-        "crit_damage": 0.5
+        "spell_crit_damage": 0.5
       }
     }
   },
@@ -1522,6 +1484,7 @@
       "col": 0
     },
     "damageType": "arcane",
+    "otherDamageTypes": ["physical"],
     "baseCastRate": 1.75,
     "baseCooldown": 8,
     "effectDuration": 6,
@@ -1529,16 +1492,8 @@
     "attackKind": "attack",
     "attackScaling": {
       "weaponBonusScaling": true,
-      "weaponSubtreeScalesFullHit": false,
-      "weaponDamagePct": { "base": 100, "perLevel": 11 },
-      "flatPhysicalMin": {
-        "base": 2,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 5,
-        "perLevel": 1
-      }
+      "weaponSubtreeScalesFullHit": true,
+      "weaponDamagePct": { "base": 100, "perLevel": 11 }
     },
     "manaCostFormula": {
       "base": 5,
@@ -1627,8 +1582,8 @@
         "description": "Increases physical damage dealt by blade barrier but reduces arcane damage dealt.",
         "maxRank": 5,
         "effects": {
-          "base": {"attack_damage": 0, "arcane_skill_damage": 0},
-          "perRank": {"attack_damage": 12.5, "arcane_skill_damage": -15}
+          "base": {"weapon_subtree_damage": 0, "elemental_subtree_damage": 0},
+          "perRank": {"weapon_subtree_damage": 12.5, "elemental_subtree_damage": -15}
         }
       },
       {
@@ -1650,10 +1605,6 @@
         "name": "Battle Wounds",
         "description": "Chance to cause monsters to bleed on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1705,10 +1656,6 @@
         "name": "Spirit Fire",
         "description": "Physical scaling is converted to burning. Blade barrier now only deals arcane damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1720,7 +1667,7 @@
       {
         "id": "twin_barriers",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [50.44, 60.88, 71.32, 81.76, 92.2, 102.64], "per": "use", "note": "3 rings (ring i: orbit bounds 64+28i .. 104+28i, start 38 px, angle +12 deg*i, 5+p5 blades, touch <= 40 px; rings.py, C/I). Dummy at 84 px (middle of the in-zone 64-104 px): ring hits per cast 34.8 / 29.2 / 10.8 (cumulative 34.8 / 64.0 / 74.8). Ring 0 has damage x(1 + 0.3r): extra = 34.8*0.3r (ring-0 damage bonus as hit equivalents) + (29.2 + 10.8) = 10.44 + 40 = 50.44 / 60.88 / 71.32 for r = 1..3. Other distances: 104 px rings 32.7 / 32.8 / 22.3 (extra 0.3r*32.7 + 55.1); 64 px 35.0 / 13.9 / 6.8; 160 px (strict rule 14) 0 / 9.4 / 26.8. Replaces the old damage_mult x(1+0.3r) on ring 0 only + 'rings 1, 2 = 0'. Blade radius ~28 px is I"}], "confidence": "I", "note": "card p11 + R4 137#2 [resolved C/I]. Hits relative to dummyHits.base = 35 (in-zone, 64-104 px); 84 px column used.", "plannerFix": "planner applies +30%/r arcane skill damage globally; card: ring 0 only (x(1+30%/r)) plus two extra rings."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [50.44, 60.88, 71.32, 81.76, 92.2, 102.64], "per": "use", "note": "3 rings (ring i: orbit bounds 64+28i .. 104+28i, start 38 px, angle +12 deg*i, 5+p5 blades, touch <= 40 px; rings.py, C/I). Dummy at 84 px (middle of the in-zone 64-104 px): ring hits per cast 34.8 / 29.2 / 10.8 (cumulative 34.8 / 64.0 / 74.8). Ring 0 has damage x(1 + 0.3r): extra = 34.8*0.3r (ring-0 damage bonus as hit equivalents) + (29.2 + 10.8) = 10.44 + 40 = 50.44 / 60.88 / 71.32 for r = 1..3. Other distances: 104 px rings 32.7 / 32.8 / 22.3 (extra 0.3r*32.7 + 55.1); 64 px 35.0 / 13.9 / 6.8; 160 px (strict rule 14) 0 / 9.4 / 26.8. Replaces the old damage_mult x(1+0.3r) on ring 0 only + 'rings 1, 2 = 0'. Blade radius ~28 px is I"}], "confidence": "I", "note": "card p11 + R4 137#2 [resolved C/I]. Hits relative to dummyHits.base = 35 (in-zone, 64-104 px); 84 px column used.", "plannerFix": "planner applies +30%/r arcane skill damage globally; card: ring 0 only (x(1+30%/r)) plus two extra rings."},
         "name": "Twin Barriers",
         "description": "Blade barrier now summons an outer and an inner barrier. The inner barrier deals increased damage and the out barrier is guaranteed to proc cursed blades on hit.",
         "maxRank": 3,
@@ -1737,8 +1684,8 @@
         "description": "Hitting an enemy refreshes blade barrier duration. Gain increased damage for each active blade barrier you have.",
         "maxRank": 3,
         "effects": {
-          "base": {"skill_duration": 0, "arcane_skill_damage": 0},
-          "perRank": {"skill_duration": 0.05, "arcane_skill_damage": 15}
+          "base": {"skill_duration": 0, "subtree_damage": 0},
+          "perRank": {"skill_duration": 0.05, "subtree_damage": 15}
         }
       },
       {
@@ -1749,8 +1696,8 @@
         "description": "Blades seek out and stick on nearby monsters dealing increased damage. Blades return to the player if the target is too far away or the monster dies.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 20}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 20}
         }
       },
       {
@@ -1761,8 +1708,8 @@
         "description": "Adds an additional orbital layer of blades.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0, "projectile_count": 0},
-          "perRank": {"arcane_skill_damage": -10, "projectile_count": 1}
+          "base": {"projectile_count": 0, "retained_damage_percent": 100},
+          "perRank": {"projectile_count": 1, "retained_damage_percent": -10}
         }
       }
     ]
@@ -1975,7 +1922,7 @@
       {
         "id": "loaded_charge",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.825, 1.65, 2.475, 3.3, 4.125, 4.95], "per": "use", "note": "Bola_Attach_obj lives ~3.75 s (destroyTimer x5 in Alarm_1), every 44 frames loadedStacks++ and damage[1] = floor(base*(1 + loadedStacks*0.15r)) (not cumulative), size +0.1r; k = 4 or 5 steps before the explosion -> explosion multiplier 1 + (1+k)*0.15r = 1 + 0.75r or 1 + 0.9r (from D*[250]); midpoint extra = 0.825r D (range 0.75r..0.9r), explosion after ~3.7 s instead of 0.75 s (I)"}], "confidence": "I", "note": "card p11 + R4 140#0 [resolved C/I]. k = 4 vs 5 depends on the order of the 5th step and Destroy (unresolved).", "plannerFix": "planner gives arcane skill damage +15%/r for all hits; card: attached charge ticks with x(1+0.15r) over 3.75 s."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.825, 1.65, 2.475, 3.3, 4.125, 4.95], "per": "use", "note": "Bola_Attach_obj lives ~3.75 s (destroyTimer x5 in Alarm_1), every 44 frames loadedStacks++ and damage[1] = floor(base*(1 + loadedStacks*0.15r)) (not cumulative), size +0.1r; k = 4 or 5 steps before the explosion -> explosion multiplier 1 + (1+k)*0.15r = 1 + 0.75r or 1 + 0.9r (from D*[250]); midpoint extra = 0.825r D (range 0.75r..0.9r), explosion after ~3.7 s instead of 0.75 s (I)"}], "confidence": "I", "note": "card p11 + R4 140#0 [resolved C/I]. k = 4 vs 5 depends on the order of the 5th step and Destroy (unresolved).", "plannerFix": "planner gives arcane skill damage +15%/r for all hits; card: attached charge ticks with x(1+0.15r) over 3.75 s."},
         "name": "Loaded Charge",
         "description": "Bolas are stuck on enemies for a longer period of time, dealing damage to them during this period causes the explosion to gain increased damage & size up to 5 times.",
         "maxRank": 3,
@@ -2050,18 +1997,8 @@
     "range": 320,
     "attackKind": "attack",
     "attackScaling": {
-      "weaponDamagePct": {
-        "base": 34,
-        "perLevel": 20
-      },
-      "flatPhysicalMin": {
-        "base": 3,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 8,
-        "perLevel": 1
-      },
+      "weaponBonusScaling": true,
+      "weaponDamagePct": { "base": 130, "perLevel": 20 },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2179,14 +2116,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 178, "perLevel": 22 },
-      "flatPhysicalMin": {
-        "base": 4,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 11,
-        "perLevel": 1
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2289,7 +2218,7 @@
       {
         "id": "nail_in_the_coffin",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "kunai copy with random direction and copied hit map misses the dummy; explosion lands far away (C/I)"}], "confidence": "I", "note": "card p6 (C/I).", "plannerFix": "planner adds +12.5%/r physical damage to the dummy hits; card: the copy kunai does not hit the dummy."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "kunai copy with random direction and copied hit map misses the dummy; explosion lands far away (C/I)"}], "confidence": "I", "note": "card p6 (C/I).", "plannerFix": "planner adds +12.5%/r physical damage to the dummy hits; card: the copy kunai does not hit the dummy."},
         "name": "Nail In The Coffin",
         "description": "Throw a piercing kunai at a nearby enemy with reduced damage each strike.",
         "maxRank": 5,
@@ -2351,8 +2280,8 @@
         "description": "Omnislash now always procs all your striking effects on hit with halved amount of slashes and decreased damage. Omnislash cooldown is increased.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "cooldown_added": 3},
-          "perRank": {"of_total_damage": -20, "cooldown_added": 0}
+          "base": {"retained_damage_percent": 0, "cooldown_added": 3},
+          "perRank": {"retained_damage_percent": 20, "cooldown_added": 0}
         }
       },
       {
@@ -2375,8 +2304,8 @@
         "description": "Throw poison coated daggers around with each slash inflicting poisoned and dealing increased damage to poisoned targets.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_poisoned_damage": 0, "extra_damage_poisoned": 0},
-          "perRank": {"increased_poisoned_damage": 45, "extra_damage_poisoned": 25}
+          "base": {"extra_damage_poisoned": 0},
+          "perRank": {"extra_damage_poisoned": 25}
         },
         "proc": {
           "trigger": "on_hit",
@@ -2474,6 +2403,7 @@
       "col": 0
     },
     "damageType": "arcane",
+    "otherDamageTypes": ["physical"],
     "range": 320,
     "baseCastRate": 1.75,
     "effectDuration": 2,
@@ -2482,15 +2412,7 @@
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
-      "weaponDamagePct": { "base": 100, "perLevel": 24 },
-      "flatPhysicalMin": {
-        "base": 1,
-        "perLevel": 1
-      },
-      "flatPhysicalMax": {
-        "base": 7,
-        "perLevel": 1
-      }
+      "weaponDamagePct": { "base": 100, "perLevel": 24 }
     },
     "manaCostFormula": {
       "base": 9,
@@ -2687,21 +2609,21 @@
         "description": "When landing nearby corpses are consumed to unleash a shadow explosion dealing area of effect damage and inflict burning.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "corpse_count": 0},
-          "perRank": {"increased_burning_damage": 75, "corpse_count": 4}
+          "base": {"corpse_count": 0},
+          "perRank": {"corpse_count": 4}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 75 } }
+            { "state": "burning", "amount": { "base": 0, "perRank": 75 }, "offTarget": true }
           ]
         }
       },
       {
         "id": "vortex_step",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.3, 1.6, 1.9, 2.2, 2.5, 2.8], "per": "use", "note": "skillsBlink spawns a Samurai_Shadow_Step_Vortex_Shadow_obj at every enemy within 260*(1 + 0.25r) px with line of sight; damage[1] = floor((d0 + d1)*(1 + 0.3r)), full InheritModifiers; PDP tick 15 frames, life 2 s, 5 px/frame, rectangular mask 59x35 rotated by direction: it stays on the dummy ~11 frames -> exactly +1 hit of (1 + 0.3r) D per use (flight direction I)"}], "confidence": "I", "note": "card p13 + R4 143#1 [resolved C/I].", "plannerFix": "planner has arcane skill damage +30/r (LSSD-like) and skill_range +25/r; card: +1 vortex object per enemy, 0.3r*D."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.3, 1.6, 1.9, 2.2, 2.5, 2.8], "per": "use", "note": "skillsBlink spawns a Samurai_Shadow_Step_Vortex_Shadow_obj at every enemy within 260*(1 + 0.25r) px with line of sight; damage[1] = floor((d0 + d1)*(1 + 0.3r)), full InheritModifiers; PDP tick 15 frames, life 2 s, 5 px/frame, rectangular mask 59x35 rotated by direction: it stays on the dummy ~11 frames -> exactly +1 hit of (1 + 0.3r) D per use (flight direction I)"}], "confidence": "I", "note": "card p13 + R4 143#1 [resolved C/I].", "plannerFix": "planner has arcane skill damage +30/r (LSSD-like) and skill_range +25/r; card: +1 vortex object per enemy, 0.3r*D."},
         "name": "Vortex Step",
         "description": "Pull nearby monsters towards you unleashing bolts of shadow energy into all directions when landing dealing additional damage and stunning them.",
         "maxRank": 3,
@@ -2804,14 +2726,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 100, "perLevel": 22.5 },
-      "flatPhysicalMin": {
-        "base": 1,
-        "perLevel": 1
-      },
-      "flatPhysicalMax": {
-        "base": 5,
-        "perLevel": 2
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2954,10 +2868,6 @@
         "name": "Wounding Slash",
         "description": "Chance to inflict bleed on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },

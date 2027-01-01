@@ -108,7 +108,6 @@ fn the_engines_subskill_hits_follow_the_sim() {
         [
             "celestial_collapse",
             "tidalwaves",
-            "lunar_architect",
             "orbit_breakout",
             "devastating_nebula"
         ]

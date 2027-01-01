@@ -1,11 +1,114 @@
 use super::super::*;
-use crate::calc::types::{EquippedAffix, EquippedItem};
+use super::empty_input;
+use crate::calc::types::{Affix, EquippedAffix, EquippedItem};
 
 const AFFIX_ID: &str = "15_30_to_life_t1_bear";
 
 const UNIQUE_CHARM: &str = "charm_angelic_air_melon";
 
 const CRYSTAL_STAT: &str = "crystal_satanic_all_resistances";
+
+const FORTRESS: &[&str] = &["rune_ol", "rune_sal", "rune_del", "rune_xo"];
+const BRISTLE: &[&str] = &["rune_rex", "rune_qi", "rune_sur", "rune_eth"];
+const RAINBOW: &[&str] = &["rune_vex", "rune_jah", "rune_sur"];
+const HALF_ENHANCED: &str = "gear_enhanced_defense_t1_armorer_s";
+const HALF_ENHANCED_PER_LEVEL: &str = "50_enhanced_defense_based_on_level_t1_fallen_sentry";
+/// Affix families next to the stat the game gives them.
+const FED_STATS: [(&str, &str); 56] = [
+    ("damage_taken_reduced_by_1_10", "damage_taken_reduced"),
+    (
+        "physical_damage_taken_reduced_by_1_2",
+        "physical_damage_reduction",
+    ),
+    (
+        "magic_damage_taken_reduced_by_1_2",
+        "magic_damage_reduction",
+    ),
+    ("fire_damage_absorbed", "fire_absorption"),
+    ("cold_damage_absorbed", "cold_absorption"),
+    ("lightning_damage_absorbed", "lightning_absorption"),
+    ("poison_damage_absorbed", "poison_absorption"),
+    ("arcane_damage_absorbed", "magic_absorption"),
+    ("life_increased_by_1_4", "increased_life"),
+    ("jewel_life_increased_by", "increased_life"),
+    ("mana_increased_by_1_3", "increased_mana"),
+    ("jewel_mana_increased_by", "increased_mana"),
+    ("1_2_life_per_second", "life_replenish"),
+    ("1_2_mana_per_second", "mana_replenish"),
+    ("replenish_life_5_10", "life_replenish_pct"),
+    ("replenish_mana_5_10", "mana_replenish_pct"),
+    ("1_4_increased_attack_rating", "attack_rating_pct"),
+    ("jewel_increased_attack_rating", "attack_rating_pct"),
+    ("explosion_area_of_effect_increased_by_1_2", "explosion_aoe"),
+    ("summon_life_increased_by_1_4", "summon_life"),
+    ("2_5_increased_sentry_attack_speed", "sentry_attack_speed"),
+    ("3_8_to_fire_skill_damage", "flat_fire_skill_damage"),
+    ("jewel_to_fire_skill_damage", "flat_fire_skill_damage"),
+    ("3_8_to_cold_skill_damage", "flat_cold_skill_damage"),
+    ("jewel_to_cold_skill_damage", "flat_cold_skill_damage"),
+    (
+        "3_8_to_lightning_skill_damage",
+        "flat_lightning_skill_damage",
+    ),
+    (
+        "jewel_to_lightning_skill_damage",
+        "flat_lightning_skill_damage",
+    ),
+    ("3_8_to_poison_skill_damage", "flat_poison_skill_damage"),
+    ("jewel_to_poison_skill_damage", "flat_poison_skill_damage"),
+    ("3_8_to_arcane_skill_damage", "flat_arcane_skill_damage"),
+    ("jewel_to_arcane_skill_damage", "flat_arcane_skill_damage"),
+    ("jewel_to_minimum_weapon_damage", "min_weapon_damage_flat"),
+    ("jewel_to_maximum_weapon_damage", "max_weapon_damage_flat"),
+    ("slows_target_by", "slow_target"),
+    ("1_to_maximum_all_resists", "max_all_resistances"),
+    (
+        "extra_damage_to_deep_frozen_monsters_2_5",
+        "extra_dmg_to_deep_frozen",
+    ),
+    (
+        "extra_damage_to_monsters_inflicted_with_ailments_3_5",
+        "extra_damage_ailments",
+    ),
+    ("ailment_damage_increased_by", "ailment_damage_all"),
+    ("ailment_damage_increased_by_5_10", "ailment_damage_all"),
+    (
+        "1_2_reduced_damage_taken_by_summons",
+        "summon_reduced_dmg_taken",
+    ),
+    ("2_8_to_summon_resistances", "summon_all_resist"),
+    ("of_physical_damage_taken_as_cold", "phys_dmg_taken_as_cold"),
+    ("of_physical_damage_taken_as_fire", "phys_dmg_taken_as_fire"),
+    (
+        "of_physical_damage_taken_as_lightning",
+        "phys_dmg_taken_as_lightning",
+    ),
+    (
+        "of_physical_damage_taken_as_arcane",
+        "phys_dmg_taken_as_arcane",
+    ),
+    ("100_to_life_based_on_level", "life_based_on_level"),
+    ("100_to_mana_based_on_level", "mana_based_on_level"),
+    (
+        "100_to_attack_rating_based_on_level",
+        "attack_rating_based_on_level",
+    ),
+    ("10_magic_find_based_on_level", "magic_find_based_on_level"),
+    (
+        "20_enhanced_damage_based_on_level",
+        "enhanced_damage_based_on_level",
+    ),
+    ("30_to_strength_based_on_level", "strength_based_on_level"),
+    ("30_to_dexterity_based_on_level", "dexterity_based_on_level"),
+    ("30_to_energy_based_on_level", "energy_based_on_level"),
+    (
+        "30_to_intelligence_based_on_level",
+        "intelligence_based_on_level",
+    ),
+    ("30_to_armor_based_on_level", "armor_based_on_level"),
+    ("30_to_vitality_based_on_level", "vitality_based_on_level"),
+];
+const SASH: &str = "belts_normal_sash";
 
 #[test]
 fn fuel_to_fire_consumed_count_scales_only_its_active_learned_payload() {
@@ -802,20 +905,20 @@ fn defense_affixes_use_their_own_stats_and_star_rules() {
             let inventory = Inventory::from([(
                 "weapon".into(),
                 EquippedItem {
-                    base_id: "base_mace_cudgel".into(),
+                    base_id: "base_mace_flail".into(),
                     stars: Some(stars),
                     affixes: vec![EquippedAffix {
                         affix_id: id.into(),
                         tier: 5,
                         roll: 1.,
-                        custom_value: None,
+                        ..Default::default()
                     }],
                     ..Default::default()
                 },
             )]);
             let mut attrs = SourceMap::new();
             let mut stats = SourceMap::new();
-            apply_inventory(&inventory, &mut attrs, &mut stats);
+            apply_inventory(&inventory, 100, &mut attrs, &mut stats);
             assert_eq!(
                 sum_ranged_from_map(&stats, key),
                 (expected, expected),
@@ -870,12 +973,15 @@ fn rainbow_sockets_floor_each_bonus_before_summing() {
             4,
             81.,
         ),
+        ("polearm_heroic_thorn_of_noxus", "rune_ist", vec![], 6, 111.),
+        // The fifth socket comes from a Satanic Crystal and stays normal.
+        ("s10_leviathans_ribcage", "rune_ist", vec![], 5, 103.),
         (
             "body_armor_heroic_gem_king_s_garb",
             "gem_pristine_topaz",
             vec![SocketType::Rainbow; 6],
             6,
-            132.,
+            90.,
         ),
     ] {
         let inventory = Inventory::from([(
@@ -890,7 +996,7 @@ fn rainbow_sockets_floor_each_bonus_before_summing() {
         )]);
         let mut attrs = SourceMap::new();
         let mut stats = SourceMap::new();
-        apply_inventory(&inventory, &mut attrs, &mut stats);
+        apply_inventory(&inventory, 100, &mut attrs, &mut stats);
         let socket_total: f64 = stats["magic_find"]
             .iter()
             .filter(|source| source.source_type == SourceType::Socket)
@@ -903,41 +1009,559 @@ fn rainbow_sockets_floor_each_bonus_before_summing() {
     }
 }
 
-#[test]
-fn auroras_might_grants_lunar_aura_and_preserves_rune_bonuses() {
-    let inventory = Inventory::from([(
-        "weapon".into(),
+fn socketed(base_id: &str, gems: &[&str]) -> Inventory {
+    Inventory::from([(
+        "item".into(),
         EquippedItem {
-            base_id: "base_mace_cudgel".into(),
-            socket_count: 3,
-            socketed: vec![
-                Some("rune_ymn".into()),
-                Some("rune_co".into()),
-                Some("rune_qi".into()),
-            ],
+            base_id: base_id.into(),
+            socket_count: gems.len() as u32,
+            socketed: gems.iter().map(|id| Some((*id).into())).collect(),
             ..Default::default()
         },
-    )]);
+    )])
+}
+
+fn assert_socket_totals(base_id: &str, gems: &[&str], expected: &[(&str, Ranged)]) {
     let mut attrs = SourceMap::new();
     let mut stats = SourceMap::new();
-    apply_inventory(&inventory, &mut attrs, &mut stats);
-    let ranks =
-        apply_item_granted_passive_stats(&inventory, None, &HashMap::new(), &mut attrs, &mut stats);
-    assert_eq!(ranks.get("lunar aura"), Some(&(12., 28.)));
-    assert_eq!(sum_ranged_from_map(&stats, "attack_rating_pct"), (24., 56.));
-    assert_eq!(sum_ranged_from_map(&stats, "all_resistances"), (24., 56.));
-    assert_eq!(
-        sum_ranged_from_map(&stats, "additive_arcane_damage"),
-        (370., 600.)
+    apply_inventory(&socketed(base_id, gems), 100, &mut attrs, &mut stats);
+    for (key, total) in expected {
+        let sockets = attrs.get(*key).or_else(|| stats.get(*key));
+        let sum = sockets
+            .into_iter()
+            .flatten()
+            .filter(|source| source.source_type == SourceType::Socket)
+            .fold((0., 0.), |sum, source| {
+                (sum.0 + source.value.0, sum.1 + source.value.1)
+            });
+        assert_eq!(sum, *total, "{base_id} with {gems:?}: {key}");
+    }
+}
+
+#[test]
+fn an_items_gem_bonus_adds_to_the_gems_own_stats_without_the_rainbow_factor() {
+    // Six topazes as the official wiki lists them for the garb.
+    assert_socket_totals(
+        "body_armor_heroic_gem_king_s_garb",
+        &["gem_pristine_topaz"; 6],
+        &[
+            ("additive_lightning_damage", (3072., 3072.)),
+            ("lightning_skills", (6., 6.)),
+            ("lightning_skill_damage", (90., 90.)),
+            ("ignore_lightning_res", (18., 18.)),
+            ("magic_find", (90., 90.)),
+        ],
     );
-    assert_eq!(
-        sum_ranged_from_map(&stats, "additive_cold_damage"),
-        (230., 280.)
+    // The cleaver's sockets are rainbow: only the gem's own damage is raised.
+    assert_socket_totals(
+        "axe_heroic_gem_king_s_cleaver",
+        &["gem_pristine_ruby"; 2],
+        &[
+            ("additive_fire_damage", (1536., 1536.)),
+            ("life_per_kill", (20., 20.)),
+            ("attack_rating_pct", (10., 10.)),
+        ],
     );
-    assert_eq!(sum_ranged_from_map(&stats, "life_steal"), (7., 7.));
-    assert_eq!(sum_ranged_from_map(&stats, "attack_damage"), (20., 20.));
-    assert_eq!(sum_ranged_from_map(&attrs, "dexterity"), (10., 10.));
-    assert_eq!(sum_ranged_from_map(&attrs, "energy"), (0., 0.));
+}
+
+#[test]
+fn a_one_socket_item_gives_its_gem_bonus_once_to_the_first_gem_that_has_one() {
+    // A Satanic Crystal can add a second socket.
+    assert_socket_totals(
+        "ring_heroic_azazel_s_despair",
+        &["s10_cthulhus_soul_gem"; 2],
+        &[
+            ("all_resistances", (31., 31.)),
+            ("ignore_all_res", (30., 30.)),
+        ],
+    );
+    assert_socket_totals(
+        "ring_heroic_azazel_s_despair",
+        &["gem_gurag_s_soulgem", "s10_cthulhus_soul_gem"],
+        &[
+            ("damage_return", (80., 80.)),
+            ("life_replenish_pct", (45., 45.)),
+            ("all_resistances", (8., 8.)),
+        ],
+    );
+    assert_socket_totals(
+        "gun_heroic_dreadnought",
+        &["gem_chipped_ruby", "gem_pristine_ruby"],
+        &[
+            ("fire_skills", (6., 10.)),
+            ("fire_skill_damage", (35., 60.)),
+            ("increased_attack_speed", (40., 60.)),
+        ],
+    );
+}
+
+#[test]
+fn a_socketed_gem_can_bring_the_items_skill_bonuses_which_stars_do_not_raise() {
+    let bonuses = |gem| {
+        let mut gun = socketed("gun_heroic_dreadnought", &[gem]);
+        let gun = EquippedItem {
+            stars: Some(5),
+            ..gun.remove("item").unwrap()
+        };
+        let inventory = Inventory::from([("weapon".into(), gun)]);
+        aggregate_item_skill_bonuses(&inventory, &data::data().items)
+    };
+    assert_eq!(
+        bonuses("gem_pristine_sapphire"),
+        HashMap::from([
+            ("freezing chain shot".into(), (15., 20.)),
+            ("frozen lead".into(), (12., 18.)),
+        ])
+    );
+    assert!(bonuses("gem_pristine_ruby").is_empty());
+}
+
+#[test]
+fn auroras_might_grants_lunar_aura_and_preserves_rune_bonuses() {
+    for stars in [None, Some(5)] {
+        let inventory = Inventory::from([(
+            "weapon".into(),
+            EquippedItem {
+                base_id: "base_mace_cudgel".into(),
+                stars,
+                socket_count: 3,
+                socketed: vec![
+                    Some("rune_ymn".into()),
+                    Some("rune_co".into()),
+                    Some("rune_qi".into()),
+                ],
+                ..Default::default()
+            },
+        )]);
+        let mut attrs = SourceMap::new();
+        let mut stats = SourceMap::new();
+        apply_inventory(&inventory, 100, &mut attrs, &mut stats);
+        let ranks = apply_item_granted_passive_stats(
+            &inventory,
+            None,
+            &HashMap::new(),
+            &mut attrs,
+            &mut stats,
+            &mut Default::default(),
+        );
+        assert_eq!(ranks.get("lunar aura"), Some(&(12., 28.)));
+        assert_eq!(sum_ranged_from_map(&stats, "attack_rating_pct"), (24., 56.));
+        assert_eq!(sum_ranged_from_map(&stats, "all_resistances"), (24., 56.));
+        assert_eq!(
+            sum_ranged_from_map(&stats, "additive_arcane_damage"),
+            (370., 600.)
+        );
+        assert_eq!(
+            sum_ranged_from_map(&stats, "additive_cold_damage"),
+            (230., 280.)
+        );
+        assert_eq!(sum_ranged_from_map(&stats, "life_steal"), (7., 7.));
+        assert_eq!(sum_ranged_from_map(&stats, "attack_damage"), (20., 20.));
+        assert_eq!(sum_ranged_from_map(&attrs, "dexterity"), (10., 10.));
+        assert_eq!(sum_ranged_from_map(&attrs, "energy"), (0., 0.));
+    }
+}
+
+#[test]
+fn stars_raise_the_skills_of_the_item_but_not_those_of_its_runeword() {
+    let runes = ["rune_ymn", "rune_rex", "rune_mal", "rune_ist", "rune_qi"];
+    let flail = EquippedItem {
+        stars: Some(5),
+        ..socketed("base_mace_flail", &runes).remove("item").unwrap()
+    };
+    let inventory = Inventory::from([("weapon".into(), flail)]);
+    assert_eq!(
+        aggregate_item_skill_bonuses(&inventory, &data::data().items),
+        HashMap::from([
+            ("flailstrike".into(), (4., 4.)),
+            ("combat orders".into(), (2., 6.)),
+            ("defensive shout".into(), (1., 6.)),
+            ("odin's fury".into(), (1., 4.)),
+        ])
+    );
+}
+
+#[test]
+fn stars_raise_the_base_stats_of_an_item_but_not_those_of_its_runeword() {
+    let speed = |stars| {
+        let boots = EquippedItem {
+            stars,
+            ..socketed("boots_normal_boneweave_boots", &["rune_ymn", "rune_del"])
+                .remove("item")
+                .unwrap()
+        };
+        let mut stats = SourceMap::new();
+        let inventory = Inventory::from([("boots".into(), boots)]);
+        apply_inventory(&inventory, 100, &mut SourceMap::new(), &mut stats);
+        sum_ranged_from_map(&stats, "movement_speed")
+    };
+    assert_eq!(speed(None), (15. + 50., 30. + 70.));
+    assert_eq!(speed(Some(5)), (18. + 50., 36. + 70.));
+}
+
+#[test]
+fn stars_raise_lower_grades_more() {
+    let starred = |base_id: &str| EquippedItem {
+        base_id: base_id.into(),
+        stars: Some(5),
+        ..Default::default()
+    };
+    let totals = |slot: &str, item: EquippedItem| {
+        let (mut attributes, mut stats) = (SourceMap::new(), SourceMap::new());
+        let inventory = Inventory::from([(slot.into(), item)]);
+        apply_inventory(&inventory, 100, &mut attributes, &mut stats);
+        let skills = aggregate_item_skill_bonuses(&inventory, &data::data().items);
+        (attributes, stats, skills)
+    };
+    for (base_id, speed) in [
+        ("boots_normal_boots", (7., 21.)),
+        ("boots_normal_light_plated_boots", (10., 27.)),
+        ("boots_normal_battle_boots", (13., 32.)),
+        ("boots_normal_war_boots", (12., 31.)),
+        ("boots_normal_boneweave_boots", (18., 36.)),
+        ("boots_satanic_rocket_boots", (54., 81.)),
+    ] {
+        let (_, stats, skills) = totals("boots", starred(base_id));
+        let shown = sum_ranged_from_map(&stats, "movement_speed");
+        assert_eq!(shown, speed, "{base_id}");
+        if base_id == "boots_satanic_rocket_boots" {
+            assert_eq!(skills["zoooooom"], (6., 8.));
+        }
+    }
+    let mut javelin = starred("base_throwing_javelin");
+    javelin.affixes.push(EquippedAffix {
+        affix_id: "1_5_to_strength_t5_fury".into(),
+        tier: 5,
+        roll: 1.,
+        ..Default::default()
+    });
+    let (attributes, ..) = totals("weapon", javelin);
+    let strength = sum_ranged_from_map(&attributes, "strength");
+    assert_eq!(strength, (45., 45.));
+}
+
+#[test]
+fn stars_raise_the_defense_of_the_base_before_enhanced_defense() {
+    for (base_id, enhanced, plain, starred) in [
+        ("boots_normal_boots", None, (2., 6.), (2., 8.)),
+        ("armors_normal_steel_armor", None, (22., 48.), (29., 64.)),
+        ("armors_boneweave", None, (210., 240.), (252., 288.)),
+        ("armors_boneweave", Some(100.), (420., 480.), (504., 576.)),
+        // 4 becomes 5 with its stars, then twice that; doubled first it would be 11.
+        (
+            "helmet_satanic_sentinel_s_headguard",
+            Some(100.),
+            (8., 16.),
+            (10., 22.),
+        ),
+    ] {
+        for (stars, expected) in [(0, plain), (5, starred)] {
+            let item = EquippedItem {
+                base_id: base_id.into(),
+                stars: Some(stars),
+                implicit_overrides: enhanced
+                    .map(|pct| ("enhanced_defense".into(), pct))
+                    .into_iter()
+                    .collect(),
+                ..Default::default()
+            };
+            let slot = data::get_item(base_id).unwrap().slot.clone();
+            let mut stats = SourceMap::new();
+            apply_inventory(
+                &Inventory::from([(slot, item)]),
+                100,
+                &mut SourceMap::new(),
+                &mut stats,
+            );
+            let defense = sum_ranged_from_map(&stats, "defense");
+            assert_eq!(defense, expected, "{base_id} at {stars} stars");
+        }
+    }
+}
+
+pub(super) fn worn(items: &[(&str, &str, &[&str], &[&str])]) -> Inventory {
+    items
+        .iter()
+        .map(|(slot, base_id, affixes, sockets)| {
+            let item = EquippedItem {
+                affixes: affixes
+                    .iter()
+                    .map(|id| EquippedAffix {
+                        affix_id: (*id).into(),
+                        tier: 1,
+                        roll: 1.,
+                        ..Default::default()
+                    })
+                    .collect(),
+                ..socketed(base_id, sockets).remove("item").unwrap()
+            };
+            (slot.to_string(), item)
+        })
+        .collect()
+}
+
+pub(super) fn stats_of(inventory: &Inventory) -> SourceMap {
+    let mut stats = SourceMap::new();
+    apply_inventory(inventory, 100, &mut SourceMap::new(), &mut stats);
+    stats
+}
+
+#[test]
+fn enhanced_defense_multiplies_everything_the_item_gives_to_defense() {
+    let chest = "armors_boneweave";
+    for (slot, base_id, affixes, sockets, expected) in [
+        ("armor", chest, &[][..], FORTRESS, (1890., 2640.)),
+        ("armor", chest, &[], BRISTLE, (510., 540.)),
+        // The runeword's own 150-220 Defense counts before its 425-550%.
+        (
+            "helmet",
+            "helmet_normal_great_helm",
+            &[],
+            RAINBOW,
+            (1008., 1781.),
+        ),
+        ("armor", chest, &[HALF_ENHANCED], &[], (315., 360.)),
+        (
+            "armor",
+            chest,
+            &["gear_enhanced_defense_t5_guardian_s"],
+            &[],
+            (945., 1080.),
+        ),
+        (
+            "armor",
+            chest,
+            &[HALF_ENHANCED, "quality_enhanced_defense_t5_quantum"],
+            &[],
+            (1155., 1320.),
+        ),
+        (
+            "armor",
+            chest,
+            &[HALF_ENHANCED_PER_LEVEL],
+            &[],
+            (315., 360.),
+        ),
+        ("armor", chest, &[], &["rune_old"], (242., 276.)),
+        (
+            "armor",
+            chest,
+            &[HALF_ENHANCED],
+            &["gem_pearlescento_jewel"],
+            (375., 420.),
+        ),
+        // The flat Defense of a gem counts on a ring too.
+        (
+            "ring_1",
+            "ring_heroic_azazel_s_despair",
+            &[],
+            &["gem_gurag_s_soulgem"],
+            (1000., 1000.),
+        ),
+        // 115-155% and another 50% per level.
+        (
+            "helmet",
+            "helmet_satanic_helm_of_dominator",
+            &[],
+            &[],
+            (69., 116.),
+        ),
+    ] {
+        let stats = stats_of(&worn(&[(slot, base_id, affixes, sockets)]));
+        let sources = &stats["defense"];
+        assert_eq!(sources.len(), 1, "{base_id}: {sources:?}");
+        assert_eq!(
+            sources[0].value, expected,
+            "{base_id} {affixes:?} {sockets:?}"
+        );
+        assert_eq!(sources[0].label, data::get_item(base_id).unwrap().name);
+    }
+}
+
+#[test]
+fn rows_that_are_no_enhanced_defense_of_the_item_leave_it_alone() {
+    let chest = |affixes: &[&str]| stats_of(&worn(&[("armor", "armors_boneweave", affixes, &[])]));
+    let total = |stats: &SourceMap, key: &str| sum_ranged_from_map(stats, key);
+
+    // The game adds Defense per level to the character, past the item's percent.
+    let colossus = chest(&[
+        "gear_enhanced_defense_t1_armorer_s",
+        "25_defense_based_on_level_t1_rugged_colossus",
+    ]);
+    assert_eq!(total(&colossus, "defense"), (315., 360.));
+    assert_eq!(total(&colossus, "defense_based_on_level"), (25., 25.));
+
+    // Unholy's row is Increased Defense, a percent of the whole character.
+    let unholy = chest(&["random_unholy_enhanced_defense"]);
+    assert_eq!(total(&unholy, "defense"), (210., 240.));
+    assert_eq!(total(&unholy, "defense_pct"), (20., 20.));
+}
+
+#[test]
+fn a_quality_adds_to_the_enhanced_damage_of_its_weapon() {
+    let quantum = "quality_enhanced_damage_t5_quantum";
+    let soldier = "25_50_enhanced_damage_t1_soldier_s";
+    let weapon = worn(&[("weapon", "base_gun_hand_cannon", &[quantum, soldier], &[])]);
+    let total = sum_ranged_from_map(&stats_of(&weapon), "enhanced_damage");
+    assert_eq!(total, (475., 475.));
+}
+
+fn character(
+    inventory: &Inventory,
+    jewels: &[TreeSocketContent],
+    custom: &[(&str, f64)],
+) -> ComputedStats {
+    let mut nodes: Vec<_> = data::tree_jewelry_ids().iter().copied().collect();
+    nodes.sort_unstable();
+    let sockets: HashMap<_, _> = nodes.into_iter().zip(jewels.iter().cloned()).collect();
+    let nodes = sockets.keys().copied().collect();
+    let custom: Vec<_> = custom
+        .iter()
+        .map(|(key, value)| CustomStat {
+            stat_key: key.to_string(),
+            value: value.to_string(),
+        })
+        .collect();
+    let (ranks, flags) = (HashMap::new(), HashMap::new());
+    compute_build_stats(&empty_input(
+        &ranks, inventory, &ranks, &flags, &custom, &nodes, &sockets, &flags, &ranks, &flags,
+    ))
+}
+
+pub(super) fn uncut_jewel(affix_id: &str) -> TreeSocketContent {
+    TreeSocketContent::Uncut {
+        affixes: vec![EquippedAffix {
+            affix_id: affix_id.into(),
+            tier: 1,
+            roll: 1.,
+            ..Default::default()
+        }],
+    }
+}
+
+/// The stats an affix adds at its best roll, on a belt or on an Uncut Jewel in the tree.
+fn fed_by(affix: &Affix) -> Vec<(String, Ranged)> {
+    let mut stats = SourceMap::new();
+    if affix.group_id.starts_with("jewel_") {
+        let node = *data::tree_jewelry_ids().iter().next().unwrap();
+        let jewel = HashMap::from([(node, uncut_jewel(&affix.id))]);
+        let nodes = HashSet::from([node]);
+        apply_tree_jewelry_sockets(&nodes, &jewel, &mut SourceMap::new(), &mut stats);
+    } else {
+        stats = stats_of(&worn(&[("belt", SASH, &[&affix.id], &[])]));
+        stats.remove("defense");
+    }
+    let keys = stats.keys();
+    keys.map(|key| (key.clone(), sum_ranged_from_map(&stats, key)))
+        .collect()
+}
+
+#[test]
+fn an_affix_feeds_the_stat_it_names() {
+    let mut wrong = Vec::new();
+    for (family, stat) in FED_STATS {
+        let affixes = data::data().affixes.values();
+        let tiers: Vec<_> = affixes.filter(|affix| affix.group_id == family).collect();
+        assert_eq!(tiers.len(), 5, "{family}");
+        for affix in tiers {
+            let best = affix.value_max.unwrap_or_default();
+            let fed = fed_by(affix);
+            if fed != [(stat.to_string(), (best, best))] {
+                wrong.push(format!("{} {fed:?}", affix.id));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn half_freeze_duration_feeds_its_own_stat() {
+    let affix = data::get_affix("half_freeze_duration_t1_tundra").unwrap();
+    let fed = [("half_freeze_duration".to_string(), (1., 1.))];
+    assert_eq!(fed_by(affix), fed);
+}
+
+#[test]
+fn an_affix_with_a_stat_has_a_value() {
+    let affixes = data::data().affixes.values();
+    let mut empty: Vec<_> = affixes
+        .filter(|affix| affix.stat_key.is_some())
+        .filter(|affix| affix.value_min.zip(affix.value_max).is_none())
+        .map(|affix| &affix.id)
+        .collect();
+    empty.sort();
+    assert!(empty.is_empty(), "{empty:#?}");
+}
+
+#[test]
+fn life_increased_by_a_percent_multiplies_the_life_of_the_character() {
+    let flat = [("life", 1000.)];
+    let belt = worn(&[("belt", SASH, &["life_increased_by_1_4_t5_lionheart_s"], &[])]);
+    let jewel = uncut_jewel("jewel_life_increased_by_t5_lionheart_s");
+    let bare = character(&Inventory::new(), &[], &flat).stats["life"].0;
+    assert!(bare >= 1000.);
+    let all = character(&belt, &[jewel], &flat).stats["life"].0;
+    assert_eq!(all, (bare * 1.3).floor());
+}
+
+#[test]
+fn enhanced_defense_on_jewelry_charms_and_jewels_raises_the_whole_defense() {
+    let armor = [
+        ("armor", "armors_boneweave", &[][..], &[][..]),
+        ("helmet", "helmet_normal_great_helm", &[HALF_ENHANCED], &[]),
+    ];
+    let bare = character(&Inventory::new(), &[], &[]).stats["defense"];
+    let plain = character(&worn(&armor), &[], &[]).stats["defense"];
+    // The helmet's 50% stays on the helmet: 42-54 becomes 63-81.
+    assert_eq!(plain, (bare.0 + 210. + 63., bare.1 + 240. + 81.));
+
+    let ring = (
+        "ring_1",
+        "rings_normal_bronze_ring",
+        &[HALF_ENHANCED][..],
+        &[][..],
+    );
+    let with_ring = character(&worn(&[armor[0], armor[1], ring]), &[], &[]);
+    let defense = with_ring.stats["defense"];
+    assert_eq!(defense, ((plain.0 * 1.5).floor(), (plain.1 * 1.5).floor()));
+    let shown = compute_stat_breakdown(&with_ring.stat_sources, "defense", None);
+    let from_ring: Vec<_> = shown
+        .additive_sources
+        .iter()
+        .filter(|source| source.label.contains("Bronze Ring"))
+        .map(|source| source.value)
+        .collect();
+    assert_eq!(from_ring, [(plain.0 * 0.5, plain.1 * 0.5)]);
+
+    // 50% + 50% + 15% + 15% + 15%, and Increased Defense multiplies the result.
+    let jewelry = worn(&[
+        armor[0],
+        armor[1],
+        ring,
+        (
+            "amulet",
+            "amulets_normal_golden_amulet",
+            &[HALF_ENHANCED],
+            &[],
+        ),
+        (
+            "charm_1",
+            "charms_normal_small_charm",
+            &["small_charm_enhanced_defense_t1_armorer_s"],
+            &[],
+        ),
+    ]);
+    let jewels = [
+        TreeSocketContent::Item {
+            id: "rune_old".into(),
+        },
+        uncut_jewel("jewel_enhanced_defense_t1_armorer_s"),
+    ];
+    let all = character(&jewelry, &jewels, &[("defense_pct", 20.)]).stats["defense"];
+    for (got, flat) in [(all.0, plain.0), (all.1, plain.1)] {
+        let expected = flat * 2.45 * 1.2;
+        assert!((got - expected).abs() < 1., "{got} for {expected}");
+    }
 }
 
 #[test]
@@ -973,7 +1597,7 @@ fn a_crystal_stat_on_a_common_runeword_counts_and_keeps_the_runeword() {
     )]);
     let mut attrs = SourceMap::new();
     let mut stats = SourceMap::new();
-    apply_inventory(&inventory, &mut attrs, &mut stats);
+    apply_inventory(&inventory, 100, &mut attrs, &mut stats);
     let runes: Vec<_> = socketed.iter().map(Option::as_deref).collect();
     assert!(data::detect_runeword(base, &runes).is_some(), "{}", base.id);
     let mut sources = attrs.values().chain(stats.values()).flatten();
@@ -987,12 +1611,12 @@ fn source_socket_prohibition_ignores_legacy_gems_but_keeps_common_sockets() {
         .values()
         .find(|gem| !gem.stats.is_empty())
         .unwrap();
-    let common = data::get_item("helmet_normal_cap").unwrap();
+    let common = data::get_item("gloves_normal_leather_gloves").unwrap();
     let forbidden = data::get_item("helmet_heroic_the_colossal_avenger").unwrap();
-    assert_eq!(forbidden.max_sockets, Some(0));
     for (base, expected_socket_source) in [(forbidden, false), (common, true)] {
+        assert_eq!(base.max_sockets, Some(0));
         let inventory = Inventory::from([(
-            "helmet".to_string(),
+            base.slot.clone(),
             EquippedItem {
                 base_id: base.id.clone(),
                 socket_count: 1,
@@ -1008,7 +1632,7 @@ fn source_socket_prohibition_ignores_legacy_gems_but_keeps_common_sockets() {
         )]);
         let mut attrs = SourceMap::new();
         let mut stats = SourceMap::new();
-        apply_inventory(&inventory, &mut attrs, &mut stats);
+        apply_inventory(&inventory, 100, &mut attrs, &mut stats);
         let has_socket = attrs
             .values()
             .chain(stats.values())
@@ -1131,40 +1755,11 @@ fn apply_tree_disables_zeros_life_replenish() {
 
 #[test]
 fn apply_skill_ranks_passive_pushes_when_allocated() {
-    // Find any class+skill combo with passive_stats.base set.
-    let pick = data::data()
-        .skills_by_class
-        .iter()
-        .find_map(|(class_id, skills)| {
-            for s in skills.iter() {
-                let has_passive = s
-                    .passive_stats
-                    .as_ref()
-                    .is_some_and(|p| p.base.as_ref().is_some_and(|b| !b.is_empty()));
-                if has_passive
-                    && s.kind != SkillKind::Aura
-                    && s.kind != SkillKind::Buff
-                    && !s
-                        .tags
-                        .as_ref()
-                        .is_some_and(|t| t.iter().any(|x| x == "Buff"))
-                {
-                    return Some((class_id.clone(), s.clone()));
-                }
-            }
-            None
-        });
-    let Some((class_id, skill)) = pick else {
-        eprintln!("no class/skill with passive_stats.base in data; skipping");
-        return;
-    };
-
-    let mut ranks = HashMap::new();
-    ranks.insert(skill.id.clone(), 3_u32);
-    let mut attrs: SourceMap = HashMap::new();
-    let mut stats: SourceMap = HashMap::new();
+    let ranks = HashMap::from([("master_poisoner".to_string(), 3_u32)]);
+    let mut attrs = SourceMap::new();
+    let mut stats = SourceMap::new();
     apply_skill_ranks(
-        Some(&class_id),
+        Some("amazon"),
         &ranks,
         None,
         &HashMap::new(),
@@ -1173,13 +1768,7 @@ fn apply_skill_ranks_passive_pushes_when_allocated() {
         &mut attrs,
         &mut stats,
     );
-    let total = attrs.values().map(|v| v.len()).sum::<usize>()
-        + stats.values().map(|v| v.len()).sum::<usize>();
-    assert!(
-        total > 0,
-        "expected passive contributions for skill '{}'",
-        skill.id
-    );
+    assert!(sum_contributions(&stats["poison_skill_damage"]).0 > 0.0);
 }
 
 #[test]
@@ -1249,7 +1838,7 @@ fn buffing_aura_effectiveness_scales_active_aura_passive() {
 }
 
 #[test]
-fn damage_per_resist_scales_enhanced_damage_from_summed_resistances() {
+fn damage_per_resist_raises_total_damage_and_never_takes_any_away() {
     let seed = |m: &mut SourceMap, key: &str, v: f64| {
         m.entry(key.to_string())
             .or_default()
@@ -1260,22 +1849,21 @@ fn damage_per_resist_scales_enhanced_damage_from_summed_resistances() {
                 forge: None,
             });
     };
-    // Positive: (fire 100 + cold 50) * 0.4 = +60 enhanced_damage.
+    // Positive: (fire 100 + cold 50) * 0.4 = +60.
     let mut pos: SourceMap = HashMap::new();
     seed(&mut pos, "fire_resistance", 100.0);
     seed(&mut pos, "cold_resistance", 50.0);
     seed(&mut pos, "damage_per_resist_point", 0.4);
     apply_damage_per_resist(&mut pos);
-    let ed = sum_ranged_from_map(&pos, "enhanced_damage");
-    assert!((ed.0 - 60.0).abs() < 1e-9, "positive: got {ed:?}");
+    let total = sum_ranged_from_map(&pos, "damage");
+    assert!((total.0 - 60.0).abs() < 1e-9, "positive: got {total:?}");
 
-    // Negative resist reduces damage: -300 * 0.4 = -120 (faithful, no clamp).
+    // The game takes max(0, sum).
     let mut neg: SourceMap = HashMap::new();
     seed(&mut neg, "fire_resistance", -300.0);
     seed(&mut neg, "damage_per_resist_point", 0.4);
     apply_damage_per_resist(&mut neg);
-    let edn = sum_ranged_from_map(&neg, "enhanced_damage");
-    assert!((edn.0 + 120.0).abs() < 1e-9, "negative: got {edn:?}");
+    assert!(!neg.contains_key("damage") && !neg.contains_key("enhanced_damage"));
 }
 
 #[test]
@@ -1349,6 +1937,7 @@ fn item_granted_conditional_blessing_gated_by_toggle() {
         &HashMap::new(),
         &mut off_attr,
         &mut off_stat,
+        &mut Default::default(),
     );
     let off = off_attr.values().map(|v| v.len()).sum::<usize>()
         + off_stat.values().map(|v| v.len()).sum::<usize>();
@@ -1359,7 +1948,14 @@ fn item_granted_conditional_blessing_gated_by_toggle() {
     on_cond.insert(cond, true);
     let mut on_attr: SourceMap = HashMap::new();
     let mut on_stat: SourceMap = HashMap::new();
-    apply_item_granted_passive_stats(&inv, Some(&extra), &on_cond, &mut on_attr, &mut on_stat);
+    apply_item_granted_passive_stats(
+        &inv,
+        Some(&extra),
+        &on_cond,
+        &mut on_attr,
+        &mut on_stat,
+        &mut Default::default(),
+    );
     let on = on_attr.values().map(|v| v.len()).sum::<usize>()
         + on_stat.values().map(|v| v.len()).sum::<usize>();
     assert!(on > 0, "blessing must apply while toggle is on");
@@ -1400,6 +1996,7 @@ fn berserkers_rage_raises_attack_and_magic_skill_damage() {
         &toggles,
         &mut attrs,
         &mut stats,
+        &mut Default::default(),
     );
     assert_eq!(sum_contributions(&stats["attack_damage"]), (27.0, 27.0));
     assert_eq!(
@@ -1470,6 +2067,7 @@ fn absolute_zero_grants_cold_break_from_rank_one() {
         &HashMap::new(),
         &mut attr_sources,
         &mut stat_sources,
+        &mut Default::default(),
     );
 
     let got = sum_contributions(stat_sources.get("cold_break").expect("cold_break missing"));
@@ -1540,39 +2138,21 @@ fn celestial_might_moves_half_of_every_elemental_increase_into_arcane() {
 }
 
 #[test]
-fn replaces_conversion_never_drives_its_source_negative() {
-    // A school whose only bonus is a `_more` multiplier: the converted figure
-    // includes it, so taking it all off the additive key would leave -8%.
+fn a_replaced_share_leaves_the_total_bonus_on_what_stays() {
+    // 50% with Total +8% is 54%: half of it turns arcane, half stays.
     let mut ranks: HashMap<String, Ranged> = HashMap::new();
     ranks.insert(normalize_skill_name("Celestial Might"), (1.0, 1.0));
     let mut stats: HashMap<String, Ranged> = HashMap::new();
-    stats.insert("lightning_skill_damage".into(), (0.0, 0.0));
+    stats.insert("lightning_skill_damage".into(), (50.0, 50.0));
     stats.insert("lightning_skill_damage_more".into(), (8.0, 8.0));
     let mut sources: SourceMap = HashMap::new();
 
     apply_item_granted_conversions(&ranks, &stats, &HashMap::new(), &mut sources);
 
-    let additive = sources
-        .get("lightning_skill_damage")
-        .map(|l| sum_contributions(l))
-        .unwrap_or((0.0, 0.0));
-    assert!(
-        additive.0.abs() < 1e-9 && additive.1.abs() < 1e-9,
-        "an empty additive side stays at zero, got {additive:?}"
-    );
-    let more = sources
-        .get("lightning_skill_damage_more")
-        .map(|l| sum_contributions(l))
-        .unwrap_or((0.0, 0.0));
-    assert!(
-        (more.0 + 4.0).abs() < 1e-9,
-        "the converted half of the multiplier is cancelled, got {more:?}"
-    );
-    let arcane = sum_contributions(sources.get("arcane_skill_damage").expect("arcane missing"));
-    assert!(
-        (arcane.0 - 4.0).abs() < 1e-9,
-        "arcane gains the converted half: {arcane:?}"
-    );
+    let gained = |key: &str| sum_contributions(&sources[key]);
+    assert_eq!(gained("arcane_skill_damage"), (27.0, 27.0));
+    assert_eq!(gained("lightning_skill_damage"), (-25.0, -25.0));
+    assert!(!sources.contains_key("lightning_skill_damage_more"));
 }
 
 #[test]
@@ -1605,8 +2185,13 @@ fn apply_inventory_implicit_overrides_replace_base_implicits() {
         let Some(implicit) = base.implicit.as_ref() else {
             continue;
         };
-        // An enhanced_defense override rescales the item's defense instead.
-        for override_key in implicit.keys().filter(|k| *k != "enhanced_defense") {
+        // Overrides of a percent rescale the Defense or block of the item instead.
+        let raised_block = implicit.contains_key("increased_block_chance");
+        let rescales = |key: &str| {
+            key.starts_with("enhanced_defense") || (raised_block && key.ends_with("block_chance"))
+        };
+        let stays = |key: &str| stat_def(key).is_some_and(|def| def.stays_on_item());
+        for override_key in implicit.keys().filter(|key| !rescales(key) && !stays(key)) {
             let mut inv: Inventory = HashMap::new();
             inv.insert(
                 base.slot.clone(),
@@ -1620,7 +2205,7 @@ fn apply_inventory_implicit_overrides_replace_base_implicits() {
             );
             let mut attrs: SourceMap = HashMap::new();
             let mut stats: SourceMap = HashMap::new();
-            apply_inventory(&inv, &mut attrs, &mut stats);
+            apply_inventory(&inv, 100, &mut attrs, &mut stats);
 
             // Rolled keys land on what the item rolled; unpicked they stay inert.
             let stat_key = match override_key.as_str() {
@@ -1663,7 +2248,7 @@ fn random_skill_element_lands_on_the_picked_element_skills() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
     let cold = stats
         .get("cold_skills")
         .expect("picked element gets the ranks");
@@ -1684,7 +2269,7 @@ fn all_skills_class_lands_on_the_picked_class() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
     let picked = stats
         .get("all_skills_jotunn")
         .expect("the roll lands on the picked class");
@@ -1707,14 +2292,14 @@ fn random_element_affix_stars_match_the_selected_skill_bonus() {
                         affix_id: "1_to_random_skill_element_t1_devoted".into(),
                         tier: 1,
                         roll: 1.,
-                        custom_value: None,
+                        ..Default::default()
                     }],
                     ..Default::default()
                 },
             )]);
             let mut attrs = SourceMap::new();
             let mut stats = SourceMap::new();
-            apply_inventory(&inventory, &mut attrs, &mut stats);
+            apply_inventory(&inventory, 100, &mut attrs, &mut stats);
             assert_eq!(
                 sum_ranged_from_map(&stats, &format!("{element}_skills")),
                 (expected, expected),
@@ -1759,7 +2344,7 @@ fn resolved_implicit_pins_replace_the_roll_once_even_with_stars() {
             )]);
             let mut attrs = SourceMap::new();
             let mut stats = SourceMap::new();
-            apply_inventory(&inv, &mut attrs, &mut stats);
+            apply_inventory(&inv, 100, &mut attrs, &mut stats);
             assert_eq!(
                 sum_ranged_from_map(&stats, resolved_key),
                 (4., 4.),
@@ -1781,7 +2366,7 @@ fn all_skills_class_is_inert_until_a_class_is_picked() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
     assert!(!stats.contains_key("all_skills"));
     assert!(!stats.contains_key("all_skills_class"));
 }
@@ -1797,7 +2382,7 @@ fn a_rolled_random_element_affix_lands_on_the_picked_element_skills() {
                 affix_id: "1_to_random_skill_element_t5_kindred".into(),
                 tier: 5,
                 roll: 1.0,
-                custom_value: None,
+                ..Default::default()
             }],
             random_skill_element: Some("fire".into()),
             ..Default::default()
@@ -1805,7 +2390,7 @@ fn a_rolled_random_element_affix_lands_on_the_picked_element_skills() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
     let fire = stats
         .get("fire_skills")
         .expect("picked element gets the ranks");
@@ -1824,14 +2409,14 @@ fn a_rolled_random_element_affix_is_inert_until_an_element_is_picked() {
                 affix_id: "1_to_random_skill_element_t5_kindred".into(),
                 tier: 5,
                 roll: 1.0,
-                custom_value: None,
+                ..Default::default()
             }],
             ..Default::default()
         },
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
     assert!(!stats.contains_key("fire_skills"));
     assert!(!stats.contains_key("random_skill_element"));
 }
@@ -1848,7 +2433,7 @@ fn random_skill_element_is_inert_until_an_element_is_picked() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
     assert!(!stats.contains_key("cold_skills"));
     assert!(!stats.contains_key("random_skill_element"));
 }
@@ -1875,7 +2460,7 @@ fn stars_scale_common_charms_only() {
         );
         let mut attrs: SourceMap = HashMap::new();
         let mut stats: SourceMap = HashMap::new();
-        apply_inventory(&inv, &mut attrs, &mut stats);
+        apply_inventory(&inv, 100, &mut attrs, &mut stats);
         sum_ranged_from_map(&stats, "life")
     };
 
@@ -1904,13 +2489,14 @@ fn a_crystal_on_a_small_or_large_charm_credits_its_rounded_up_share() {
                     tier: 1,
                     roll: 1.0,
                     custom_value,
+                    ..Default::default()
                 }],
                 ..Default::default()
             },
         )]);
         let mut attrs = SourceMap::new();
         let mut stats = SourceMap::new();
-        apply_inventory(&inv, &mut attrs, &mut stats);
+        apply_inventory(&inv, 100, &mut attrs, &mut stats);
         let sources = attrs.values().chain(stats.values()).flatten();
         sources
             .filter(|s| s.forge.is_some())
@@ -1943,7 +2529,7 @@ fn rakhuls_ritual_band_mirrors_the_other_ring() {
     );
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
     let poison = stats.get("poison_skills").expect("mirrored implicit lands");
     assert_eq!(poison.len(), 2, "counted once per ring");
     assert!(poison.iter().any(|c| c.label.ends_with("(mirrored)")));
@@ -1963,7 +2549,7 @@ fn two_ritual_bands_mirror_nothing() {
     }
     let mut attrs: SourceMap = HashMap::new();
     let mut stats: SourceMap = HashMap::new();
-    apply_inventory(&inv, &mut attrs, &mut stats);
+    apply_inventory(&inv, 100, &mut attrs, &mut stats);
     assert!(stats.is_empty() && attrs.is_empty());
 }
 
@@ -1979,7 +2565,7 @@ fn relic_slot_applies_pinned_ranged_implicit() {
     )]);
     let mut attrs = SourceMap::new();
     let mut stats = SourceMap::new();
-    apply_inventory(&inventory, &mut attrs, &mut stats);
+    apply_inventory(&inventory, 100, &mut attrs, &mut stats);
     let mana: Vec<_> = stats["increased_mana"].iter().map(|s| s.value).collect();
     assert_eq!(mana, vec![(15.0, 15.0)]);
 }
@@ -2035,7 +2621,7 @@ fn legacy_ignore_pin_replaces_base_once_and_stacks_with_nju_rune() {
     let inventory = Inventory::from([("armor".into(), item)]);
     let mut attrs = SourceMap::new();
     let mut sources = SourceMap::new();
-    apply_inventory(&inventory, &mut attrs, &mut sources);
+    apply_inventory(&inventory, 100, &mut attrs, &mut sources);
     apply_stat_fan_outs(&mut sources);
     let totals = compute_final_stats(&sources);
     assert_eq!(totals["ignore_all_res"], (26., 26.));

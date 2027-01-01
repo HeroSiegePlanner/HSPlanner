@@ -256,8 +256,7 @@ fn stash_items(wire: &Value) -> Result<Vec<EquippedItem>, String> {
     (0..items.len())
         .filter_map(|index| slots.get(index.to_string()))
         .map(|item| {
-            serde_json::from_value(item.clone())
-                .map_err(|error| format!("Invalid stash item: {error}"))
+            crate::saved_gear::item(item).map_err(|error| format!("Invalid stash item: {error}"))
         })
         .collect()
 }

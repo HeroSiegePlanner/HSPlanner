@@ -1,12 +1,17 @@
 //! Equipment composition; the parent view retains draft and comparison ownership.
 use super::*;
+use crate::choice_list::{LIST_WIDTH, refocus};
 use crate::gear_stash::{self, StashLine, StashRow};
 use crate::item_tooltip;
+use crate::stats_sidebar::SIDEBAR_WIDTH_PX;
+use gpui_kit::base::actions::Cancel;
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants};
+use gpui_kit::component::input::{MoveDown, MoveUp};
 use gpui_kit::component::scroll::{Scrollbar, ScrollbarMode};
+use hsplanner_engine::calc::stats;
 use hsplanner_ui::components::{
-    ModalSize, PlannerDialogExt, modal_eyebrow, modal_frame, modal_header, modal_height,
-    modal_layout, panel, panel_with_trailing, section_heading,
+    ModalSize, PlannerDialogExt, modal_frame, modal_height, modal_layout, panel,
+    panel_with_trailing, section_heading,
 };
 use hsplanner_ui::controls::segment;
 use hsplanner_ui::scroll::PageScroll;
@@ -16,6 +21,10 @@ use std::{
     sync::{LazyLock, Mutex},
 };
 
+/// Slot cells across the equipment board, and the gaps and paddings around them.
+const BOARD_CELLS_PX: f32 = 44. + 96. + 220. + 96.;
+const BOARD_FRAME_PX: f32 = 125.;
+const BOARD_MIN_FIT: f32 = 0.5;
 const STASH_HEADER_PX: f32 = 28.;
 const STASH_COLUMN_MIN_PX: f32 = 320.;
 const STASH_COLUMN_GAP_PX: f32 = 12.;
@@ -62,55 +71,122 @@ pub(super) fn decode_icon(bytes: &[u8]) -> Option<Arc<RenderImage>> {
 
 struct GearEditor {
     owner: Entity<GearView>,
-    picker_width: u16,
+    focus: FocusHandle,
+    size: DialogSize,
     _subscription: Subscription,
 }
 
-fn uses_item_picker_width(choosing: bool, picker: &Picker) -> u16 {
-    if !choosing {
-        return 0;
+impl GearEditor {
+    /// The close button cancels past this view, so only Escape stops here to leave a picker.
+    fn on_escape(&mut self, _: &Cancel, window: &mut Window, cx: &mut Context<Self>) {
+        self.owner.update(cx, |owner, cx| {
+            if owner.can_leave_picker(cx) {
+                owner.leave_picker(window, cx);
+            } else {
+                cx.propagate();
+            }
+        });
     }
-    match picker {
-        Picker::Affix | Picker::Forge | Picker::Augment => 640,
-        Picker::Items | Picker::Stash => 680,
-        _ => 0,
+
+    fn move_highlight(&mut self, rows: isize, cx: &mut Context<Self>) {
+        self.owner.update(cx, |owner, cx| {
+            if owner.choosing {
+                owner.move_highlight(rows, cx);
+            } else {
+                cx.propagate();
+            }
+        });
     }
 }
 
 impl Render for GearEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let (header, body, footer) = self.owner.update(cx, |owner, cx| {
+            if owner.choosing
+                && matches!(owner.picker, Picker::Items | Picker::Stash)
+                && owner.picker_context.is_none()
+            {
+                owner.prepare_item_picker(window, cx);
+            }
+            (
+                owner.editor_header(cx),
+                owner.editor(window, cx),
+                (!owner.choosing).then(|| owner.editor_footer(cx)),
+            )
+        });
         div()
+            // Keeps Escape here when the focused control goes away.
+            .track_focus(&self.focus)
+            .when(self.owner.read(cx).choosing, |view| {
+                view.on_mouse_down(MouseButton::Left, refocus(&self.owner.read(cx).search))
+            })
+            .on_action(cx.listener(Self::on_escape))
+            .on_action(cx.listener(|this, _: &MoveUp, _, cx| this.move_highlight(-1, cx)))
+            .on_action(cx.listener(|this, _: &MoveDown, _, cx| this.move_highlight(1, cx)))
             .flex_1()
             .min_h_0()
             .flex()
             .flex_col()
-            .line_height(relative(1.5))
+            .child(header)
             .child(
                 div()
                     .flex_1()
                     .min_h_0()
-                    .child(self.owner.update(cx, |owner, cx| {
-                        if owner.choosing
-                            && matches!(owner.picker, Picker::Items | Picker::Stash)
-                            && owner.picker_context.is_none()
-                        {
-                            owner.prepare_item_picker(window, cx);
-                        }
-                        owner.editor(window, cx)
-                    })),
+                    .line_height(relative(1.5))
+                    .child(body),
             )
-            .child(self.owner.update(cx, |owner, cx| owner.editor_footer(cx)))
+            .children(footer.map(|footer| footer.line_height(relative(1.5))))
     }
 }
 
+/// The width in units and the tallest it gets, in rems.
+#[derive(Clone, Copy, PartialEq)]
+struct DialogSize {
+    width: f32,
+    max_height: f32,
+}
+
 impl GearView {
+    /// Every list is equally wide; one of a few names gets a smaller window.
+    fn dialog_size(&self) -> DialogSize {
+        let (width, max_height) = match self.picker {
+            _ if !self.choosing && self.mercenary => (900., f32::INFINITY),
+            _ if !self.choosing => (1180., f32::INFINITY),
+            picker if picker.is_short() => (560., 40.),
+            _ => (LIST_WIDTH, f32::INFINITY),
+        };
+        DialogSize { width, max_height }
+    }
+
     fn open_slot(&mut self, slot: String, window: &mut Window, cx: &mut Context<Self>) {
+        self.load_slot(slot, window, cx);
+        self.open_editor(window, cx);
+    }
+
+    /// The item comes before the dialog, which then does not focus the list's search.
+    fn open_stashed(
+        &mut self,
+        slot: String,
+        item: EquippedItem,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.load_slot(slot, window, cx);
+        self.candidate = Some(item);
+        self.choosing = false;
+        self.load_icon();
+        self.changed(cx);
+        self.open_editor(window, cx);
+    }
+
+    fn load_slot(&mut self, slot: String, window: &mut Window, cx: &mut Context<Self>) {
         self.invalidate_item_picker();
         self.slot = slot;
         self.picker = Picker::Items;
         self.show_all_affixes = false;
         self.error = None;
         self.editing = true;
+        self.scroll_to_top();
         self.search
             .update(cx, |input, cx| input.set_value("", window, cx));
         self.revert(cx);
@@ -118,18 +194,20 @@ impl GearView {
         if self.choosing {
             self.prepare_item_picker(window, cx);
         }
-        let slot_key = self.slot.clone();
+    }
+
+    fn open_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let owner = cx.entity();
         let window_handle = window.window_handle();
         let editor = cx.new(|cx: &mut Context<GearEditor>| GearEditor {
-            picker_width: uses_item_picker_width(self.choosing, &self.picker),
+            focus: cx.focus_handle(),
+            size: self.dialog_size(),
             _subscription: cx.observe(&owner, move |editor, owner, cx| {
-                let owner = owner.read(cx);
-                let picker_width = uses_item_picker_width(owner.choosing, &owner.picker);
-                if editor.picker_width != picker_width {
-                    editor.picker_width = picker_width;
+                let size = owner.read(cx).dialog_size();
+                if editor.size != size {
+                    editor.size = size;
                     // The retained editor can update without rebuilding the dialog
-                    // layer. Refresh that layer only when its width mode changes.
+                    // layer. Refresh that layer only when its size changes.
                     cx.defer(move |cx| {
                         let _ = window_handle.update(cx, |_, window, _| window.refresh());
                     });
@@ -139,25 +217,16 @@ impl GearView {
             owner: owner.clone(),
         });
         let weak = owner.downgrade();
-        let mercenary = self.mercenary;
         window.open_planner_dialog(cx, move |dialog, window, cx| {
             let on_close = weak.clone();
-            let view = owner.read(cx);
-            let picker_width = uses_item_picker_width(view.choosing, &view.picker);
-            let logical_width = if picker_width > 0 {
-                f32::from(picker_width)
-            } else if mercenary {
-                900.
-            } else {
-                1180.
-            };
-            modal_frame(dialog, ModalSize::Custom(logical_width), window, cx)
-                .h(modal_height(window))
+            let size = owner.read(cx).dialog_size();
+            modal_frame(dialog, ModalSize::Custom(size.width), window, cx)
+                .h(modal_height(window).min(window.rem_size() * size.max_height))
                 .overlay_closable(false)
                 // Focused buttons keep their native Enter activation. An Enter
                 // bubbling from search or the dialog itself must not discard a draft.
                 .on_ok(|_, _, _| false)
-                // The close button and Escape discard the draft.
+                // The close button discards the draft, and so does Escape outside a picker.
                 .on_cancel(|_, _, _| true)
                 .on_close(move |_, _, cx| {
                     let _ = on_close.update(cx, |owner, cx| {
@@ -166,19 +235,10 @@ impl GearView {
                         owner.revert(cx);
                     });
                 })
-                .child(
-                    modal_layout(window)
-                        .child(modal_header(
-                            modal_eyebrow("gear-slot-eyebrow", tr("gear.slot")),
-                            gear_stash::slot_label(&slot_key),
-                            None,
-                            cx,
-                        ))
-                        .child(editor.clone()),
-                )
+                .child(modal_layout(window).child(editor.clone()))
         });
         if self.choosing {
-            window.focus(&self.search.read(cx).focus_handle(cx), cx);
+            self.focus_search(window, cx);
         }
     }
 
@@ -326,7 +386,13 @@ impl GearView {
         }
     }
 
-    fn doll(&self, cx: &Context<Self>) -> Div {
+    /// How far the board's cells shrink to stay beside the stats sidebar.
+    fn board_fit(window: &Window) -> f32 {
+        let page = window.viewport_size().width / window.rem_size() * 13. - SIDEBAR_WIDTH_PX;
+        ((page - BOARD_FRAME_PX) / BOARD_CELLS_PX).clamp(BOARD_MIN_FIT, 1.)
+    }
+
+    fn doll(&self, fit: f32, cx: &Context<Self>) -> Div {
         let p = cx.global::<TooltipTheme>();
         let snapshot = self.session.read(cx).snapshot();
         let equipment = data::game_config()
@@ -341,14 +407,16 @@ impl GearView {
             .filter(|k| !k.starts_with("charm_"))
             .count();
         let row = || div().flex().gap_3().items_start();
-        let col = |width: f32| div().w(rems(width / 13.)).flex().justify_center();
+        let col = |width: f32| div().w(rems(width * fit / 13.)).flex().justify_center();
+        let cell = |key: &str, width: f32, height: f32, empty: Option<&str>| {
+            self.slot_cell(key, width * fit, height * fit, empty, cx)
+        };
         let relics = div().flex().flex_col().gap_2().children((1..=5).map(|n| {
-            self.slot_cell(
+            cell(
                 &format!("relic_{n}"),
                 44.,
                 44.,
                 Some(&trf("gear.relic_short", &[("n", (n).to_string())])),
-                cx,
             )
         }));
         let potions = div().flex().gap_2().children((1..=4).map(|n| {
@@ -363,12 +431,11 @@ impl GearView {
                 .flex_col()
                 .items_center()
                 .gap_1()
-                .child(self.slot_cell(
+                .child(cell(
                     &key,
                     30.,
                     96.,
                     Some(&trf("gear.potion_short", &[("n", (n).to_string())])),
-                    cx,
                 ))
                 .when(snapshot.inventory.contains_key(&key), |view| {
                     view.child(
@@ -471,34 +538,24 @@ impl GearView {
                                 row()
                                     .items_end()
                                     .child(col(96.))
-                                    .child(
-                                        col(220.)
-                                            .child(self.slot_cell("helmet", 88., 88., None, cx)),
-                                    )
-                                    .child(col(96.).child(self.slot_cell(
+                                    .child(col(220.).child(cell("helmet", 88., 88., None)))
+                                    .child(col(96.).child(cell(
                                         "amulet",
                                         44.,
                                         44.,
                                         Some(tr("gear.amulet_short")),
-                                        cx,
                                     ))),
                             )
                             .child(
                                 row()
-                                    .child(
-                                        col(96.)
-                                            .child(self.slot_cell("weapon", 96., 176., None, cx)),
-                                    )
+                                    .child(col(96.).child(cell("weapon", 96., 176., None)))
                                     .child(
                                         col(220.)
-                                            .h(rems(176. / 13.))
+                                            .h(rems(176. * fit / 13.))
                                             .items_center()
-                                            .child(self.slot_cell("armor", 120., 150., None, cx)),
+                                            .child(cell("armor", 120., 150., None)),
                                     )
-                                    .child(
-                                        col(96.)
-                                            .child(self.slot_cell("offhand", 96., 176., None, cx)),
-                                    ),
+                                    .child(col(96.).child(cell("offhand", 96., 176., None))),
                             )
                             .child(
                                 row()
@@ -506,34 +563,27 @@ impl GearView {
                                     .child(
                                         col(220.)
                                             .gap_2()
-                                            .child(self.slot_cell(
+                                            .child(cell(
                                                 "ring_1",
                                                 44.,
                                                 44.,
                                                 Some(tr("gear.ring_short")),
-                                                cx,
                                             ))
-                                            .child(self.slot_cell("belt", 68., 44., None, cx))
-                                            .child(self.slot_cell(
+                                            .child(cell("belt", 68., 44., None))
+                                            .child(cell(
                                                 "ring_2",
                                                 44.,
                                                 44.,
                                                 Some(tr("gear.ring_short")),
-                                                cx,
                                             )),
                                     )
                                     .child(col(96.)),
                             )
                             .child(
                                 row()
-                                    .child(
-                                        col(96.)
-                                            .child(self.slot_cell("gloves", 88., 88., None, cx)),
-                                    )
+                                    .child(col(96.).child(cell("gloves", 88., 88., None)))
                                     .child(col(220.).child(potions))
-                                    .child(
-                                        col(96.).child(self.slot_cell("boots", 88., 88., None, cx)),
-                                    ),
+                                    .child(col(96.).child(cell("boots", 88., 88., None))),
                             ),
                     ),
             ),
@@ -899,11 +949,7 @@ impl GearView {
                         .on_click(cx.listener(
                             move |this, _, window, cx| {
                                 if let Some(slot) = &target {
-                                    this.open_slot(slot.clone(), window, cx);
-                                    this.candidate = Some(item.clone());
-                                    this.choosing = false;
-                                    this.load_icon();
-                                    this.changed(cx);
+                                    this.open_stashed(slot.clone(), item.clone(), window, cx);
                                 }
                             },
                         ))
@@ -1083,7 +1129,7 @@ impl GearView {
                     };
                     let mut badges = Vec::new();
                     if let Some((base, item)) = base.zip(item) {
-                        if let Some((min, max)) = base.defense_min.zip(base.defense_max) {
+                        if let Some((min, max)) = stats::item_defense(key, base, Some(item)) {
                             badges.push(trf(
                                 "gear.defense_badge",
                                 &[("min", (min).to_string()), ("max", (max).to_string())],
@@ -1352,6 +1398,20 @@ impl GearView {
                                         )
                                         .child(
                                             hsplanner_ui::controls::command_button(
+                                                "drop-sources",
+                                                tr("gear.drops.open"),
+                                                hsplanner_ui::controls::ButtonTone::Neutral,
+                                                hsplanner_ui::controls::ButtonSize::Small,
+                                                cx,
+                                            )
+                                            .on_click(
+                                                cx.listener(|this, _, window, cx| {
+                                                    this.open_drops(window, cx)
+                                                }),
+                                            ),
+                                        )
+                                        .child(
+                                            hsplanner_ui::controls::command_button(
                                                 "import-screenshot",
                                                 tr("gear.import_screenshot"),
                                                 hsplanner_ui::controls::ButtonTone::Neutral,
@@ -1378,7 +1438,7 @@ impl GearView {
                                     |view| view.justify_center(),
                                 )
                                 .gap_4()
-                                .child(self.doll(cx))
+                                .child(self.doll(Self::board_fit(window), cx))
                                 .child(self.charms(cx))
                                 .child(self.stash(cx)),
                         ),
@@ -1411,6 +1471,7 @@ fn stash_equip_targets(
 mod stash_target_tests {
     use super::*;
 
+    const GEMS_WITHOUT_ICONS: &[&str] = &["Cthulhu's Soul Gem", "Wildren Jewel"];
     const KNOWN_GAPS: &[&str] = &[
         "amulet_heroic_dragon_s_eye",
         "amulets_normal_elven_necklace",
@@ -1446,6 +1507,19 @@ mod stash_target_tests {
             .collect();
         missing.sort_unstable();
         assert_eq!(missing, KNOWN_GAPS);
+    }
+
+    #[::core::prelude::v1::test]
+    fn every_gem_has_an_icon_except_known_gaps() {
+        let mut missing: Vec<&str> = data::data()
+            .gems
+            .values()
+            .map(|gem| gem.name.as_str())
+            .filter(|name| socketable_icon(name).is_none())
+            .collect();
+        missing.sort_unstable();
+        assert_eq!(missing, GEMS_WITHOUT_ICONS);
+        assert!(socketable_icon("Pearlescento Jewel").is_some());
     }
 
     #[::core::prelude::v1::test]

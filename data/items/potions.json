@@ -23,6 +23,342 @@
     ]
   },
   {
+    "id": "potion_normal_lesser_life_potion",
+    "name": "Lesser Life Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "D",
+    "implicit": {
+      "flask_life": [
+        80,
+        185
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        8
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_minor_life_potion",
+    "name": "Minor Life Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "D",
+    "implicit": {
+      "flask_life": [
+        125,
+        425
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        8
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_life_potion",
+    "name": "Life Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "C",
+    "implicit": {
+      "flask_life": [
+        225,
+        750
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        8
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_large_life_potion",
+    "name": "Large Life Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "C",
+    "implicit": {
+      "flask_life": [
+        375,
+        1000
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        8
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_greater_life_potion",
+    "name": "Greater Life Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "B",
+    "implicit": {
+      "flask_life": [
+        600,
+        1500
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        10
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_superior_life_potion",
+    "name": "Superior Life Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "A",
+    "implicit": {
+      "flask_life": [
+        1450,
+        2200
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        6,
+        12
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_colossal_life_potion",
+    "name": "Colossal Life Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "S",
+    "implicit": {
+      "flask_life": [
+        1800,
+        2550
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        6,
+        15
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_eternal_life_potion",
+    "name": "Eternal Life Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "S",
+    "implicit": {
+      "flask_life": [
+        2400,
+        3750
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        12,
+        18
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_lesser_mana_potion",
+    "name": "Lesser Mana Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "D",
+    "implicit": {
+      "flask_mana": [
+        40,
+        65
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        8
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_minor_mana_potion",
+    "name": "Minor Mana Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "D",
+    "implicit": {
+      "flask_mana": [
+        60,
+        85
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        8
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_mana_potion",
+    "name": "Mana Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "C",
+    "implicit": {
+      "flask_mana": [
+        150,
+        250
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        8
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_large_mana_potion",
+    "name": "Large Mana Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "C",
+    "implicit": {
+      "flask_mana": [
+        185,
+        300
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        8
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_greater_mana_potion",
+    "name": "Greater Mana Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "B",
+    "implicit": {
+      "flask_mana": [
+        350,
+        600
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        5,
+        10
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_superior_mana_potion",
+    "name": "Superior Mana Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "A",
+    "implicit": {
+      "flask_mana": [
+        550,
+        900
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        6,
+        12
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_colossal_mana_potion",
+    "name": "Colossal Mana Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "S",
+    "implicit": {
+      "flask_mana": [
+        850,
+        1350
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        6,
+        15
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
+    "id": "potion_normal_eternal_mana_potion",
+    "name": "Eternal Mana Potion",
+    "baseType": "Potion",
+    "slot": "potion_1",
+    "rarity": "common",
+    "grade": "S",
+    "implicit": {
+      "flask_mana": [
+        1250,
+        2400
+      ],
+      "flask_duration": 4,
+      "flask_charges": [
+        12,
+        18
+      ]
+    },
+    "sockets": 0,
+    "maxSockets": 0
+  },
+  {
     "id": "potion_satanic_blood_of_spartan",
     "name": "Blood of Spartan",
     "baseType": "Potion",

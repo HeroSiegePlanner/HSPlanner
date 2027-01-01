@@ -154,7 +154,7 @@ fn a_ward_breathes_seven_times_at_the_dummy() {
 
 #[test]
 fn the_engines_subskill_hits_follow_the_sim_but_contaminations() {
-    assert!(parity::owned(CLASS, SKILL).is_empty());
+    assert_eq!(parity::owned(CLASS, SKILL), ["acid_components"]);
     let wrong = parity::misses_past(CLASS, SKILL, expected, engine, 0.01, parity::GRANTED);
     let wrong: Vec<String> = (wrong.into_iter())
         .filter(|line| !line.starts_with(CONTAMINATION))

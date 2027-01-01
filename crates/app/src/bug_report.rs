@@ -22,7 +22,7 @@ use hsplanner_ui::{
     components::{
         modal_eyebrow, modal_footer, modal_header, modal_label, modal_layout, modal_status,
     },
-    controls::{ButtonTone, PlannerControl, icon_button, modal_button, tab},
+    controls::{ButtonTone, PlannerControl, commit_button, icon_button, modal_button, tab},
     theme::{FONT_FAMILY, MONO_FONT_FAMILY, TooltipTheme},
 };
 use std::time::{Duration, Instant};
@@ -65,12 +65,14 @@ pub(super) fn open(session: Entity<Session>, window: &mut Window, cx: &mut App) 
                 (label, code)
             });
     let editor = cx.new(|cx| ReportEditor::new(build, window, cx));
+    let focus = editor.read(cx).title.read(cx).focus_handle(cx);
     window.open_planner_modal(cx, ModalSize::Standard, move |dialog, _, _| {
         dialog
             .overlay_closable(false)
             .on_ok(|_, _, _| false)
             .child(editor.clone())
     });
+    window.focus(&focus, cx);
 }
 struct ReportEditor {
     title: Entity<InputState>,
@@ -417,7 +419,8 @@ impl ReportEditor {
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()
-            .p_5()
+            .px_6()
+            .py_4()
             .flex()
             .flex_col()
             .gap_2p5()
@@ -594,7 +597,8 @@ impl Render for ReportEditor {
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()
-            .p_5()
+            .px_6()
+            .py_4()
             .flex()
             .flex_col()
             .gap_2p5()
@@ -603,6 +607,8 @@ impl Render for ReportEditor {
                 tr("report.type"),
                 Select::new(&self.kind_select)
                     .planner_style(cx)
+                    .h_8()
+                    .py_0()
                     .accessibility_label(tr("report.type"))
                     .disabled(locked)
                     .w_full(),
@@ -744,7 +750,7 @@ impl Render for ReportEditor {
                     .child(modal_status(status, status_color))
                     .when(!self.sent, |view| {
                         view.child(
-                            modal_button(
+                            commit_button(
                                 "report-send",
                                 if self.busy {
                                     tr("report.sending")
@@ -753,16 +759,13 @@ impl Render for ReportEditor {
                                 } else {
                                     tr("report.send")
                                 },
-                                ButtonTone::Primary,
+                                !locked
+                                    && !self.loading
+                                    && self.endpoint.is_some()
+                                    && validation.is_none(),
                                 cx,
                             )
                             .loading(self.busy)
-                            .disabled(
-                                locked
-                                    || self.loading
-                                    || self.endpoint.is_none()
-                                    || validation.is_some(),
-                            )
                             .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
                         )
                     }),

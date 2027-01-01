@@ -17,6 +17,7 @@ use hsplanner_engine::calc::{
     types::SkillKind,
 };
 use hsplanner_ui::i18n::{Locale, tr, trf};
+use hsplanner_ui::numbers::{number, range};
 use hsplanner_ui::{
     components::{panel, panel_with_trailing},
     controls::{ButtonSize, ButtonTone, PlannerControl, command_button},
@@ -257,19 +258,8 @@ pub(crate) fn main_skill_id(snapshot: &BuildSnapshot) -> Option<&str> {
 fn units(value: f32) -> Rems {
     rems(value / 13.)
 }
-fn decimal(value: f64) -> String {
-    if value.fract().abs() < f64::EPSILON {
-        format!("{value:.0}")
-    } else {
-        format!("{value:.2}")
-    }
-}
 fn decimal_range(value: (f64, f64)) -> String {
-    if value.0 == value.1 {
-        decimal(value.0)
-    } else {
-        format!("{}-{}", decimal(value.0), decimal(value.1))
-    }
+    range(&number(value.0, 2), &number(value.1, 2))
 }
 /// Presentation-only overview; the full engine trace remains available below it.
 fn calculation_overview(step: &CalculationStep) -> Option<(&'static str, &'static str)> {
@@ -279,7 +269,7 @@ fn calculation_overview(step: &CalculationStep) -> Option<(&'static str, &'stati
         "Physical base" => (tr("planner.calculation.weapon_added"), ""),
         "Synergy multiplier" => (tr("planner.calculation.synergies"), "×"),
         "Increased skill damage multiplier" => (tr("planner.calculation.increased_damage"), "×"),
-        "More skill damage multiplier" => (tr("planner.calculation.more_damage"), "×"),
+        "Total damage multiplier" => (tr("planner.calculation.more_damage"), "×"),
         "Attack damage multiplier" => (tr("planner.calculation.attack_synergies"), "×"),
         "Skill weapon multiplier" => (tr("planner.calculation.skill_scaling"), "×"),
         "Crushing blow + armor break" => (tr("planner.calculation.crushing_armor"), "×"),
@@ -525,7 +515,7 @@ impl StatsView {
         let shown = if zero {
             "—".into()
         } else {
-            crate::source_breakdown::format_source(value, percent)
+            crate::source_breakdown::format_total(value, percent)
         };
         let mut breakdown = compute_stat_breakdown(&computed.stat_sources, key, Some(value));
         breakdown.stat_name = label.to_owned();
@@ -1209,10 +1199,9 @@ impl StatsView {
         }
         let leading = div()
             .flex_1()
-            .min_w_0()
+            .min_w(units(230.))
             .p_4()
-            .border_r_1()
-            .border_color(p.border)
+            .bg(p.panel)
             .child(
                 div()
                     .flex()
@@ -1250,14 +1239,15 @@ impl StatsView {
             )
             .child(summary.child(tags));
         let values = div()
-            .w(relative(0.455))
+            .flex_1()
+            .min_w(units(230.))
             .p_4()
-            .flex()
-            .flex_wrap()
-            .gap_y_3()
+            .bg(p.panel)
+            .grid()
+            .grid_cols(2)
+            .gap_3()
             .children(metrics.into_iter().map(|(label, value)| {
                 div()
-                    .w(relative(0.5))
                     .flex()
                     .flex_col()
                     .gap_1()
@@ -1276,13 +1266,16 @@ impl StatsView {
                             .child(value),
                     )
             }));
+        // The gap shows the border colour as a divider, beside or below.
         div()
             .flex()
+            .flex_wrap()
             .items_stretch()
+            .gap_px()
             .rounded_sm()
             .border_1()
             .border_color(p.border)
-            .bg(p.panel)
+            .bg(p.border)
             .child(leading)
             .child(values)
     }
@@ -1630,7 +1623,13 @@ impl StatsView {
         );
         content
     }
-    fn ehp(&self, result: &PlannerPerformance, query: &str, cx: &Context<Self>) -> Option<Div> {
+    fn ehp(
+        &self,
+        result: &PlannerPerformance,
+        query: &str,
+        columns: u16,
+        cx: &Context<Self>,
+    ) -> Option<Div> {
         if !matches!(self.filter, Filter::All | Filter::Stats) {
             return None;
         }
@@ -1655,7 +1654,7 @@ impl StatsView {
             return None;
         }
         let p = cx.global::<TooltipTheme>();
-        let mut rows = div().flex().flex_wrap().gap_3();
+        let mut rows = div().grid().grid_cols(columns).gap_3();
         let mut disclosures = div();
         for entry in &result.computed.ehp.entries {
             let key = format!("ehp-{}", entry.damage_type);
@@ -1666,8 +1665,6 @@ impl StatsView {
                 Button::new(SharedString::from(key))
                     .ghost()
                     .h_auto()
-                    .min_w(units(110.))
-                    .flex_1()
                     .p_3()
                     .border_1()
                     .border_color(if worst { p.accent_deep } else { p.border })
@@ -1768,8 +1765,7 @@ impl StatsView {
                 .enumerate()
                 .filter(|(_, def)| {
                     def.modifies_attribute.is_none()
-                        && !def.item_only.unwrap_or(false)
-                        && !def.skill_scoped.unwrap_or(false)
+                        && def.is_on_sheet()
                         && group(&def.key, &def.category) == category
                         && (query.is_empty()
                             || def.name.to_lowercase().contains(query)
@@ -1848,7 +1844,7 @@ impl StatsView {
             (Row::Top, Some(result)) => {
                 let logical_width =
                     f32::from(window.viewport_size().width) / (f32::from(window.rem_size()) / 13.);
-                let attribute_columns = if logical_width >= 1024. {
+                let tile_columns = if logical_width >= 1024. {
                     6
                 } else if logical_width >= 640. {
                     3
@@ -1862,9 +1858,9 @@ impl StatsView {
                     .flex_col()
                     .gap_3p5()
                     .children(self.pinned(&result, &query, cx))
-                    .children(self.attributes(&result, &query, attribute_columns, cx))
+                    .children(self.attributes(&result, &query, tile_columns, cx))
                     .children(self.skills(&result, &query, cx))
-                    .children(self.ehp(&result, &query, cx))
+                    .children(self.ehp(&result, &query, tile_columns, cx))
                     .into_any_element()
             }
             (Row::StatsStart, _) => div()
@@ -2032,6 +2028,14 @@ impl Render for StatsView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[::core::prelude::v1::test]
+    fn calculation_steps_write_numbers_like_the_rest_of_the_app() {
+        assert_eq!(decimal_range((30., 32.)), "30–32");
+        assert_eq!(decimal_range((6.1, 7.8)), "6.1–7.8");
+        assert_eq!(decimal_range((1.62, 1.62)), "1.62");
+    }
+
     #[::core::prelude::v1::test]
     fn stat_categories_preserve_reference_priority() {
         assert!(matches!(group("life_steal", "offense"), Group::Resources));
