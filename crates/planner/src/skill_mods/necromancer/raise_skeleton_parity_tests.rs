@@ -1,6 +1,6 @@
 //! The engine's dummy hits held to the sim's as Raise Skeleton's nodes play: one warrior's strike,
 //! the hits per entity action the engine counts, and Winds of the Dead's whirled strike at its
-//! odds, which the engine folds into its skill damage.
+//! odds, which the engine folds into its hit.
 use super::{STRIKE, WHIRL_STRIKE, rolled};
 use crate::skill_mods::parity_tests as parity;
 use crate::skill_sim::Spawn;
@@ -26,7 +26,7 @@ fn expected(ranks: &[(&str, u32)]) -> f32 {
 }
 
 fn engine(ranks: &[(&str, u32)]) -> f32 {
-    let roll = parity::engine_skill_roll(CLASS, SKILL, ranks, WINDS);
+    let roll = parity::engine_hit_roll(CLASS, SKILL, ranks, WINDS);
     parity::engine_weighted(CLASS, SKILL, ranks) * roll
 }
 

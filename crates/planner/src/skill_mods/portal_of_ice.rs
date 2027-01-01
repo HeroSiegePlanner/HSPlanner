@@ -289,7 +289,7 @@ impl<'a> Blink<'a> {
         if self.tree.learned(SHREDDING) {
             let most = self.tree.own(SHREDDING, "max_skill_stacks").max(1.);
             let stacks = (self.tree.cast as f32 + 1.).min(most);
-            let percent = self.tree.own(SHREDDING, "cold_skill_damage") * stacks;
+            let percent = self.tree.own(SHREDDING, "conversion_skill_damage") * stacks;
             return Some(Buff {
                 frames: BUFF_FRAMES,
                 percent,

@@ -202,12 +202,17 @@ fn counted_keys(tags: &[String]) -> Vec<(&'static str, f64)> {
     keys
 }
 
+/// A radius stat raised by Total Area of Effect, which multiplies it.
+fn raised_area(value: &impl Fn(&str) -> f64, key: &str) -> f64 {
+    value(key) * (1. + value(TOTAL_AREA) / 100.)
+}
+
 /// A size stat's total after Spacial Conversion / Concentrated Damage take their share (0–100)
 /// of the AoE and explosion radius.
 fn kept(value: &impl Fn(&str) -> f64, key: &str, converted: [f64; 2]) -> f64 {
     let (total, share) = match key {
-        "area_of_effect" => (value(key) + value(TOTAL_AREA), converted[0]),
-        "explosion_aoe" => (value(key) + value(TOTAL_AREA), converted[1]),
+        "area_of_effect" => (raised_area(value, key), converted[0]),
+        "explosion_aoe" => (raised_area(value, key), converted[1]),
         _ => (value(key), 0.),
     };
     total * (1. - share.clamp(0., 100.) / 100.)
@@ -221,7 +226,7 @@ pub(crate) fn size_terms(
     converted: [f64; 2],
 ) -> (Vec<SizeTerm>, Vec<SizeTerm>) {
     let total = |key: &str| match key {
-        "area_of_effect" | "explosion_aoe" => value(key) + value(TOTAL_AREA),
+        "area_of_effect" | "explosion_aoe" => raised_area(&value, key),
         _ => value(key),
     };
     let kept = |key: &str| kept(&value, key, converted);
@@ -569,7 +574,7 @@ mod tests {
         let spell_aoe = tags(&["Spell", "Area of Effect"]);
         let (terms, _) = size_terms(&spell_aoe, 0.4, &value, [0., 0.]);
         let total: f64 = terms.iter().map(|t| t.scale).sum();
-        assert!((total - 0.58 * 0.4).abs() < 1e-9);
+        assert!((total - (0.4 * 1.08 + 0.1) * 0.4).abs() < 1e-9);
         let (converted, ignored) = size_terms(&spell_aoe, 1., &value, [100., 0.]);
         assert_eq!(
             converted.iter().map(|t| t.key).collect::<Vec<_>>(),

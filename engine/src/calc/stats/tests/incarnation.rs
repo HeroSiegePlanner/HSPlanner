@@ -377,22 +377,22 @@ fn manafury_disables_only_replenish_and_preserves_other_mana_recovery() {
 }
 
 #[test]
-fn shield_melee_bonus_requires_a_shield_and_stays_melee_scoped() {
+fn shield_melee_bonus_requires_a_shield_and_is_attack_damage() {
     let shield = data::data()
         .items
         .values()
         .find(|item| item.base_type == "Shield")
         .unwrap();
-    let off = audit_build(&[617], &[], &[]);
-    let on = audit_build(&[617], &[("offhand", &shield.id)], &[]);
-    assert_eq!(
-        off.stats.get("melee_damage").copied().unwrap_or_default(),
-        (0.0, 0.0)
-    );
-    assert_eq!(
-        on.stats.get("melee_damage").copied().unwrap_or_default(),
-        (8.0, 8.0)
-    );
+    for (items, percent) in [
+        (&[][..], 0.0),
+        (&[("offhand", shield.id.as_str())][..], 8.0),
+    ] {
+        let attack = |nodes: &[u32]| {
+            let stats = audit_build(nodes, items, &[]).stats;
+            stats.get("attack_damage").map_or(0.0, |v| v.0)
+        };
+        assert_eq!(attack(&[617]) - attack(&[]), percent);
+    }
 }
 
 #[test]
@@ -477,6 +477,7 @@ fn externally_granted_mixed_aura_scales_each_stat_with_its_effectiveness() {
         &HashMap::new(),
         &mut attrs,
         &mut stats,
+        &mut Default::default(),
     );
     assert_eq!(
         sum_contributions(&stats["additive_arcane_damage"]),
@@ -588,12 +589,13 @@ fn resistance_conversions_sum_elements_and_respect_sign_and_caps() {
 #[test]
 fn compound_life_conditions_apply_every_bonus_only_in_the_matching_state() {
     let value = |r: &ComputedStats, key: &str| r.stats.get(key).map_or(0.0, |v| v.0);
+    let faster = [("increased_attack_speed", 100.0)];
     for (node, condition, amount, defense_sign) in [
         (1050, "full_life", 25.0, -1.0),
         (1056, "life_below_40", 20.0, 1.0),
     ] {
-        let off = audit_build(&[node], &[], &[]);
-        let on = audit_build_with_conditions(&[node], &[], &[], &[(condition, true)], &[]);
+        let off = audit_build(&[node], &[], &faster);
+        let on = audit_build_with_conditions(&[node], &[], &faster, &[(condition, true)], &[]);
         for key in ["increased_attack_speed", "damage"] {
             assert_eq!(value(&on, key) - value(&off, key), amount, "{node}: {key}");
         }
@@ -653,10 +655,14 @@ fn unarmed_wargod_adds_strength_to_weapon_and_disables_strength_damage_only_unar
         unarmed.attributes["strength"].0 * 0.2
     );
     // Strength feeds Attack Damage (StatAttackDamage); unarmed Wargod drops it.
-    assert_eq!(unarmed.stats["attack_damage"].0, 10.0);
+    let attack = |build: &ComputedStats| build.stats.get("attack_damage").map_or(0.0, |v| v.0);
+    assert_eq!(
+        (attack(&unarmed), unarmed.stats["damage_unarmed"].0),
+        (0.0, 10.0)
+    );
     let armed = audit_build(&[391], &[("weapon", "base_melee_giant_axe")], &custom);
     assert!(!armed.stats.contains_key("str_to_unarmed_damage"));
-    assert!(armed.stats["attack_damage"].0 > unarmed.stats["attack_damage"].0);
+    assert!(attack(&armed) > 0.0);
 }
 
 #[test]
@@ -696,14 +702,50 @@ fn far_reaching_carnage_keeps_the_user_approved_melee_bonus() {
 }
 
 #[test]
-fn energetic_carnage_converts_final_energy_without_a_mana_threshold() {
-    for mana in [0.0, 5000.0] {
-        let r = audit_build(&[1193], &[], &[("to_energy", 1000.0), ("mana", mana)]);
-        assert_eq!(
-            r.stats["flat_ranged_physical_damage"].0,
-            r.attributes["energy"].0 * 0.25
-        );
-        assert!(!r.stats.contains_key("ranged_physical_per_500_mana"));
+fn energy_as_physical_damage_is_a_percent_without_a_mana_threshold() {
+    for (node, key, share) in [
+        (1193, "ranged_projectile_damage", 0.25),
+        (1231, "attack_damage", 0.15),
+    ] {
+        for mana in [0.0, 5000.0] {
+            let build =
+                |nodes: &[u32]| audit_build(nodes, &[], &[("to_energy", 1000.0), ("mana", mana)]);
+            let (off, on) = (build(&[]), build(&[node]));
+            let gain = on.stats[key].0 - off.stats.get(key).map_or(0.0, |v| v.0);
+            assert!(
+                (gain - on.attributes["energy"].0 * share).abs() < 1e-9,
+                "{node}"
+            );
+        }
+    }
+}
+
+#[test]
+fn physical_damage_per_500_mana_is_attack_damage() {
+    let build = |nodes: &[u32]| audit_build(nodes, &[], &[("mana", 5000.0)]);
+    let (off, on) = (build(&[]), build(&[1225]));
+    let attack = |stats: &ComputedStats| stats.stats.get("attack_damage").map_or(0.0, |v| v.0);
+    assert_eq!(
+        attack(&on) - attack(&off),
+        (on.stats["mana"].0 / 500.0).floor()
+    );
+}
+
+#[test]
+fn projectile_damage_with_a_weapon_kind_is_the_general_projectile_damage() {
+    for (node, kind) in [(1111, "Bow"), (1117, "Gun"), (1123, "Throwing")] {
+        let weapon = (data::data().items.values())
+            .find(|item| item.slot == "weapon" && weapon_kind_of(item) == kind)
+            .unwrap();
+        let build = |nodes: &[u32], items: &[_]| audit_build(nodes, items, &[]).stats;
+        let armed = [("weapon", weapon.id.as_str())];
+        let gain = |key: &str, items: &[_]| {
+            let of = |stats: &HashMap<String, Ranged>| stats.get(key).map_or(0.0, |v| v.0);
+            of(&build(&[node], items)) - of(&build(&[], items))
+        };
+        assert_eq!(gain("projectile_damage_increase", &armed), 10.0, "{kind}");
+        assert_eq!(gain("projectile_damage_increase", &[]), 0.0, "{kind}");
+        assert_eq!(gain("ranged_projectile_damage", &armed), 0.0, "{kind}");
     }
 }
 
@@ -731,22 +773,17 @@ fn physical_element_conversions_keep_percentages_until_the_skill_hit_exists() {
 #[test]
 fn dual_wield_permission_nodes_keep_their_total_speed_penalties() {
     for (node, key) in [(731, "increased_attack_speed"), (1275, "faster_cast_rate")] {
-        for increased in [0.0, 100.0] {
-            let custom = [(key, increased)];
-            let baseline = audit_build(&[], &[], &custom);
-            let changed = audit_build(&[node], &[], &custom);
-            let speed = |result: &ComputedStats| {
-                1.0 + result.stats.get(key).copied().unwrap_or_default().1 / 100.0
-            };
-            assert!((speed(&changed) / speed(&baseline) - 0.75).abs() < 1e-9);
-        }
+        let speed = |nodes: &[u32]| audit_build(nodes, &[], &[(key, 100.0)]).stats[key].1;
+        assert!((speed(&[node]) / speed(&[]) - 0.75).abs() < 1e-9);
     }
 }
 
 #[test]
 fn wizards_wrath_switches_cast_rate_and_global_damage_on_overheat() {
-    for (heated, expected_cast, expected_damage) in [(false, 50.0, 0.0), (true, -50.0, 50.0)] {
-        let result = audit_build_with_conditions(&[992], &[], &[], &[("overheated", heated)], &[]);
+    let faster = [("faster_cast_rate", 100.0)];
+    for (heated, expected_cast, expected_damage) in [(false, 150.0, 0.0), (true, 50.0, 50.0)] {
+        let result =
+            audit_build_with_conditions(&[992], &[], &faster, &[("overheated", heated)], &[]);
         // The diminishing-return pass folds Total Cast Rate into the final
         // cast-rate value and clears its multiplier bucket.
         assert_eq!(
@@ -770,8 +807,8 @@ fn mind_over_matter_adds_only_the_mana_available_for_damage_diversion() {
     assert_eq!(result.stats["damage_drained_from_mana"], (25.0, 25.0));
     let life = result.stats["life"].1;
     let mana = result.stats["mana"].1;
-    let ehp = crate::calc::defense::compute_ehp(&result.stats);
-    let physical = ehp
+    let physical = result
+        .ehp
         .entries
         .iter()
         .find(|entry| entry.damage_type == "physical")
@@ -869,9 +906,9 @@ fn spacial_conversion_preserves_radius_and_benefits_non_spell_area_skills() {
         &[],
         &[("area_of_effect", 40.0), ("area_of_effect_more", 50.0)],
     );
-    // (1 + 40%) × (1 + 50%) - 1 = 110%; half is copied without consuming radius.
-    assert_eq!(result.stats_combined["area_of_effect"], (110.0, 110.0));
-    assert_eq!(result.stats["area_skill_damage"], (55.0, 55.0));
+    // 40% × (1 + 50%) = 60%; half is copied without consuming radius.
+    assert_eq!(result.stats_combined["area_of_effect"], (60.0, 60.0));
+    assert_eq!(result.stats["area_skill_damage"], (30.0, 30.0));
     for tags in [
         vec!["Melee", "Area of Effect"],
         vec!["Spell", "Area of Effect"],
@@ -883,7 +920,7 @@ fn spacial_conversion_preserves_radius_and_benefits_non_spell_area_skills() {
                 &tags,
                 &result.stats,
             ),
-            (55.0, 55.0)
+            (30.0, 30.0)
         );
     }
     assert!(!result.stats.contains_key("spell_aoe_damage"));

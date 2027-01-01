@@ -1738,7 +1738,7 @@
         160
       ],
       "faster_hit_recovery": 20,
-      "block_chance": 20,
+      "increased_block_chance": 20,
       "defense_vs_missiles": 250,
       "to_dexterity": 40,
       "all_resistances": [
@@ -5388,7 +5388,7 @@
         380,
         475
       ],
-      "all_skills": [
+      "all_skills_redneck": [
         5,
         8
       ],
@@ -5477,7 +5477,7 @@
         850,
         950
       ],
-      "all_skills": [
+      "all_skills_amazon": [
         5,
         6
       ],
@@ -5521,7 +5521,7 @@
         350,
         400
       ],
-      "block_chance": 15,
+      "increased_block_chance": 15,
       "all_skills": [
         2,
         4
@@ -5754,8 +5754,12 @@
         60
       ],
       "damage_return": [
-        155,
-        230
+        100,
+        150
+      ],
+      "damage_return_more": [
+        55,
+        80
       ],
       "to_vitality": [
         40,

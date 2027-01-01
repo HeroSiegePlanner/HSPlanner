@@ -1,14 +1,20 @@
 use super::calculation::{number, range, scalar, stat_inputs, CalculationStep};
 use std::collections::HashMap;
 
+use crate::calc::affix_tags;
+use crate::calc::types::{AffixEffect, CritPool, WeaponPercent};
+
+use super::gear_flat::Target;
 use super::{
     collect_extra_damage_with_scoped, damage::bonus_source_synergy_pct, damage::element_keys,
-    deadly_blow_mult, r_max, r_min, rg, AttackSkillDamageBreakdown, AttrMap, ConditionMap,
-    DamageFormula, ExtraSource, ItemSkillBonuses, Skill, SkillDamageBreakdown, SkillRanks, StatMap,
-    Weapon,
+    damage::SynergyTarget, r_max, r_min, rg, total_stat, AttackSkillDamageBreakdown, AttrMap,
+    ConditionMap, DamageFormula, ExtraSource, ItemSkillBonuses, Ranged, Skill,
+    SkillDamageBreakdown, SkillRanks, StatMap, Weapon, ELEMENTS,
 };
 
 const CONVERSION_ORDER: [&str; 5] = ["arcane", "cold", "fire", "lightning", "poison"];
+/// The shortest base cooldown, in seconds, that "less damage with cooldown skills" counts.
+const LESS_DAMAGE_COOLDOWN: f64 = 1.0;
 
 pub struct AttackSkillInput<'a> {
     /// Optional cast cadence for persistent attack-damage skills.
@@ -66,6 +72,17 @@ fn physical_conversion(input: &AttackSkillInput<'_>) -> Option<(&'static str, (f
     best
 }
 
+fn target<'a>(input: &'a AttackSkillInput<'_>) -> Target<'a> {
+    Target {
+        skill: input.skill,
+        stats: input.stats,
+        scoped: input.scoped,
+        enemy_conditions: input.enemy_conditions,
+        enemy_resistances: input.enemy_resistances,
+        break_key: "elemental_break_on_strike",
+    }
+}
+
 fn converted_attack_elements(
     input: &AttackSkillInput<'_>,
     conversion: Option<(&'static str, (f64, f64))>,
@@ -83,7 +100,7 @@ fn converted_attack_elements(
     };
     let keys = element_keys(element).expect("element keys");
     // Only the element's own Skill Damage scales the converted share.
-    let shared_damage = rg(input.stats, keys.skill_damage);
+    let shared_damage = total_stat(input.stats, keys.skill_damage);
     let scoped_damage = rg(input.scoped, keys.skill_damage);
     let skill_damage = (
         shared_damage.0 + scoped_damage.0,
@@ -93,34 +110,13 @@ fn converted_attack_elements(
         (1.0 + skill_damage.0 / 100.0).max(0.0),
         (1.0 + skill_damage.1 / 100.0).max(0.0),
     );
-    let resistance = input.enemy_resistances.get(element).copied().unwrap_or(0.0);
-    let ignored = (total_pct(input, keys.ignore_res)
-        + total_pct(input, keys.legacy_ignore_res)
-        + total_pct(input, "enemy_all_resist"))
-    .clamp(0.0, 100.0);
-    let resistance_mult = (1.0 - resistance * (1.0 - ignored / 100.0) / 100.0).max(0.0);
-    let elemental_break = (total_pct(input, "elemental_break")
-        + total_pct(input, "elemental_break_on_strike"))
-    .max(0.0);
     let break_key = format!("{element}_break");
-    let element_break = if input
-        .enemy_conditions
-        .get(&break_key)
-        .copied()
-        .unwrap_or(false)
-    {
-        total_pct(input, &break_key).max(0.0)
-    } else {
-        0.0
-    };
-    // As on an elemental hit, the subtree's damage taken joins the elemental break sum.
-    let damage_taken = r_max(rg(input.scoped, "enemy_damage_taken_increased")).max(0.0);
-    let target_mult =
-        resistance_mult * (1.0 + (elemental_break + element_break + damage_taken) / 100.0);
+    let met = target(input).element(element);
+    let target_mult = met.mult();
     let (critical_break_average, critical_break_step) = super::critical_break_average_multiplier(
         element,
-        element_break,
-        elemental_break,
+        met.element_break,
+        met.elemental_break,
         input.stats,
         input.scoped,
     );
@@ -158,8 +154,8 @@ fn converted_attack_elements(
     calculation.push(CalculationStep::new(
         format!("Physical converted to {element}"),
         format!("floor({} physical hit before the physical break × {}% / 100 × (1 + {}% {element} Skill Damage / 100) × {} resistance × [1 + ({}% Elemental Break + {}% {element} Break + {}% damage taken) / 100]); the rest stays physical",
-            range(hit), range(pct), range(skill_damage), number(resistance_mult),
-            number(elemental_break), number(element_break), number(damage_taken)),
+            range(hit), range(pct), range(skill_damage), number(met.resistance_mult),
+            number(met.elemental_break), number(met.element_break), number(met.damage_taken)),
         (component.hit_min as f64, component.hit_max as f64),
     ));
     calculation.push(CalculationStep::new(
@@ -195,12 +191,7 @@ fn compute_attack_skill_damage_with_rank(
     let scaling = s.attack_scaling.as_ref()?;
 
     let all_skills = rg(input.stats, "all_skills");
-    let elem_bonus = s
-        .damage_type
-        .as_deref()
-        .and_then(element_keys)
-        .map(|k| rg(input.stats, k.skills))
-        .unwrap_or((0.0, 0.0));
+    let elem_bonus = crate::calc::rank::type_skills_sum(s.damage_types(), input.stats);
     let item = input
         .item_skill_bonuses
         .get(&s.name)
@@ -216,16 +207,26 @@ fn compute_attack_skill_damage_with_rank(
         )
     });
 
-    let skill_wdp_min = formula_at_clamped_opt(scaling.weapon_damage_pct.as_ref(), eff_min);
-    let skill_wdp_max = formula_at_clamped_opt(scaling.weapon_damage_pct.as_ref(), eff_max);
-    let skill_flat_min = formula_at_clamped_opt(scaling.flat_physical_min.as_ref(), eff_min);
-    let skill_flat_max = formula_at_clamped_opt(scaling.flat_physical_max.as_ref(), eff_max);
+    let lender = (scaling.percents_of.as_ref()).and_then(|name| input.skills_by_name.get(name));
+    let percent_skill = lender.unwrap_or(s);
+    let percents = percent_skill.attack_scaling.as_ref().unwrap_or(scaling);
+    let percent_rank = lender.map_or((eff_min, eff_max), |lender| {
+        let name = crate::calc::rank::normalize_skill_name(&lender.name);
+        crate::calc::rank::effective_rank_range_for(
+            lender,
+            input.skill_ranks_by_name.get(&name).copied().unwrap_or(0.0),
+            input.stats,
+            input.item_skill_bonuses,
+        )
+    });
+    let skill_wdp_min = formula_at_clamped_opt(percents.weapon_damage_pct.as_ref(), percent_rank.0);
+    let skill_wdp_max = formula_at_clamped_opt(percents.weapon_damage_pct.as_ref(), percent_rank.1);
     let rating_bonus = total_pct(input, "attack_rating_pct");
     let rating_multiplier = rg(input.scoped, "skill_attack_rating_multiplier_pct");
-    let skill_arp_min = formula_at_clamped_opt(scaling.attack_rating_pct.as_ref(), eff_min)
+    let skill_arp_min = formula_at_clamped_opt(percents.attack_rating_pct.as_ref(), percent_rank.0)
         * (1.0 + rating_multiplier.0 / 100.0)
         + rating_bonus;
-    let skill_arp_max = formula_at_clamped_opt(scaling.attack_rating_pct.as_ref(), eff_max)
+    let skill_arp_max = formula_at_clamped_opt(percents.attack_rating_pct.as_ref(), percent_rank.1)
         * (1.0 + rating_multiplier.1 / 100.0)
         + rating_bonus;
 
@@ -239,26 +240,29 @@ fn compute_attack_skill_damage_with_rank(
         w_min += unarmed.0;
         w_max += unarmed.1;
     }
-    let ed = rg(input.stats, "enhanced_damage");
-    let ed_more = rg(input.stats, "enhanced_damage_more");
+    let ed = total_stat(input.stats, "enhanced_damage");
     let add_phys = rg(input.stats, "additive_physical_damage");
-    let ranged_flat = if s.tags.iter().any(|tag| tag == "Ranged") {
-        rg(input.stats, "flat_ranged_physical_damage")
-    } else {
-        (0.0, 0.0)
+    let atk = total_stat(input.stats, "attack_damage");
+    let total_damage = rg(input.stats, "damage");
+    let unarmed = match input.weapon {
+        Some(_) => (0.0, 0.0),
+        None => rg(input.stats, "damage_unarmed"),
     };
-    let atk = rg(input.stats, "attack_damage");
-    let atk_more = rg(input.stats, "attack_damage_more");
+    let culling = rg(input.stats, "reapers_culling");
+    let total_mult = super::total_damage_factor((
+        total_damage.0 + unarmed.0 + culling.0,
+        total_damage.1 + unarmed.1 + culling.1,
+    ));
     // Most attack synergies share the attack-damage stage. Skills with an
     // explicit weapon-bonus model add them to the skill's bonus instead.
     let ((synergy_min, synergy_max), synergy_steps) = bonus_source_synergy_pct(
-        s,
+        percent_skill,
         input.attributes,
         input.stats,
         input.skill_ranks_by_name,
         input.skills_by_name,
         input.item_skill_bonuses,
-        true,
+        SynergyTarget::Weapon,
         None,
     );
     // A stacked bonus (Berserk) is one stack's value: the swing carries 100% plus every stack.
@@ -279,6 +283,13 @@ fn compute_attack_skill_damage_with_rank(
     let (mut extra_mult, mut extra_sources) = collect_extra_damage_with_scoped(
         input.stats,
         input.scoped,
+        s,
+        input.enemy_conditions,
+        Some("physical"),
+    );
+    let (finish, finish_step) = super::finishing_mult(
+        input.stats,
+        input.scoped,
         input.enemy_conditions,
         Some("physical"),
     );
@@ -289,17 +300,18 @@ fn compute_attack_skill_damage_with_rank(
             label: "Subtree",
             pct: input.of_total_damage,
         });
-        extra_mult *= (1.0 + input.of_total_damage / 100.0).max(0.0);
     }
+    let mut whole_mult = (1.0 + input.of_total_damage / 100.0).max(0.0);
 
     if super::self_damage_disabled(input.stats, &s.tags) {
-        extra_mult = 0.0;
+        whole_mult = 0.0;
         extra_sources.push(ExtraSource {
             stat_key: Some("self_damage_disabled"),
             label: "Mechanical Engineering: self damage disabled",
             pct: -100.0,
         });
     }
+    extra_mult *= whole_mult;
 
     let global_crit = super::crit_factors_with_tags(input.stats, false, &s.tags);
     let subtree_crit_chance = rg(input.scoped, "skill_crit_chance");
@@ -328,197 +340,152 @@ fn compute_attack_skill_damage_with_rank(
             * critical_damage_multiplier.1
             + subtree_crit_damage.1,
     );
-    let crit_min = global_crit.with_skill_bonuses(skill_crit_chance.0, skill_crit_damage.0);
-    let crit = global_crit.with_skill_bonuses(skill_crit_chance.1, skill_crit_damage.1);
-    // LoadTalentDamage's physical weapon-coefficient branch ignores its flat
-    // pool, including Leap stat437. See ../leap-evidence.md. Other tagged flat
-    // sources retain their existing behavior pending their own source audit.
-    let tagged_flat =
-        crate::calc::affix_tags::keys_for(crate::calc::types::AffixEffect::FlatDamage, &s.tags)
-            .into_iter()
-            .filter(|key| *key != "flat_leap_damage")
-            .fold((0.0, 0.0), |total, key| {
-                let value = rg(input.stats, key);
-                (total.0 + value.0, total.1 + value.1)
-            });
+    let (crit_min, crit) = if scaling.crit_pool == CritPool::Spell {
+        (super::CritFactors::NONE, super::CritFactors::NONE)
+    } else {
+        (
+            global_crit.with_skill_bonuses(skill_crit_chance.0, skill_crit_damage.0),
+            global_crit.with_skill_bonuses(skill_crit_chance.1, skill_crit_damage.1),
+        )
+    };
+    // Minimum and Maximum Damage change the weapon's roll, before Enhanced and flat damage.
+    let stat = |key| rg(input.stats, key);
+    let more = |pct: f64| (1.0 + pct / 100.0).max(0.0);
+    let roll_min = (w_min + stat("minimum_damage_flat").0 + stat("min_weapon_damage_flat").0)
+        * more(stat("minimum_damage_pct").0);
+    let roll_max = (w_max + stat("maximum_damage_flat").1 + stat("max_weapon_damage_flat").1)
+        * more(stat("maximum_damage_pct").1)
+        * more(stat("max_weapon_damage").1);
+    let base_min = roll_min * more(r_min(ed)) + r_min(add_phys) + input.conversion_flat;
+    let base_max = roll_max * more(r_max(ed)) + r_max(add_phys) + input.conversion_flat;
 
-    let (bound_flat, bound_multiplier) = super::damage_bound_bonuses(input.stats);
-    // Weapon damage stats 448/450 (Hydrangea) and 451 (Drax) scale weapon hits only, never spells.
-    let bound_flat = (
-        bound_flat.0 + rg(input.stats, "min_weapon_damage_flat").0,
-        bound_flat.1 + rg(input.stats, "max_weapon_damage_flat").1,
-    );
-    let bound_multiplier = (
-        bound_multiplier.0,
-        bound_multiplier.1 * (1.0 + rg(input.stats, "max_weapon_damage").1 / 100.0).max(0.0),
-    );
-    // Lucifer's Crown's -300% all resistance drives damage-per-resist ED far below -100%.
-    let base_min = w_min * (1.0 + r_min(ed) / 100.0).max(0.0) * (1.0 + r_min(ed_more) / 100.0)
-        + r_min(add_phys)
-        + ranged_flat.0
-        + skill_flat_min
-        + tagged_flat.0
-        + input.conversion_flat
-        + bound_flat.0;
-    let base_min = base_min * bound_multiplier.0;
-    let base_max = w_max * (1.0 + r_max(ed) / 100.0).max(0.0) * (1.0 + r_max(ed_more) / 100.0)
-        + r_max(add_phys)
-        + ranged_flat.1
-        + skill_flat_max
-        + tagged_flat.1
-        + input.conversion_flat
-        + bound_flat.1;
-    let base_max = base_max * bound_multiplier.1;
-
-    use crate::calc::{affix_tags, types::AffixEffect};
-    let tagged = affix_tags::sum_for(AffixEffect::Damage, &s.tags, input.stats);
-    let tagged_more = affix_tags::more_for(AffixEffect::DamageMore, &s.tags, input.stats);
+    // Without Physical on the skill's list the game gives the weapon percent no type and no tag
+    // bonus. Spell Projectile Damage never reaches a physical part.
+    let is_physical = s.damage_type.is_none() || s.damage_types().any(|dt| dt == "physical");
+    let mut tagged_keys = affix_tags::keys_for(AffixEffect::Damage, &s.tags);
+    tagged_keys.retain(|key| is_physical && *key != "spell_projectile_damage");
+    let tagged = tagged_keys.iter().fold((0.0, 0.0), |sum, key| {
+        let v = total_stat(input.stats, key);
+        (sum.0 + v.0, sum.1 + v.1)
+    });
+    let cooldown_mult = if s.base_cooldown >= LESS_DAMAGE_COOLDOWN {
+        more(stat("less_dmg_with_cd_skills").1)
+    } else {
+        1.0
+    };
     let tagged_factor = (
-        (1.0 + tagged.0 / 100.0).max(0.0) * tagged_more.0,
-        (1.0 + tagged.1 / 100.0).max(0.0) * tagged_more.1,
+        more(tagged.0) * cooldown_mult,
+        more(tagged.1) * cooldown_mult,
     );
     let has_wdp = scaling.weapon_damage_pct.is_some();
     let weapon_bonus_scaling = scaling.weapon_bonus_scaling && has_wdp;
     let subtree = rg(input.scoped, "subtree_damage");
     let weapon_subtree = rg(input.scoped, "weapon_subtree_damage");
-    let subtree_per_dexterity = rg(input.scoped, "subtree_damage_per_100_dexterity");
-    let dexterity = rg(input.attributes, "dexterity");
-    let dexterity_subtree = (
-        (dexterity.0 * 0.01) * (subtree_per_dexterity.0 * 0.01),
-        (dexterity.1 * 0.01) * (subtree_per_dexterity.1 * 0.01),
-    );
     let subtree_factor = (
-        (1.0 + (subtree.0 + weapon_subtree.0) / 100.0 + dexterity_subtree.0).max(0.0),
-        (1.0 + (subtree.1 + weapon_subtree.1) / 100.0 + dexterity_subtree.1).max(0.0),
+        (1.0 + (subtree.0 + weapon_subtree.0) / 100.0).max(0.0),
+        (1.0 + (subtree.1 + weapon_subtree.1) / 100.0).max(0.0),
     );
     let attack_synergy = if weapon_bonus_scaling {
         (0.0, 0.0)
     } else {
         (synergy_min, synergy_max)
     };
-    let atk_mult_min =
-        (1.0 + (r_min(atk) + attack_synergy.0) / 100.0) * (1.0 + r_min(atk_more) / 100.0);
-    let atk_mult_max =
-        (1.0 + (r_max(atk) + attack_synergy.1) / 100.0) * (1.0 + r_max(atk_more) / 100.0);
-    // The stored percentage includes neutral weapon damage. In this model the
-    // bonus and its synergies receive tag scaling before the neutral 100% returns.
-    let weapon_multiplier = |wdp: f64, synergy: f64, tag: f64, subtree: f64| {
-        let bonus = (wdp - 100.0 + synergy) * tag / 100.0;
-        if scaling.weapon_subtree_scales_full_hit {
-            ((1.0 + bonus) * subtree).max(0.0)
-        } else {
-            (1.0 + (wdp - 100.0 + synergy) * tag * subtree / 100.0).max(0.0)
+    let atk_mult_min = (1.0 + (r_min(atk) + attack_synergy.0) / 100.0) * total_mult.0;
+    let atk_mult_max = (1.0 + (r_max(atk) + attack_synergy.1) / 100.0) * total_mult.1;
+    let retained =
+        (input.scoped.get("retained_damage_percent")).map_or(1.0, |kept| kept.1.max(0.0) / 100.0);
+    // Synergies and matching tags scale the skill's percent, never the weapon's own 100%.
+    let weapon_multiplier = |subtree: Ranged| -> Ranged {
+        let at = |wdp: f64, synergy: f64, tag: f64, subtree: f64, weapon: f64| {
+            let (own, bonus) = match scaling.weapon_percent {
+                WeaponPercent::Bonus => (1.0, (wdp - 100.0 + synergy) * tag / 100.0),
+                WeaponPercent::Whole => (0.0, (wdp + synergy) * tag / 100.0),
+                WeaponPercent::Added => (1.0, (wdp + synergy) * tag / 100.0 / weapon.max(1.0)),
+            };
+            let kept = subtree * retained;
+            if scaling.weapon_subtree_scales_full_hit {
+                ((own + bonus) * kept).max(0.0)
+            } else {
+                (own + bonus * kept).max(0.0)
+            }
+        };
+        if !weapon_bonus_scaling {
+            return if has_wdp {
+                (skill_wdp_min / 100.0, skill_wdp_max / 100.0)
+            } else {
+                (1.0, 1.0)
+            };
         }
-    };
-    let (skill_mult_min, skill_mult_max) = if weapon_bonus_scaling {
         (
-            weapon_multiplier(
+            at(
                 skill_wdp_min,
                 synergy_min,
                 tagged_factor.0,
-                subtree_factor.0,
+                subtree.0,
+                base_min * atk_mult_min,
             ),
-            weapon_multiplier(
+            at(
                 skill_wdp_max,
                 synergy_max,
                 tagged_factor.1,
-                subtree_factor.1,
+                subtree.1,
+                base_max * atk_mult_max,
             ),
         )
-    } else if has_wdp {
-        (skill_wdp_min / 100.0, skill_wdp_max / 100.0)
-    } else {
-        (1.0, 1.0)
     };
     let third_attack = rg(input.scoped, "third_attack_subtree_damage");
     let proc_subtree = rg(input.scoped, "subtree_damage_on_proc");
-    let expected_skill_mult = if weapon_bonus_scaling {
-        (
-            weapon_multiplier(
-                skill_wdp_min,
-                synergy_min,
-                tagged_factor.0,
-                subtree_factor.0 + proc_subtree.0 / 100.0 + third_attack.0 / 300.0,
-            ),
-            weapon_multiplier(
-                skill_wdp_max,
-                synergy_max,
-                tagged_factor.1,
-                subtree_factor.1 + proc_subtree.1 / 100.0 + third_attack.1 / 300.0,
-            ),
-        )
-    } else {
-        (skill_mult_min, skill_mult_max)
-    };
-    let third_skill_mult = if weapon_bonus_scaling {
-        (
-            weapon_multiplier(
-                skill_wdp_min,
-                synergy_min,
-                tagged_factor.0,
-                subtree_factor.0 + (proc_subtree.0 + third_attack.0) / 100.0,
-            ),
-            weapon_multiplier(
-                skill_wdp_max,
-                synergy_max,
-                tagged_factor.1,
-                subtree_factor.1 + (proc_subtree.1 + third_attack.1) / 100.0,
-            ),
-        )
-    } else {
-        (skill_mult_min, skill_mult_max)
-    };
+    let (skill_mult_min, skill_mult_max) = weapon_multiplier(subtree_factor);
+    let expected_skill_mult = weapon_multiplier((
+        subtree_factor.0 + proc_subtree.0 / 100.0 + third_attack.0 / 300.0,
+        subtree_factor.1 + proc_subtree.1 / 100.0 + third_attack.1 / 300.0,
+    ));
+    let third_skill_mult = weapon_multiplier((
+        subtree_factor.0 + (proc_subtree.0 + third_attack.0) / 100.0,
+        subtree_factor.1 + (proc_subtree.1 + third_attack.1) / 100.0,
+    ));
 
     // Same crush/deadly stage weapon.rs applies, so a skill swing and a plain
     // swing agree.
     let armor_break_pct = total_pct(input, "armor_break");
     let crushing_blow_pct = total_pct(input, "crushing_blow_armor_break");
     let crush_armor_mult = 1.0 + (armor_break_pct + crushing_blow_pct) / 100.0;
-    // The physical break lands after conversion: converted damage copies the hit before it.
-    let unbroken = |value: f64| {
-        if crush_armor_mult > 0.0 {
-            value / crush_armor_mult
+    // The physical break and the finishing bonuses land after conversion: converted damage
+    // copies the hit before them.
+    let after_conversion = crush_armor_mult * finish;
+    let before_conversion = |value: f64| {
+        if after_conversion > 0.0 {
+            value / after_conversion
         } else {
             0.0
         }
     };
 
-    let deadly_blow_chance =
-        total_pct(input, "deadly_blow_chance") + total_pct(input, "deadly_blow");
-    let deadly_mult = deadly_blow_mult(
-        deadly_blow_chance,
-        total_pct(input, "deadly_blow_effectiveness"),
-    );
-
     let physical_skill_mult = {
-        let physical = rg(input.stats, "physical_skill_damage");
-        let more = rg(input.stats, "physical_skill_damage_more");
-        let (tagged, tagged_more) = if weapon_bonus_scaling {
-            ((0.0, 0.0), (1.0, 1.0))
+        let physical = total_stat(input.stats, "physical_skill_damage");
+        let tagged = if weapon_bonus_scaling {
+            (0.0, 0.0)
         } else {
-            (tagged, tagged_more)
+            tagged
         };
+        let summon = super::summon_bonus(s, input.stats);
         (
-            (1.0 + (physical.0 + tagged.0) / 100.0).max(0.0)
-                * (1.0 + more.0 / 100.0).max(0.0)
-                * tagged_more.0,
-            (1.0 + (physical.1 + tagged.1) / 100.0).max(0.0)
-                * (1.0 + more.1 / 100.0).max(0.0)
-                * tagged_more.1,
+            more(physical.0 + tagged.0) * more(summon.0),
+            more(physical.1 + tagged.1) * more(summon.1),
         )
     };
     let phys_hit_min = base_min
         * atk_mult_min
         * skill_mult_min
         * crush_armor_mult
-        * deadly_mult
+        * finish
         * extra_mult
         * physical_skill_mult.0;
     let phys_hit_max = base_max
         * atk_mult_max
         * skill_mult_max
         * crush_armor_mult
-        * deadly_mult
+        * finish
         * extra_mult
         * physical_skill_mult.1;
     // Mirrors the spell path: hit stays per-projectile, the average folds the
@@ -531,16 +498,41 @@ fn compute_attack_skill_damage_with_rank(
             * atk_mult_min
             * expected_skill_mult.0
             * crush_armor_mult
-            * deadly_mult
+            * finish
             * extra_mult
             * physical_skill_mult.0,
         base_max
             * atk_mult_max
             * expected_skill_mult.1
             * crush_armor_mult
-            * deadly_mult
+            * finish
             * extra_mult
             * physical_skill_mult.1,
+    );
+    // A swing's flat elements crit with the element they belong to: never on a plain attack.
+    let element_crit = match scaling.crit_pool {
+        CritPool::Attack => 1.0,
+        CritPool::Spell | CritPool::Both => {
+            super::crit_factors_with_tags(input.stats, true, &s.tags)
+                .with_skill_bonuses(subtree_crit_chance.1, subtree_crit_damage.1)
+                .avg_mult
+        }
+    };
+    let whole = (whole_mult, whole_mult);
+    let flat = if scaling.weapon_elements {
+        let total = (total_mult.0 * whole_mult, total_mult.1 * whole_mult);
+        target(input).flat_damage(ELEMENTS, total, element_crit)
+    } else {
+        target(input).flat_damage(s.summon_flat(), whole, element_crit)
+    };
+    let elemental_raw = input.poison_breakdown.map_or((0.0, 0.0), |p| p.raw_hit);
+    let raw_hit = (
+        base_min * atk_mult_min * expected_skill_mult.0 * physical_skill_mult.0 * whole_mult
+            + elemental_raw.0
+            + flat.raw.0,
+        base_max * atk_mult_max * expected_skill_mult.1 * physical_skill_mult.1 * whole_mult
+            + elemental_raw.1
+            + flat.raw.1,
     );
     let third_crit_damage = rg(input.scoped, "third_attack_skill_crit_damage");
     let third_crit_extra = (
@@ -548,20 +540,20 @@ fn compute_attack_skill_damage_with_rank(
             * atk_mult_min
             * third_skill_mult.0
             * crush_armor_mult
-            * deadly_mult
+            * finish
             * extra_mult
             * physical_skill_mult.0
-            * (crit_min.chance.clamp(0.0, 95.0) / 100.0)
+            * crit_min.rolled()
             * third_crit_damage.0
             / 300.0,
         base_max
             * atk_mult_max
             * third_skill_mult.1
             * crush_armor_mult
-            * deadly_mult
+            * finish
             * extra_mult
             * physical_skill_mult.1
-            * (crit.chance.clamp(0.0, 95.0) / 100.0)
+            * crit.rolled()
             * third_crit_damage.1
             / 300.0,
     );
@@ -582,8 +574,14 @@ fn compute_attack_skill_damage_with_rank(
     let (converted_elements, conversion_steps) = converted_attack_elements(
         input,
         conversion,
-        (unbroken(phys_hit_min), unbroken(phys_hit_max)),
-        (unbroken(phys_avg_min), unbroken(phys_avg_max)),
+        (
+            before_conversion(phys_hit_min),
+            before_conversion(phys_hit_max),
+        ),
+        (
+            before_conversion(phys_avg_min),
+            before_conversion(phys_avg_max),
+        ),
     );
     // The converted share leaves the physical hit; the game sets no 100% cap.
     let kept = conversion.map_or((1.0, 1.0), |(_, pct)| {
@@ -603,10 +601,18 @@ fn compute_attack_skill_damage_with_rank(
     let converted_avg = converted_elements
         .iter()
         .fold((0, 0), |sum, c| (sum.0 + c.avg_min, sum.1 + c.avg_max));
-    let combined_hit_min = phys_hit_min_i + poison_hit_min + converted_hit.0;
-    let combined_hit_max = phys_hit_max_i + poison_hit_max + converted_hit.1;
-    let combined_avg_min = phys_avg_min_i + poison_avg_min + converted_avg.0;
-    let combined_avg_max = phys_avg_max_i + poison_avg_max + converted_avg.1;
+    let flat_avg = (
+        flat.average.0 * double_damage.0 * (projectiles as f64 + extra_projectiles.0.max(0.0)),
+        flat.average.1 * double_damage.1 * (projectiles as f64 + extra_projectiles.1.max(0.0)),
+    );
+    let combined_hit_min =
+        phys_hit_min_i + poison_hit_min + converted_hit.0 + flat.hit.0.floor() as i64;
+    let combined_hit_max =
+        phys_hit_max_i + poison_hit_max + converted_hit.1 + flat.hit.1.floor() as i64;
+    let combined_avg_min =
+        phys_avg_min_i + poison_avg_min + converted_avg.0 + flat_avg.0.floor() as i64;
+    let combined_avg_max =
+        phys_avg_max_i + poison_avg_max + converted_avg.1 + flat_avg.1.floor() as i64;
 
     let (aps_min, aps_max) = super::attacks_per_second(input.stats);
 
@@ -646,34 +652,17 @@ fn compute_attack_skill_damage_with_rank(
             .unwrap_or_else(|| "Unarmed baseline".into()),
         (w_min, w_max),
     ));
-    for (label, formula, result) in [
-        (
+    if let Some(formula) = percents.weapon_damage_pct.as_ref() {
+        calculation.push(CalculationStep::new(
             "Skill weapon damage %",
-            scaling.weapon_damage_pct.as_ref(),
+            format!(
+                "max(0, {} + {} × {} effective rank)",
+                number(formula.base),
+                number(formula.per_level),
+                percent_skill.name
+            ),
             (skill_wdp_min, skill_wdp_max),
-        ),
-        (
-            "Skill flat physical minimum",
-            scaling.flat_physical_min.as_ref(),
-            scalar(skill_flat_min),
-        ),
-        (
-            "Skill flat physical maximum",
-            scaling.flat_physical_max.as_ref(),
-            scalar(skill_flat_max),
-        ),
-    ] {
-        if let Some(formula) = formula {
-            calculation.push(CalculationStep::new(
-                label,
-                format!(
-                    "max(0, {} + {} × effective rank)",
-                    number(formula.base),
-                    number(formula.per_level)
-                ),
-                result,
-            ));
-        }
+        ));
     }
     stat_inputs(
         &mut calculation,
@@ -691,11 +680,15 @@ fn compute_attack_skill_damage_with_rank(
             "max_weapon_damage",
             "attack_damage",
             "attack_damage_more",
+            "damage",
+            "damage_unarmed",
+            "reapers_culling",
             "armor_break",
             "crushing_blow_armor_break",
             "deadly_blow_chance",
             "deadly_blow",
             "deadly_blow_effectiveness",
+            "extra_damage_low_life",
             "crit_chance",
             "crit_damage",
             "crit_damage_more",
@@ -716,7 +709,17 @@ fn compute_attack_skill_damage_with_rank(
             scalar(0.0),
         ));
     }
-    calculation.push(CalculationStep::new("Physical base", format!("({} weapon × (1 + {}% enhanced / 100) × (1 + {}% more / 100) + {} additive + {} ranged flat + {} tagged flat + {} skill flat + {} converted + {} bound flat) × {} bound multipliers", range((w_min, w_max)), range(ed), range(ed_more), range(add_phys), range(ranged_flat), range(tagged_flat), range((skill_flat_min, skill_flat_max)), number(input.conversion_flat), range(bound_flat), range(bound_multiplier)), (base_min, base_max)));
+    calculation.push(CalculationStep::new(
+        "Physical base",
+        format!(
+            "{} weapon roll with its minimum and maximum bonuses × (1 + {}% enhanced / 100) + {} additive + {} converted",
+            range((roll_min, roll_max)),
+            range(ed),
+            range(add_phys),
+            number(input.conversion_flat)
+        ),
+        (base_min, base_max),
+    ));
     calculation.extend(synergy_steps);
     if let Some(stacks) = stacks {
         calculation.push(CalculationStep::new(
@@ -732,16 +735,14 @@ fn compute_attack_skill_damage_with_rank(
         stat_inputs(
             &mut calculation,
             input.stats,
-            affix_tags::keys_for(AffixEffect::Damage, &s.tags)
-                .into_iter()
-                .chain(affix_tags::keys_for(AffixEffect::DamageMore, &s.tags)),
+            tagged_keys.into_iter().chain(["less_dmg_with_cd_skills"]),
         );
         calculation.push(CalculationStep::new(
             "Weapon bonus tag multiplier",
             format!(
-                "(1 + {}% matching tag damage / 100) × {} matching tag more; scales the weapon bonus before adding the base weapon",
+                "(1 + {}% matching tag damage / 100) × {} on a skill with a cooldown; scales the weapon bonus before adding the base weapon",
                 range(tagged),
-                range(tagged_more)
+                number(cooldown_mult)
             ),
             tagged_factor,
         ));
@@ -759,9 +760,9 @@ fn compute_attack_skill_damage_with_rank(
         calculation.push(CalculationStep::new(
             "Physical skill multiplier",
             if weapon_bonus_scaling {
-                "(1 + physical skill damage% / 100) × physical more; matching tags already scale the weapon bonus"
+                "1 + physical skill damage% / 100; matching tags already scale the weapon bonus"
             } else {
-                "(1 + (physical + matching tagged skill damage)% / 100) × physical more × tagged more"
+                "1 + (physical + matching tagged skill damage)% / 100"
             },
             physical_skill_mult,
         ));
@@ -771,42 +772,37 @@ fn compute_attack_skill_damage_with_rank(
     calculation.push(CalculationStep::new(
         "Attack damage multiplier",
         format!(
-            "(1 + ({} attack + {} synergy)% / 100) × (1 + {}% more / 100)",
+            "(1 + ({} attack + {} synergy)% / 100) × {} total damage",
             range(atk),
             range(attack_synergy),
-            range(atk_more)
+            range(total_mult)
         ),
         (atk_mult_min, atk_mult_max),
     ));
-    if subtree_per_dexterity != (0.0, 0.0) {
-        calculation.push(CalculationStep::new(
-            "Skill damage from Dexterity",
-            format!(
-                "{} Dexterity / 100 × {}% per 100 Dexterity / 100; added to the own subtree multiplier",
-                range(dexterity),
-                range(subtree_per_dexterity)
-            ),
-            dexterity_subtree,
-        ));
-    }
     calculation.push(CalculationStep::new(
         "Skill weapon multiplier",
-        if weapon_bonus_scaling && scaling.weapon_subtree_scales_full_hit {
-            format!(
-                "max(0, (1 + ({}% weapon damage − 100 + {}% synergy) × {} matching tag multiplier / 100) × {} own subtree multiplier)",
+        if weapon_bonus_scaling {
+            let percent = format!(
+                "({}% weapon damage + {}% synergy) × {} matching tag multiplier",
                 range((skill_wdp_min, skill_wdp_max)),
                 range((synergy_min, synergy_max)),
-                range(tagged_factor),
-                range(subtree_factor)
-            )
-        } else if weapon_bonus_scaling {
-            format!(
-                "max(0, 1 + ({}% weapon damage − 100 + {}% synergy) × {} matching tag multiplier × {} own subtree multiplier / 100)",
-                range((skill_wdp_min, skill_wdp_max)),
-                range((synergy_min, synergy_max)),
-                range(tagged_factor),
-                range(subtree_factor)
-            )
+                range(tagged_factor)
+            );
+            let (own, percent) = match scaling.weapon_percent {
+                WeaponPercent::Bonus => ("1 + ", percent.replace("damage +", "damage − 100 +")),
+                WeaponPercent::Whole => ("", percent),
+                WeaponPercent::Added => ("1 + ", format!("{percent} / weapon hit")),
+            };
+            let kept = format!(
+                "{} own subtree multiplier × {} share kept",
+                range(subtree_factor),
+                number(retained)
+            );
+            if scaling.weapon_subtree_scales_full_hit {
+                format!("max(0, ({own}{percent} / 100) × {kept})")
+            } else {
+                format!("max(0, {own}{percent} / 100 × {kept})")
+            }
         } else if has_wdp {
             format!(
                 "{}% weapon damage / 100",
@@ -826,15 +822,7 @@ fn compute_attack_skill_damage_with_rank(
         ),
         scalar(crush_armor_mult),
     ));
-    calculation.push(CalculationStep::new(
-        "Deadly blow multiplier",
-        format!(
-            "1 + clamp({}%, 0, 100) / 100 × (1.35 × (1 + {}% effectiveness / 100) − 1)",
-            number(deadly_blow_chance),
-            number(total_pct(input, "deadly_blow_effectiveness"))
-        ),
-        scalar(deadly_mult),
-    ));
+    calculation.push(finish_step);
     for source in &extra_sources {
         stat_inputs(&mut calculation, input.stats, source.stat_key);
         calculation.push(CalculationStep::new(
@@ -859,7 +847,7 @@ fn compute_attack_skill_damage_with_rank(
             range((atk_mult_min, atk_mult_max)),
             range((skill_mult_min, skill_mult_max)),
             number(crush_armor_mult),
-            number(deadly_mult),
+            number(finish),
             number(extra_mult),
             range(kept)
         ),
@@ -882,9 +870,8 @@ fn compute_attack_skill_damage_with_rank(
             )
         } else {
             format!(
-                "(1 + {}% critical damage / 100) × (1 + {}% more / 100)",
-                number(crit.damage_pct),
-                number(r_max(rg(input.stats, "crit_damage_more")))
+                "1 + {}% critical damage / 100",
+                number(crit.damage_pct)
             )
         },
         (crit_min.on_crit_mult, crit.on_crit_mult),
@@ -982,23 +969,26 @@ fn compute_attack_skill_damage_with_rank(
         (phys_avg_min.floor(), phys_avg_max.floor()),
     ));
     calculation.extend(conversion_steps);
+    calculation.extend(flat.steps);
     calculation.push(CalculationStep::new(
         "Combined hit damage",
         format!(
-            "{} physical + {} elemental (see elemental calculation) + {} converted elements",
+            "{} physical + {} elemental (see elemental calculation) + {} converted elements + {} flat damage of the gear",
             range((phys_hit_min_i as f64, phys_hit_max_i as f64)),
             range((poison_hit_min as f64, poison_hit_max as f64)),
-            range((converted_hit.0 as f64, converted_hit.1 as f64))
+            range((converted_hit.0 as f64, converted_hit.1 as f64)),
+            range(flat.hit)
         ),
         (combined_hit_min as f64, combined_hit_max as f64),
     ));
     calculation.push(CalculationStep::new(
         "Average damage per swing",
         format!(
-            "{} average physical + {} average elemental + {} average converted elements",
+            "{} average physical + {} average elemental + {} average converted elements + {} average flat damage of the gear",
             range((phys_avg_min_i as f64, phys_avg_max_i as f64)),
             range((poison_avg_min as f64, poison_avg_max as f64)),
-            range((converted_avg.0 as f64, converted_avg.1 as f64))
+            range((converted_avg.0 as f64, converted_avg.1 as f64)),
+            range(flat_avg)
         ),
         (combined_avg_min as f64, combined_avg_max as f64),
     ));
@@ -1012,10 +1002,10 @@ fn compute_attack_skill_damage_with_rank(
             "Action cadence supplied by the entity, cooldown or persistent-skill model".into()
         } else {
             format!(
-                "{} base + min(base, 0.75) × {}% increased / 100, × (1 + {}% more / 100)",
+                "{} base + min(base, 0.75) × {}% increased / 100, × (1 + {}% subtree / 100)",
                 number(r_max(rg(input.stats, "attacks_per_second"))),
-                range(rg(input.stats, "increased_attack_speed")),
-                range(rg(input.stats, "increased_attack_speed_more"))
+                range(total_stat(input.stats, "increased_attack_speed")),
+                range(super::attack_speed_more(input.stats))
             )
         },
         (aps_min, aps_max),
@@ -1031,6 +1021,7 @@ fn compute_attack_skill_damage_with_rank(
     ));
 
     Some(AttackSkillDamageBreakdown {
+        raw_hit,
         calculation,
         effective_rank_min: eff_min,
         effective_rank_max: eff_max,
@@ -1038,8 +1029,6 @@ fn compute_attack_skill_damage_with_rank(
         weapon_damage_pct_max: skill_wdp_max,
         weapon_multiplier_min: skill_mult_min,
         weapon_multiplier_max: skill_mult_max,
-        skill_flat_phys_min: skill_flat_min,
-        skill_flat_phys_max: skill_flat_max,
         attack_rating_pct_min: skill_arp_min,
         attack_rating_pct_max: skill_arp_max,
         synergy_min_pct: synergy_min,
@@ -1054,7 +1043,8 @@ fn compute_attack_skill_damage_with_rank(
         attack_damage_min_pct: r_min(atk),
         attack_damage_max_pct: r_max(atk),
         armor_break_pct,
-        deadly_blow_chance,
+        deadly_blow_chance: total_pct(input, "deadly_blow_chance")
+            + total_pct(input, "deadly_blow"),
         crit_chance: crit.chance,
         crit_damage_pct: crit.damage_pct,
         crit_multiplier_avg: crit.avg_mult,
@@ -1089,10 +1079,6 @@ mod tests {
             name: "Test Swing".into(),
             tags: vec!["Attack".into()],
             damage_type: Some("physical".into()),
-            damage_formula: None,
-            damage_scaling: Default::default(),
-            damage_per_rank: None,
-            bonus_sources: Vec::new(),
             attack_kind: Some(crate::calc::skills::AttackKind::Attack),
             attack_scaling: Some(AttackSkillScaling {
                 // 100% weapon damage = a neutral skill multiplier, so these
@@ -1103,6 +1089,7 @@ mod tests {
                 }),
                 ..Default::default()
             }),
+            ..Default::default()
         }
     }
 
@@ -1236,7 +1223,8 @@ mod tests {
 
     #[test]
     fn conversion_keeps_the_rest_physical_and_scales_by_the_elements_skill_damage() {
-        // 1000 physical, Cold Impact and +40% Cold Skill Damage: 500 physical + 500 × 1.4 cold.
+        // 1000 physical, Cold Impact and +40% Cold Skill Damage doubled by its Total bonus:
+        // 500 physical + 500 × 1.8 cold.
         let mut s = skill();
         s.attack_scaling
             .as_mut()
@@ -1252,8 +1240,8 @@ mod tests {
             ("cold_skill_damage_more", 100.0),
         ]);
         let d = breakdown_for(&s, &shared, &StatMap::new(), &SkillRanks::new(), 1, 0.0);
-        assert_eq!(element_and_hits(&d), ("cold", 500, 700));
-        assert_eq!(d.combined_hit_max, 1200);
+        assert_eq!(element_and_hits(&d), ("cold", 500, 900));
+        assert_eq!(d.combined_hit_max, 1400);
     }
 
     #[test]
@@ -1409,16 +1397,16 @@ mod tests {
         ]);
         let out = breakdown_for(&s, &shared, &scoped, &SkillRanks::new(), 1, 0.);
         assert_eq!((out.physical_hit_min, out.physical_hit_max), (100, 100));
-        // 100 × (1 + 50% × (3.5..4.1 − 1)); 255 floors to 254 in f64.
-        assert_eq!((out.physical_avg_min, out.physical_avg_max), (225, 254));
+        // 100 × (1 + 50% × (3..3.6 − 1)); 230 floors to 229 in f64.
+        assert_eq!((out.physical_avg_min, out.physical_avg_max), (200, 229));
         let step = out
             .calculation()
             .iter()
             .find(|step| step.label() == "Critical damage multiplier")
             .unwrap();
-        assert!((step.value().0 - 3.5).abs() < 1e-9);
-        assert!((step.value().1 - 4.1).abs() < 1e-9);
-        assert_eq!(out.crit_damage_pct, 210.);
+        assert!((step.value().0 - 3.0).abs() < 1e-9);
+        assert!((step.value().1 - 3.6).abs() < 1e-9);
+        assert_eq!(out.crit_damage_pct, 260.);
         assert_eq!(shared["crit_damage"], (100., 100.));
     }
 
@@ -1449,7 +1437,7 @@ mod tests {
             0.,
         );
         let damage = breakdown_for(&blade, &shared, &StatMap::new(), &SkillRanks::new(), 1, 0.);
-        let expected = (1. + 0.7 * (3.9 - 1.), 1. + 0.7 * (4.35 - 1.));
+        let expected = (1. + 0.7 * (3.4 - 1.), 1. + 0.7 * (3.85 - 1.));
         assert_eq!(damage.physical_hit_min, ordinary.physical_hit_min);
         assert_eq!(damage.physical_hit_max, ordinary.physical_hit_max);
         assert_eq!(
@@ -1466,9 +1454,9 @@ mod tests {
             .iter()
             .find(|s| s.label() == "Critical damage multiplier")
             .unwrap();
-        assert!((step.value().0 - 3.9).abs() < 1e-12);
-        assert!((step.value().1 - 4.35).abs() < 1e-12);
-        assert_eq!(ordinary.crit_damage_pct, 100.);
+        assert!((step.value().0 - 3.4).abs() < 1e-12);
+        assert!((step.value().1 - 3.85).abs() < 1e-12);
+        assert_eq!(ordinary.crit_damage_pct, 150.);
     }
 
     #[test]
@@ -1574,10 +1562,10 @@ mod tests {
             converted_attack_elements(&input, conversion, (300.0, 300.0), (900.0, 900.0));
         assert_eq!(components.len(), 1);
         let fire = &components[0];
-        // 300 × 20% × (1 + 50% fire) × .75 res × (1 + 1 + 1 Break); magic and more stay out.
+        // 300 × 20% × (1 + 50% fire × 2) × .75 res × (1 + 1 + 1 Break); magic stays out.
         assert_eq!(fire.element, "fire");
-        assert_eq!(fire.hit_max, 202);
-        assert_eq!(fire.avg_max, 607);
+        assert_eq!(fire.hit_max, 270);
+        assert_eq!(fire.avg_max, 810);
         let mut critical_stats = shared.clone();
         critical_stats.insert("fire_break_crit_chance".into(), (15.0, 100.0));
         critical_stats.insert("fire_break_crit_damage".into(), (25.0, 25.0));
@@ -1591,12 +1579,12 @@ mod tests {
             (900.0, 900.0),
         );
         let critical_fire = &critical[0];
-        assert_eq!((critical_fire.hit_min, critical_fire.hit_max), (202, 202));
-        assert_eq!((critical_fire.avg_min, critical_fire.avg_max), (615, 658));
+        assert_eq!((critical_fire.hit_min, critical_fire.hit_max), (270, 270));
+        assert_eq!((critical_fire.avg_min, critical_fire.avg_max), (820, 877));
     }
 
     #[test]
-    fn weapon_damage_bounds_follow_enhanced_damage_and_feed_conversion_once() {
+    fn weapon_damage_bounds_change_the_roll_and_feed_conversion_once() {
         let shared = stats(&[
             ("enhanced_damage", 100.0),
             ("minimum_damage_flat", 8.0),
@@ -1613,10 +1601,10 @@ mod tests {
             1,
             0.0,
         );
-        // (100 * 2 + 8) * 1.5 and (100 * 2 + 32) * 2, all of it fire.
+        // (100 + 8) * 1.5 * 2 and (100 + 32) * 2 * 2, all of it fire.
         assert_eq!((d.physical_hit_min, d.physical_hit_max), (0, 0));
-        assert_eq!(d.converted_elements[0].hit_min, 312);
-        assert_eq!(d.converted_elements[0].hit_max, 464);
+        assert_eq!(d.converted_elements[0].hit_min, 324);
+        assert_eq!(d.converted_elements[0].hit_max, 528);
     }
 
     #[test]
@@ -1691,25 +1679,6 @@ mod tests {
     }
 
     #[test]
-    fn energetic_carnage_adds_physical_only_to_ranged_attacks() {
-        let mut s = skill();
-        let shared = stats(&[("flat_ranged_physical_damage", 250.0)]);
-        let empty = StatMap::new();
-        let ranks = SkillRanks::new();
-        let base = breakdown_for(&s, &empty, &empty, &ranks, 1, 0.0);
-        assert_eq!(
-            breakdown_for(&s, &shared, &empty, &ranks, 1, 0.0).physical_hit_max,
-            base.physical_hit_max
-        );
-        s.tags.push("Ranged".into());
-        let ranged = breakdown_for(&s, &shared, &empty, &ranks, 1, 0.0);
-        assert_eq!(
-            ranged.physical_hit_max,
-            (base.physical_hit_max as f64 * 3.5) as i64
-        );
-    }
-
-    #[test]
     fn double_damage_roll_changes_average_not_contact_damage_or_count() {
         let base = breakdown_for(
             &skill(),
@@ -1745,8 +1714,8 @@ mod tests {
             ("spell_damage", 500.0),
         ]);
         let result = breakdown_for(&s, &shared, &StatMap::new(), &SkillRanks::new(), 1, 0.0);
-        // 100 weapon × (1 + (40 + 10)/100) × 1.2 = 180, floored from 179.99… in f64.
-        assert_eq!(result.physical_hit_max, 179);
+        // 100 weapon × (1 + (40 × 1.2 + 10)/100).
+        assert_eq!(result.physical_hit_max, 158);
     }
 
     #[test]
@@ -1825,10 +1794,10 @@ mod tests {
 
     #[test]
     fn deadly_blow_effectiveness_scales_the_proc_bonus() {
-        // chance 100%: S8 deadly = 1.35 -> 100 * 1.35 = 135
+        // chance 100%: 100 * (1 + 0.35)
         let plain = hit_max(&stats(&[("deadly_blow_chance", 100.0)]), &StatMap::new());
         assert_eq!(plain, 135);
-        // +50% effectiveness: on-proc 1.35 * 1.5 = 2.025 -> 100 * 2.025 = 202.5
+        // +50% effectiveness: 100 * (1 + 0.35 * 1.5) = 152.5
         let boosted = hit_max(
             &stats(&[
                 ("deadly_blow_chance", 100.0),
@@ -1836,7 +1805,7 @@ mod tests {
             ]),
             &StatMap::new(),
         );
-        assert_eq!(boosted, 202);
+        assert_eq!(boosted, 152);
     }
 
     #[test]
@@ -1977,8 +1946,8 @@ mod tests {
         ]);
         let out = breakdown_for(&s, &shared, &scoped, &SkillRanks::new(), 1, 0.);
         assert_eq!((out.physical_hit_min, out.physical_hit_max), (200, 200));
-        assert_eq!((out.physical_avg_min, out.physical_avg_max), (475, 566));
-        assert_eq!(out.crit_damage_pct, 100.);
+        assert_eq!((out.physical_avg_min, out.physical_avg_max), (420, 508));
+        assert_eq!(out.crit_damage_pct, 150.);
         let mut no_crit = shared.clone();
         no_crit.insert("crit_chance".into(), (0., 0.));
         let out = breakdown_for(&s, &no_crit, &scoped, &SkillRanks::new(), 1, 0.);
@@ -2061,8 +2030,8 @@ mod tests {
             (
                 stats(&[("orbital_skill_damage_more", 100.0)]),
                 0.0,
-                2.8,
-                280,
+                1.9,
+                190,
             ),
             (stats(&[("spell_damage", 100.0)]), 0.0, 1.9, 190),
         ] {
@@ -2225,12 +2194,14 @@ mod tests {
     }
 
     #[test]
-    fn explanation_includes_weapon_more_deadly_and_projectile_averaging() {
+    fn explanation_includes_weapon_total_deadly_and_projectile_averaging() {
         let d = breakdown_for(
             &skill(),
             &stats(&[
+                ("enhanced_damage", 50.0),
                 ("enhanced_damage_more", 100.0),
-                ("attack_damage_more", 50.0),
+                ("attack_damage", 25.0),
+                ("attack_damage_more", 100.0),
                 ("deadly_blow_chance", 100.0),
                 ("deadly_blow_effectiveness", 50.0),
                 ("crit_chance", 50.0),
@@ -2250,7 +2221,7 @@ mod tests {
         };
         assert_eq!(step("Physical base").value(), (240.0, 240.0));
         assert_eq!(step("Attack damage multiplier").value(), (1.5, 1.5));
-        assert!((step("Deadly blow multiplier").value().0 - 2.025).abs() < 1e-12);
+        assert!((step("Deadly blow multiplier").value().0 - 1.525).abs() < 1e-12);
         assert_eq!(
             step("Average damage per swing").value(),
             (d.combined_avg_min as f64, d.combined_avg_max as f64)

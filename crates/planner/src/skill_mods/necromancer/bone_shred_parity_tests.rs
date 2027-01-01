@@ -129,7 +129,7 @@ fn the_fan_its_shards_and_the_bomb_hit_as_they_are_made() {
 
 #[test]
 fn the_engines_subskill_hits_follow_the_sim() {
-    assert!(parity::owned(CLASS, SKILL).is_empty());
+    assert_eq!(parity::owned(CLASS, SKILL), ["bonerang"]);
     let mut wrong = parity::misses_past(CLASS, SKILL, expected, engine, 0.01, parity::GRANTED);
     let even = EVEN_FANS.map(|rank| format!("{ENDOCHONDRAL} r{rank}:"));
     wrong.retain(|line| !line.starts_with(BOMB) && !even.iter().any(|e| line.starts_with(e)));

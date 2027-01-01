@@ -7,6 +7,8 @@ use crate::skill_overlay::{self, Kind, Rising};
 use crate::skill_sim::{self, Shape, Timeline};
 use crate::skill_sprites::{self, Frames, Layer};
 use gpui_kit::{prelude::*, *};
+use hsplanner_engine::calc::affix_tags;
+use hsplanner_engine::calc::skills::Ranged;
 use hsplanner_ui::i18n::{tr, trf};
 use hsplanner_ui::theme::TooltipTheme;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -138,11 +140,20 @@ fn period(details: &DetailsContext, mods: &Mods, uses: &[Timeline]) -> usize {
             let scoped = result.computed.skill_scoped.get(&skill.id)?;
             skill_overlay::use_rate(skill, &result.computed.stats, scoped)
         });
+    let summons = affix_tags::is_entity(skill.tags.as_deref().unwrap_or_default());
+    loop_frames(rate, longest, summons)
+}
+
+/// Frames of one loop, at `rate` uses per second when it is known. A summon goes on attacking
+/// while its cast cools down, so its loop never waits longer than the short pause.
+fn loop_frames(rate: Option<Ranged>, longest: usize, summons: bool) -> usize {
+    let paused = longest + LOOP_PAUSE;
     match rate {
         Some((low, high)) if low + high > 0. => {
-            (2. * FPS / (low + high)).round().max(MIN_PERIOD) as usize
+            let frames = (2. * FPS / (low + high)).round().max(MIN_PERIOD) as usize;
+            if summons { frames.min(paused) } else { frames }
         }
-        _ => longest + LOOP_PAUSE,
+        _ => paused,
     }
 }
 
@@ -205,7 +216,9 @@ impl Now {
         let period = period(details, &mods, &uses);
         let lengths: Vec<usize> = uses.iter().map(|use_| use_.frames.len()).collect();
         let t = (start.elapsed().as_secs_f64() * FPS) as usize;
-        let shown = skill_overlay::visible(&lengths, period, t);
+        let objects = uses.iter().flat_map(|use_| &use_.frames).map(Vec::len);
+        let most = skill_overlay::overlap(objects.max().unwrap_or(0));
+        let shown = skill_overlay::visible(&lengths, period, t, most);
         let wait = if shown.is_empty() {
             Duration::from_secs_f64(skill_overlay::until_next(period, t) as f64 / FPS)
         } else {
@@ -685,6 +698,15 @@ mod tests {
     fn a_skill_of_a_previewed_class_without_game_data_shows_no_preview() {
         let mods = crate::skill_mods::Mods::of("searing_chains", &Default::default());
         assert!(crate::skill_sim::uses("searing_chains", &mods).is_none());
+    }
+
+    #[test]
+    fn a_summon_attacks_again_before_its_cast_cools_down() {
+        let every_20_seconds = Some((0.05, 0.05));
+        assert_eq!(super::loop_frames(every_20_seconds, 92, false), 1200);
+        assert_eq!(super::loop_frames(every_20_seconds, 92, true), 122);
+        // Cast faster than one attack plays, its attacks overlap.
+        assert_eq!(super::loop_frames(Some((1.5, 1.5)), 92, true), 40);
     }
 
     #[test]

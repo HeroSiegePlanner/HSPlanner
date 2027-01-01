@@ -1,44 +1,126 @@
 ## Season 11
 
-- Skills and subskills such as Inferno Slash, Explosive Bullets, Multivault, Envenova, Divine Storm, Twisters, Amplified Storm and Sky Bulwark take the newer patch notes' damage, synergies, Intelligence scaling, maximum ranks and subskill values.
-- Voltaic Pressure and Restoring Surge swap places, Holy Shock Aura gains the Spell tag, and Prey on the Weak gives Chain Rip's hits its fixed 100% critical damage a rank.
-- Soulreplenish Pendant, Thor's Battle Sword, Jar of Parasites, Fury of Tarethiel, ten more items and the Justice and Lone Mystic runewords take their new stats.
-- Six Incarnation nodes, such as Trembling Headshot, Colossus of Staves and Sand Beam, take their new values, and physical and magic damage reduction use the 0.75 diminishing power.
+- Skills and subskills such as Multivault, Twisters, Envenova, Fissures and Chaos Totem take the Season 11 patch notes' damage, synergies, Intelligence scaling, cooldowns, maximum ranks and values.
+- Subskills the notes move, such as Voltaic Pressure and Restoring Surge, change places, Holy Shock Aura gains the Spell tag, and Prey on the Weak gives Chain Rip's hits its fixed 100% critical damage a rank.
+- Satanic and set weapons roll the notes' Enhanced Damage, and items, runewords, relics and charms such as Fury of Tarethiel, Eternity, Grief and Thor's Battle Sword take their new stats.
+- Incarnation nodes such as Trembling Headshot, Colossus, Citadel and Spacial Conversion and ether nodes such as Strange Encounters, Back to Basics and Reaper's Toll take their new values.
+- Natural Disaster and Mountain Fall take the Area of Effect tag away from Fissures and Charge, Polar Shift gives Seismic Slam the Leap tag, and Scattering Battlegear gives Ymir's Champion the Projectile tag.
+- Set's Lightning Sash adds 20% Extra Lightning Damage to Monsters with Stasis.
+- Light Katana adds 2-30% Ignore Target Defense.
+- Skills the notes tag [Hybrid], such as Inferno Slash, Homing Missile and Shield Wall, also take Spell nodes and Spell-only bonuses, and the listed Spell and Strike tags are added or removed.
+- Angelic augments use their new proc chances and values, and Lethal Tempo and Wizard's Wrath stack up to 3 times, counted at their average stacks.
+- Blender keeps 40% of other area bonuses (Increased and More) while its own Industrial Sized counts fully, Slicing Throw takes half the size bonus, and Charged Bolts and Lightning Surge fly faster.
+- Magic Find diminishes with a power of 0.8, Physical and Magic Damage Reduction above 40% and DoT frequency above 50% with 0.75, and Maelstrom of Frost hits every 0.8 seconds.
+- Not in yet: new items, new Meteor, Homing Missile and Benediction subskills, new Incarnation and Ether nodes, rearranged subskill trees, Blazing Trail's spell duration and changes without numbers in the notes.
 
 ## Interface
 
-- Every class's skills show an animated preview with the game's hitboxes, sprites and subskill effects, except Holy Shock Aura, Parrot and the skills that never hit the dummy.
-- The skill preview draws objects that have a game sprite as the sprite alone, without the green hitbox over it.
+- The Skills panel has a Preview that plays one use of almost every skill in a loop against the training dummy, with the game's sprites, subskill effects and damage numbers.
 - Death from Above's hit area shows its rain at the game's full size instead of two thirds of it.
 - Dropdown lists and tooltips no longer open behind the gear selector and other windows late in a long session.
-- The app runs on GPUI Kit 1.1.0, so long tooltips wrap inside their box and sliders answer to the keyboard.
+- The app runs on GPUI Kit 1.2.0, so long tooltips wrap inside their box, sliders answer to the keyboard, and a shared build with deeply nested notes no longer closes the app.
 - The skill details panel no longer shakes when a skill preview makes it a few pixels taller than the window (#247).
 - The Character tab's Total DPS is shortened to k, M or B like the sidebar, so billions of DPS fit (#252).
+- The socket picker lists the best gems and runes first, filters them by group and shows what each one gives in that socket, and every gear picker works from the keyboard, with Escape going back to the item.
+- Escape closes an item opened from the stash over an empty slot.
+- Deleting a build asks first and names the build.
+- A build's tags and folder are set in their own window instead of a panel over the library's list.
+- The library shows Crit Damage and resistances exactly as the planner does.
+- The library, the item window, the gear board, Stats, Config and the tree's suggestions fit a 960×600 window and a 200% zoom with every button in reach.
+- The tab row keeps the open view in sight when the window is too narrow for every tab.
+- The item window lists what changes before you press Apply, folds long sections and names each socket's type.
+- Items, runewords, affixes, Satanic Crystals, augments, classes and skills are picked from one kind of list, with search, filters and what each choice gives.
+- A Jewelry Socket on the tree uses the same gem and jewel list as gear.
+- A stat's sources open as one table with its total, its calculation and a map of the tree nodes that give it.
+- Every item row in a stat's sources shows that item, also for Signet of Shadows, Wraith's Cloak and a ring doubled by Rakhul's Ritual Band.
+- Edit as text and Edit custom stats check the text as you type, point at the line to fix and list the stats you can insert.
+- The sidebar shows how much Faster Cast Rate or Attack Speed the main skill still needs for its next step, as the game rounds animations up to whole frames.
+- Suggest upgrades can list what to look for next: the single gems, runewords, crystals and affixes that raise each item's DPS the most.
+- The tree's suggestions can move weak points: they list what each allocated node adds to DPS and find the ones you pick a better place.
+- Drop sources in the Gear view lists the odds, places, bosses and quests of every item from Satanic up, runes and gems, with a search, and holding Alt over an item shows them in its tooltip.
+- Numbers read the same in every view and language, such as 1,510–2,361 and +53–64%.
+- The Help window lists the keyboard shortcuts, the tree's and the lists' included.
+- When another HSPlanner window already holds the library, the start screen says so instead of offering an older copy.
+- Errors about items, jewels, loadouts and a library that does not open read in the app's language.
+- The Linux AppImage starts in sandboxes such as firejail, as its launcher can now be run by every user.
+- New build opens a dialog to pick the name, class and level, and files the build in the folder you are viewing.
+- Import opens a dialog that fills in a build code from the clipboard, previews its class, level and contents, and lets you name the build before it is saved to the folder you are viewing.
+- Share codes carry the build's name, so an imported build keeps it.
+- Share opens a window with two choices: copy the build code, with or without the stash, or store the build on hsplanner.app and copy its link.
+- Import accepts hsplanner.app links as well as build codes.
+- Scorching Aura's subskill tooltips use the game's stat names and explain how Flaming Fissure and Ground Blaze hit (#237, #239, #240).
+- A tagged tree node's tooltip lists your skills and ticks the ones it benefits, like the game.
+- On Windows, HSPlanner installs itself from one small window instead of the old wizard, updates in place, and keeps builds and settings when uninstalled.
+- Panels that scroll inside a dialog take the mouse wheel, so the gear slot's Comparison reaches every Build Stats change.
+- The Active Skills list shows each skill's Combined DPS, crits and ailments included, so the skills add up to the Combined DPS below them.
+- Item tooltips print Total multipliers with their percent sign, such as +[2-4]% Total Faster Cast Rate.
+- When HSPlanner crashes, a window opens with the crash log to copy for a bug report and a button to restart.
+- Report a bug lists the reports already tracked on GitHub and shows similar ones before sending yours.
+- The version badge names its stream: Stable, opt-in beta, or dev for a local build.
 
 ## Items
 
 - Noxious Hunter's Reward and Thorn of Noxus are listed once; builds that hold the removed copy keep the item (#246).
-- Builds that hold an Arcane Absorption Unholy roll or Satanic Crystal keep its value as Magic Damage Absorbed.
+- Gem King's Cleaver, Thorn of Noxus and 24 more items come with their Rainbow sockets from the game, so gems and runes in them give 1.5 times their stats.
+- Gem King's Garb, Gem King's Cleaver, Azazel's Despair and Dreadnought add their bonus for a gem to the gem's own stats instead of replacing them, and Dreadnought's bonus follows the game.
+- Cthulhu's Soul Gem and the six Skulls give the stats they have in the game, and Gurag's Soulgem and the Tramal, Clean Cut and Agathetheum Jewels take the game's numbers.
+- The Pearlescento Jewel is in the socket picker with its 40 Defense.
+- Dragonsteel Ring, Spiked Greaves, 13 more items and the Colossus runeword count their increased Damage Returned, which Vengeance's Self Shock uses too.
+- Stars no longer raise the skills an item gets from its runeword.
+- Stars raise the Movement Speed that common boots bring to their runeword, as in the game.
+- Each star adds 1.25 to 2 times as much on items of grade A to D, as in the game, and common items show their grade.
+- Stars raise the Defense of an item, by 4% a star on grade S and up to 8% on grade D, as in the game.
+- Enhanced Defense from affixes, runewords and runes counts in the Defense of their item, and on rings, amulets, charms and tree jewels it raises your whole Defense, as in the game.
+- Enhanced Defense and 48 more affix families roll the ranges of the game, with lower ones on rings, such as Life up to 160 instead of 400.
+- An affix that a saved or imported item took from other gear turns into the version its base rolls, with the same number or the nearest one.
+- More than 50 affix families, such as Life Increased by 10%, Physical Damage Taken Reduced and "Slows target by", count toward the stat they name instead of another one or none.
+- Superior, Exceptional, Astral and Quantum give weapons Enhanced Damage and helmets, armor, boots and shields Enhanced Defense, by the grade of the base.
+- Affixes, Satanic Crystals and Unholy rolls "(Based on Level)" grow with the character's level instead of always counting as on level 100.
+- Defense (Based on Level) from items, Enhanced Defense from skills and the Unholy "+[10-20]% Increased Defense" roll raise your Defense, as in the game.
+- An item's tooltip and the item lists show its Defense and block with the item's own Enhanced Defense and block chance.
+- Common shields give their block chance, Increased Block Chance raises the block of its own shield, and the total stops at 90%.
+- Stars raise damage reduction, Light Radius, the effect and range of buffing auras and the Intelligence and Faster Cast Rate conversions on items, and leave Open Wounds and Unholy rolls alone, as in the game.
+- Seven Satanic shields, six boots, gloves and belts and four runewords, such as two-handed Disaster and Hydrangea, take the stats they have in the game.
+- Four flask affix families and Ancient pack size no longer add to stats the game does not give them.
+- The 16 common Life and Mana potions can be worn, and their tooltip shows what a potion gives with its flask affixes.
+- Affixes that raise a random skill add their ranks to the one you pick, and those that cast one take the skill, chance and level you pick and have a switch in Config.
+- Importing an item from a screenshot and editing it as text read the skill, chance and level an affix rolled.
+- Editing an item as text reads the number you set for affixes such as Life Increased by 12%, which used to fail.
+- Flat affixes keep the fractions of their range, such as +0.5 to Projectile Speed.
+- Affixes without a number, such as Movement Phasing, no longer show +0 before their text in the item window.
+- Config says when an item casts a skill in plain words, such as when Struck.
+- Cannot Be Frozen, Phasing, Half Freeze Duration and ailment damage affixes are offered on the bases that roll them in the game.
+- Uncut Jewels roll minimum and maximum weapon damage and lose the Movement Speed and Critical Strike Damage rolls the game does not have.
+- Importing an item from a screenshot reads Superior, Exceptional, Astral and Quantum.
+- Common bases take only as many sockets as the game rolls on each of them, such as 3 on a Cap and none on common belts and gloves, while saved items with more keep them.
+- Magic Tome, Cane, Poison Flask, Steel Armor, Wire Fleece and five common shields take the numbers of their strongest version in the game, and War Trident is one-handed.
+- Satanic Crystals and Unholy rolls follow the game: Mana stolen per Hit and flat Attack Rating join, Damage Returned rolls 40 to 60%, and Arcane Absorption becomes Magic Damage Absorbed, in saved builds too.
 - The "+% Increased All Attributes" affix is gone, as the game has only the flat one (#245).
-- "Ailment Damage increased by" is offered only on the bases that roll it in the game: boots, chests, helmets, shields and weapons.
 - St. Hallgar's Bloodforged Aegis shows its own shield icon instead of the Soulforged Ring's (#250).
 - Emblem of the Daemon, The Hope Ender and the other gear whose procs cast a buff list that buff in Config's Item Blessings, off until you turn it on (#253).
 - Common items and runewords can take a Satanic Crystal's [Forged] stat, while its extra socket stays on Satanic or better gear (#244).
 - A Satanic Crystal's [Forged] stat on a Small or Large Charm gives 33% or 66% of its value, rounded up, as in the game.
-- Satanic Crystals roll the game's stats: Mana stolen per Hit and flat Attack Rating join the pool, Damage Returned rolls 40 to 60% instead of 66 to 116%, Skill Haste 5 to 15% instead of 6 to 15%, and Arcane Absorption is gone, as the game's arcane roll is Magic Damage Absorbed.
-- Unholy rolls can be Mana stolen per Hit or flat Attack Rating, Damage Returned rolls 40 to 60% instead of 66 to 116%, Skill Haste 5 to 15% instead of 6 to 15%, and Arcane Absorption is gone, as the game's arcane roll is Magic Damage Absorbed.
-- Aurelion Fury, Eternity, Abomination's Gut Ripper, Rakhul's Legion Crusher and Gabriel's Broken Resolve offer only physical Unholy rolls, and Wraith's Cloak and Damien's Corrupted Head only caster ones, as in the game.
+- Aurelion Fury, Eternity and three more items offer only physical Unholy rolls, and Wraith's Cloak and Damien's Corrupted Head only caster ones, as in the game.
 - Fog, Flowing Agony and Babylon's Fall can take the one Unholy stat they roll in the game.
+- Face of Existence's Random Buff Skill can be set to the buff skill it rolled, and its +[20-30] ranks count.
+- Telescope with Tiny Planet grants the Orbital Gravity set bonus, and Bull's Eye with Sniper's Scope the Sniper's Kit one.
+- "+X to Melee, Ranged, Area of Effect and Orbit Skills" on items raise the ranks of skills with that tag.
+- Mana Costs Decreased on items and the Manaleak–Manahunger affixes reduce mana costs instead of doing nothing or adding flat Mana.
+- Satanic crystals on satanic, heroic, angelic and unholy charms count, and potions no longer offer a crystal slot (#214).
+- Roll the Dice (High Roller's Deathcrown) turns on by itself once the crown's six rolled stats add up to more than 777 (#218).
+- Each ranged stat of a runeword has its own slider under Stat Rolls, can be set in Edit as text and shows in the tooltip.
+- Drax, the runewords made with it and Hydrangea's added damage raise weapon attacks only, as in the game, instead of spells too (#223).
 
 ## Calculations
 
-- Every class's dummy hits and Butcher's use periods follow a replay of the skills' objects as the game makes them, so Hookstorm, Bone Storm, Bullet Storm, Death from Above, Hair Tornado, Marked for Destruction, Hollow Fangs, Phantom Charge, Lightning Fury, Land Ahoy, Shockwave and Chainsaw Massacre change the most.
-- Nodes that lengthen or shorten a leap, charge or dash now change its uses per second, so Ground Stomper, Pulsating Thunderball, Hovering Bolt, High Leap, High RPM Reel, Swift Flight and Solar Dash's speed nodes move the most.
-- Nodes that make their own objects, such as Dark Meteors, Shadow Flames, Bits and Pieces, iArrow, Bone Nova, Lightbringer and Concentrated Fury, keep their damage on those objects instead of raising every hit of their skill.
+- The tree's suggestions count potions, mercenary auras and items that raise subskills, so their DPS matches the sidebar's.
+- Damage Reflect counts its 3% increased Damage Returned a rank.
+- Every class's hits and Butcher's use periods follow the game, so Solar Dash hits the dummy 26 times per cast instead of 7, Bone Barrage 20 instead of 8.6 and Sand Gush once instead of 32.8.
+- A leap, charge or dash takes as long as in the game, and nodes that lengthen or shorten it change its uses per second, such as High Leap, Swift Flight and Solar Dash's speed nodes.
 - Fast Slices counts the weapon swing after its leap, and its Shadow Daggers land 5 to 8 times a combo instead of 9 to 11.
 - Blenderang deals the game's 50% damage per rank instead of 75%.
 - Butcher's Hook hits a monster once per turn, as in the game, instead of once per cast.
-- Lunar Orbit's moons forget whom they hit a frame later, as in the game, so Magnetic Pull and Crescent Moon builds land up to 14% fewer hits.
+- Subskills of every class add the hits the game gives them, so Searing Fork multiplies Inferno Slash's hits by 5, 7 and 9 instead of adding none, and Cannon Scatter no longer adds any on a single dummy.
 - Break the Flesh, Physical Torture, Cuts and Wounds and Pierce the Torso roll their armor break once a use and count it at its 5 s uptime instead of always, for their own skill only.
 - They Never Know What Hit Them stuns on 35% a rank of casts, and its damage against stunned targets reaches only Chain Rip's own hits.
 - Torture the Skin, Burn the Corpses, Daisy's Regards, Warm Welcome and Knifehoarder size their own bleed or burn as a share of the hit instead of raising every bleed or burn.
@@ -52,10 +134,68 @@
 - Engine Gone Wild raises only Rogue Chainsaw's flight after the saw's time runs out, not its spinning hits.
 - Veil of Sand raises damage against stunned monsters instead of Sand Vortex's duration, as in the game.
 - Spirit Wolves carry the game's Spell and Summon tags, so their DPS counts every wolf attack instead of one cast per 120 s cooldown.
-- Shaman and Viking skills carry the game's tags, so Shaman's spells take Spell, Projectile, Area of Effect and Explosion bonuses, Viking's skills take Melee and Area of Effect bonuses, and Natural Disaster removes Fissures' Area of Effect tag as in the Season 11 notes.
+- A node that takes a cooldown away, such as Chaos Embodied, leaves none, even beside a cooldown reduction or a second such node, instead of 0.51 s.
+- Kill Command, Colossal Arrow, Molten Starfall, Spirit Festival and five more nodes add the game's cooldown, and Solar Orbs waits 6.5 s instead of 6 s, so their skills' DPS drops.
+- Blistering Bolt takes away Armageddon's cooldown and Scattering Boom adds 1 s instead of 3 s, as in the game, so their DPS rises.
+- Of two nodes that each add a cooldown only the later one counts, as in the game, so Storm of Comets with Back into Orbit waits 5 s instead of 10 s.
+- Lunar Orbit has no cooldown and every cast adds one moon, as in the game, instead of three moons every 8 s, so its DPS without Lunar Architect and Crescent Moon grows several times.
+- Lunar Architect raises Lunar Orbit's damage by 25% a rank, as the Season 11 notes fixed it, and adds the game's 10 s cooldown.
+- Warm Shower, Blistering Bolt and Warped Doom raise Armageddon's damage by 20%, 20% and 70% a rank, as the Season 11 notes fixed them.
+- Crescent Moon counts as a toggle that keeps summoning moons, whatever the cooldown and cast speed.
+- Massive Strike lengthens Bombardment's cooldown by its full 12% a rank instead of lowering Skill Haste.
+- Totems and Spirit Wolves show their duration instead of a cooldown, so their mana per second follows the cast rate as with other summons.
+- Circle of Guardians, Prophet's forms, Void Slam, Devouring Aura, This Is My Design, Summon the Flock, Tempest of Ravens, Casual Bombing and Give No Quarter show the game's cooldown.
+- Shaman and Viking skills carry the game's tags, so Shaman's spells take Spell, Projectile and Area of Effect bonuses and Viking's skills Melee and Area of Effect ones.
 - Berserk hits with all its stacks as in the game (8, more with Berserker's Insanity), each carrying the skill's attack damage and synergies, and Deadly Advantage adds to the stacks' skill damage.
 - Static Shock's curse now deals its damage every second, faster with Storm Infused Vains, and Initial Zap adds only its own hit.
 - Seven subskill pairs no longer drop their skill to 0 hits, such as Warlock's Might with Shadow Flame or Expanded Flames with Detonation Field, and Eviscerate's first two ranks keep Sand Carver's weapon strike.
-- Expanded Flames with Detonation Field now lands the game's mine hits at every Circle of Fire rank.
-- The Ether tree follows the game: Magic Find nodes give 2% each, 22 other nodes such as Unstable Alchemy and Cursed Swarm take the game's values, 49’er, Pilfering Damned and Reaper’s Toll show their second line, and the eight newest nodes, such as Whispering Prophet, sit where the game places them, and the nodes show the game's current icons.
+- The Ether tree follows the game: Magic Find nodes give 2% each, 22 other nodes take the game's values, and the eight newest nodes, such as Whispering Prophet, sit where the game places them.
 - Everlasting Storm makes Bone Storm hit for 30% of its damage a rank, as in the game, instead of 70%, 40% and 10% (#251).
+- Rupture, Spearnage, Randy, Vault, Sand Tremors and more than a dozen other skills take the game's base damage, weapon percentages and synergies.
+- Nodes that strengthen an object of their own, such as Suicide Squad, iFist, Hyper Assault and 174 others, no longer raise every hit of their skill.
+- Zealing Blow, Damascus Steel Blades and 47 other nodes multiply their skill's damage as in the game instead of joining the character's own bonuses.
+- Transformations such as Switch it Up, Colossalshot and Fingertapped Killshot leave the game's share of the hit.
+- Standstill Focus, Burning Smite, Weapons Beyond Grave and eight other nodes no longer count their bonus twice.
+- Smell of Burning, Military Tactics, Wound Salt and six other Marksman nodes wait for a target in the state they name.
+- Spearnage, Vault, Blade Strike, Leaping Charge and nine other attacks apply their own nodes to the weapon's damage.
+- Nodes that turn an attribute into damage, such as Giant Slayer, Power Surge and Precision Equals Power, multiply the hit for every 100 points of it.
+- Seventeen critical hit nodes, such as Dirty Diver, Windstorm's Wrath and Gust's Bite, raise the part of the hit the game gives them to.
+- Burning Air burns for a share of the hit that grows with attack speed.
+- Passives raise only what they raise in the game, so Sand Entombment, Envenom, Cheapshot and seven others no longer raise every skill.
+- Digest Souls, Martyr, Link of Sand, Spirit Link, Hyper Charged, Amping Up and Adrenaline Momentum count only while switched on in Config.
+- Weapon Master, Sword Handler, Chainsaw Mastery, Flail Mastery, Eagle Eye and Heart Attack work only with the weapon they name.
+- Prophet's Wendigo, Ent and Storm Hawk forms raise the weapon's attacks instead of dealing a hit of their own, and can be switched on in Config for other skills.
+- Burns, bleeds, poison and the other ailments tick for the game's share of the hit, five to ten times more than before from a global chance.
+- Rabies no longer counts as damage over time, as Season 11 turned it into a break that nothing scales.
+- An enemy resistance above 100% in Config stops the damage instead of making it negative.
+- A weapon's flat elemental damage joins its swings.
+- A "Total" bonus multiplies only the stat it names, and Total Damage multiplies the hit on its own.
+- Deadly Blow and damage against low life add up and raise only physical damage.
+- A skill with several damage types takes "+X to skills" of each of them, and totems take all five elements.
+- A class's "+X to All Skills" raises its passives too.
+- A synergy counts a skill known only from an item, by the ranks that item gives.
+- Summon Damage counts in both places the game reads it, and most minions add the gear's flat elemental damage to their hits.
+- Relics and Shadowflames grow with their level, Intelligence and skill damage.
+- Damage augments hit with the weapon alone or with their own element, and Homing Missiles and Spikeball follow the Season 11 notes.
+- A spell's critical chance can pass 95%, a limit the game keeps for attacks.
+- Magnum Opus rolls the critical hit again, and Reaper's Culling adds 100% Total Damage to the weapon but takes away its critical hits.
+- Physical Damage taken as an element, as on St. Ahto's Diamond Hands and the Infusion affixes, counts in effective HP and meets that element's resistance.
+- The Armor attribute counts in effective HP too: 0.2% off a Physical hit per point, and less per point above 25%.
+- Subskill ranks from Peg Leg, Overloaded Dice or Storm in a Vial raise every skill's subskills past their highest rank, their hits included (#238).
+- Burn Them All! burns for its Conversion share of Scorching Aura's damage each second; its Burning Damage line, which the game never reads, no longer counts (#239).
+- Avatar of Fire gives Spell Critical Chance and flat Fire Skill Damage, as in the game, instead of Critical Chance and a percentage (#221, #242).
+- Elixir of Death's Berserker's Rage raises Attack Damage and Magic Skill Damage, as in the game, instead of total damage (#243).
+- Skill Duration adds hits only to skills whose objects keep ticking, such as Storm Cloud, Volcano and Shredder Trap, and no longer to Holy Bolt, Miasma, Torrent and five others.
+- Extra projectiles add only the hits that reach the dummy, so all of Comet's comets hit, Fireball and Torrent gain less, and Retiarius Net's extra net adds nothing.
+- Blazing Trail deals damage without Circle of Fire: the planner walks the player once through the enemy each cast, for 12 hits.
+- Procs whose objects roll the skill's other procs add every chain of them, as in the game, so several procs together, as on Scorching Whip, Supernova or Scorching Aura, multiply each other's hits.
+- Power of the Ancients from Book of Cold Death adds cold skill damage that grows with your mana, such as 242% at rank 20 with 10,000 mana.
+- Attribute bonuses of item-granted skills reach the attribute totals, such as Jonnen Valinta's 4% Energy per rank above the first while its blessing is on in Config.
+- Mana Orb's Amplified Magic speeds up the orb's pulses instead of adding Faster Cast Rate to the character.
+- Large negative damage stats, such as Belt of Skulls' -666% Magic Skill Damage, bring a hit down to zero instead of making damage and DPS negative.
+- Powerfunnel and Powerfunneled Lifespan convert 1% and 7.5% of the Attack Damage stat to Increased Life instead of the weapon's damage, which made them about seven times too strong (#215).
+- Citadel's Increased Life Replenish adds to other Increased Life Replenish instead of multiplying it again (#216).
+- Jagged Gauntlet (St. Ahto's Diamond Hands) works for spells and attacks: a hit can deal extra damage from your critical damage, while critical chance is 25% lower and critical damage is capped (#217).
+- Scorching Aura deals damage in the calculation, pulsing about once a second whatever your cast speed, and its DPS adds to Combined DPS.
+- Scorching Aura is a Spell skill, as in Season 11, so Spell bonuses and spell critical chance reach it (#222).
+- Sorting items by DPS and the Incarnation tree suggestions count Scorching Aura (#220).

@@ -11,10 +11,14 @@ use hsplanner_engine::calc::{
 
 #[path = "gear_affixes.rs"]
 mod affix_pools;
+#[path = "gear_affix_versions.rs"]
+mod affix_versions;
 pub use affix_pools::{
     affix_allowed, affix_element_fits, affix_pool_type, affix_roll_bounds, affix_tiers,
-    is_unholy_group, jewel_affix_allowed, set_affix_value, set_forge_value,
+    is_unholy_group, jewel_affix_allowed, jewel_affix_offered, set_affix_chance, set_affix_skill,
+    set_affix_value, set_forge_value,
 };
+pub(crate) use affix_versions::settle_affixes;
 
 pub const RELIC_MAX_TIER: u32 = 10;
 pub const ADD_SOCKET_CRYSTAL: &str = "crystal_add_socket";
@@ -30,6 +34,12 @@ pub fn make_item(base_id: &str) -> Result<EquippedItem, String> {
     Ok(item)
 }
 
+fn has_crystal_socket(item: &EquippedItem) -> bool {
+    item.forged_mods
+        .iter()
+        .any(|m| m.affix_id == ADD_SOCKET_CRYSTAL)
+}
+
 pub fn max_sockets(item: &EquippedItem) -> u32 {
     let Some(base) = data::get_item(&item.base_id) else {
         return 0;
@@ -37,16 +47,12 @@ pub fn max_sockets(item: &EquippedItem) -> u32 {
     if base.rarity != "common" && base.max_sockets == Some(0) {
         return 0;
     }
-    let bonus = u32::from(
-        item.forged_mods
-            .iter()
-            .any(|m| m.affix_id == ADD_SOCKET_CRYSTAL),
-    );
+    let bonus = u32::from(has_crystal_socket(item));
     (base.max_sockets.or(base.sockets).unwrap_or(0) + bonus).min(6)
 }
 
 // Pinned runeword rolls belong to one runeword; a different one starts unpinned.
-fn runeword_id(item: &EquippedItem) -> Option<&'static str> {
+pub(crate) fn runeword_id(item: &EquippedItem) -> Option<&'static str> {
     let base = data::get_item(&item.base_id)?;
     let sockets: Vec<_> = item.socketed.iter().map(|id| id.as_deref()).collect();
     data::detect_runeword(base, &sockets).map(|rw| rw.id.as_str())
@@ -92,6 +98,7 @@ pub fn crystal_rolls_socket(base: &ItemBase) -> bool {
 }
 
 pub fn set_forge(item: &mut EquippedItem, id: Option<&str>) -> Result<(), String> {
+    let had_crystal_socket = has_crystal_socket(item);
     item.forged_mods = match id {
         None => vec![],
         Some(id) => {
@@ -105,11 +112,13 @@ pub fn set_forge(item: &mut EquippedItem, id: Option<&str>) -> Result<(), String
                 affix_id: id.into(),
                 tier: crystal.tier,
                 roll: 1.,
-                custom_value: None,
+                ..Default::default()
             }]
         }
     };
-    set_socket_count(item, item.socket_count);
+    if had_crystal_socket {
+        set_socket_count(item, item.socket_count);
+    }
     Ok(())
 }
 
@@ -244,7 +253,7 @@ pub fn add_affix_with_pool_override(
         affix_id: id.into(),
         tier: affix.tier,
         roll: 1.,
-        custom_value: None,
+        ..Default::default()
     });
     Ok(())
 }
@@ -379,6 +388,7 @@ pub fn commit(
             let count = item.socket_count;
             set_socket_count(&mut item, count);
         }
+        settle_affixes(&mut item);
         if mercenary && slot == "weapon" && base.two_handed.unwrap_or(false) {
             inventory.remove("offhand");
         }
@@ -405,16 +415,16 @@ fn enable_proc_buffs(snapshot: &mut BuildSnapshot, base: &ItemBase) {
     }
 }
 
-pub fn stash(draft: &mut Draft, item: &EquippedItem) {
-    if data::get_item(&item.base_id).is_none_or(is_relic) {
-        return;
-    }
+/// Whether the stash holds this very item: same base, rolls, sockets and the rest.
+pub fn is_stashed(draft: &Draft, item: &EquippedItem) -> bool {
     let value = serde_json::to_value(item).unwrap();
-    if draft
-        .stash
-        .iter()
-        .any(|entry| serde_json::to_value(&entry.item).unwrap() == value)
-    {
+    draft.stash.iter().any(|entry| {
+        entry.item.base_id == item.base_id && serde_json::to_value(&entry.item).unwrap() == value
+    })
+}
+
+pub fn stash(draft: &mut Draft, item: &EquippedItem) {
+    if data::get_item(&item.base_id).is_none_or(is_relic) || is_stashed(draft, item) {
         return;
     }
     draft.stash.insert(

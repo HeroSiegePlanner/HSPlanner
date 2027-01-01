@@ -125,7 +125,7 @@
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 8 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 15 }, "conversion": true }
+            { "state": "burning", "amount": { "base": 0, "perRank": 15 } }
           ]
         }
       },
@@ -234,7 +234,7 @@
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "byRank": [162.5, 400, 712.5, 1100, 1562.5, 2100] }, "conversion": true }
+            { "state": "burning", "amount": { "byRank": [162.5, 400, 712.5, 1100, 1562.5, 2100] } }
           ]
         }
       }
@@ -261,6 +261,7 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackScaling": {
+      "weaponElements": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponBonusScaling": true,
       "weaponDamagePct": { "base": 268, "perLevel": 28 },
@@ -309,10 +310,6 @@
         "name": "Down with Sickness",
         "description": "Chance to inflict poison on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -436,14 +433,14 @@
         "description": "Striking a monster inflicted with rabies causes flaming cinders to fly around the target lightning the ground on fire. Striking a monster with maximum stacks of rabies additionally consumes the stacks unleashing a scorching nova inflicting burning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "increased_burning_damage": 0},
-          "perRank": {"of_total_damage": 25, "increased_burning_damage": 60}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 25}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 60 } }
+            { "state": "burning", "amount": { "base": 0, "perRank": 60 }, "offTarget": true }
           ]
         }
       },
@@ -687,7 +684,7 @@
           "trigger": "on_attack",
           "chance": { "base": 0, "perRank": 4 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 40 }, "conversion": true }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 40 } }
           ]
         }
       },
@@ -868,7 +865,9 @@
     "ranks": [{ "rank": 1, "manaCost": 4 }],
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
+    "inflicts": { "state": "bleeding", "percent": { "base": 16, "perLevel": 4 } },
     "attackScaling": {
+      "weaponElements": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponBonusScaling": true,
       "weaponDamagePct": { "base": 130, "perLevel": 20 },
@@ -1030,14 +1029,14 @@
         "local": true,
         "tooltipNote": "The game raises only the slashwave's bleed; the planner raises the skill's own bleed, never other skills'.",
         "effects": {
-          "base": {"subtree_damage": 0, "increased_bleeding_damage": 0},
-          "perRank": {"subtree_damage": 22.5, "increased_bleeding_damage": 30}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 22.5}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 30 } }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 30 }, "multiplies": true }
           ]
         }
       },
@@ -1219,10 +1218,6 @@
         "name": "Fresh Meat",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1542,7 +1537,7 @@
           "trigger": "on_cast",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 50 }, "conversion": true }
+            { "state": "burning", "amount": { "base": 0, "perRank": 50 } }
           ]
         }
       },
@@ -1787,7 +1782,7 @@
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 75 }, "conversion": true }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 75 } }
           ]
         }
       },
@@ -1875,8 +1870,8 @@
         "description": "Increases the damage dealt by blender.",
         "maxRank": 5,
         "effects": {
-          "base": {"physical_skill_damage": 0},
-          "perRank": {"physical_skill_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         }
       },
       {
@@ -1984,8 +1979,8 @@
         "description": "Knock monsters back dealing increased damage and slowing them.",
         "maxRank": 5,
         "effects": {
-          "base": {"physical_skill_damage": 0},
-          "perRank": {"physical_skill_damage": 5}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 5}
         }
       },
       {
@@ -2008,8 +2003,8 @@
         "description": "Throw a traveling blender towards target location returning back to you shortly. Blender cooldown is reduced.",
         "maxRank": 3,
         "effects": {
-          "base": {"skill_range": 0, "cooldown_reduction_pct": 0, "physical_skill_damage": 0},
-          "perRank": {"skill_range": 30, "cooldown_reduction_pct": 25, "physical_skill_damage": 50}
+          "base": {"skill_range": 0, "cooldown_reduction_pct": 0, "subtree_damage": 0},
+          "perRank": {"skill_range": 30, "cooldown_reduction_pct": 25, "subtree_damage": 50}
         }
       },
       {
@@ -2036,8 +2031,8 @@
         "description": "Blender gains increased damage but killing monsters drains a portion of your maximum life. This effect is non-lethal and will de-activate blender if you cannot sacrifice your life anymore.",
         "maxRank": 3,
         "effects": {
-          "base": {"life_drain_pct": 0, "physical_skill_damage": 0},
-          "perRank": {"life_drain_pct": 4, "physical_skill_damage": 75}
+          "base": {"life_drain_pct": 0, "subtree_damage": 0},
+          "perRank": {"life_drain_pct": 4, "subtree_damage": 75}
         }
       }
     ]

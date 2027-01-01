@@ -5,6 +5,7 @@ use std::collections::HashMap;
 const SUFFIX_TO_CONDITION: &[(&str, &str)] = &[
     ("cc_immune", "cc_immune"),
     ("shadow_burning", "shadow_burn"),
+    ("shadowburn", "shadow_burn"),
     ("serrated_chains", "serrated_chains"),
     ("lightning_break", "lightning_break"),
     ("arcane_break", "arcane_break"),
@@ -13,6 +14,7 @@ const SUFFIX_TO_CONDITION: &[(&str, &str)] = &[
     ("cold_break", "cold_break"),
     ("deep_frozen", "deep_frozen"),
     ("frost_bitten", "frozenbite"),
+    ("frostbitten", "frozenbite"),
     ("low_life", "low_life"),
     ("bleeding", "bleeding"),
     ("poisoned", "poisoned"),
@@ -86,6 +88,14 @@ mod tests {
             Some("frozenbite"),
         );
         assert_eq!(condition_key_for("extra_damage_frozen"), Some("frozen"));
+        assert_eq!(
+            condition_key_for("extra_arcane_dmg_to_shadowburn"),
+            Some("shadow_burn"),
+        );
+        assert_eq!(
+            condition_key_for("extra_cold_dmg_to_frostbitten"),
+            Some("frozenbite"),
+        );
     }
 
     #[test]

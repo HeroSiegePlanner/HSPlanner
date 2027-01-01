@@ -91,7 +91,10 @@ fn the_bolt_hits_once_and_the_stuck_bolt_ticks_then_explodes() {
 
 #[test]
 fn the_engines_subskill_hits_follow_the_sim() {
-    assert_eq!(parity::owned(CLASS, SKILL), ["rolling_judgement"]);
+    assert_eq!(
+        parity::owned(CLASS, SKILL),
+        ["call_of_justice", "rolling_judgement"]
+    );
     let mut wrong = parity::misses_past(CLASS, SKILL, expected, engine, 0.01, parity::GRANTED);
     wrong.retain(|line| !line.starts_with(RAMPAGE));
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));

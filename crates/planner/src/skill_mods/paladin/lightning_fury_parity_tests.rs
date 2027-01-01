@@ -28,9 +28,9 @@ const SPHERE_MORE: f32 = 0.2;
 /// Ranks, the sim's hits at the hit split the ranks give and the engine's at the base build's.
 type Gap = (&'static [(&'static str, u32)], f32, f32);
 const GAPS: &[Gap] = &[
-    (&[(VOLT, 8), (ELECTRO, 8)], 2.617, 2.5832),
-    (&[(SURGE, 6), (FORKING, 8)], 4.8012, 4.7158),
-    (&[(WITHIN, 6), (CONDUIT, 8)], 2.2262, 2.1955),
+    (&[(VOLT, 8), (ELECTRO, 8)], 2.909, 2.8624),
+    (&[(SURGE, 6), (FORKING, 8)], 5.3966, 5.3709),
+    (&[(WITHIN, 6), (CONDUIT, 8)], 2.4152, 2.4063),
 ];
 
 /// The preview's modifiers for `ranks`, its hit split as the engine splits it with `split` learned.

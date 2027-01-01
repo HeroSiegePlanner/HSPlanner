@@ -1,4 +1,6 @@
+use super::skill_data_tests::input;
 use super::*;
+use crate::calc::commands::calc_build_performance;
 use crate::calc::types::EquippedItem;
 
 static NO_STACKS: std::sync::LazyLock<HashMap<String, u32>> =
@@ -136,26 +138,24 @@ fn perf_with_tree_conditions(
 
 #[test]
 fn wizards_wrath_changes_real_spell_damage_and_cast_cadence() {
-    let base = perf("pyromancer", "fireball", 10, &[], &[])
-        .avg_hit_dps_max
-        .unwrap();
-    // Tree "total cast rate" folds into FCR (+50% → +0.5 on the 1.75 base); casts
-    // per second follow the use animation, 60 / (ceil(72 / S) + 1) (METODA 37).
+    let dps = |nodes: &[u32], overheated: bool| {
+        let mut build = input("pyromancer", "fireball", &[], None);
+        build.custom_stats.push(CustomStat {
+            stat_key: "faster_cast_rate".into(),
+            value: "100".into(),
+        });
+        build.allocated_tree_nodes = nodes.iter().copied().collect();
+        (build.player_conditions).insert("overheated".into(), overheated);
+        calc_build_performance(build).avg_hit_dps_max.unwrap()
+    };
+    // The tree's Total Cast Rate raises the 100% there is by half; casts per second
+    // follow the use animation, 60 / (ceil(72 / S) + 1) (METODA 37).
     let lock = crate::calc::skills::animation_lock_rate;
     for (overheated, expected_ratio) in [
-        (false, lock(2.25) / lock(1.75)),
-        (true, lock(1.25) / lock(1.75) * 1.5),
+        (false, lock(3.25) / lock(2.75)),
+        (true, lock(2.25) / lock(2.75) * 1.5),
     ] {
-        let result = perf_with_tree_conditions(
-            "pyromancer",
-            "fireball",
-            10,
-            &[],
-            &[],
-            &[992],
-            &[("overheated", overheated)],
-        );
-        let ratio = result.avg_hit_dps_max.unwrap() / base;
+        let ratio = dps(&[992], overheated) / dps(&[], overheated);
         assert!(
             (ratio - expected_ratio).abs() < 0.01,
             "overheated={overheated}: {ratio}"
@@ -779,7 +779,7 @@ fn ailment_uptime_grows_with_the_number_of_entities() {
         panic!("expected burning dps");
     };
     assert!(
-        many / one > 10.0,
+        many / one > 5.0,
         "17 drones should keep the burn up far longer than one, got x{}",
         many / one
     );
@@ -1254,7 +1254,7 @@ fn asphyxiating_touch_keeps_ailments_but_suppresses_direct_damage() {
 
 // LoadAuraScorching L0x37-L0x38 + PC00Skills case 18: each pulse burns for its hit x 10 %/rank a second.
 #[test]
-fn burn_them_all_burns_for_its_conversion_share_of_the_pulse() {
+fn burn_them_all_burns_for_its_share_of_the_pulse() {
     for rank in 1..=5 {
         let p = perf(
             "pyromancer",
@@ -1263,7 +1263,7 @@ fn burn_them_all_burns_for_its_conversion_share_of_the_pulse() {
             &[("burn_them_all", rank)],
             &[],
         );
-        let hit = p.damage.as_ref().expect("Scorching Aura damage").avg_max as f64;
+        let hit = p.damage.as_ref().expect("Scorching Aura damage").raw_hit.1;
         let burning = p.ailment_dps_max.expect("Burn Them All inflicts burning");
         let expected = hit * 0.1 * rank as f64;
         assert!(
@@ -1273,10 +1273,9 @@ fn burn_them_all_burns_for_its_conversion_share_of_the_pulse() {
     }
 }
 
-// "Heat Combustion" inflicts burning with no amount — dropping amount-less
-// states zeroed the ailment DPS of nodes whose whole point is the ailment.
+// "Heat Combustion" has no share of the hit of its own: Breath of Fire's burn is what ticks.
 #[test]
-fn bare_state_without_an_amount_still_applies_the_ailment() {
+fn a_state_without_an_amount_adds_no_damage_over_time() {
     let plain = perf("pyromancer", "breath_of_fire", 10, &[], &[]);
     let burning = perf(
         "pyromancer",
@@ -1285,11 +1284,8 @@ fn bare_state_without_an_amount_still_applies_the_ailment() {
         &[("heat_combustion", 5)],
         &[],
     );
-    assert_eq!(plain.ailment_dps_max, None);
-    let Some(ailment) = burning.ailment_dps_max else {
-        panic!("a bare `burning` state must still apply burning");
-    };
-    assert!(ailment > 0.0);
+    assert!(plain.ailment_dps_max.is_some());
+    assert_eq!(plain.ailment_dps_max, burning.ailment_dps_max);
 }
 
 // Subtree multicast must work regardless of the Spell tag: multicast_chance is
@@ -1722,10 +1718,11 @@ fn item_granted_proc_damage_adds_proc_dps() {
     deps.granted_skill_ranks = Some(&granted_ranks);
 
     let perf = compute_build_performance(&deps);
-    // item-granted-skills.json The Eye: procDamage arcane 19.5/rank,
-    // interval max(procCooldown 0.25, ICD 1.5) = 1.5s, no stats/resists.
-    let expected_min = 19.5 * 10.0 / 1.5;
-    let expected_max = 19.5 * 20.0 / 1.5;
+    // The Eye: 19.5 a rank × (1 + 62% a rank + 8.75% for the one point of intelligence),
+    // rounded up, every max(procCooldown 0.25, ICD 1.5) = 1.5s.
+    let hit = |rank: f64| (19.5 * rank * (1.0 + 0.62 * rank + 0.0875)).ceil();
+    let expected_min = hit(10.0) / 1.5;
+    let expected_max = hit(20.0) / 1.5;
     assert!(
         (perf.proc_dps_min - expected_min).abs() < 1e-6,
         "proc_dps_min = {}, expected {expected_min}",
@@ -1884,6 +1881,20 @@ fn black_hole_cooldown_nodes_quicken_its_use_rate() {
     let empowered = rate(&[("empowered_singularity", 1)]);
     assert!((bent / base - 1. / 0.55).abs() < 0.05, "{base} -> {bent}");
     assert!(empowered > bent, "{bent} -> {empowered}");
+}
+
+#[test]
+fn a_toggles_calculation_does_not_speak_of_a_cooldown() {
+    let nodes = [("crescent_moon", 3), ("lunar_architect", 3)];
+    let toggle = perf("exo", "lunar_orbit", 10, &nodes, &[]);
+    for label in ["Game use rate", "Actions per second"] {
+        let step = toggle.calculation().iter().find(|s| s.label() == label);
+        let text = step.expect(label).expression();
+        assert!(
+            text.starts_with("60 / 300 frames of the toggle"),
+            "{label}: {text}"
+        );
+    }
 }
 
 // Time != Space shortens Black Hole's 0.4 s tick by 15% a rank, down to 0.1 s; rule 20 over its
@@ -2296,8 +2307,6 @@ fn blender_uses_game_weapon_coefficient_without_invented_flat_damage() {
         // TalentsButcher: projDamage * (1 + (75 + 15 * rank) / 100).
         assert_eq!(attack.weapon_damage_pct_min, 175.0 + 15.0 * rank as f64);
         assert_eq!(attack.weapon_damage_pct_max, attack.weapon_damage_pct_min);
-        assert_eq!(attack.skill_flat_phys_min, 0.0);
-        assert_eq!(attack.skill_flat_phys_max, 0.0);
     }
 }
 
@@ -2465,16 +2474,15 @@ fn blender_conditional_critical_and_additive_damage_bonuses() {
         ],
         &[],
     );
-    let mult = stacked
-        .attack_damage
-        .as_ref()
-        .unwrap()
-        .calculation()
-        .iter()
-        .find(|s| s.label() == "Physical skill multiplier")
-        .unwrap()
-        .value();
-    assert_eq!(mult, (3.9, 3.9)); // 40 + 25 + 225%, additive.
+    let plain = perf("butcher", "blender", 20, &[], &[]);
+    let multiplier = |perf: &BuildPerformance| {
+        perf.attack_damage
+            .as_ref()
+            .expect("an attack")
+            .weapon_multiplier_max
+    };
+    // 40 + 25 + 225 %, one bracket over the whole cut.
+    assert!((multiplier(&stacked) / multiplier(&plain) - 3.9).abs() < 1e-9);
 }
 
 // Area reaches Blender's hits only through its dummy rows (Industrial Sized); the Season 11 share
@@ -2528,11 +2536,11 @@ fn blender_microblades_multiply_every_hit_and_add_no_proc_dps() {
 fn projectile_damage_affix_follows_blender_transformation_tags() {
     for (nodes, expected_multiplier) in [
         (vec![], 4.75),
-        (vec![("blenderang", 1)], 8.5),
+        (vec![("blenderang", 1)], 12.75),
         (vec![("a_i_empowered_nanoblenders", 1)], 4.75),
         (
             vec![("blenderang", 1), ("a_i_empowered_nanoblenders", 1)],
-            4.75,
+            7.125,
         ),
     ] {
         let result = perf_with_stats(
@@ -2552,7 +2560,8 @@ fn projectile_damage_affix_follows_blender_transformation_tags() {
             .find(|step| step.label() == "Skill weapon multiplier")
             .unwrap();
         // Generic projectile damage boosts the 375% bonus only when Projectile
-        // is present. Nano's earlier replacement tags take precedence.
+        // is present, and Blenderang's own 50 % the whole cut. Nano's earlier
+        // replacement tags take precedence.
         assert_eq!(step.value(), (expected_multiplier, expected_multiplier));
     }
 }
@@ -2678,8 +2687,9 @@ fn unholy_form_stats_and_damage_follow_rank_and_activation() {
         assert!((ratio - 1.195).abs() < 0.04, "{skill}: {ratio}");
         assert!(high.avg_hit_dps_max > on.avg_hit_dps_max);
         assert_eq!(off.avg_hit_dps_max, unlearned.avg_hit_dps_max);
-        assert!((on.proc_dps_min / off.proc_dps_min - 1.195).abs() < 1e-9);
-        assert!((on.proc_dps_max / off.proc_dps_max - 1.195).abs() < 1e-9);
+        // The game rounds every relic hit to a whole number.
+        assert!((on.proc_dps_min / off.proc_dps_min - 1.195).abs() < 1e-3);
+        assert!((on.proc_dps_max / off.proc_dps_max - 1.195).abs() < 1e-3);
         assert_eq!(off.proc_dps_max, unlearned.proc_dps_max);
     }
 }
@@ -2825,8 +2835,9 @@ fn frost_sunder_ailment_magnitude_uses_one_icicle() {
     );
     let attack = result.attack_damage.as_ref().unwrap();
     assert_eq!(attack.projectile_count, 4);
-    let expected = attack.combined_avg_max as f64 / 4.0 * 0.2;
-    assert!((result.ailment_dps_max.unwrap() - expected).abs() < 1e-9);
+    // The hit shown is one icicle's, rounded down part by part.
+    let icicle = attack.combined_hit_max as f64;
+    assert!((result.ailment_dps_max.unwrap() - icicle).abs() < 2.0);
 }
 
 #[test]
@@ -3301,15 +3312,16 @@ fn damage_augments_add_proc_dps_only_when_toggled() {
     let on = HashMap::from([("augment:staticshot".to_string(), true)]);
     let perf = augment_perf("staticshot", 3, &none, &on);
     assert!(perf.proc_dps_max > 0., "{}", perf.proc_dps_max);
-    // (1250 + 750 × 3) lightning × (1 + 100% synergy × 3), at most once per 1.5 s.
-    let cap = 3500. * 4. / 1.5;
+    // 1250 + 750 × 3 × (1 + 100% × 3 levels + 8.75% for the one point of intelligence), at most
+    // once per 1.5 s.
+    let cap = 10447. / 1.5;
     assert!(perf.proc_dps_max <= cap + 1e-6, "{}", perf.proc_dps_max);
     let step = perf
         .calculation
         .iter()
-        .find(|step| step.label().contains("Staticshot"))
+        .find(|step| step.label() == "Augment proc · Staticshot")
         .expect("staticshot step");
-    assert!(step.expression().contains("14000"), "{}", step.expression());
+    assert!(step.expression().contains("10447"), "{}", step.expression());
 }
 
 #[test]

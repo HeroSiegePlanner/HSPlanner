@@ -16,7 +16,10 @@ const MEAN: f32 = 2.8;
 /// not drawn, so the engine's rows (its hits a use, from rank 1 to the granted max) stand
 /// unchecked: known gaps.
 const GAPS: [(&str, &[f32]); 5] = [
-    ("even_bigger_bo_om", &[2.9, 3.2, 3.6, 3.7, 4., 4., 4., 4.]),
+    (
+        "even_bigger_bo_om",
+        &[2.8, 2.9, 3.1, 3.2, 3.4, 3.6, 3.7, 3.8],
+    ),
     ("double_charges", &[1.; 8]),
     (
         "rollin_rollin_rollin",

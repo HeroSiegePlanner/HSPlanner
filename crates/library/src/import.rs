@@ -12,7 +12,7 @@ use hsplanner_ui::components::{
     ModalSize, PlannerDialogExt, modal_body, modal_eyebrow, modal_footer, modal_header,
     modal_label, modal_layout,
 };
-use hsplanner_ui::controls::{ButtonTone, modal_button};
+use hsplanner_ui::controls::{ButtonTone, commit_button, modal_button};
 
 impl LibraryView {
     pub(super) fn import_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -321,19 +321,12 @@ impl Render for ImportView {
                 cx,
             ))
             .child(body.children(error))
-            .child(
-                modal_footer(cx).child(
-                    modal_button(
-                        "import-build-commit",
-                        tr("library.import"),
-                        ButtonTone::Primary,
-                        cx,
-                    )
-                    .disabled(!readable)
-                    .on_click(|_, window, cx| {
+            .child(modal_footer(cx).child(
+                commit_button("import-build-commit", tr("library.import"), readable, cx).on_click(
+                    |_, window, cx| {
                         window.dispatch_action(Box::new(Confirm { secondary: false }), cx)
-                    }),
+                    },
                 ),
-            )
+            ))
     }
 }

@@ -181,10 +181,6 @@
         "name": "Burning Acoustics",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -283,7 +279,22 @@
       },
       "perRank": {
         "lightning_skill_damage": 4
-      }
+      },
+      "only": {
+        "slaying_riffs": {
+          "lightning_skill_damage": "of_total_damage"
+        },
+        "visceral_growl": {
+          "lightning_skill_damage": "of_total_damage"
+        },
+        "sacrilegious_symphony": {
+          "lightning_skill_damage": "of_total_damage"
+        },
+        "progenies_of_the_great_cataclysm": {
+          "lightning_skill_damage": "of_total_damage"
+        }
+      },
+      "share": 0.2
     }
   },
   {
@@ -421,8 +432,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
           "effects": {
-            "base": { "lightning_skill_damage": 0 },
-            "perRank": { "lightning_skill_damage": 20 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 20 }
           }
         }
       },
@@ -489,10 +500,6 @@
         "name": "Stuttering Frequency",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -533,15 +540,13 @@
         "description": "Increases the proc chance of stuttering frequency increasing the damage and tick frequency of stasis.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_stasis_damage": 0, "increased_ailment_frequency": 0, "subtree_damage": 0},
-          "perRank": {"increased_stasis_damage": 35, "increased_ailment_frequency": 20, "subtree_damage": 35}
+          "base": {"increased_ailment_frequency": 0, "subtree_damage": 0},
+          "perRank": {"increased_ailment_frequency": 20, "subtree_damage": 35}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
-          "appliesStates": [
-            { "state": "stasis", "amount": { "base": 0, "perRank": 35 } }
-          ]
+          "raises": "stuttering_frequency"
         }
       },
       {
@@ -581,13 +586,15 @@
         "rank": 1
       }
     ],
+    "triggeredBuff": { "trigger": "on_hit", "chance": 10, "duration": 5 },
     "passiveStats": {
       "base": {
-        "cast_rate": 5
+        "faster_cast_rate": 5
       },
       "perRank": {
-        "cast_rate": 0.5
-      }
+        "faster_cast_rate": 0.5
+      },
+      "share": 5
     }
   },
   {
@@ -693,10 +700,6 @@
         "name": "Scorching Riffs",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -740,8 +743,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
           "effects": {
-            "base": { "lightning_skill_damage": 0 },
-            "perRank": { "lightning_skill_damage": 25 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 25 }
           },
           "appliesStates": ["stun"]
         }
@@ -777,6 +780,10 @@
         "name": "Double the Satisfaction",
         "description": "Chance on cast to deal double damage",
         "maxRank": 5,
+        "effects": {
+          "base": {"double_damage_chance": 0},
+          "perRank": {"double_damage_chance": 7}
+        },
         "proc": { "trigger": "on_cast", "chance": { "base": 0, "perRank": 7 } }
       },
       {
@@ -908,13 +915,15 @@
         "rank": 1
       }
     ],
-    "passiveStats": {
-      "base": {
-        "lightning_skill_damage": 5
-      },
-      "perRank": {
-        "lightning_skill_damage": 0.5
-      }
+    "passiveConverts": {
+      "perRank": [
+        {
+          "from": "intelligence",
+          "to": "lightning_skill_damage",
+          "basePct": 4.5,
+          "pct": 0.5
+        }
+      ]
     }
   },
   {
@@ -946,7 +955,8 @@
       },
       "perRank": {
         "lightning_skill_damage": 4
-      }
+      },
+      "only": {}
     }
   },
   {
@@ -1037,7 +1047,7 @@
       {
         "id": "stage_osha_violation",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "other", "note": "OSHA amplifier (chance p2.s10 %/r ~0.15 %/r per hit) deals ~0: its landing explosion copies damage[1] = 0; card value ~0"}], "confidence": "C", "note": "card 406 table p2 (ProjectileCollision23Bard L81-96; Destroy_0 0x14728f130)", "plannerFix": "planner gives LSSD 30/r, AoE 15/r and on_hit chance 4/r; card says the OSHA object deals 0 damage (explosion copies damage[1]), so ~0 DPS"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "OSHA amplifier (chance p2.s10 %/r ~0.15 %/r per hit) deals ~0: its landing explosion copies damage[1] = 0; card value ~0"}], "confidence": "C", "note": "card 406 table p2 (ProjectileCollision23Bard L81-96; Destroy_0 0x14728f130)", "plannerFix": "planner gives LSSD 30/r, AoE 15/r and on_hit chance 4/r; card says the OSHA object deals 0 damage (explosion copies damage[1]), so ~0 DPS"},
         "name": "Stage OSHA Violation",
         "description": "Chance on hit to drop an exploding amplifier from the sky dealing area of effect damage upon landing.",
         "maxRank": 5,
@@ -1123,7 +1133,7 @@
       {
         "id": "electric_soundwaves",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.042, 0.088, 0.138, 0.192, 0.25, 0.312, 0.378, 0.448], "per": "hit", "note": "chance p8.s10 (4 %/r) x chain Chain_Lightning_Parent_obj damage floor(D*(1+p8.s9 %)), p8.s9 = 5 %/r per planner; per note hit on dummy"}], "confidence": "C", "note": "card 406 table p8 (ProjectileCollision23Bard L134-148)", "plannerFix": "planner models the proc as +5 %/r lightning_skill_damage; card spawns a chain object with floor(D*(1+p8.s9 %)) damage (one extra hit with chance 4 %/r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.042, 0.088, 0.138, 0.192, 0.25, 0.312, 0.378, 0.448], "per": "hit", "note": "chance p8.s10 (4 %/r) x chain Chain_Lightning_Parent_obj damage floor(D*(1+p8.s9 %)), p8.s9 = 5 %/r per planner; per note hit on dummy"}], "confidence": "C", "note": "card 406 table p8 (ProjectileCollision23Bard L134-148)", "plannerFix": "planner models the proc as +5 %/r lightning_skill_damage; card spawns a chain object with floor(D*(1+p8.s9 %)) damage (one extra hit with chance 4 %/r)"},
         "name": "Electric Soundwaves",
         "description": "Chance on hit to unleash a chain lightning dealing additional damage.",
         "maxRank": 5,
@@ -1159,10 +1169,6 @@
         "name": "Electrocuting Soundblast",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1261,15 +1267,7 @@
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
-      "weaponDamagePct": { "base": 150, "perLevel": 30 },
-      "flatPhysicalMin": {
-        "base": 2,
-        "perLevel": 1
-      },
-      "flatPhysicalMax": {
-        "base": 10,
-        "perLevel": 1
-      }
+      "weaponDamagePct": { "base": 150, "perLevel": 30 }
     },
     "bonusSources": [
       {
@@ -1302,7 +1300,7 @@
       {
         "id": "uppercuts_so_many_uppercuts",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "hit", "note": "chance p1.s10 (5 %/r) x extra Hitbox_obj full D on the hit point (ProjectileCollision23Bard L106-125); per base hit"}, {"kind": "extra_hits", "byRank": [0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.45, 2.8], "per": "use", "note": "landing: projEffect[139] = p1.s9 gives B47 = floor(D*p1.s9 %) on the dummy = one extra hit of 35 %/r D at the landing (Explosion_Item class none, I)"}], "confidence": "C", "note": "card 409 table p1 + R3/R4 rule 22 (B47 via [139]); planner values per proc (5 %/r chance, 35 %/r)", "plannerFix": "planner models a proc with +35 %/r physical damage; card: chance adds a full extra D hitbox and the landing adds one hit of D*p1.s9 %"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "hit", "note": "chance p1.s10 (5 %/r) x extra Hitbox_obj full D on the hit point (ProjectileCollision23Bard L106-125); per base hit"}, {"kind": "extra_hits", "byRank": [0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.45, 2.8], "per": "use", "note": "landing: projEffect[139] = p1.s9 gives B47 = floor(D*p1.s9 %) on the dummy = one extra hit of 35 %/r D at the landing (Explosion_Item class none, I)"}], "confidence": "C", "note": "card 409 table p1 + R3/R4 rule 22 (B47 via [139]); planner values per proc (5 %/r chance, 35 %/r)", "plannerFix": "planner models a proc with +35 %/r physical damage; card: chance adds a full extra D hitbox and the landing adds one hit of D*p1.s9 %"},
         "name": "Uppercuts.. So Many Uppercuts",
         "description": "Chance to knock monsters airborne on hit dealing area of effect damage when landing.",
         "maxRank": 5,
@@ -1361,7 +1359,7 @@
       {
         "id": "get_out_the_way",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "per-use roll p5.s10 (7 %/r) gives knockback [103] 0.6 s and terrain damage [108] = floor(D*p5.s9 %); terrain damage ~0 on a stationary dummy (I)"}], "confidence": "I", "note": "card 409 table p5 (rule 22/27: knockback blocked on dummy only for [103] via em[171], see headbanger)", "plannerFix": "planner models +35 %/r physical per proc; card gives knockback plus terrain damage that is ~0 on the dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "per-use roll p5.s10 (7 %/r) gives knockback [103] 0.6 s and terrain damage [108] = floor(D*p5.s9 %); terrain damage ~0 on a stationary dummy (I)"}], "confidence": "I", "note": "card 409 table p5 (rule 22/27: knockback blocked on dummy only for [103] via em[171], see headbanger)", "plannerFix": "planner models +35 %/r physical per proc; card gives knockback plus terrain damage that is ~0 on the dummy"},
         "name": "Get Out The Way",
         "description": "Chance on cast to knock monsters back causing them to take increased damage from terrain.",
         "maxRank": 5,
@@ -1394,8 +1392,8 @@
         "description": "Chance to deal increased critical strike damage on hit.",
         "maxRank": 5,
         "effects": {
-          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
-          "perRank": {"spell_crit_chance": 5, "spell_crit_damage": 25}
+          "base": {"crit_chance": 0, "crit_damage": 0},
+          "perRank": {"crit_chance": 5, "crit_damage": 25}
         }
       },
       {
@@ -1454,14 +1452,14 @@
         "description": "Unleash pummeling fists towards nearby monsters dealing damage with increased critical strike damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"spell_crit_damage": 0, "subtree_damage": 0},
-          "perRank": {"spell_crit_damage": 50, "subtree_damage": 22.5}
+          "base": {"crit_damage": 0, "subtree_damage": 0},
+          "perRank": {"crit_damage": 50, "subtree_damage": 22.5}
         }
       },
       {
         "id": "ifist",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "landing is iFist (x(1+p13.s9 %), +30 %/r AoE) only if a wall stands in front of the player at the last charge step; open arena with dummy: ordinary landing, x1"}], "confidence": "C", "note": "card 409 table p13 + R4 409#1 (skillsCharge L201/L1278)", "plannerFix": "planner lists physical 250 %/r unconditionally; card: applies only if a wall is directly ahead, so 0 on an open arena"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "landing is iFist (x(1+p13.s9 %), +30 %/r AoE) only if a wall stands in front of the player at the last charge step; open arena with dummy: ordinary landing, x1"}], "confidence": "C", "note": "card 409 table p13 + R4 409#1 (skillsCharge L201/L1278)", "plannerFix": "planner lists physical 250 %/r unconditionally; card: applies only if a wall is directly ahead, so 0 on an open arena"},
         "name": "iFist",
         "description": "Turn into a fist unleashing an area of effect pulse dealing increased damage on a large radius when hitting terrain.",
         "maxRank": 3,
@@ -1478,8 +1476,8 @@
         "description": "Teleport a short distance falling down from the sky with a massive fist dealing area of effect damage inflicting burning and stunning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_burning_damage": 75, "subtree_damage": 15}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1520,7 +1518,8 @@
       },
       "perRank": {
         "attack_damage": 5
-      }
+      },
+      "only": {}
     }
   },
   {
@@ -1535,6 +1534,7 @@
     "kind": "active",
     "description": "Blink into the closest monster to target location unleashing an area of effect attack dealing physical and fire damage.",
     "damageType": "fire",
+    "otherDamageTypes": ["physical"],
     "tags": [
       "Attack",
       "Active",
@@ -1570,14 +1570,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 170, "perLevel": 30 },
-      "flatPhysicalMin": {
-        "base": 4,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 10,
-        "perLevel": 2
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -1648,10 +1640,6 @@
         "name": "Lit On Flames",
         "description": "Chance on hit to inflict burning for a portion of your physical and fire damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 40}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1675,7 +1663,7 @@
       {
         "id": "afterflame",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "on-kill trigger (EnemyAddBuff 36 on kill); training dummy does not die so no effect"}], "confidence": "I", "note": "card 412 table p5 (ProjectileCollision00Skills L2621-2627)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "on-kill trigger (EnemyAddBuff 36 on kill); training dummy does not die so no effect"}], "confidence": "I", "note": "card 412 table p5 (ProjectileCollision00Skills L2621-2627)"},
         "name": "Afterflame",
         "description": "Chance on kill to unleash a flaming pulse dealing damage on a large radius around the target.",
         "maxRank": 5,
@@ -1739,13 +1727,14 @@
       {
         "id": "concentrated_scorching",
         "positionIndex": 10,
+        "local": true,
         "dummy": {"effects": [{"kind": "crit", "byRank": [3, 6, 9, 12, 15], "note": "crit chance % for attack and spell parts ([1018]=[1004]=p10.s10); crit damage [1019]=[1003]=p10.s9, planner 22.5 %/r"}], "confidence": "C", "note": "card 412 table p10; values per planner"},
         "name": "Concentrated Scorching",
         "description": "Chance for both physical and fire damage to critically hit dealing increased critical strike damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_damage": 0, "crit_chance": 0},
-          "perRank": {"crit_damage": 22.5, "crit_chance": 3}
+          "base": {"skill_crit_damage": 0, "spell_crit_damage": 0, "skill_crit_chance": 0, "spell_crit_chance": 0},
+          "perRank": {"skill_crit_damage": 22.5, "spell_crit_damage": 22.5, "skill_crit_chance": 3, "spell_crit_chance": 3}
         }
       },
       {
@@ -1756,8 +1745,8 @@
         "description": "Increases the frequency and damage of inflicted burning.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "increased_ailment_frequency": 0},
-          "perRank": {"increased_burning_damage": 100, "increased_ailment_frequency": 15}
+          "base": {"increased_ailment_frequency": 0},
+          "perRank": {"increased_ailment_frequency": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1770,7 +1759,7 @@
       {
         "id": "traveling_pyre",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [2, 4, 6, 8, 10, 12], "note": "pyre objects p12.s10 = 2r (planner projectile_count 2/r), one shared singleHitPackId, start 12 px from player (= dummy centre after blink)"}, {"kind": "extra_hits", "byRank": [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "per": "use", "replacesProjectileHits": true, "note": "the whole pack hits the dummy once (shared pack), damage x(1+p12.s9 %) with p12.s9 = 50 %/r per planner: 1 x (1+0.5r)"}], "confidence": "C", "note": "card 412 table p12 (skillsBlink L348-378; R4 412#0)", "plannerFix": "planner counts +1 hit per extra pyre (perExtraProjectile); card: the pyre pack shares one singleHitPackId, so it gives one hit of (1+p12.s9 %) per cast"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "projectiles", "byRank": [2, 4, 6, 8, 10, 12], "note": "pyre objects p12.s10 = 2r (planner projectile_count 2/r), one shared singleHitPackId, start 12 px from player (= dummy centre after blink)"}, {"kind": "extra_hits", "byRank": [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "per": "use", "replacesProjectileHits": true, "note": "the whole pack hits the dummy once (shared pack), damage x(1+p12.s9 %) with p12.s9 = 50 %/r per planner: 1 x (1+0.5r)"}], "confidence": "C", "note": "card 412 table p12 (skillsBlink L348-378; R4 412#0)", "plannerFix": "planner counts +1 hit per extra pyre (perExtraProjectile); card: the pyre pack shares one singleHitPackId, so it gives one hit of (1+p12.s9 %) per cast"},
         "name": "Traveling Pyre",
         "description": "Unleash multiple burning tornados on hit dealing additional damage.",
         "maxRank": 3,
@@ -1782,7 +1771,7 @@
       {
         "id": "circle_of_burning",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.665, 3.32, 8.955, 18.56, 26.5, 35.76], "per": "use", "note": "per-use chance c = 25 %/r (planner) gives p13.s10 = 2r extra novas on nth-nearest targets (dummy is the nearest each time, rule 17), each x(1+0.33r) (33 %/r per planner): 0.5 r^2 (1+0.33r)"}], "confidence": "C", "note": "card 412 table p13 (skillsBlink L316-341); count and chance per planner"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.665, 3.32, 8.955, 18.56, 26.5, 35.76], "per": "use", "note": "per-use chance c = 25 %/r (planner) gives p13.s10 = 2r extra novas on nth-nearest targets (dummy is the nearest each time, rule 17), each x(1+0.33r) (33 %/r per planner): 0.5 r^2 (1+0.33r)"}], "confidence": "C", "note": "card 412 table p13 (skillsBlink L316-341); count and chance per planner"},
         "name": "Circle of Burning",
         "description": "Chance on attack to hit multiple targets dealing increased damage.",
         "maxRank": 3,
@@ -1832,6 +1821,7 @@
         "rank": 1
       }
     ],
+    "triggeredBuff": { "trigger": "on_hit", "chance": 10, "duration": 5 },
     "passiveStats": {
       "base": {
         "increased_attack_speed": 5,
@@ -1840,7 +1830,8 @@
       "perRank": {
         "increased_attack_speed": 0.5,
         "movement_speed": 0.25
-      }
+      },
+      "share": 8
     }
   },
   {
@@ -1914,17 +1905,10 @@
       "perLevel": 1
     },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 200, "perLevel": 35 },
-      "flatPhysicalMin": {
-        "base": 3,
-        "perLevel": 1
-      },
-      "flatPhysicalMax": {
-        "base": 12,
-        "perLevel": 2
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2005,8 +1989,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
           "effects": {
-            "base": { "physical_skill_damage": 0 },
-            "perRank": { "physical_skill_damage": 40 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 40 }
           },
           "appliesStates": ["stun"]
         }
@@ -2049,10 +2033,6 @@
         "name": "Ripping Hair",
         "description": "Chance to inflict bleed on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2080,6 +2060,10 @@
         "name": "Smacking Whip",
         "description": "Chance on hit to deal double damage.",
         "maxRank": 5,
+        "effects": {
+          "base": {"retained_damage_percent": 100},
+          "perRank": {"retained_damage_percent": 5}
+        },
         "proc": { "trigger": "on_hit", "chance": { "base": 0, "perRank": 5 } }
       },
       {
@@ -2111,8 +2095,8 @@
         "description": "Headbang with every attack dealing a portion of the damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "area_of_effect": 0},
-          "perRank": {"of_total_damage": 80, "area_of_effect": 20}
+          "base": {"retained_damage_percent": 0, "area_of_effect": 0},
+          "perRank": {"retained_damage_percent": 80, "area_of_effect": 20}
         }
       },
       {
@@ -2130,7 +2114,7 @@
       {
         "id": "slapping_around",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "knockback [103]/[104] and terrain damage [108] are 0 on dummy (em[171] = 1 blocks the block in ProjectileCrowdControlCollision)"}, {"kind": "cast_speed_pct", "base": 0, "perRank": 15, "note": "attack speed + p13.s10 %; value per planner 15/r"}], "confidence": "C", "note": "card 407 table p13 + R4 407#1", "plannerFix": "planner gives physical_skill_damage 100/r; card: terrain damage [108] is 0 on the dummy (knockback blocked), so no DPS from it"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "knockback [103]/[104] and terrain damage [108] are 0 on dummy (em[171] = 1 blocks the block in ProjectileCrowdControlCollision)"}, {"kind": "cast_speed_pct", "base": 0, "perRank": 15, "note": "attack speed + p13.s10 %; value per planner 15/r"}], "confidence": "C", "note": "card 407 table p13 + R4 407#1", "plannerFix": "planner gives physical_skill_damage 100/r; card: terrain damage [108] is 0 on the dummy (knockback blocked), so no DPS from it"},
         "name": "Slapping Around",
         "description": "Knock monsters back when headbanging causing them to take increased damage when hitting terrain.",
         "maxRank": 3,
@@ -2147,14 +2131,14 @@
         "description": "Headbang now stacks bleeding with increased damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"max_skill_stacks": 1, "increased_bleeding_damage": 0, "subtree_damage": 0},
-          "perRank": {"max_skill_stacks": 1, "increased_bleeding_damage": 20, "subtree_damage": 25}
+          "base": {"max_skill_stacks": 1, "subtree_damage": 0},
+          "perRank": {"max_skill_stacks": 1, "subtree_damage": 25}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 20 } }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 20 }, "multiplies": true }
           ]
         }
       }
@@ -2230,13 +2214,15 @@
         "rank": 1
       }
     ],
-    "passiveStats": {
-      "base": {
-        "fire_skill_damage": 5
-      },
-      "perRank": {
-        "fire_skill_damage": 0.5
-      }
+    "passiveConverts": {
+      "perRank": [
+        {
+          "from": "enhanced_damage",
+          "to": "fire_skill_damage",
+          "basePct": 4.5,
+          "pct": 0.5
+        }
+      ]
     }
   },
   {
@@ -2249,6 +2235,7 @@
     "kind": "active",
     "description": "Summon a death metal crowd to fight monsters within the area radius draining a portion of your maximum mana over time dealing physical damage.",
     "damageType": "physical",
+    "summonHit": {},
     "tags": [
       "Cast",
       "Active",
@@ -2279,15 +2266,7 @@
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
-      "weaponDamagePct": { "base": 170, "perLevel": 30 },
-      "flatPhysicalMin": {
-        "base": 4,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 12,
-        "perLevel": 1
-      }
+      "weaponDamagePct": { "base": 170, "perLevel": 30 }
     },
     "passiveStats": {
       "base": {
@@ -2394,10 +2373,6 @@
         "name": "Broken Noses",
         "description": "Pit fighters have a chance to inflict bleed on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2438,8 +2413,8 @@
         "description": "Increases the critical strike chance and damage of the pit fighters.",
         "maxRank": 5,
         "effects": {
-          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
-          "perRank": {"spell_crit_chance": 4, "spell_crit_damage": 30}
+          "base": {"crit_chance": 0, "crit_damage": 0},
+          "perRank": {"crit_chance": 4, "crit_damage": 30}
         }
       },
       {
@@ -2469,13 +2444,13 @@
       {
         "id": "pitfighting_colossus",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [3.6, 4.2, 4.8], "note": "colossus hit = fighter fire hit x N*p12.s9 % with p12.s9 = 100 + 20r (base s6 = 100), N = 3: N*(1 + 0.2r) = 3.6 / 4.2 / 4.8 (was read as 0.6 / 1.2 / 1.8 = N*0.2r)"}, {"kind": "cast_speed_pct", "byRank": [33.3, 33.3, 33.3], "note": "moshpitAS/MS += N*p12.s9 % = 3.6+ saturates the attack period at the 36-frame punch animation (48 -> 36 frames, same cap as p3 r4+)"}, {"kind": "other", "note": "transformation: moshpitColossus = 1, size 1.5; the spawn loop creates ONE colossus per 120 frames instead of 3 fighters. Entity count 3 -> 1 is not hits per action; hits on the dummy per colossus action (bigger hitbox, period 36 frames, walk) are not computed in the card"}], "confidence": "I", "note": "card 415 table p12 + Po R4 (b, rule 39): p12.s9 = 100 + 20r; planner conversion_summon_count 100 + 20/r matches the value"},
+        "dummy": {"count": {"base": 3, "items": true, "entities": true}, "effects": [{"kind": "damage_mult", "byRank": [3.6, 4.2, 4.8], "note": "colossus hit = fighter fire hit x N*p12.s9 % with p12.s9 = 100 + 20r (base s6 = 100), N = 3: N*(1 + 0.2r) = 3.6 / 4.2 / 4.8 (was read as 0.6 / 1.2 / 1.8 = N*0.2r)"}, {"kind": "cast_speed_pct", "byRank": [33.3, 33.3, 33.3], "note": "moshpitAS/MS += N*p12.s9 % = 3.6+ saturates the attack period at the 36-frame punch animation (48 -> 36 frames, same cap as p3 r4+)"}, {"kind": "other", "note": "transformation: moshpitColossus = 1, size 1.5; the spawn loop creates ONE colossus per 120 frames instead of 3 fighters. Entity count 3 -> 1 is not hits per action; hits on the dummy per colossus action (bigger hitbox, period 36 frames, walk) are not computed in the card"}], "confidence": "I", "note": "card 415 table p12 + Po R4 (b, rule 39): p12.s9 = 100 + 20r; planner conversion_summon_count 100 + 20/r matches the value"},
         "name": "Pitfighting Colossus",
         "description": "Only spawn one pit fighter with increased stats scaling off of the total amount of pit fighters.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_summon_count": 100},
-          "perRank": {"conversion_summon_count": 20}
+          "base": {"retained_damage_percent": 100},
+          "perRank": {"retained_damage_percent": 20}
         }
       },
       {

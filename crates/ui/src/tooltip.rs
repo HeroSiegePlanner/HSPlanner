@@ -17,6 +17,9 @@ pub const TOOLTIP_PRIORITY: usize = 200;
 /// Component tooltips (`.tooltip()`) appear about as quickly as the cursor tooltips.
 const COMPONENT_TOOLTIP_DELAY: Duration = Duration::from_millis(200);
 
+/// Fits the narrowest window at 200% zoom.
+const MAX_TEXT_WIDTH: Rems = rems(360. / 13.);
+
 type Builder = Rc<dyn Fn(&mut Window, &mut App) -> AnyView>;
 
 /// Zero-size absolute child covering its trigger; while hovered it defers the
@@ -152,7 +155,11 @@ pub fn init(cx: &mut App) {
 pub trait CursorTooltipExt: InteractiveElement + ParentElement + Sized {
     fn cursor_tooltip(self, text: impl Into<SharedString>) -> Self {
         let text = text.into();
-        self.cursor_tooltip_view(move |window, cx| Tooltip::new(text.clone()).build(window, cx))
+        self.cursor_tooltip_view(move |window, cx| {
+            Tooltip::new(text.clone())
+                .max_w(MAX_TEXT_WIDTH)
+                .build(window, cx)
+        })
     }
 
     fn cursor_tooltip_view(

@@ -1,12 +1,16 @@
 use std::collections::HashMap;
 
+use super::affix_tags;
 use super::conditions::is_condition_active;
+use super::stats::combine_additive_and_more;
+use super::types::{AffixEffect, SummonHit};
 
 pub mod ailment;
 pub mod attack;
 pub mod calculation;
 pub mod conversion;
 pub mod damage;
+pub(crate) mod gear_flat;
 pub mod requirements;
 
 pub use attack::{compute_attack_skill_damage, AttackSkillInput};
@@ -14,8 +18,10 @@ pub use damage::{compute_skill_damage, SkillInput};
 
 pub const ELEMENTS: [&str; 5] = ["fire", "cold", "lightning", "poison", "arcane"];
 
-// S8: a deadly blow hits for 1.35x (was 1.5x), scaled by deadly blow effectiveness.
-pub(crate) const DEADLY_BLOW_ON_PROC_MULT: f64 = 1.35;
+// S8: a deadly blow adds 35% (was 50%), scaled by deadly blow effectiveness.
+const DEADLY_BLOW_BONUS: f64 = 0.35;
+/// LoadCritEffects limits an attack's roll; a spell's has no limit.
+const MAX_ATTACK_CRIT_CHANCE: f64 = 95.0;
 
 // (stat key, label, counts as an ailment for the generic ailment bonuses). The
 // gating condition is derived from the stat key by `conditions::condition_key_for`.
@@ -51,6 +57,16 @@ const LOCAL_EXTRA_DAMAGE: [(&str, &str, &str); 2] = [
 // Same gating, but the bonus only lands when the hit's damage type matches.
 const ELEMENT_EXTRA_DAMAGE: &[(&str, &str, &str)] = &[
     ("extra_fire_dmg_to_burning", "fire", "Fire vs Burning"),
+    (
+        "extra_arcane_dmg_to_shadowburn",
+        "arcane",
+        "Arcane vs Shadow Burning",
+    ),
+    (
+        "extra_cold_dmg_to_frostbitten",
+        "cold",
+        "Cold vs Frost Bitten",
+    ),
     (
         "extra_poison_dmg_to_poisoned",
         "poison",
@@ -92,24 +108,58 @@ pub type ResistMap = HashMap<String, f64>;
 pub type ItemSkillBonuses = HashMap<String, (f64, f64)>;
 pub type SkillRanks = HashMap<String, f64>;
 
-/// Flat and percentage bonuses affect the named damage bound, retaining each
-/// component's damage type. Equipment conditions are resolved by stat aggregation.
-pub(crate) fn damage_bound_bonuses(stats: &StatMap) -> (Ranged, Ranged) {
-    let flat = (
-        rg(stats, "minimum_damage_flat").0,
-        rg(stats, "maximum_damage_flat").1,
-    );
-    let multiplier = (
-        (1.0 + rg(stats, "minimum_damage_pct").0 / 100.0).max(0.0),
-        (1.0 + rg(stats, "maximum_damage_pct").1 / 100.0).max(0.0),
-    );
-    (flat, multiplier)
+/// Summon Damage with its melee or projectile bonus, which a summon's attack adds to its subtree
+/// percents after the skill's own pool already took Summon Damage once.
+pub(crate) fn summon_bonus(skill: &Skill, stats: &StatMap) -> Ranged {
+    let Some(hit) = &skill.summon_hit else {
+        return (0.0, 0.0);
+    };
+    let all = total_stat(stats, "summon_damage");
+    let melee = total_stat(stats, "summon_melee_damage");
+    let projectile = total_stat(stats, "summon_projectile_damage");
+    let sum = |all: f64, melee: f64, projectile: f64| {
+        all + melee * (1.0 - hit.ranged) + projectile * hit.ranged
+    };
+    (
+        sum(all.0, melee.0, projectile.0),
+        sum(all.1, melee.1, projectile.1),
+    )
 }
 
-// avg = (1 - chance) + chance * 1.35 * (1 + effect); chance past 100% is meaningless.
-pub(crate) fn deadly_blow_mult(chance_pct: f64, effect_pct: f64) -> f64 {
-    let chance = chance_pct.clamp(0.0, 100.0) / 100.0;
-    1.0 + chance * (DEADLY_BLOW_ON_PROC_MULT * (1.0 + effect_pct / 100.0) - 1.0)
+/// Deadly Blow and low life close a physical hit in one sum, after conversion took its share.
+pub(crate) fn finishing_mult(
+    stats: &StatMap,
+    scoped: &StatMap,
+    enemy_conditions: &ConditionMap,
+    damage_type: Option<&str>,
+) -> (f64, calculation::CalculationStep) {
+    let physical = damage_type.is_none_or(|dt| dt == "physical");
+    let total = |key: &str| r_max(rg(stats, key)) + r_max(rg(scoped, key));
+    let chance = (total("deadly_blow_chance") + total("deadly_blow")).clamp(0.0, 100.0);
+    let effectiveness = total("deadly_blow_effectiveness");
+    let low_life = if is_condition_active("extra_damage_low_life", Some(enemy_conditions)) {
+        let low = rg(stats, "extra_damage_low_life");
+        (r_min(low) + r_max(low)) / 2.0
+    } else {
+        0.0
+    };
+    let deadly = chance / 100.0 * DEADLY_BLOW_BONUS * (1.0 + effectiveness / 100.0);
+    let mult = if physical {
+        (1.0 + deadly + low_life / 100.0).max(0.0)
+    } else {
+        1.0
+    };
+    let step = calculation::CalculationStep::new(
+        "Deadly blow multiplier",
+        format!(
+            "1 + {}% chance × {DEADLY_BLOW_BONUS} × (1 + {}% effectiveness / 100) + {}% against low life; physical damage only, conversions copy the hit before it",
+            calculation::number(chance),
+            calculation::number(effectiveness),
+            calculation::number(low_life)
+        ),
+        calculation::scalar(mult),
+    );
+    (mult, step)
 }
 
 /// LoadMonsterBreaks rolls independently of an ordinary critical hit. Only
@@ -203,26 +253,47 @@ pub enum AttackKind {
 pub struct AttackSkillScaling {
     pub weapon_bonus_scaling: bool,
     pub weapon_subtree_scales_full_hit: bool,
+    pub weapon_percent: super::types::WeaponPercent,
+    pub crit_pool: super::types::CritPool,
+    pub weapon_elements: bool,
+    /// Normalized name of the skill whose percents this one reads.
+    pub percents_of: Option<String>,
     pub bonus_stacks: Option<f64>,
     pub weapon_damage_pct: Option<DamageFormula>,
-    pub flat_physical_min: Option<DamageFormula>,
-    pub flat_physical_max: Option<DamageFormula>,
     pub attack_rating_pct: Option<DamageFormula>,
     pub critical_chance: Option<DamageFormula>,
     pub critical_damage: Option<DamageFormula>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Skill {
     pub name: String,
     pub tags: Vec<String>,
     pub damage_type: Option<String>,
+    pub other_damage_types: Vec<String>,
+    pub summon_hit: Option<SummonHit>,
     pub damage_formula: Option<DamageFormula>,
-    pub damage_scaling: super::types::DamageScaling,
     pub damage_per_rank: Option<Vec<DamageRow>>,
     pub bonus_sources: Vec<BonusSource>,
     pub attack_kind: Option<AttackKind>,
     pub attack_scaling: Option<AttackSkillScaling>,
+    pub base_cooldown: f64,
+}
+
+impl Skill {
+    /// Elements of the gear's flat damage a summon's attack adds to its own.
+    pub(crate) fn summon_flat(&self) -> Vec<&str> {
+        let hit = self.summon_hit.as_ref();
+        hit.map_or_else(Vec::new, |hit| match &hit.flat {
+            Some(elements) => elements.iter().map(String::as_str).collect(),
+            None => ELEMENTS.to_vec(),
+        })
+    }
+
+    pub(crate) fn damage_types(&self) -> impl Iterator<Item = &str> {
+        let others = self.other_damage_types.iter().map(String::as_str);
+        self.damage_type.as_deref().into_iter().chain(others)
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -245,6 +316,9 @@ pub struct ExtraSource {
 pub struct SkillDamageBreakdown {
     #[serde(skip)]
     pub(crate) calculation: Vec<calculation::CalculationStep>,
+    /// One contact before crit, target conditions and resistance: what ailments tick for.
+    #[serde(skip)]
+    pub(crate) raw_hit: Ranged,
     pub effective_rank_min: f64,
     pub effective_rank_max: f64,
     pub base_min: f64,
@@ -297,6 +371,8 @@ pub struct ConvertedAttackDamage {
 pub struct AttackSkillDamageBreakdown {
     #[serde(skip)]
     pub(crate) calculation: Vec<calculation::CalculationStep>,
+    #[serde(skip)]
+    pub(crate) raw_hit: Ranged,
     pub effective_rank_min: f64,
     pub effective_rank_max: f64,
     pub weapon_damage_pct_min: f64,
@@ -304,8 +380,6 @@ pub struct AttackSkillDamageBreakdown {
     /// The skill's multiplier on the physical swing: the neutral 100 % plus its scaled bonus.
     pub weapon_multiplier_min: f64,
     pub weapon_multiplier_max: f64,
-    pub skill_flat_phys_min: f64,
-    pub skill_flat_phys_max: f64,
     pub attack_rating_pct_min: f64,
     pub attack_rating_pct_max: f64,
     pub synergy_min_pct: f64,
@@ -371,18 +445,15 @@ pub fn attack_rate(base_aps: f64, ias_pct: f64) -> f64 {
     base_aps + base_aps.min(0.75) * ias_pct / 100.0
 }
 
-/// Global "more" attack speed times the skill's own subtree multiplier; the game's
-/// TalentUseSetSpeed multiplies the weapon rate by (1 + Σ subtree bonuses).
+/// The skill's own subtree multiplier: TalentUseSetSpeed multiplies the weapon rate by
+/// (1 + Σ subtree bonuses).
 pub fn attack_speed_more(stats: &HashMap<String, Ranged>) -> Ranged {
-    let global = rg(stats, "increased_attack_speed_more");
-    let skill = rg(stats, "skill_attack_speed_more");
-    let combine = |g: f64, s: f64| ((1.0 + g / 100.0) * (1.0 + s / 100.0) - 1.0) * 100.0;
-    (combine(global.0, skill.0), combine(global.1, skill.1))
+    rg(stats, "skill_attack_speed_more")
 }
 
 /// Weapon attacks per second (min, max) with the game's additive IAS.
 pub fn attacks_per_second(stats: &HashMap<String, Ranged>) -> Ranged {
-    let ias = rg(stats, "increased_attack_speed");
+    let ias = total_stat(stats, "increased_attack_speed");
     let more = attack_speed_more(stats);
     let base = r_max(rg(stats, "attacks_per_second"));
     (
@@ -405,8 +476,20 @@ pub fn r_max(v: Ranged) -> f64 {
     v.1
 }
 
-// multiplier = Π(1 + pct_i / 100) over active ailment-gated extra-damage sources;
-// stacks multiplicatively to match the HeroSiCalc reference formula.
+/// A stat after its "Total" bonus, which multiplies that stat alone and never its pool.
+pub(crate) fn total_stat(stats: &StatMap, key: &str) -> Ranged {
+    combine_additive_and_more(rg(stats, key), rg(stats, &format!("{key}_more")))
+}
+
+/// Total Damage: one factor of a whole spell or weapon hit, floored at zero.
+pub(crate) fn total_damage_factor(pct: Ranged) -> Ranged {
+    (
+        (1.0 + pct.0 / 100.0).max(0.0),
+        (1.0 + pct.1 / 100.0).max(0.0),
+    )
+}
+
+// Every bonus against the target's state adds up into one factor.
 pub(crate) fn collect_extra_damage(
     stats: &StatMap,
     enemy_conditions: &ConditionMap,
@@ -415,10 +498,6 @@ pub(crate) fn collect_extra_damage(
     let mut sources: Vec<ExtraSource> = Vec::new();
     let mut sum_pct = 0.0;
     let mut any_ailment = false;
-
-    // Generic damage (e.g. Holy/Unholy Form) is unconditional and applies to
-    // both weapon/attack damage and spells through this shared stage.
-    push_source(stats, "damage", "Damage", &mut sum_pct, &mut sources);
 
     for (stat_key, label, is_ailment) in EXTRA_DAMAGE_CONDITIONS {
         if !is_condition_active(stat_key, Some(enemy_conditions)) {
@@ -451,33 +530,22 @@ pub(crate) fn collect_extra_damage(
     }
 
     // S8: the extra-damage modifiers are additive with each other, one shared multiplier.
-    let mut factor = 1.0 + sum_pct / 100.0;
-    // CalculateEndDamage applies low life (HP ≤ 30%) as its own multiplier, physical only.
-    if damage_type.is_none_or(|dt| dt == "physical")
-        && is_condition_active("extra_damage_low_life", Some(enemy_conditions))
-    {
-        let mut low = 0.0;
-        push_source(
-            stats,
-            "extra_damage_low_life",
-            "Low Life (physical, separate)",
-            &mut low,
-            &mut sources,
-        );
-        if low > 0.0 {
-            factor *= 1.0 + low / 100.0;
-        }
-    }
-    (factor, sources)
+    (1.0 + sum_pct / 100.0, sources)
 }
 
 pub(crate) fn collect_extra_damage_with_scoped(
     stats: &StatMap,
     scoped: &StatMap,
+    skill: &Skill,
     enemy_conditions: &ConditionMap,
     damage_type: Option<&str>,
 ) -> (f64, Vec<ExtraSource>) {
     let (mut factor, mut sources) = collect_extra_damage(stats, enemy_conditions, damage_type);
+    for key in affix_tags::keys_for(AffixEffect::ExtraDamage, &skill.tags) {
+        let mut tagged_pct = 0.0;
+        push_source(stats, key, "Skill tag", &mut tagged_pct, &mut sources);
+        factor += tagged_pct / 100.0;
+    }
     for (condition, key, label) in LOCAL_EXTRA_DAMAGE {
         if !is_condition_active(condition, Some(enemy_conditions)) {
             continue;
@@ -525,6 +593,8 @@ pub(crate) struct CritFactors {
     pub damage_pct: f64,
     pub on_crit_mult: f64,
     pub avg_mult: f64,
+    max_chance: f64,
+    magnum_opus: f64,
     jagged: Option<JaggedGauntlet>,
 }
 
@@ -551,13 +621,43 @@ impl JaggedGauntlet {
 }
 
 impl CritFactors {
+    /// A hit that never crits.
+    pub(crate) const NONE: Self = Self {
+        chance: 0.0,
+        damage_pct: 0.0,
+        on_crit_mult: 1.0,
+        avg_mult: 1.0,
+        max_chance: 100.0,
+        magnum_opus: 0.0,
+        jagged: None,
+    };
+
     fn capped(&self, damage_pct: f64) -> f64 {
         self.jagged
             .map_or(damage_pct, |j| damage_pct.min(j.max_crit_damage))
     }
 
+    /// The chance a hit rolls against, as a fraction.
+    pub(crate) fn rolled(&self) -> f64 {
+        self.chance.clamp(0.0, self.max_chance) / 100.0
+    }
+
+    // LoadMagnumOpus: up to five more rolls until one fails, each on half the last share.
+    fn extra_rolls(&self) -> f64 {
+        let shares = std::iter::successors(Some(self.magnum_opus), |share| Some(share * 0.5));
+        let hits = shares
+            .take(5)
+            .take_while(|&share| share > 1.0)
+            .map(|share| (self.chance * (share * 0.01)).floor().clamp(0.0, 100.0) / 100.0);
+        let reached = hits.scan(1.0, |reached, hit| {
+            *reached *= hit;
+            Some(*reached)
+        });
+        reached.sum()
+    }
+
     fn average(&self) -> f64 {
-        let chance = self.chance.clamp(0.0, 95.0) / 100.0;
+        let chance = self.rolled() * (1.0 + self.extra_rolls());
         let jagged = self.jagged.map_or(1.0, |j| {
             1.0 + j.chance.clamp(0.0, 100.0) / 100.0 * self.damage_pct.max(0.0) / 100.0
                 * (1.0 + j.damage_pct / 100.0)
@@ -566,7 +666,10 @@ impl CritFactors {
     }
 
     pub(crate) fn with_skill_bonuses(mut self, chance_bonus: f64, damage_bonus: f64) -> Self {
-        self.chance += chance_bonus;
+        // Reaper's Culling leaves an attack no critical hit for a bonus to raise.
+        if self.max_chance > 0.0 {
+            self.chance += chance_bonus;
+        }
         let damage_pct = self.capped(self.damage_pct + damage_bonus);
         self.on_crit_mult += (damage_pct - self.damage_pct) / 100.0;
         self.damage_pct = damage_pct;
@@ -589,33 +692,30 @@ pub(crate) fn crit_factors_with_tags(
             "crit_chance"
         },
     )) * if jagged.is_some() { 0.75 } else { 1.0 };
-    let damage_pct = r_max(rg(
+    let damage_pct = r_max(total_stat(
         stats,
         if is_spell {
             "spell_crit_damage"
         } else {
             "crit_damage"
         },
-    )) + crate::calc::affix_tags::sum_for(
-        crate::calc::types::AffixEffect::CriticalDamage,
-        tags,
-        stats,
-    )
-    .1;
-    let damage_more = if is_spell {
-        0.0
-    } else {
-        r_max(rg(stats, "crit_damage_more"))
+    )) + affix_tags::sum_for(AffixEffect::CriticalDamage, tags, stats).1;
+    let max_chance = match is_spell {
+        true => 100.0,
+        false if r_max(rg(stats, "reapers_culling")) > 0.0 => 0.0,
+        false => MAX_ATTACK_CRIT_CHANCE,
     };
     let mut crit = CritFactors {
-        chance,
+        chance: if max_chance > 0.0 { chance } else { 0.0 },
         damage_pct,
         on_crit_mult: 1.0,
         avg_mult: 1.0,
+        max_chance,
+        magnum_opus: r_max(rg(stats, "magnum_opus_chance")),
         jagged,
     };
     crit.damage_pct = crit.capped(damage_pct);
-    crit.on_crit_mult = (1.0 + crit.damage_pct / 100.0) * (1.0 + damage_more / 100.0);
+    crit.on_crit_mult = 1.0 + crit.damage_pct / 100.0;
     crit.avg_mult = crit.average();
     crit
 }
@@ -633,7 +733,7 @@ impl AttackSkillDamageBreakdown {
 
 /// Mechanical Engineering preserves damage dealt by separate entities.
 pub(crate) fn self_damage_disabled(stats: &StatMap, tags: &[String]) -> bool {
-    rg(stats, "self_damage_disabled").1 > 0.0 && !crate::calc::affix_tags::is_entity(tags)
+    rg(stats, "self_damage_disabled").1 > 0.0 && !affix_tags::is_entity(tags)
 }
 
 #[cfg(test)]
@@ -676,6 +776,45 @@ mod tests {
     }
 
     #[test]
+    fn only_an_attacks_critical_chance_stops_at_95() {
+        let sure = merge(&[
+            stat("crit_chance", 100.0),
+            stat("crit_damage", 150.0),
+            stat("spell_crit_chance", 100.0),
+            stat("spell_crit_damage", 150.0),
+        ]);
+        assert_eq!(crit_factors_with_tags(&sure, false, &[]).avg_mult, 2.425);
+        assert_eq!(crit_factors_with_tags(&sure, true, &[]).avg_mult, 2.5);
+    }
+
+    // Each extra roll keeps a share of the chance, rounded down, and halves the share.
+    #[test]
+    fn magnum_opus_rolls_the_critical_hit_again() {
+        let stats = merge(&[
+            stat("spell_crit_chance", 100.0),
+            stat("spell_crit_damage", 100.0),
+            stat("magnum_opus_chance", 20.0),
+        ]);
+        let extra = 0.2 * (1.0 + 0.1 * (1.0 + 0.05 * (1.0 + 0.02 * (1.0 + 0.01))));
+        let average = crit_factors_with_tags(&stats, true, &[]).avg_mult;
+        assert!((average - (2.0 + extra)).abs() < 1e-9, "{average}");
+    }
+
+    #[test]
+    fn reapers_culling_takes_the_critical_hit_from_attacks_only() {
+        let stats = merge(&[
+            stat("crit_chance", 40.0),
+            stat("crit_damage", 100.0),
+            stat("spell_crit_chance", 40.0),
+            stat("spell_crit_damage", 100.0),
+            stat("reapers_culling", 100.0),
+        ]);
+        let attack = crit_factors_with_tags(&stats, false, &[]).with_skill_bonuses(20.0, 50.0);
+        assert_eq!(attack.avg_mult, 1.0);
+        assert_eq!(crit_factors_with_tags(&stats, true, &[]).avg_mult, 1.4);
+    }
+
+    #[test]
     fn double_damage_expectation_preserves_and_clamps_each_endpoint() {
         let shared = StatMap::from([("double_damage_chance".into(), (-50.0, 150.0))]);
         let local = StatMap::from([("double_damage_chance".into(), (25.0, 25.0))]);
@@ -689,33 +828,28 @@ mod tests {
     }
 
     #[test]
-    fn generic_damage_applies_without_target_conditions_to_every_damage_type() {
-        for damage_type in [None, Some("physical"), Some("fire")] {
-            for (bonus, expected) in [(18.5, 1.185), (-50.0, 0.5)] {
-                let (mult, sources) =
-                    collect_extra_damage(&stat("damage", bonus), &cond(&[]), damage_type);
-                assert!((mult - expected).abs() < 1e-9);
-                assert_eq!(sources[0].stat_key, Some("damage"));
-            }
-        }
+    fn total_damage_never_turns_a_hit_negative() {
+        assert_eq!(total_damage_factor((-150.0, 25.0)), (0.0, 1.25));
     }
 
     #[test]
     fn scoped_bleeding_damage_adds_to_the_target_pool_without_floor_or_type_gate() {
-        let stats = merge(&[stat("damage", 50.), stat("extra_damage_bleeding", 2.)]);
+        let stats = stat("extra_damage_bleeding", 2.);
         let scoped = stat("skill_extra_damage_bleeding", 17.5);
+        let skill = Skill::default();
         for damage_type in [None, Some("physical"), Some("fire"), Some("poison")] {
             let (off, sources) =
-                collect_extra_damage_with_scoped(&stats, &scoped, &cond(&[]), damage_type);
-            assert_eq!(off, 1.5);
-            assert_eq!(sources.len(), 1);
+                collect_extra_damage_with_scoped(&stats, &scoped, &skill, &cond(&[]), damage_type);
+            assert_eq!(off, 1.0);
+            assert!(sources.is_empty());
             let (on, sources) = collect_extra_damage_with_scoped(
                 &stats,
                 &scoped,
+                &skill,
                 &cond(&["bleeding"]),
                 damage_type,
             );
-            assert!((on - 1.695).abs() < 1e-9);
+            assert!((on - 1.195).abs() < 1e-9);
             assert_eq!(sources.last().unwrap().pct, 17.5);
             assert_eq!(
                 sources.last().unwrap().stat_key,
@@ -838,26 +972,35 @@ mod tests {
     }
 
     #[test]
-    fn deadly_blow_mult_matches_s8_formula() {
-        // no chance -> neutral
-        assert!((deadly_blow_mult(0.0, 0.0) - 1.0).abs() < 1e-9);
-        // 100% chance, no effect -> flat 1.35x
-        assert!((deadly_blow_mult(100.0, 0.0) - 1.35).abs() < 1e-9);
-        // 35% chance: 1 + 0.35 * 0.35
-        assert!((deadly_blow_mult(35.0, 0.0) - 1.1225).abs() < 1e-9);
-        // effect scales the on-proc multiplier: 1.35 * 2 = 2.7 on proc
-        assert!((deadly_blow_mult(100.0, 100.0) - 2.7).abs() < 1e-9);
-        // chance clamps at 100%
-        assert!((deadly_blow_mult(160.0, 0.0) - 1.35).abs() < 1e-9);
+    fn deadly_blow_adds_its_scaled_bonus_up_to_a_certain_blow() {
+        for (chance, effectiveness, expected) in [
+            (0.0, 0.0, 1.0),
+            (35.0, 0.0, 1.1225),
+            (100.0, 0.0, 1.35),
+            (100.0, 100.0, 1.7),
+            (160.0, 0.0, 1.35),
+        ] {
+            let stats = merge(&[
+                stat("deadly_blow_chance", chance),
+                stat("deadly_blow_effectiveness", effectiveness),
+            ]);
+            let (mult, _) = finishing_mult(&stats, &StatMap::new(), &cond(&[]), Some("physical"));
+            assert!((mult - expected).abs() < 1e-9, "{chance}%: {mult}");
+        }
     }
 
     #[test]
-    fn low_life_bonus_is_physical_only_and_separate() {
-        let stats = merge(&[stat("extra_damage_low_life", 50.0), stat("damage", 20.0)]);
-        let (fire, _) = collect_extra_damage(&stats, &cond(&["low_life"]), Some("fire"));
-        assert!((fire - 1.2).abs() < 1e-9);
-        let (phys, _) = collect_extra_damage(&stats, &cond(&["low_life"]), Some("physical"));
-        assert!((phys - 1.2 * 1.5).abs() < 1e-9);
+    fn low_life_adds_to_deadly_blow_on_physical_hits_only() {
+        let stats = merge(&[
+            stat("extra_damage_low_life", 50.0),
+            stat("deadly_blow_chance", 100.0),
+        ]);
+        let mult = |state: &[&str], damage_type| {
+            finishing_mult(&stats, &StatMap::new(), &cond(state), Some(damage_type)).0
+        };
+        assert_eq!(mult(&["low_life"], "fire"), 1.0);
+        assert_eq!(mult(&["low_life"], "physical"), 1.85);
+        assert_eq!(mult(&[], "physical"), 1.35);
     }
 
     #[test]
@@ -867,7 +1010,6 @@ mod tests {
             stat("extra_damage_ailments", 30.0),
         ]);
         let (mult, sources) = collect_extra_damage(&stats, &cond(&["low_life"]), None);
-        assert!((mult - 1.5).abs() < 1e-9, "expected 1.5, got {mult}");
-        assert_eq!(sources.len(), 1);
+        assert_eq!((mult, sources.len()), (1.0, 0));
     }
 }

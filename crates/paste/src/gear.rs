@@ -2,10 +2,7 @@
 use std::fmt::Write;
 
 use hsplanner_build::item_text;
-use hsplanner_engine::calc::{
-    data,
-    types::{EquippedItem, SocketType},
-};
+use hsplanner_engine::calc::{data, stats::is_rainbow_socket, types::EquippedItem};
 
 use crate::{assets, html::esc, numbers::readable, panels::active};
 
@@ -75,7 +72,7 @@ fn row(index: usize, slot: &str, item: &EquippedItem) -> String {
     }
     for socket in 0..(item.socket_count as usize).min(MAX_SHOWN_SOCKETS) {
         let content = item.socketed.get(socket).and_then(Option::as_deref);
-        let rainbow = if item.socket_types.get(socket) == Some(&SocketType::Rainbow) {
+        let rainbow = if base.is_some_and(|base| is_rainbow_socket(item, base, socket)) {
             " rainbow"
         } else {
             ""
@@ -306,6 +303,23 @@ mod tests {
         assert!(html.contains("Runeword · Royal Shield"));
         assert_eq!(html.matches("class=\"socket has-icon\"").count(), 5);
         assert!(html.contains("title=\"Jah\""));
+    }
+
+    #[test]
+    fn a_list_row_draws_the_sockets_an_item_always_has_as_rainbow() {
+        let item: EquippedItem = serde_json::from_value(serde_json::json!({
+            "baseId": "polearm_heroic_thorn_of_noxus",
+            "socketCount": 6,
+            "socketed": ["rune_ist", null, null, "rune_ist", null, null],
+        }))
+        .unwrap();
+
+        let html = row(0, "Weapon", &item);
+
+        assert_eq!(html.matches("class=\"socket has-icon rainbow\"").count(), 1);
+        assert_eq!(html.matches("class=\"socket rainbow\"").count(), 2);
+        assert_eq!(html.matches("class=\"socket has-icon\"").count(), 1);
+        assert_eq!(html.matches("class=\"socket\"").count(), 2);
     }
 
     #[test]

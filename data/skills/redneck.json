@@ -158,10 +158,6 @@
         "name": "Burn The Demons",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 20}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -233,19 +229,19 @@
       {
         "id": "flaming_tar",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "flaming tar flame only when enemy moved >42 px; no LSSD; 0 on stationary dummy"}], "confidence": "C", "note": "card 92 p13", "plannerFix": "planner fire 30/r + burning 50/r wrong; game: 0 on stationary dummy and no LSSD"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "flaming tar flame only when enemy moved >42 px; no LSSD; 0 on stationary dummy"}], "confidence": "C", "note": "card 92 p13", "plannerFix": "planner fire 30/r + burning 50/r wrong; game: 0 on stationary dummy and no LSSD"},
         "name": "Flaming Tar",
         "description": "Direct hits cause enemies to leave a trail of fire wherever they go damaging other nearby enemies dealing increased damage and inflicting burning.",
         "maxRank": 3,
         "effects": {
-          "base": {"fire_skill_damage": 0, "increased_burning_damage": 0},
-          "perRank": {"fire_skill_damage": 30, "increased_burning_damage": 50}
+          "base": {"fire_skill_damage": 0},
+          "perRank": {"fire_skill_damage": 30}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 50 } }
+            { "state": "burning", "amount": { "base": 0, "perRank": 50 }, "offTarget": true }
           ]
         }
       },
@@ -401,10 +397,6 @@
         "name": "Wounding Blast",
         "description": "Inflicts bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -460,15 +452,15 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "fire_skill_damage": 0 },
-            "perRank": { "fire_skill_damage": 40 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 40 }
           }
         }
       },
       {
         "id": "fiery_infusion",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [13.6, 17.2, 20.8, 24.4, 28.0, 31.6]}], "confidence": "I", "note": "card 93 p11 Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner: fire_skill_damage 45/r on whole skill + area 25/r; game: a 4-hit flame of D(1+0.45r) per bomb exploding at dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "set_hits", "byRank": [13.6, 17.2, 20.8, 24.4, 28.0, 31.6]}], "confidence": "I", "note": "card 93 p11 Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner: fire_skill_damage 45/r on whole skill + area 25/r; game: a 4-hit flame of D(1+0.45r) per bomb exploding at dummy"},
         "name": "Fiery Infusion",
         "description": "Pipe bombs now leave burning flames on the ground with increased damage and area of effect radius.",
         "maxRank": 3,
@@ -635,7 +627,7 @@
       {
         "id": "bouncy_tire",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.15, 1.3, 1.45, 1.6, 1.75], "per": "use"}], "confidence": "I", "note": "card 95 p5 (Runda 2c) Preview replay 2026-12-18 (95 % pass): a near miss at the preview's 48 px dummy (it stands in the pulse ring's empty middle), so the row and its pairs follow the sim with the dummy 8 px further out, where the old row agreed with it; the row carries the pulse the base no longer counts.", "plannerFix": "planner fire 15/r applies to all tire damage; game only to first bounce explosion (+0.15r hit)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.15, 1.3, 1.45, 1.6, 1.75], "per": "use"}], "confidence": "I", "note": "card 95 p5 (Runda 2c) Preview replay 2026-12-18 (95 % pass): a near miss at the preview's 48 px dummy (it stands in the pulse ring's empty middle), so the row and its pairs follow the sim with the dummy 8 px further out, where the old row agreed with it; the row carries the pulse the base no longer counts.", "plannerFix": "planner fire 15/r applies to all tire damage; game only to first bounce explosion (+0.15r hit)"},
         "name": "Bouncy Tire",
         "description": "Tires now bounce over gaps and short terrain dealing a damaging area of effect pulse when landing.",
         "maxRank": 2,
@@ -651,10 +643,6 @@
         "name": "Flaming Tire",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 22.5}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -702,7 +690,7 @@
       {
         "id": "impact_angle",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "+D*10r% only on wall bounce; 0 in open field"}], "confidence": "C", "note": "card 95 p10", "plannerFix": "planner fire 10/r applies to all tire damage; game only on wall bounces"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "+D*10r% only on wall bounce; 0 in open field"}], "confidence": "C", "note": "card 95 p10", "plannerFix": "planner fire 10/r applies to all tire damage; game only on wall bounces"},
         "name": "Impact Angle",
         "description": "Tires now bounce off of high terrain and environment increasing its damage per impact.",
         "maxRank": 5,
@@ -757,7 +745,7 @@
       {
         "id": "loose_tire",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [3.5, 5.0, 6.5, 8.0, 9.5, 11.0], "per": "use"}, {"kind": "hits_mult", "requires": "bouncy_tire=1", "byRank": [0.8496, 0.8811, 0.9017, 0.9163, 0.927, 0.9354]}, {"kind": "hits_mult", "requires": "bouncy_tire=2", "byRank": [0.8793, 0.9041, 0.9205, 0.932, 0.9407, 0.9474]}, {"kind": "hits_mult", "requires": "bouncy_tire=3", "byRank": [0.9076, 0.9262, 0.9385, 0.9474, 0.954, 0.9591]}, {"kind": "hits_mult", "requires": "bouncy_tire=4", "byRank": [0.9344, 0.9474, 0.956, 0.9623, 0.9669, 0.9706]}, {"kind": "hits_mult", "requires": "bouncy_tire=5", "byRank": [0.96, 0.9677, 0.973, 0.9767, 0.9796, 0.9818]}, {"kind": "hits_mult", "requires": "donuts", "byRank": [1.3889, 1.4167, 1.4333, 1.4444, 1.4524, 1.4583]}, {"kind": "hits_mult", "requires": "increased_stock=1|increased_stock=2|increased_stock=3", "byRank": [0.6111, 0.5833, 0.5667, 0.5556, 0.5476, 0.5417]}, {"kind": "hits_mult", "requires": "increased_stock=4", "byRank": [0.2222, 0.1667, 0.1333, 0.1111, 0.0952, 0.0833]}, {"kind": "hits_mult", "requires": "increased_stock=5|increased_stock=6", "byRank": [0.6111, 0.5833, 0.5667, 0.5556, 0.5476, 0.5417]}], "confidence": "I", "note": "card 95 p14 (Runda 2c) Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner fire 75/r applies to all damage; game only to first landing explosion"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [3.5, 5.0, 6.5, 8.0, 9.5, 11.0], "per": "use"}, {"kind": "hits_mult", "requires": "bouncy_tire=1", "byRank": [0.8496, 0.8811, 0.9017, 0.9163, 0.927, 0.9354]}, {"kind": "hits_mult", "requires": "bouncy_tire=2", "byRank": [0.8793, 0.9041, 0.9205, 0.932, 0.9407, 0.9474]}, {"kind": "hits_mult", "requires": "bouncy_tire=3", "byRank": [0.9076, 0.9262, 0.9385, 0.9474, 0.954, 0.9591]}, {"kind": "hits_mult", "requires": "bouncy_tire=4", "byRank": [0.9344, 0.9474, 0.956, 0.9623, 0.9669, 0.9706]}, {"kind": "hits_mult", "requires": "bouncy_tire=5", "byRank": [0.96, 0.9677, 0.973, 0.9767, 0.9796, 0.9818]}, {"kind": "hits_mult", "requires": "donuts", "byRank": [1.3889, 1.4167, 1.4333, 1.4444, 1.4524, 1.4583]}, {"kind": "hits_mult", "requires": "increased_stock=1|increased_stock=2|increased_stock=3", "byRank": [0.6111, 0.5833, 0.5667, 0.5556, 0.5476, 0.5417]}, {"kind": "hits_mult", "requires": "increased_stock=4", "byRank": [0.2222, 0.1667, 0.1333, 0.1111, 0.0952, 0.0833]}, {"kind": "hits_mult", "requires": "increased_stock=5|increased_stock=6", "byRank": [0.6111, 0.5833, 0.5667, 0.5556, 0.5476, 0.5417]}], "confidence": "I", "note": "card 95 p14 (Runda 2c) Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner fire 75/r applies to all damage; game only to first landing explosion"},
         "name": "Loose Tire",
         "description": "Send out a bouncing tire dealing increased area of effect damage every time it lands.",
         "maxRank": 3,
@@ -910,7 +898,7 @@
     "damageType": "fire",
     "damageFormula": {
       "base": 0,
-      "perLevel": 10
+      "perLevel": 8.5
     },
     "passiveStats": {
       "base": {
@@ -973,7 +961,7 @@
       "base": {
         "attack_rating_pct": 3,
         "movement_speed": 1.5,
-        "faster_cast_rate": 4.5
+        "faster_cast_rate": 5
       },
       "perRank": {
         "attack_rating_pct": 3,
@@ -1175,10 +1163,6 @@
         "name": "Crackling Fire",
         "description": "Bombs dropped by the wooden airplane now inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1190,7 +1174,7 @@
       {
         "id": "suicide_squad",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [8, 16, 24, 32, 40, 48], "note": "8r kamikaze tires"}, {"kind": "extra_hits", "byRank": [36.0, 119.0, 250.0, 429.0, 656.0, 931.0], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=1", "byRank": [-35.9999, -118.9999, -249.9999, -428.9999, -655.9999, -930.9999], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=2", "byRank": [-39.0001, -119.0001, -247.0001, -423.0001, -647.0001, -919.0001], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=3", "byRank": [-35.9999, -118.9999, -249.9999, -428.9999, -655.9999, -930.9999], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=4", "byRank": [-38.9999, -118.9999, -246.9999, -422.9999, -646.9999, -918.9999], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=5", "byRank": [-35.9999, -118.9999, -249.9999, -428.9999, -655.9999, -930.9999], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=6", "byRank": [-38.9999, -118.9999, -246.9999, -422.9999, -646.9999, -918.9999], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=1", "byRank": [-36.0, -119.0, -250.0, -429.0, -656.0, -931.0], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=2", "byRank": [-17.9014, -59.174, -124.3151, -213.3246, -326.2027, -462.9492], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=3", "byRank": [-36.0001, -119.0001, -250.0001, -429.0001, -656.0001, -931.0001], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=4", "byRank": [-19.0803, -63.071, -132.5022, -227.3738, -347.6858, -493.4383], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=5", "byRank": [-36.0, -119.0, -250.0, -429.0, -656.0, -931.0], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=6", "byRank": [-19.0803, -63.071, -132.5022, -227.3738, -347.6858, -493.4383], "per": "use"}], "confidence": "I", "note": "card 100 p11; R4 100#1 (Redneck_Tire_obj in Destroy_0, C objects; hit rates from simulation I); Resztki E: blast point ~30 px instead of 24 px from the dummy not recomputed Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner fire 300/r on whole skill + 8/r projectiles (0 hits); game: explosion and tires only, x(1+3r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "projectiles", "byRank": [8, 16, 24, 32, 40, 48], "note": "8r kamikaze tires"}, {"kind": "extra_hits", "byRank": [36.0, 119.0, 250.0, 429.0, 656.0, 931.0], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=1", "byRank": [-35.9999, -118.9999, -249.9999, -428.9999, -655.9999, -930.9999], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=2", "byRank": [-39.0001, -119.0001, -247.0001, -423.0001, -647.0001, -919.0001], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=3", "byRank": [-35.9999, -118.9999, -249.9999, -428.9999, -655.9999, -930.9999], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=4", "byRank": [-38.9999, -118.9999, -246.9999, -422.9999, -646.9999, -918.9999], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=5", "byRank": [-35.9999, -118.9999, -249.9999, -428.9999, -655.9999, -930.9999], "per": "use"}, {"kind": "extra_hits", "requires": "drunken_air_raid=6", "byRank": [-38.9999, -118.9999, -246.9999, -422.9999, -646.9999, -918.9999], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=1", "byRank": [-36.0, -119.0, -250.0, -429.0, -656.0, -931.0], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=2", "byRank": [-17.9014, -59.174, -124.3151, -213.3246, -326.2027, -462.9492], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=3", "byRank": [-36.0001, -119.0001, -250.0001, -429.0001, -656.0001, -931.0001], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=4", "byRank": [-19.0803, -63.071, -132.5022, -227.3738, -347.6858, -493.4383], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=5", "byRank": [-36.0, -119.0, -250.0, -429.0, -656.0, -931.0], "per": "use"}, {"kind": "extra_hits", "requires": "freedom_convoy=6", "byRank": [-19.0803, -63.071, -132.5022, -227.3738, -347.6858, -493.4383], "per": "use"}], "confidence": "I", "note": "card 100 p11; R4 100#1 (Redneck_Tire_obj in Destroy_0, C objects; hit rates from simulation I); Resztki E: blast point ~30 px instead of 24 px from the dummy not recomputed Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner fire 300/r on whole skill + 8/r projectiles (0 hits); game: explosion and tires only, x(1+3r)"},
         "name": "Suicide Squad",
         "description": "The raid now moves towards target location exploding into multiple big explosions and truck tires rolling into all directions.",
         "maxRank": 3,
@@ -1261,10 +1245,10 @@
     },
     "passiveStats": {
       "base": {
-        "enhanced_defense": 5
+        "defense_pct": 5
       },
       "perRank": {
-        "enhanced_defense": 5
+        "defense_pct": 5
       }
     }
   },
@@ -1299,11 +1283,10 @@
     "damageType": "physical",
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 185, "perLevel": 22.5 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 10, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "manaCostFormula": {
@@ -1387,10 +1370,6 @@
         "name": "Rupturing Slash",
         "description": "Chance on inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1402,7 +1381,7 @@
       {
         "id": "chaining_uppercut",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0048, 0.0192, 0.0432, 0.0768, 0.12, 0.1728, 0.2352, 0.3072], "per": "use", "note": "chance 3r% per attack x ~2 uppercut landings per attack (R4 101#0: saw hits at frames 2 and 130/134 give ~2 landings after the throw, not 3) x floor(A*0.08r) = 0.0048*r^2 (class 'none', no modifiers; gate jump <= 16, one landing per flight)"}], "confidence": "I", "note": "card 101 p5 (R3 101#2); landing count 3 -> 2 per R4 101#0 note (I)", "plannerFix": "planner: proc 3r% with physical 8r% (LSSD); game: landing explosions floor(A*0.08r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.0048, 0.0192, 0.0432, 0.0768, 0.12, 0.1728, 0.2352, 0.3072], "per": "use", "note": "chance 3r% per attack x ~2 uppercut landings per attack (R4 101#0: saw hits at frames 2 and 130/134 give ~2 landings after the throw, not 3) x floor(A*0.08r) = 0.0048*r^2 (class 'none', no modifiers; gate jump <= 16, one landing per flight)"}], "confidence": "I", "note": "card 101 p5 (R3 101#2); landing count 3 -> 2 per R4 101#0 note (I)", "plannerFix": "planner: proc 3r% with physical 8r% (LSSD); game: landing explosions floor(A*0.08r)"},
         "name": "Chaining Uppercut",
         "description": "Chance on hit to send monsters airborne dealing increased area of effect damage when landing.",
         "maxRank": 5,
@@ -1447,8 +1426,8 @@
         "description": "Increases rotating chainsaw damage and size based on your total strength.",
         "maxRank": 5,
         "effects": {
-          "base": {"physical_skill_damage": 0, "projectile_size": 0},
-          "perRank": {"physical_skill_damage": 5, "projectile_size": 0.15}
+          "base": {"projectile_size": 0, "conversion_strength": 0},
+          "perRank": {"projectile_size": 0.15, "conversion_strength": 5}
         }
       },
       {
@@ -1601,8 +1580,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 145, "perLevel": 10 },
-      "flatPhysicalMin": { "base": 3, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 9, "perLevel": 0 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "manaCostFormula": {
@@ -1677,7 +1654,7 @@
       {
         "id": "final_stand",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=1", "byRank": [0.0904, 0.1813, 0.2722, 0.363, 0.4539, 0.5448, 0.6356, 0.7265], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=2|calling_in_sick=3", "byRank": [0.3333, 0.6667, 1.0, 1.3333, 1.6667, 2.0, 2.3333, 2.6667], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=4", "byRank": [0.4993, 0.9993, 1.4992, 1.9991, 2.499, 2.999, 3.4989, 3.9988], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=5|calling_in_sick=6", "byRank": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=7", "byRank": [1.3988, 2.7987, 4.1985, 5.5983, 6.9981, 8.3979, 9.7977, 11.1975], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=8", "byRank": [3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=1", "byRank": [3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=2", "byRank": [4.0, 8.0, 12.0, 16.0, 20.0, 24.0, 28.0, 32.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=3", "byRank": [6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=4", "byRank": [8.0, 16.0, 24.0, 32.0, 40.0, 48.0, 56.0, 64.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=5", "byRank": [13.0, 26.0, 39.0, 52.0, 65.0, 78.0, 91.0, 104.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=6", "byRank": [33.0, 66.0, 99.0, 132.0, 165.0, 198.0, 231.0, 264.0], "per": "use"}], "confidence": "C", "note": "card 103 p4 ([449]) Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner physical 100r% on every hit; game only the final ring"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=1", "byRank": [0.0904, 0.1813, 0.2722, 0.363, 0.4539, 0.5448, 0.6356, 0.7265], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=2|calling_in_sick=3", "byRank": [0.3333, 0.6667, 1.0, 1.3333, 1.6667, 2.0, 2.3333, 2.6667], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=4", "byRank": [0.4993, 0.9993, 1.4992, 1.9991, 2.499, 2.999, 3.4989, 3.9988], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=5|calling_in_sick=6", "byRank": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=7", "byRank": [1.3988, 2.7987, 4.1985, 5.5983, 6.9981, 8.3979, 9.7977, 11.1975], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=8", "byRank": [3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=1", "byRank": [3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=2", "byRank": [4.0, 8.0, 12.0, 16.0, 20.0, 24.0, 28.0, 32.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=3", "byRank": [6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=4", "byRank": [8.0, 16.0, 24.0, 32.0, 40.0, 48.0, 56.0, 64.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=5", "byRank": [13.0, 26.0, 39.0, 52.0, 65.0, 78.0, 91.0, 104.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=6", "byRank": [33.0, 66.0, 99.0, 132.0, 165.0, 198.0, 231.0, 264.0], "per": "use"}], "confidence": "C", "note": "card 103 p4 ([449]) Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner physical 100r% on every hit; game only the final ring"},
         "name": "Final Stand",
         "description": "Increases damage dealt by chainsaw massacre's ending whirl.",
         "maxRank": 5,
@@ -1689,7 +1666,7 @@
       {
         "id": "optimal_working_hours",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "duration_pct", "byRank": [-50, -50, -50, -50, -50], "note": "whirl time x0.5 = 150 frames = 7 whirls (frames 0, 22, ..., 132) instead of 14; the dummy is hit ~0.51 x 7.9 = ~4.0 times (3.5-5; track model I). The closing ring is NOT halved (1 per use)"}, {"kind": "damage_mult", "byRank": [1.098, 1.196, 1.294, 1.392, 1.49], "note": "R4 103#1: Charge_Controller_obj_Step_0 (0x1475c3190, [450]) multiplies damage[0] by G = 1 + 0.15r every 60 frames; whirls created after frame 61 carry x G, after 121 x G^2: weighted whirl hits 4.0*(1 + 0.098r) (r5 x1.49), applied here to the whole use for simplicity"}, {"kind": "hits_mult", "byRank": [0.5644, 0.6325, 0.7044, 0.78, 0.8594, 0.9425, 1.0294, 1.12]}, {"kind": "extra_hits", "requires": "calling_in_sick=1", "byRank": [1.0899, 1.0904, 1.09, 1.0904, 1.0901, 1.0904, 1.0901, 1.0904], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=2", "byRank": [3.9993, 4.0, 3.9994, 4.0, 3.9995, 4.0, 3.9996, 4.0], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=3", "byRank": [0.875, 0.4374, 0.0197, -0.3761, -0.7518, -1.107, -1.4437, -1.7619], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=4", "byRank": [2.4837, 1.9914, 1.5215, 1.0763, 0.6535, 0.254, -0.1247, -0.4827], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=5", "byRank": [3.2374, 2.5455, 1.9125, 1.3333, 0.7996, 0.3077, -0.1484, -0.5714], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=6", "byRank": [-0.8377, -1.5652, -2.2044, -2.7692, -3.273, -3.7241, -4.1313, -4.5], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=7", "byRank": [0.7559, -0.6175, -1.7794, -2.77, -3.6227, -4.3614, -5.0062, -5.5719], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=8", "byRank": [2.1743, 0.6482, -0.6428, -1.7436, -2.6912, -3.5119, -4.2285, -4.8571], "per": "use"}, {"kind": "hits_mult", "requires": "final_stand=1", "byRank": [1.1033, 1.1286, 1.1526, 1.1755, 1.1972, 1.2177, 1.2371, 1.2555]}, {"kind": "hits_mult", "requires": "final_stand=2", "byRank": [1.1918, 1.2388, 1.2835, 1.326, 1.3662, 1.4043, 1.4403, 1.4745]}, {"kind": "hits_mult", "requires": "final_stand=3", "byRank": [1.2686, 1.3344, 1.3969, 1.4564, 1.5127, 1.566, 1.6165, 1.6643]}, {"kind": "hits_mult", "requires": "final_stand=4", "byRank": [1.3358, 1.418, 1.4962, 1.5705, 1.6409, 1.7076, 1.7706, 1.8304]}, {"kind": "hits_mult", "requires": "final_stand=5", "byRank": [1.395, 1.4917, 1.5837, 1.6712, 1.754, 1.8324, 1.9066, 1.9769]}, {"kind": "hits_mult", "requires": "final_stand=6", "byRank": [1.4477, 1.5573, 1.6616, 1.7607, 1.8545, 1.9434, 2.0275, 2.1071]}, {"kind": "hits_mult", "requires": "final_stand=7", "byRank": [1.4948, 1.616, 1.7312, 1.8408, 1.9444, 2.0427, 2.1356, 2.2237]}, {"kind": "hits_mult", "requires": "final_stand=8", "byRank": [1.5373, 1.6688, 1.7939, 1.9128, 2.0254, 2.1321, 2.233, 2.3286]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=1", "byRank": [0.8635, 0.8423, 0.8244, 0.8091, 0.7959, 0.7846, 0.7746, 0.7659]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=2", "byRank": [0.8704, 0.8264, 0.7891, 0.7574, 0.73, 0.7064, 0.6857, 0.6676]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=3", "byRank": [0.8179, 0.7703, 0.7299, 0.6955, 0.6659, 0.6403, 0.6179, 0.5982]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=4", "byRank": [0.7616, 0.7077, 0.6621, 0.6232, 0.5897, 0.5607, 0.5354, 0.5132]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=5", "byRank": [0.7454, 0.6926, 0.648, 0.6099, 0.5772, 0.5488, 0.524, 0.5023]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=6", "byRank": [0.9112, 0.8371, 0.7743, 0.7208, 0.6747, 0.6348, 0.6, 0.5694]}, {"kind": "extra_hits", "requires": "logging_machine=2", "byRank": [1.7337, 1.5257, 1.3607, 1.2308, 1.1269, 1.0451, 0.9797, 0.9286], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=3", "byRank": [0.7337, 0.5257, 0.3607, 0.2308, 0.1269, 0.0451, -0.0203, -0.0714], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=4", "byRank": [0.9619, 0.9447, 0.9411, 0.9487, 0.9633, 0.9841, 1.0083, 1.0357], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=5", "byRank": [2.7713, 2.581, 2.4192, 2.2821, 2.1633, 2.061, 1.9711, 1.8929], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=6", "byRank": [2.037, 2.0553, 2.0581, 2.0513, 2.036, 2.0159, 1.9912, 1.9643], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=7", "byRank": [0.7337, 0.5257, 0.3607, 0.2308, 0.1269, 0.0451, -0.0203, -0.0714], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=8", "byRank": [0.7713, 0.581, 0.4192, 0.2821, 0.1633, 0.061, -0.0289, -0.1071], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=1", "byRank": [-0.963, -0.9447, -0.9419, -0.9487, -0.964, -0.9841, -1.0088, -1.0357], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=2", "byRank": [0.3802, 0.7273, 1.0429, 1.3333, 1.5995, 1.8462, 2.0736, 2.2857], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=3", "byRank": [0.152, 0.3083, 0.4625, 0.6154, 0.7631, 0.9072, 1.0451, 1.1786], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=4", "byRank": [0.1896, 0.3636, 0.521, 0.6667, 0.7994, 0.9231, 1.0365, 1.1429], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=5", "byRank": [-1.0011, -1.0, -1.0009, -1.0, -1.0007, -1.0, -1.0006, -1.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=6", "byRank": [-1.0773, -1.1107, -1.1187, -1.1026, -1.074, -1.0318, -0.9841, -0.9286], "per": "use"}, {"kind": "hits_mult", "requires": "standstill_focus", "byRank": [0.967, 1.007, 1.0434, 1.0769, 1.1077, 1.1361, 1.1624, 1.1868]}, {"kind": "extra_hits", "requires": "woodcutters_expertise", "byRank": [-0.4291, 0.0909, 0.5647, 1.0, 1.3996, 1.7692, 2.1107, 2.4286], "per": "use"}], "confidence": "I", "note": "card 103 p5; R4 103#1 (growth [450] and 7 whirls C, whirl hit count from a simplified track model I) Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner time/growth: in game time x0.5 and a compounding x(1 + 0.15r) on damage[0] every 60 frames (whirls and ring)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "duration_pct", "byRank": [-50, -50, -50, -50, -50], "note": "whirl time x0.5 = 150 frames = 7 whirls (frames 0, 22, ..., 132) instead of 14; the dummy is hit ~0.51 x 7.9 = ~4.0 times (3.5-5; track model I). The closing ring is NOT halved (1 per use)"}, {"kind": "damage_mult", "byRank": [1.098, 1.196, 1.294, 1.392, 1.49], "note": "R4 103#1: Charge_Controller_obj_Step_0 (0x1475c3190, [450]) multiplies damage[0] by G = 1 + 0.15r every 60 frames; whirls created after frame 61 carry x G, after 121 x G^2: weighted whirl hits 4.0*(1 + 0.098r) (r5 x1.49), applied here to the whole use for simplicity"}, {"kind": "hits_mult", "byRank": [0.5644, 0.6325, 0.7044, 0.78, 0.8594, 0.9425, 1.0294, 1.12]}, {"kind": "extra_hits", "requires": "calling_in_sick=1", "byRank": [1.0899, 1.0904, 1.09, 1.0904, 1.0901, 1.0904, 1.0901, 1.0904], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=2", "byRank": [3.9993, 4.0, 3.9994, 4.0, 3.9995, 4.0, 3.9996, 4.0], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=3", "byRank": [0.875, 0.4374, 0.0197, -0.3761, -0.7518, -1.107, -1.4437, -1.7619], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=4", "byRank": [2.4837, 1.9914, 1.5215, 1.0763, 0.6535, 0.254, -0.1247, -0.4827], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=5", "byRank": [3.2374, 2.5455, 1.9125, 1.3333, 0.7996, 0.3077, -0.1484, -0.5714], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=6", "byRank": [-0.8377, -1.5652, -2.2044, -2.7692, -3.273, -3.7241, -4.1313, -4.5], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=7", "byRank": [0.7559, -0.6175, -1.7794, -2.77, -3.6227, -4.3614, -5.0062, -5.5719], "per": "use"}, {"kind": "extra_hits", "requires": "calling_in_sick=8", "byRank": [2.1743, 0.6482, -0.6428, -1.7436, -2.6912, -3.5119, -4.2285, -4.8571], "per": "use"}, {"kind": "hits_mult", "requires": "final_stand=1", "byRank": [1.1033, 1.1286, 1.1526, 1.1755, 1.1972, 1.2177, 1.2371, 1.2555]}, {"kind": "hits_mult", "requires": "final_stand=2", "byRank": [1.1918, 1.2388, 1.2835, 1.326, 1.3662, 1.4043, 1.4403, 1.4745]}, {"kind": "hits_mult", "requires": "final_stand=3", "byRank": [1.2686, 1.3344, 1.3969, 1.4564, 1.5127, 1.566, 1.6165, 1.6643]}, {"kind": "hits_mult", "requires": "final_stand=4", "byRank": [1.3358, 1.418, 1.4962, 1.5705, 1.6409, 1.7076, 1.7706, 1.8304]}, {"kind": "hits_mult", "requires": "final_stand=5", "byRank": [1.395, 1.4917, 1.5837, 1.6712, 1.754, 1.8324, 1.9066, 1.9769]}, {"kind": "hits_mult", "requires": "final_stand=6", "byRank": [1.4477, 1.5573, 1.6616, 1.7607, 1.8545, 1.9434, 2.0275, 2.1071]}, {"kind": "hits_mult", "requires": "final_stand=7", "byRank": [1.4948, 1.616, 1.7312, 1.8408, 1.9444, 2.0427, 2.1356, 2.2237]}, {"kind": "hits_mult", "requires": "final_stand=8", "byRank": [1.5373, 1.6688, 1.7939, 1.9128, 2.0254, 2.1321, 2.233, 2.3286]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=1", "byRank": [0.8635, 0.8423, 0.8244, 0.8091, 0.7959, 0.7846, 0.7746, 0.7659]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=2", "byRank": [0.8704, 0.8264, 0.7891, 0.7574, 0.73, 0.7064, 0.6857, 0.6676]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=3", "byRank": [0.8179, 0.7703, 0.7299, 0.6955, 0.6659, 0.6403, 0.6179, 0.5982]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=4", "byRank": [0.7616, 0.7077, 0.6621, 0.6232, 0.5897, 0.5607, 0.5354, 0.5132]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=5", "byRank": [0.7454, 0.6926, 0.648, 0.6099, 0.5772, 0.5488, 0.524, 0.5023]}, {"kind": "hits_mult", "requires": "loggers_lil_helpers=6", "byRank": [0.9112, 0.8371, 0.7743, 0.7208, 0.6747, 0.6348, 0.6, 0.5694]}, {"kind": "extra_hits", "requires": "logging_machine=2", "byRank": [1.7337, 1.5257, 1.3607, 1.2308, 1.1269, 1.0451, 0.9797, 0.9286], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=3", "byRank": [0.7337, 0.5257, 0.3607, 0.2308, 0.1269, 0.0451, -0.0203, -0.0714], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=4", "byRank": [0.9619, 0.9447, 0.9411, 0.9487, 0.9633, 0.9841, 1.0083, 1.0357], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=5", "byRank": [2.7713, 2.581, 2.4192, 2.2821, 2.1633, 2.061, 1.9711, 1.8929], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=6", "byRank": [2.037, 2.0553, 2.0581, 2.0513, 2.036, 2.0159, 1.9912, 1.9643], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=7", "byRank": [0.7337, 0.5257, 0.3607, 0.2308, 0.1269, 0.0451, -0.0203, -0.0714], "per": "use"}, {"kind": "extra_hits", "requires": "logging_machine=8", "byRank": [0.7713, 0.581, 0.4192, 0.2821, 0.1633, 0.061, -0.0289, -0.1071], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=1", "byRank": [-0.963, -0.9447, -0.9419, -0.9487, -0.964, -0.9841, -1.0088, -1.0357], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=2", "byRank": [0.3802, 0.7273, 1.0429, 1.3333, 1.5995, 1.8462, 2.0736, 2.2857], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=3", "byRank": [0.152, 0.3083, 0.4625, 0.6154, 0.7631, 0.9072, 1.0451, 1.1786], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=4", "byRank": [0.1896, 0.3636, 0.521, 0.6667, 0.7994, 0.9231, 1.0365, 1.1429], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=5", "byRank": [-1.0011, -1.0, -1.0009, -1.0, -1.0007, -1.0, -1.0006, -1.0], "per": "use"}, {"kind": "extra_hits", "requires": "raging_sawblades=6", "byRank": [-1.0773, -1.1107, -1.1187, -1.1026, -1.074, -1.0318, -0.9841, -0.9286], "per": "use"}, {"kind": "hits_mult", "requires": "standstill_focus", "byRank": [0.967, 1.007, 1.0434, 1.0769, 1.1077, 1.1361, 1.1624, 1.1868]}, {"kind": "extra_hits", "requires": "woodcutters_expertise", "byRank": [-0.4291, 0.0909, 0.5647, 1.0, 1.3996, 1.7692, 2.1107, 2.4286], "per": "use"}], "confidence": "I", "note": "card 103 p5; R4 103#1 (growth [450] and 7 whirls C, whirl hit count from a simplified track model I) Preview replay 2026-12-18 (95 % pass): the hit rows follow the sim over every rank, with pair corrections where they bring sampled builds of 3 to 5 nodes closer to it.", "plannerFix": "planner time/growth: in game time x0.5 and a compounding x(1 + 0.15r) on damage[0] every 60 frames (whirls and ring)"},
         "name": "Optimal Working Hours",
         "description": "Decreases duration but increases damage dealt each second spent spinning.",
         "maxRank": 5,
@@ -1717,10 +1694,6 @@
         "name": "Critical Wounding",
         "description": "Inflicts bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1804,8 +1777,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 15 },
           "effects": {
-            "base": { "physical_skill_damage": 0, "area_of_effect": 0 },
-            "perRank": { "physical_skill_damage": 125, "area_of_effect": 2.5 }
+            "base": { "area_of_effect": 0 },
+            "perRank": { "area_of_effect": 2.5 }
           }
         }
       },
@@ -1927,20 +1900,13 @@
       "col": 0
     },
     "damageType": "arcane",
+    "otherDamageTypes": ["physical"],
     "attackKind": "attack",
     "damageFormula": { "base": 0, "perLevel": 4.5 },
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 100, "perLevel": 15 },
-      "flatPhysicalMin": {
-        "base": 2,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 6,
-        "perLevel": 1
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2005,10 +1971,6 @@
         "name": "Ripping Impact",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -2093,7 +2055,7 @@
       {
         "id": "consumed_rupture",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "other", "note": "bleed converted into one hit of (1+0.1r) * bleed amount; needs p2 roll; amount not determined"}], "confidence": "I", "note": "card 108 p9", "plannerFix": "planner arcane 10r% on all hits; game converts bleed into one hit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "bleed converted into one hit of (1+0.1r) * bleed amount; needs p2 roll; amount not determined"}], "confidence": "I", "note": "card 108 p9", "plannerFix": "planner arcane 10r% on all hits; game converts bleed into one hit"},
         "name": "Consumed Rupture",
         "description": "When hitting a bleeding monster, consume the bleeding debuff and unleash an explosion of blood scaling with the bleeding damage.",
         "maxRank": 5,
@@ -2186,6 +2148,7 @@
       "row": 3,
       "col": 2
     },
+    "weaponRequirement": "chainsaw",
     "passiveStats": {
       "base": {
         "attack_damage": 6,
@@ -2227,20 +2190,13 @@
       "col": 1
     },
     "damageType": "arcane",
+    "otherDamageTypes": ["physical"],
     "attackKind": "attack",
     "damageFormula": { "base": 0, "perLevel": 9.75 },
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 132, "perLevel": 18 },
-      "flatPhysicalMin": {
-        "base": 3,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 8,
-        "perLevel": 1
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2292,10 +2248,6 @@
         "name": "Splinters",
         "description": "Trunks have a chance to explode into multiple splinters inflicting monsters hit with bleeding for a portion of the damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2344,7 +2296,7 @@
       {
         "id": "sticking_splinters",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [0.3, 0.6, 0.9, 1.2, 1.5], "note": "splinter DoT scaled by [459]=30r%, tick 0.33 s; only with p1 splinters"}], "confidence": "I", "note": "card 109 p5", "plannerFix": "planner of_total_damage 30r% always; game only with p1 splinters (tick 0.33 s)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "dot", "byRank": [0.3, 0.6, 0.9, 1.2, 1.5], "note": "splinter DoT scaled by [459]=30r%, tick 0.33 s; only with p1 splinters"}], "confidence": "I", "note": "card 109 p5", "plannerFix": "planner of_total_damage 30r% always; game only with p1 splinters (tick 0.33 s)"},
         "name": "Sticking Splinters",
         "description": "Splinters stick to monsters on hit dealing damage over time.",
         "maxRank": 5,

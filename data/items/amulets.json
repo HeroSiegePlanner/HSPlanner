@@ -4,35 +4,40 @@
     "name": "Amulet",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulets_normal_silver_necklace",
     "name": "Locket",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulets_normal_skull_trophy",
     "name": "Talisman",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulets_normal_hawks_claw_amulet",
     "name": "Carcanet",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulets_normal_elven_necklace",
     "name": "Necklace",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulet_heroic_compass_of_wealth",
@@ -422,7 +427,10 @@
       ]
     },
     "sockets": 1,
-    "maxSockets": 1
+    "maxSockets": 1,
+    "rainbowSockets": [
+      1
+    ]
   },
   {
     "id": "amulet_satanic_all_seeing_eye",
@@ -999,6 +1007,7 @@
         35,
         45
       ],
+      "damage_return_more": 20,
       "to_vitality": [
         20,
         30
@@ -1011,7 +1020,6 @@
     "sockets": 0,
     "maxSockets": 0,
     "uniqueEffects": [
-      "+20% increased Damage Returned to the Attacker",
       "+[3-6]% Increased Defense"
     ]
   },
@@ -2190,7 +2198,10 @@
       ]
     },
     "sockets": 1,
-    "maxSockets": 1
+    "maxSockets": 1,
+    "rainbowSockets": [
+      1
+    ]
   },
   {
     "id": "s10_blood_maggot_pendant",
@@ -2222,6 +2233,9 @@
       "ignore_arcane_res": 15
     },
     "sockets": 1,
-    "maxSockets": 1
+    "maxSockets": 1,
+    "rainbowSockets": [
+      1
+    ]
   }
 ]

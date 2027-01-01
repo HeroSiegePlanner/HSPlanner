@@ -1,6 +1,6 @@
 //! Share dialog: copy the build as a code, or store it on hsplanner.app for a link.
 use gpui_kit::{base::Disableable, prelude::*, *};
-use hsplanner_build::session::Session;
+use hsplanner_build::{codec::encode_loadouts_with_stash, library::SavedBuild, session::Session};
 use hsplanner_ui::components::{
     ModalSize, PlannerDialogExt, modal_body, modal_eyebrow, modal_header, modal_layout,
 };
@@ -10,9 +10,11 @@ use hsplanner_ui::{
     theme::{self, TooltipTheme},
 };
 
-pub(super) fn open(session: Entity<Session>, window: &mut Window, cx: &mut App) {
+/// Shares the build saved in the library as `saved`, or the open one.
+pub fn open(session: Entity<Session>, saved: Option<String>, window: &mut Window, cx: &mut App) {
     let view = cx.new(|_| ShareView {
         session,
+        saved,
         include_stash: false,
         link: None,
         status: None,
@@ -26,6 +28,7 @@ pub(super) fn open(session: Entity<Session>, window: &mut Window, cx: &mut App) 
 
 struct ShareView {
     session: Entity<Session>,
+    saved: Option<String>,
     include_stash: bool,
     /// The link once the site stored the build, so copying it again uploads nothing.
     link: Option<String>,
@@ -36,18 +39,31 @@ struct ShareView {
 }
 
 impl ShareView {
-    fn build_name(&self, cx: &App) -> Option<String> {
+    fn build<'a>(&self, cx: &'a App) -> Option<&'a SavedBuild> {
         let session = self.session.read(cx);
-        let id = session.draft().build_id.as_deref()?;
-        Some(session.state().library.build(id)?.name.clone())
+        let id = self
+            .saved
+            .as_deref()
+            .or(session.draft().build_id.as_deref())?;
+        session.state().library.build(id)
     }
 
     fn code(&self, include_stash: bool, cx: &App) -> Result<String, String> {
-        let name = self.build_name(cx);
+        let build = self.build(cx);
+        if self.saved.is_some() {
+            let build = build.ok_or("library.error.missing_build")?;
+            return encode_loadouts_with_stash(
+                Some(&build.name),
+                &build.snapshot,
+                &build.notes(),
+                &build.loadouts,
+                &[],
+            );
+        }
         let draft = self.session.read(cx).draft();
         let stash = if include_stash { &draft.stash[..] } else { &[] };
-        hsplanner_build::codec::encode_loadouts_with_stash(
-            name.as_deref(),
+        encode_loadouts_with_stash(
+            build.map(|build| build.name.as_str()),
             &draft.snapshot,
             &draft.notes,
             &draft.loadouts,
@@ -89,7 +105,7 @@ impl ShareView {
         };
         self.status = Some("shell.sharing");
         self.error = None;
-        let request = hsplanner_library::site::publish(cx.http_client(), code);
+        let request = crate::site::publish(cx.http_client(), code);
         self.upload = Some(cx.spawn(async move |this, cx| {
             let result = request.await;
             let _ = this.update(cx, |this, cx| {
@@ -137,18 +153,10 @@ impl Render for ShareView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = cx.global::<TooltipTheme>();
         let (positive, negative, muted, text) = (p.positive, p.negative, p.muted, p.text);
-        let has_stash = !self.session.read(cx).draft().stash.is_empty();
+        let has_stash = self.saved.is_none() && !self.session.read(cx).draft().stash.is_empty();
         let uploading = self.upload.is_some();
         let outcome = match (&self.error, self.status) {
-            (Some(error), _) => {
-                let known = error.starts_with("site.error.") || error.starts_with("library.error.");
-                let detail = if known {
-                    tr(error).to_owned()
-                } else {
-                    error.clone()
-                };
-                Some((detail, negative))
-            }
+            (Some(error), _) => Some((crate::render_error(error), negative)),
             (None, Some(status)) => Some((
                 tr(status).to_owned(),
                 if uploading { muted } else { positive },
@@ -207,7 +215,7 @@ impl Render for ShareView {
                         .child(link)
                 }))
                 .child(
-                    modal_button("share-create-link", tr(link_label), ButtonTone::Primary, cx)
+                    modal_button("share-create-link", tr(link_label), ButtonTone::Neutral, cx)
                         .disabled(uploading)
                         .on_click(cx.listener(|this, _, _, cx| this.share_link(cx))),
                 ),
@@ -216,7 +224,7 @@ impl Render for ShareView {
             .child(modal_header(
                 modal_eyebrow("share-eyebrow", tr("chrome.builds")),
                 tr("share.title"),
-                self.build_name(cx).map(Into::into),
+                self.build(cx).map(|build| build.name.clone().into()),
                 cx,
             ))
             .child(

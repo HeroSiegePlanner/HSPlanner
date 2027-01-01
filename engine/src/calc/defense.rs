@@ -11,6 +11,9 @@ pub const DEFAULT_RES_CAP: f64 = 75.0;
 pub const RES_HARD_CAP: f64 = 90.0;
 /// StatPhysical/MagicDamageReduction cap the player at 75% (raised by `max_*`).
 pub const DAMAGE_REDUCTION_CAP: f64 = 75.0;
+const ARMOR_PCT_PER_POINT: f64 = 0.2;
+const ARMOR_SLOWS_ABOVE_PCT: f64 = 25.0;
+const ARMOR_REDUCTION_CAP: f64 = 99.0;
 
 const INSIGHT_MIN_GAIN_PCT: f64 = 2.0;
 const INSIGHT_MAX_COUNT: usize = 3;
@@ -95,9 +98,50 @@ fn or_inf(v: Option<f64>) -> f64 {
     v.unwrap_or(f64::INFINITY)
 }
 
+/// StatArmorReduction: the Armor attribute (not Defense) as it lowers a physical hit.
+fn armor_reduction(armor: f64) -> f64 {
+    let pct = armor.max(0.0) * ARMOR_PCT_PER_POINT;
+    let over = (pct - ARMOR_SLOWS_ABOVE_PCT).max(0.0);
+    (pct.min(ARMOR_SLOWS_ABOVE_PCT) + over.sqrt())
+        .floor()
+        .min(ARMOR_REDUCTION_CAP)
+}
+
+/// Resistance as it lowers a hit of the element, after its cap.
+fn capped_resistance(element: &str, stats: &Stats) -> f64 {
+    let key = format!("{element}_resistance");
+    let cap = effective_cap(&key, stats).unwrap_or(DEFAULT_RES_CAP);
+    stat_pct(stats, &key).min(cap)
+}
+
+/// sc_hurt turns shares of an already reduced physical hit into elements. Each share
+/// then meets its element's resistance, but not Magic Damage Reduction.
+fn taken_as_elements(stats: &Stats) -> Option<EhpLayer> {
+    let share = |element: &str| stat_pct(stats, &format!("phys_dmg_taken_as_{element}"));
+    let shares: Vec<(&str, f64)> = ELEMENTS
+        .into_iter()
+        .map(|element| (element, share(element)))
+        .filter(|(_, pct)| *pct > 0.0)
+        .collect();
+    if shares.is_empty() {
+        return None;
+    }
+    let physical = (100.0 - shares.iter().map(|(_, pct)| pct).sum::<f64>()).max(0.0);
+    let elemental: f64 = shares
+        .iter()
+        .map(|(element, pct)| pct * (1.0 - capped_resistance(element, stats) / 100.0))
+        .sum();
+    let names: Vec<&str> = shares.iter().map(|(element, _)| *element).collect();
+    Some(EhpLayer {
+        label: format!("Taken as {}, after resistance", names.join(" and ")),
+        pct: 100.0 - physical - elemental,
+    })
+}
+
 fn multiplier_for(
     damage_type: &str,
     stats: &Stats,
+    armor: f64,
     res_override: Option<f64>,
 ) -> (f64, Vec<EhpLayer>) {
     let mut layers: Vec<EhpLayer> = Vec::new();
@@ -110,18 +154,19 @@ fn multiplier_for(
     };
 
     if damage_type == "physical" {
+        apply("Armor attribute".to_string(), armor_reduction(armor), false);
         apply(
             "Physical damage reduction".to_string(),
             capped_reduction(stats, "physical_damage_reduction"),
             false,
         );
+        if let Some(layer) = taken_as_elements(stats) {
+            apply(layer.label, layer.pct, true);
+        }
     } else {
-        let key = format!("{damage_type}_resistance");
-        let cap = effective_cap(&key, stats).unwrap_or(DEFAULT_RES_CAP);
-        let raw = res_override.unwrap_or_else(|| stat_pct(stats, &key));
         apply(
             format!("{} resistance", capitalize(damage_type)),
-            raw.min(cap),
+            res_override.unwrap_or_else(|| capped_resistance(damage_type, stats)),
             true,
         );
         apply(
@@ -167,7 +212,7 @@ fn multiplier_for(
     (multiplier, layers)
 }
 
-pub fn compute_ehp(stats: &Stats) -> EhpResult {
+pub fn compute_ehp(stats: &Stats, armor: f64) -> EhpResult {
     let life = stat_pct(stats, "life");
     if life <= 0.0 {
         return EhpResult::default();
@@ -175,10 +220,10 @@ pub fn compute_ehp(stats: &Stats) -> EhpResult {
     let entries: Vec<EhpEntry> = DAMAGE_TYPES
         .iter()
         .map(|damage_type| {
-            let (multiplier, layers) = multiplier_for(damage_type, stats, None);
+            let (multiplier, layers) = multiplier_for(damage_type, stats, armor, None);
             EhpEntry {
                 damage_type: damage_type.to_string(),
-                ehp: (multiplier > 0.0).then(|| life / multiplier),
+                ehp: (multiplier > 0.0).then_some(life / multiplier),
                 multiplier,
                 layers,
             }
@@ -209,12 +254,13 @@ pub fn derive_defense_insights(stats: &Stats) -> Vec<DefenseInsight> {
         if raw >= cap {
             continue;
         }
-        let (now, _) = multiplier_for(element, stats, None);
+        // Armor lowers only physical hits, so none is passed.
+        let (now, _) = multiplier_for(element, stats, 0.0, None);
         if now <= 0.0 {
             continue;
         }
-        let (capped, _) = multiplier_for(element, stats, Some(cap));
-        let gain_pct = (capped > 0.0).then(|| (now / capped - 1.0) * 100.0);
+        let (capped, _) = multiplier_for(element, stats, 0.0, Some(cap));
+        let gain_pct = (capped > 0.0).then_some((now / capped - 1.0) * 100.0);
         if gain_pct.is_some_and(|g| g <= INSIGHT_MIN_GAIN_PCT) {
             continue;
         }
@@ -252,12 +298,12 @@ mod tests {
             (100.0, 100.0, 1100.0),
             (1000.0, 0.0, 1000.0),
         ] {
-            let result = compute_ehp(&stats(&[
+            let result = ehp(&[
                 ("life", 1000.0),
                 ("mana", mana),
                 ("damage_drained_from_mana", share),
                 ("fire_resistance", 50.0),
-            ]));
+            ]);
             assert!((entry(&result, "physical").ehp.unwrap() - expected).abs() < 1e-8);
             assert!((entry(&result, "fire").ehp.unwrap() - 2.0 * expected).abs() < 1e-8);
         }
@@ -268,6 +314,11 @@ mod tests {
             .iter()
             .map(|(k, v)| (k.to_string(), (*v, *v)))
             .collect()
+    }
+
+    // Of a character without Armor.
+    fn ehp(pairs: &[(&str, f64)]) -> EhpResult {
+        compute_ehp(&stats(pairs), 0.0)
     }
 
     fn entry<'a>(result: &'a EhpResult, damage_type: &str) -> &'a EhpEntry {
@@ -284,23 +335,23 @@ mod tests {
 
     #[test]
     fn flat_reductions_do_not_claim_percentage_immunity() {
-        let result = compute_ehp(&stats(&[
+        let result = ehp(&[
             ("life", 1000.0),
             ("magic_damage_taken_reduced", 225.0),
             ("damage_taken_reduced", 100.0),
-        ]));
+        ]);
         assert!(result.entries.iter().all(|entry| entry.ehp == Some(1000.0)));
     }
 
     #[test]
     fn empty_without_life() {
-        assert!(compute_ehp(&stats(&[])).worst.is_none());
-        assert!(compute_ehp(&stats(&[("life", 0.0)])).entries.is_empty());
+        assert!(ehp(&[]).worst.is_none());
+        assert!(ehp(&[("life", 0.0)]).entries.is_empty());
     }
 
     #[test]
     fn per_type_ehp_and_worst() {
-        let result = compute_ehp(&stats(&[("life", 1000.0), ("cold_resistance", 50.0)]));
+        let result = ehp(&[("life", 1000.0), ("cold_resistance", 50.0)]);
         assert_eq!(result.entries.len(), 6);
         assert!(close(entry(&result, "cold").ehp.unwrap(), 2000.0));
         assert!(close(entry(&result, "physical").ehp.unwrap(), 1000.0));
@@ -309,12 +360,12 @@ mod tests {
 
     #[test]
     fn stacked_layers_multiply() {
-        let result = compute_ehp(&stats(&[
+        let result = ehp(&[
             ("life", 1000.0),
             ("physical_damage_reduction", 30.0),
             ("damage_mitigation", 10.0),
             ("all_damage_taken_reduced_pct", 20.0),
-        ]));
+        ]);
         let physical = entry(&result, "physical");
         assert!(close(physical.ehp.unwrap(), 1000.0 / 0.504));
         assert_eq!(physical.layers.len(), 3);
@@ -322,7 +373,7 @@ mod tests {
 
     #[test]
     fn resistance_caps_apply_first() {
-        let result = compute_ehp(&stats(&[("life", 1000.0), ("fire_resistance", 90.0)]));
+        let result = ehp(&[("life", 1000.0), ("fire_resistance", 90.0)]);
         let fire = entry(&result, "fire");
         assert!(close(fire.ehp.unwrap(), 4000.0));
         let res_layer = fire
@@ -335,27 +386,184 @@ mod tests {
 
     #[test]
     fn negative_resistance_lowers_ehp() {
-        let result = compute_ehp(&stats(&[("life", 1000.0), ("poison_resistance", -25.0)]));
+        let result = ehp(&[("life", 1000.0), ("poison_resistance", -25.0)]);
         assert!(close(entry(&result, "poison").ehp.unwrap(), 800.0));
     }
 
     #[test]
     fn full_immunity_is_none() {
-        let result = compute_ehp(&stats(&[
-            ("life", 1000.0),
-            ("all_damage_taken_reduced_pct", 100.0),
-        ]));
+        let result = ehp(&[("life", 1000.0), ("all_damage_taken_reduced_pct", 100.0)]);
         assert!(result.entries.iter().all(|e| e.ehp.is_none()));
     }
 
     #[test]
     fn magic_reduction_skips_physical() {
-        let result = compute_ehp(&stats(&[
-            ("life", 1000.0),
-            ("magic_damage_reduction", 20.0),
-        ]));
+        let result = ehp(&[("life", 1000.0), ("magic_damage_reduction", 20.0)]);
         assert!(close(entry(&result, "fire").ehp.unwrap(), 1250.0));
         assert!(close(entry(&result, "physical").ehp.unwrap(), 1000.0));
+    }
+
+    fn physical_multiplier(pairs: &[(&str, f64)]) -> f64 {
+        let mut stats = stats(pairs);
+        stats.insert("life".to_string(), (1000.0, 1000.0));
+        entry(&compute_ehp(&stats, 0.0), "physical").multiplier
+    }
+
+    #[test]
+    fn physical_taken_as_arcane_meets_the_arcane_resistance() {
+        let result = ehp(&[
+            ("life", 1000.0),
+            ("phys_dmg_taken_as_arcane", 50.0),
+            ("arcane_resistance", 75.0),
+        ]);
+        let physical = entry(&result, "physical");
+        assert!(close(physical.ehp.unwrap(), 1600.0));
+        assert_eq!(physical.layers.len(), 1);
+        assert_eq!(
+            physical.layers[0].label,
+            "Taken as arcane, after resistance"
+        );
+        assert!(close(physical.layers[0].pct, 37.5));
+    }
+
+    #[test]
+    fn converted_physical_keeps_its_own_reduction_and_skips_the_magic_one() {
+        assert!(close(
+            physical_multiplier(&[
+                ("phys_dmg_taken_as_arcane", 50.0),
+                ("arcane_resistance", 75.0),
+                ("physical_damage_reduction", 30.0),
+                ("magic_damage_reduction", 20.0),
+            ]),
+            0.7 * 0.625
+        ));
+    }
+
+    #[test]
+    fn converted_physical_uses_the_capped_and_the_negative_resistance() {
+        for (resistance, max, expected) in [
+            (200.0, 0.0, 0.625),
+            (200.0, 10.0, 0.575),
+            (0.0, 0.0, 1.0),
+            (-20.0, 0.0, 1.1),
+        ] {
+            let multiplier = physical_multiplier(&[
+                ("phys_dmg_taken_as_arcane", 50.0),
+                ("arcane_resistance", resistance),
+                ("max_arcane_resistance", max),
+            ]);
+            assert!(close(multiplier, expected), "{resistance}: {multiplier}");
+        }
+    }
+
+    #[test]
+    fn conversions_add_up_and_never_leave_less_than_no_physical() {
+        for (arcane, cold, expected) in [(50.0, 25.0, 0.5), (100.0, 25.0, 0.375)] {
+            let multiplier = physical_multiplier(&[
+                ("phys_dmg_taken_as_arcane", arcane),
+                ("phys_dmg_taken_as_cold", cold),
+                ("arcane_resistance", 75.0),
+                ("cold_resistance", 50.0),
+            ]);
+            assert!(close(multiplier, expected), "{arcane}: {multiplier}");
+        }
+    }
+
+    #[test]
+    fn conversion_shows_in_the_breakdown_even_without_resistance() {
+        let result = ehp(&[
+            ("life", 1000.0),
+            ("phys_dmg_taken_as_fire", 10.0),
+            ("phys_dmg_taken_as_lightning", 10.0),
+        ]);
+        let physical = entry(&result, "physical");
+        assert_eq!(
+            physical.layers,
+            [EhpLayer {
+                label: "Taken as fire and lightning, after resistance".to_string(),
+                pct: 0.0,
+            }]
+        );
+        assert!(entry(&ehp(&[("life", 1000.0)]), "physical")
+            .layers
+            .is_empty());
+    }
+
+    #[test]
+    fn conversion_leaves_the_elements_alone() {
+        let elements = |conversion: f64| {
+            let result = ehp(&[
+                ("life", 1000.0),
+                ("arcane_resistance", 75.0),
+                ("phys_dmg_taken_as_arcane", conversion),
+            ]);
+            result.entries[1..].to_vec()
+        };
+        assert_eq!(elements(50.0), elements(0.0));
+    }
+
+    #[test]
+    fn armor_lowers_a_physical_hit_and_slows_down_above_a_quarter() {
+        for (armor, pct) in [
+            (-50.0, 0.0),
+            (4.0, 0.0),
+            (5.0, 1.0),
+            (124.0, 24.0),
+            (125.0, 25.0),
+            (129.0, 25.0),
+            (130.0, 26.0),
+            (625.0, 35.0),
+            (27_505.0, 99.0),
+            (50_000.0, 99.0),
+        ] {
+            let result = compute_ehp(&stats(&[("life", 1000.0)]), armor);
+            let physical = entry(&result, "physical");
+            let shown: Vec<f64> = physical.layers.iter().map(|layer| layer.pct).collect();
+            let expected = if pct > 0.0 { vec![pct] } else { vec![] };
+            assert_eq!(shown, expected, "{armor} Armor");
+            assert!(
+                close(physical.multiplier, 1.0 - pct / 100.0),
+                "{armor} Armor"
+            );
+        }
+    }
+
+    #[test]
+    fn armor_is_a_step_of_its_own_before_the_capped_reduction() {
+        let result = compute_ehp(
+            &stats(&[
+                ("life", 1000.0),
+                ("physical_damage_reduction", 90.0),
+                ("phys_dmg_taken_as_fire", 10.0),
+            ]),
+            625.0,
+        );
+        let physical = entry(&result, "physical");
+        assert!(
+            close(physical.multiplier, 0.65 * 0.25),
+            "{}",
+            physical.multiplier
+        );
+        let labels: Vec<&str> = physical
+            .layers
+            .iter()
+            .map(|layer| layer.label.as_str())
+            .collect();
+        assert_eq!(
+            labels,
+            [
+                "Armor attribute",
+                "Physical damage reduction",
+                "Taken as fire, after resistance"
+            ]
+        );
+    }
+
+    #[test]
+    fn armor_leaves_the_elements_alone() {
+        let entries = |armor: f64| compute_ehp(&stats(&[("life", 1000.0)]), armor).entries;
+        assert_ne!(entries(625.0)[0], entries(0.0)[0]);
+        assert_eq!(entries(625.0)[1..], entries(0.0)[1..]);
     }
 
     #[test]

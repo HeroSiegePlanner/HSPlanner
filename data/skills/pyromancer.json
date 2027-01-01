@@ -102,10 +102,6 @@
         "name": "Combusting Flames",
         "description": "Trails inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 24}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -237,7 +233,7 @@
     "tree": "Flame Diviner",
     "position": { "row": 0, "col": 2 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": -0.5, "perLevel": 4 },
+    "damageFormula": { "base": 0, "perLevel": 3.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "passiveStats": {
       "base": { "burning_damage": 40 },
@@ -474,6 +470,7 @@
     "kind": "active",
     "description": "Send forward a fire enchanted cleave attack dealing increased damage and additional fire damage.",
     "damageType": "fire",
+    "otherDamageTypes": ["physical"],
     "tags": ["Attack", "Active", "Melee", "Projectile", "Strike", "Hybrid"],
     "movementDuringUse": 65,
     "maxRank": 20,
@@ -485,11 +482,10 @@
     "damageFormula": { "base": 0, "perLevel": 16 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 172, "perLevel": 28 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11.5, "perLevel": 0.5 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -509,13 +505,13 @@
       {
         "id": "infernal_reach",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "utility", "note": "attack range [197] = 1+15%/r; dummy at 160 px is in reach at base, no extra hit"}], "confidence": "C", "note": "card table p1"},
+        "dummy": {"effects": [{"kind": "utility", "note": "attack range [197] = 1+35%/r (S11); dummy at 160 px is in reach at base, no extra hit"}], "confidence": "C", "note": "card table p1"},
         "name": "Infernal Reach",
         "description": "Increases the attack range of inferno slash.",
-        "maxRank": 5,
+        "maxRank": 3,
         "effects": {
           "base": {"skill_range": 0},
-          "perRank": {"skill_range": 15}
+          "perRank": {"skill_range": 35}
         }
       },
       {
@@ -686,8 +682,8 @@
         "description": "Inferno slash now knocks back monsters inflicting Burning and dealing increased Damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_burning_damage": 100, "subtree_damage": 60}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 60}
         },
         "proc": {
           "trigger": "on_hit",
@@ -722,6 +718,7 @@
     "kind": "active",
     "description": "When striking a monster unleash a powerful chain attack dealing increased damage, additional fire damage and stunning monsters struck.",
     "damageType": "fire",
+    "otherDamageTypes": ["physical"],
     "tags": ["Attack", "Active", "Melee", "Chain Lightning", "Strike", "Hybrid"],
     "movementDuringUse": 65,
     "effectDuration": 1,
@@ -734,11 +731,10 @@
     "damageFormula": { "base": 0, "perLevel": 18 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 28 },
-      "flatPhysicalMin": { "base": 1, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 7, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -762,7 +758,7 @@
     "tree": "Flame Diviner",
     "position": { "row": 2, "col": 2 },
     "ranks": [{ "rank": 1 }],
-    "damageFormula": { "base": 0.5, "perLevel": 11.5 },
+    "damageFormula": { "base": 0, "perLevel": 9.5 },
     "bonusSources": [
       { "source": "Fire Enchant", "stat": "fire_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Searing Chains", "stat": "fire_skill_damage", "value": 12.5, "per": "skill_level" },
@@ -788,7 +784,7 @@
     "position": { "row": 3, "col": 0 },
     "hitModel": { "object": "Pyromancer_Fire_Shield_Create", "tickFrequency": 0.4, "lifetime": 1 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": -0.5, "perLevel": 11 },
+    "damageFormula": { "base": 0, "perLevel": 8 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "passiveStats": {
       "base": { "physical_damage_reduction": 0.5 },
@@ -862,6 +858,7 @@
     "tree": "Arsonist",
     "position": { "row": 0, "col": 0 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
+    "inflicts": { "state": "burning", "percent": { "base": 35, "perLevel": 0 } },
     "damageFormula": { "base": 7.5, "perLevel": 12.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "passiveStats": {
@@ -958,10 +955,6 @@
         "name": "Burning Lungs",
         "description": "Inflicts burning on hit.",
         "maxRank": 8,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 45}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -977,15 +970,11 @@
         "name": "Collateral Ignition",
         "description": "Chance on hit to spread burning to monsters around the target.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 10}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 2 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 10 } }
+            { "state": "burning", "amount": { "base": 0, "perRank": 10 }, "offTarget": true }
           ]
         }
       },
@@ -1107,7 +1096,6 @@
     "tree": "Arsonist",
     "position": { "row": 0, "col": 2 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageScaling": "rankAndFlat",
     "damageFormula": { "base": 4, "perLevel": 18 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
@@ -1167,10 +1155,6 @@
         "name": "Gas Fumes",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -1488,7 +1472,7 @@
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 10 }, "conversion": true }
+            { "state": "burning", "amount": { "base": 0, "perRank": 10 } }
           ]
         }
       },
@@ -1725,13 +1709,13 @@
       {
         "id": "scorching_kraken",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [2, 2, 2], "note": "transformation (case 33 L0x37d, Step_0 L0x79-L0x87): one hydra grown to maxScale 2.25 shoots a Breath_of_Fire_Hydra_obj instead of the ball and breathes a second as the first fades (Breath_of_Fire_Hydra_obj Step_0 L6-L7): 2 hits per attack (preview sim 2 / 2 / 2)"}, {"kind": "damage_pct", "byRank": [21, 54, 99], "note": "transformation: 1 hydra limit, breath instead of ball (scorchingKraken=1), maxScale 2.25, range x(1+25%/r); LSSD += N*15%/r*(1+40%/r) with N = 1 (base, p5=0): 15r(1+0.4r)"}], "confidence": "C", "note": "case 33 and Pyromancer_Hydra_obj Step_0 (Sep 16 exe), counted by the preview sim (skill_mods/hydra.rs); the LSSD reading stays the card's (I)", "plannerFix": "planner adds fire_skill_damage 40/r, skill_range 25/r and conversion_summon_count 15/r; the game LSSD = N*15%*r*(1+0.4r) with a breath instead of the ball"},
+        "dummy": {"count": {"base": 1, "items": true, "entities": true, "growth": 40}, "effects": [{"kind": "set_hits", "byRank": [2, 2, 2], "note": "transformation (case 33 L0x37d, Step_0 L0x79-L0x87): one hydra grown to maxScale 2.25 shoots a Breath_of_Fire_Hydra_obj instead of the ball and breathes a second as the first fades (Breath_of_Fire_Hydra_obj Step_0 L6-L7): 2 hits per attack (preview sim 2 / 2 / 2)"}, {"kind": "damage_pct", "byRank": [21, 54, 99], "note": "transformation: 1 hydra limit, breath instead of ball (scorchingKraken=1), maxScale 2.25, range x(1+25%/r); LSSD += N*15%/r*(1+40%/r) with N = 1 (base, p5=0): 15r(1+0.4r)"}], "confidence": "C", "note": "case 33 and Pyromancer_Hydra_obj Step_0 (Sep 16 exe), counted by the preview sim (skill_mods/hydra.rs); the LSSD reading stays the card's (I)", "plannerFix": "planner adds fire_skill_damage 40/r, skill_range 25/r and conversion_summon_count 15/r; the game LSSD = N*15%*r*(1+0.4r) with a breath instead of the ball"},
         "name": "Scorching Kraken",
         "description": "Now summon one massive hydra that breathes fire to nearby monsters with increased damage and range. Additionally scales the damage based on maximum amount of hydras.",
         "maxRank": 3,
         "effects": {
-          "base": {"skill_range": 0, "conversion_summon_count": 0, "subtree_damage": 0},
-          "perRank": {"skill_range": 25, "conversion_summon_count": 15, "subtree_damage": 40}
+          "base": {"skill_range": 0, "subtree_damage": 0},
+          "perRank": {"skill_range": 25, "subtree_damage": 15}
         }
       },
       {
@@ -1742,8 +1726,8 @@
         "description": "Now summon all hydras with one cast dealing increased damage and inflicting burning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_burning_damage": 10, "subtree_damage": 15}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1847,15 +1831,11 @@
         "name": "Colossal Fragment",
         "description": "Chance to shoot out a colossal fragment instead knocking monsters into the air and inflicting burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 7 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 35 } }
+            { "state": "burning", "amount": { "base": 0, "perRank": 35 }, "offTarget": true }
           ]
         }
       },
@@ -1936,8 +1916,8 @@
         "description": "Volcano now sends out trails of molten lava inflicting a portion of its damage as burning.",
         "maxRank": 3,
         "effects": {
-          "base": {"trail_count": 0, "increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"trail_count": 3, "increased_burning_damage": 80, "subtree_damage": 3}
+          "base": {"trail_count": 0, "subtree_damage": 0},
+          "perRank": {"trail_count": 3, "subtree_damage": 3}
         },
         "proc": {
           "trigger": "on_hit",
@@ -2055,10 +2035,6 @@
         "name": "Boiling Point",
         "description": "Inflicts burning on hit.",
         "maxRank": 8,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -2183,13 +2159,13 @@
       {
         "id": "searing_tornado",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "set_hits", "base": 0, "perRank": 4, "requires": "!scorching_bolts", "note": "transformation (L0x4d8-L0x4de, without Scorching Bolts, whose Split_obj reads no orbit fields): 2r Orbital_obj balls spiral out from 48 px round the player (+2 px and 12 deg a frame, 2.25 s) and end on the first enemy they touch in an explosion; every ball and its explosion hit the dummy: 4r (preview sim 4 / 8 / 12; 10 at r3 with Extended Flames r5: not modelled). GetTalentCooldown case 35 also gives the cast a 2.5 s cooldown once it is learned, which the engine's cast rate lacks"}], "confidence": "C", "note": "case 35 and Pyromancer_Fire_Ball_Orbital_obj (Sep 16 exe), counted by the preview sim (skill_mods/fire_nova.rs); the card's five p11 balls are superseded", "plannerFix": "planner adds projectile_count 2/r; the card says p12 makes the existing p11 balls orbit, each hitting once"},
+        "dummy": {"effects": [{"kind": "set_hits", "base": 0, "perRank": 4, "requires": "!scorching_bolts", "note": "transformation (L0x4d8-L0x4de, without Scorching Bolts, whose Split_obj reads no orbit fields): 2r Orbital_obj balls spiral out from 48 px round the player (+2 px and 12 deg a frame, 2.25 s) and end on the first enemy they touch in an explosion; every ball and its explosion hit the dummy: 4r (preview sim 4 / 8 / 12; 10 at r3 with Extended Flames r5: not modelled)"}], "confidence": "C", "note": "case 35 and Pyromancer_Fire_Ball_Orbital_obj (Sep 16 exe), counted by the preview sim (skill_mods/fire_nova.rs); the card's five p11 balls are superseded", "plannerFix": "planner adds projectile_count 2/r; the card says p12 makes the existing p11 balls orbit, each hitting once"},
         "name": "Searing Tornado",
         "description": "Summon piercing fireballs orbiting you. Fire nova now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"skill_duration": 0, "projectile_count": 0},
-          "perRank": {"skill_duration": 10, "projectile_count": 2}
+          "base": {"skill_duration": 0, "projectile_count": 0, "cooldown_added": 2.5},
+          "perRank": {"skill_duration": 10, "projectile_count": 2, "cooldown_added": 0}
         }
       },
       {
@@ -2310,8 +2286,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "fire_skill_damage": 0 },
-            "perRank": { "fire_skill_damage": 35 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 35 }
           }
         }
       },
@@ -2411,8 +2387,8 @@
         "description": "Drop multiple comets simultaneously. Comet now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_count": 0},
-          "perRank": {"projectile_count": 4}
+          "base": {"projectile_count": 0, "cooldown_added": 3},
+          "perRank": {"projectile_count": 4, "cooldown_added": 0}
         }
       },
       {
@@ -2521,10 +2497,6 @@
         "name": "Searing Meteor",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 12 },
@@ -2592,7 +2564,7 @@
       {
         "id": "doom_fire",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [8, 16, 24, 32, 40], "note": "LSSD += 8%/r (only LSSD term of the skill)"}], "confidence": "C", "note": "card table p9"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [8, 16, 24, 32, 40], "note": "LSSD += 8%/r (the skill's only LSSD term in the Sep 16 exe)"}], "confidence": "C", "note": "card table p9"},
         "name": "Doom Fire",
         "description": "Increased the damage dealt by armageddon.",
         "maxRank": 5,
@@ -2632,37 +2604,37 @@
       {
         "id": "warm_shower",
         "positionIndex": 12,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "set_hits", "byRank": [0.7165, 0.7165, 0.7165], "requires": "!blistering_bolt|warped_doom", "note": "warm shower: the rain falls around the player, the dummy 160 px away"}], "confidence": "C", "note": "L0x58c-L0x58d, Controller Step_0 L4-L6: skillFollow keeps the controller 6 px under the player every Step, so the rain falls around it: sim 0.7165 hits a cast; Warped Doom's controller never reads skillFollow and Blistering Bolt makes no controller.", "plannerFix": "planner adds fire_skill_damage 20/r, which the game never reads (LoadSubSkillDamage case 37 reads only Doom Fire); the game moves the rain to the player (0.7165 hits per cast)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40, 60], "note": "LSSD +20%/r since Season 11"}, {"kind": "set_hits", "byRank": [0.7165, 0.7165, 0.7165], "requires": "!blistering_bolt|warped_doom", "note": "warm shower: the rain falls around the player, the dummy 160 px away"}], "confidence": "I", "note": "L0x58c-L0x58d, Controller Step_0 L4-L6: skillFollow keeps the controller 6 px under the player every Step, so the rain falls around it: sim 0.7165 hits a cast; Warped Doom's controller never reads skillFollow and Blistering Bolt makes no controller. S11: \"Fixed damage % not working\": the Sep 16 exe never reads the 20 %/r (slot 9), as its LoadSubSkillDamage case 37 has only Doom Fire. LSSD, Doom Fire's pool, is inferred, and so is that the damage of Warm Shower, Blistering Bolt and Warped Doom adds up whichever of them shapes the cast.", "plannerFix": "the game moves the rain to the player (0.7165 hits per cast)"},
         "name": "Warm Shower",
         "description": "Armageddon now follows the player dealing increased damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"fire_skill_damage": 0},
-          "perRank": {"fire_skill_damage": 20}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 20}
         }
       },
       {
         "id": "blistering_bolt",
         "positionIndex": 13,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "set_hits", "byRank": [1, 1, 1], "note": "blistering bolt: one meteor on each enemy found, no rain"}, {"kind": "cooldown_pct", "byRank": [-50, -50, -50], "note": "GetTalentCooldown (0x143ce0e20, tid 37 -> 0x143ce22fa, L25): RANK(p13) > 0 sets the locals [rbp+0x30] = 0, [rbp+0x40] = 0, [rbp+0x20] = 0.5 and jumps to the shared tail 0x143ce1f06 computing (base - [0x40])*[0x20] -> probably cooldown x0.5 (8 s -> 4 s; for Volcano p14/p12 the analogous factors are 1.5 / 2.5 / 3). UNCONFIRMED (I): the factor may be another term; period 4 s or 8 s. The rain lasts ~3.7 s, so a 4 s cooldown is still above the rain duration."}], "confidence": "C", "note": "L0x592, L0x5b6-L0x5d0: Blistering Bolt drops one Armageddon_obj on each enemy whose box meets floor(skillRadius x 0.5) px around the spot 48 px along the aim (collision_circle_list, not precise), then leaves the case before any controller, so no rain (both builds): one meteor on the dummy, 1 hit a cast (sim). The cooldown factor stays unconfirmed.", "plannerFix": "planner models fire_skill_damage 20/r, which the game never reads; the game replaces the rain with one meteor on each enemy in range; the cooldown factor of p13 is not modelled in the planner (probably x0.5, unconfirmed)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40, 60], "note": "LSSD +20%/r since Season 11"}, {"kind": "set_hits", "byRank": [1, 1, 1], "note": "blistering bolt: one meteor on each enemy found, no rain"}], "confidence": "I", "note": "L0x592, L0x5b6-L0x5d0: Blistering Bolt drops one Armageddon_obj on each enemy whose box meets floor(skillRadius x 0.5) px around the spot 48 px along the aim (collision_circle_list, not precise), then leaves the case before any controller, so no rain (both builds): one meteor on the dummy, 1 hit a cast (sim). GetTalentCooldown sets the base to 0.5 s with nothing added or taken off, so no cooldown is left. S11: \"Fixed damage % not working\": the Sep 16 exe never reads the 20 %/r (slot 10); LSSD is inferred, as for Warm Shower.", "plannerFix": "the game replaces the rain with one meteor on each enemy in range"},
         "name": "Blistering Bolt",
         "description": "Armageddon now drops a meteor on every monster around you on a large radius. Armageddon no longer has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"area_of_effect": 0, "fire_skill_damage": 0},
-          "perRank": {"area_of_effect": 15, "fire_skill_damage": 20}
+          "base": {"area_of_effect": 0, "subtree_damage": 0, "cooldown_added": -7.5},
+          "perRank": {"area_of_effect": 15, "subtree_damage": 20, "cooldown_added": 0}
         }
       },
       {
         "id": "warped_doom",
         "positionIndex": 14,
-        "dummy": {"ownDamage": true, "effects": [{"kind": "set_hits", "byRank": [9.1496, 9.1496, 9.1496], "requires": "!blistering_bolt", "note": "warped doom: horizontal meteors along the aim"}], "confidence": "C", "note": "L0x5d2: Warped_Controller_obj (Step_0 L0x6-L0x23) sends skillProjectiles Armageddon_Horizontal_obj every 4 frames from 280 px behind the cursor point, skillRadius / 2 - irandom(skillRadius) px across the aim, 10 px a frame along it (Create_0); each hits what it touches once (singleHit), stops once its centre is on the dummy (projType 2, StepDamageParentCheckCollisions L0x62-L0x70) and explodes there (Destroy_0). Sim, every offset enumerated: 9.1496 hits a cast at any rank; its speed and fire values are read nowhere.", "plannerFix": "planner models projectile_speed 20/r and fire 70/r, which the game never reads; the game swaps the rain for horizontal meteors (9.15 hits per cast)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [70, 140, 210], "note": "LSSD +70%/r since Season 11"}, {"kind": "set_hits", "byRank": [9.1496, 9.1496, 9.1496], "requires": "!blistering_bolt", "note": "warped doom: horizontal meteors along the aim"}], "confidence": "I", "note": "L0x5d2: Warped_Controller_obj (Step_0 L0x6-L0x23) sends skillProjectiles Armageddon_Horizontal_obj every 4 frames from 280 px behind the cursor point, skillRadius / 2 - irandom(skillRadius) px across the aim, 10 px a frame along it (Create_0); each hits what it touches once (singleHit), stops once its centre is on the dummy (projType 2, StepDamageParentCheckCollisions L0x62-L0x70) and explodes there (Destroy_0). Sim, every offset enumerated: 9.1496 hits a cast at any rank. The Sep 16 exe reads neither of its values: 70 %/r damage (slot 9) and 20 %/r Projectile Speed (slot 10, tal_projectile_speed). S11: \"Fixed damage / AOE not working at all\": LSSD is inferred for the damage, as for Warm Shower. The area half fits case 37's radius: under this node's rank check (0x14627c035) it adds Blistering Bolt's area (node 13, slot 9) instead of its own. Which slot the fixed game reads there, 20 or 70 %/r, is unknown, so the width and the hits stay as they were; the wider line would hit one target less often (at r3 5.72 or 2.96 hits a cast).", "plannerFix": "planner models projectile_speed 20/r, which the Sep 16 exe never reads; the game swaps the rain for horizontal meteors (9.15 hits per cast)"},
         "name": "Warped Doom",
         "description": "Armageddon projectiles now fly horizontally through terrain exploding on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"fire_skill_damage": 0, "projectile_speed_pct": 0},
-          "perRank": {"fire_skill_damage": 70, "projectile_speed_pct": 20}
+          "base": {"subtree_damage": 0, "projectile_speed_pct": 0},
+          "perRank": {"subtree_damage": 70, "projectile_speed_pct": 20}
         }
       }
     ]

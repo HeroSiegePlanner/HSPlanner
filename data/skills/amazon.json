@@ -41,6 +41,7 @@
     "kind": "active",
     "description": "Unleash a poisonous strike dealing physical damage and poison damage. Every third strike sends out piercing poisonous projectiles dealing damage and inflicting Poisoned on hit.",
     "damageType": "poison",
+    "otherDamageTypes": ["physical"],
     "tags": [
       "Attack",
       "Active",
@@ -73,6 +74,7 @@
     },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 185, "perLevel": 35 },
       "attackRatingPct": {
@@ -134,10 +136,6 @@
         "name": "Touch of Noxus",
         "description": "Increases poisoned damage inflicted by noxious strike.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -192,8 +190,8 @@
         "description": "Increased attack damage and attack range while wielding a polearm.",
         "maxRank": 5,
         "effects": {
-          "base": {"skill_range": 0, "weapon_subtree_damage": 0, "subtree_damage": 0},
-          "perRank": {"skill_range": 10, "weapon_subtree_damage": 4, "subtree_damage": 4}
+          "base": {"skill_range": 0, "weapon_subtree_damage": 0},
+          "perRank": {"skill_range": 10, "weapon_subtree_damage": 4}
         }
       },
       {
@@ -325,8 +323,7 @@
         },
         "calculationNote": "Secondary damage and repeat contacts are not included in DPS until their collision timing and inheritance are verified."
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "leaping_ambush",
@@ -487,10 +484,6 @@
         "name": "Venomous Blastwave",
         "description": "Chance on hit to inflict poisoned.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 20}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -600,8 +593,7 @@
         },
         "calculationNote": "Wave count is separate from simultaneous projectiles; the contact estimate assumes one target contact per wave."
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "caustic_spearhead",
@@ -614,6 +606,7 @@
     "kind": "active",
     "description": "Perform a burst attack dealing increased damage, additional poison damage and inflicting Poisoned on hit.",
     "damageType": "poison",
+    "otherDamageTypes": ["physical"],
     "tags": [
       "Attack",
       "Active",
@@ -647,6 +640,7 @@
     },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 186, "perLevel": 30 },
       "attackRatingPct": {
@@ -708,10 +702,6 @@
         "name": "Caustic Liquid",
         "description": "Increases poisoned damage inflicted by caustic spearhead.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -880,14 +870,14 @@
         "description": "Caustic spearhead leaves spores behind seeking nearby monsters and exploding on hit dealing additional damage and inflicting poisoned.",
         "maxRank": 3,
         "effects": {
-          "base": {"splash_of_total_damage": 0, "increased_poisoned_damage": 0},
-          "perRank": {"splash_of_total_damage": 10, "increased_poisoned_damage": 40}
+          "base": {"splash_of_total_damage": 0},
+          "perRank": {"splash_of_total_damage": 10}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 40 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 40 }, "offTarget": true }
           ]
         }
       },
@@ -904,8 +894,7 @@
         },
         "calculationNote": "Secondary damage and repeat contacts are not included in DPS until their collision timing and inheritance are verified."
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "jungle_camouflage",
@@ -1037,8 +1026,7 @@
         "value": 9,
         "per": "attribute_point"
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "death_from_above",
@@ -1292,8 +1280,7 @@
         "calculationNote": "Wave count is separate from simultaneous projectiles; the contact estimate assumes one target contact per wave."
       }
     ],
-    "usesAttackSpeed": true,
-    "damageScaling": "rankAndFlat"
+    "usesAttackSpeed": true
   },
   {
     "id": "envenom",
@@ -1320,7 +1307,8 @@
     "passiveStats": {
       "base": {
         "extra_damage_poisoned": 50
-      }
+      },
+      "only": {}
     },
     "proc": { "chance": 18, "trigger": "on_kill", "target": "Envenom" },
     "bonusSources": [
@@ -1371,15 +1359,11 @@
         "name": "Empowered Toxin",
         "description": "Increases poisoned damage inflicted by envenom.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 22.5}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 22.5 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 22.5 }, "multiplies": true }
           ]
         }
       },
@@ -1465,15 +1449,11 @@
         "name": "Venom Overflow",
         "description": "Chance to increase poisoned damage on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 25 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 25 }, "multiplies": true }
           ]
         }
       },
@@ -1502,14 +1482,14 @@
         "description": "Increases poisoned damage and the tick frequency of poisoned.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_poisoned_damage": 0, "increased_poisoned_frequency": 0},
-          "perRank": {"increased_poisoned_damage": 25, "increased_poisoned_frequency": 15}
+          "base": {"increased_poisoned_frequency": 0},
+          "perRank": {"increased_poisoned_frequency": 15}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 25 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 25 }, "multiplies": true }
           ]
         }
       },
@@ -1521,7 +1501,7 @@
         "maxRank": 3,
         "effects": {
           "base": {"projectile_count": 0, "retained_damage_percent": 0},
-          "perRank": {"projectile_count": 5, "retained_damage_percent": 45}
+          "perRank": {"projectile_count": 4, "retained_damage_percent": 45}
         }
       },
       {
@@ -1536,8 +1516,7 @@
         },
         "calculationNote": "Wave count is separate from simultaneous projectiles; the contact estimate assumes one target contact per wave."
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "astropes_gift",
@@ -1581,6 +1560,8 @@
     },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
+      "critPool": "spell",
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 28 },
       "attackRatingPct": {
@@ -1755,10 +1736,6 @@
         "name": "Zapping Voltage",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1819,8 +1796,7 @@
         },
         "calculationNote": "Reduces the separate Eye of Storm pulse interval from 0.5s by 15% per rank; does not increase player cast speed. Pulse overlap is not modeled."
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "feint",
@@ -1931,6 +1907,8 @@
     },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
+      "critPool": "spell",
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 17 },
       "attackRatingPct": {
@@ -2170,8 +2148,7 @@
         },
         "calculationNote": "Secondary damage and repeat contacts are not included in DPS until their collision timing and inheritance are verified."
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "spearnage",
@@ -2183,6 +2160,7 @@
     "kind": "active",
     "description": "Furiously throw lightning enchanted spears towards target location.",
     "damageType": "lightning",
+    "otherDamageTypes": ["physical"],
     "tags": [
       "Attack",
       "Active",
@@ -2216,10 +2194,10 @@
     },
     "attackKind": "attack",
     "attackScaling": {
-      "weaponDamagePct": {
-        "base": 7,
-        "perLevel": 23
-      },
+      "weaponBonusScaling": true,
+      "weaponPercent": "added",
+      "weaponSubtreeScalesFullHit": true,
+      "weaponDamagePct": { "base": 0, "perLevel": 22.5 },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2445,8 +2423,7 @@
         },
         "calculationNote": "Secondary damage and repeat contacts are not included in DPS until their collision timing and inheritance are verified."
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "storm_dash",
@@ -2658,14 +2635,14 @@
         "description": "Leave behind a trail of lightning inflicting electrified and lightning break.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_stasis_damage": 0, "lightning_break": 0},
-          "perRank": {"increased_stasis_damage": 15, "lightning_break": 20}
+          "base": {"lightning_break": 0},
+          "perRank": {"lightning_break": 20}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "stasis", "amount": { "base": 0, "perRank": 15 } },
+            { "state": "stasis", "amount": { "base": 0, "perRank": 15 }, "offTarget": true },
             {
               "state": "lightning_break",
               "amount": { "base": 0, "perRank": 20 }
@@ -2706,19 +2683,18 @@
         "description": "Leave behind a pillar of storm. Pillars of storm are linked with a chain of lightning dealing damage and inflicting stasis on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_stasis_damage": 0, "skill_duration": 0},
-          "perRank": {"increased_stasis_damage": 40, "skill_duration": 25}
+          "base": {"skill_duration": 0},
+          "perRank": {"skill_duration": 25}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "stasis", "amount": { "base": 0, "perRank": 40 } }
+            { "state": "stasis", "amount": { "base": 0, "perRank": 40 }, "offTarget": true }
           ]
         }
       }
     ],
-    "damageScaling": "rankAndFlat",
     "baseCooldown": 0.25
   },
   {
@@ -2765,6 +2741,10 @@
     },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
+      "critPool": "spell",
+      "weaponBonusScaling": true,
+      "weaponDamagePct": { "base": 100, "perLevel": 0 },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2870,8 +2850,8 @@
         "description": "Chance to critically hit dealing increased damage based on your intelligence.",
         "maxRank": 2,
         "effects": {
-          "base": {"crit_chance": 0, "conversion_intelligence": 0},
-          "perRank": {"crit_chance": 5, "conversion_intelligence": 25}
+          "base": {"spell_crit_chance": 0, "skill_crit_damage_per_100_intelligence": 0},
+          "perRank": {"spell_crit_chance": 5, "skill_crit_damage_per_100_intelligence": 25}
         }
       },
       {
@@ -2982,8 +2962,8 @@
         "description": "Inflict lightning break and stasis to targets on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_stasis_damage": 0, "lightning_break": 0},
-          "perRank": {"increased_stasis_damage": 75, "lightning_break": 20}
+          "base": {"lightning_break": 0},
+          "perRank": {"lightning_break": 20}
         },
         "proc": {
           "trigger": "on_hit",
@@ -2997,8 +2977,7 @@
           ]
         }
       }
-    ],
-    "damageScaling": "rankAndFlat"
+    ]
   },
   {
     "id": "thunder_goddesses_chosen",

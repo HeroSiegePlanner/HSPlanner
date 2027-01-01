@@ -39,10 +39,11 @@
     "manaCostFormula": { "base": 4, "perLevel": 1 },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 135, "perLevel": 15 },
-      "attackRatingPct": { "base": 5, "perLevel": 5 }
+      "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
       { "source": "Eagle Eye", "stat": "attack_damage", "value": 2.5, "per": "skill_level" },
@@ -112,10 +113,6 @@
         "name": "Burning Bullethole",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 2,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 75}
-        },
         "proc": {
           "trigger": "on_attack",
           "chance": { "base": 0, "perRank": 10 },
@@ -204,13 +201,13 @@
       {
         "id": "fingertapped_killshot",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1, 1, 1], "note": "transformation: one salvo (projEffect[117] = 0) = 1 hit per use instead of 3"}, {"kind": "other", "base": 0, "perRank": 200, "note": "hit damage = W*(1 + V1*n*2r*(1+LSSD)/100): of_total_damage 200%/r of V1*n (n = 2 base, so the term is V1*4r%); relative to D the ratio is (1 + V1*n*2r*(1+LSSD)/100)/(1 + V1*(1+LSSD)/100), V1 depends on level L (not a constant)"}, {"kind": "cooldown_s", "byRank": [2, 2, 2], "note": "talent cooldown 2 s (GetTalentCooldown case 38), period = max(2 s, attack animation); base TF has no cooldown so this is the absolute value"}, {"kind": "damage_pct", "base": 0, "perRank": 20, "note": "LSSD += p12.s11% (20/r, matches planner physical 20/r); TF scope: V1 part only"}, {"kind": "utility", "note": "projectile speed +20%/r ([1085] += p12.s10%); no dummy effect at 1 hit"}], "confidence": "C", "note": "card table p12 (s9 = 200/r, LSSD s11)", "plannerFix": "planner has no cooldown (2 s) and no 1-hit transformation, its skill_range 20/r is the speed term [1085] in the card, and the n-dependent of_total_damage is not represented"},
+        "dummy": {"count": {"base": 2, "nodes": ["gunslinging_slayer"], "items": true}, "effects": [{"kind": "set_hits", "byRank": [1, 1, 1], "note": "transformation: one salvo (projEffect[117] = 0) = 1 hit per use instead of 3"}, {"kind": "other", "base": 0, "perRank": 200, "note": "hit damage = W*(1 + V1*n*2r*(1+LSSD)/100): of_total_damage 200%/r of V1*n (n = 2 base, so the term is V1*4r%); relative to D the ratio is (1 + V1*n*2r*(1+LSSD)/100)/(1 + V1*(1+LSSD)/100), V1 depends on level L (not a constant)"}, {"kind": "cooldown_s", "byRank": [2, 2, 2], "note": "talent cooldown 2 s (GetTalentCooldown case 38), period = max(2 s, attack animation); base TF has no cooldown so this is the absolute value"}, {"kind": "damage_pct", "base": 0, "perRank": 20, "note": "LSSD += p12.s11% (20/r, matches planner physical 20/r); TF scope: V1 part only"}, {"kind": "utility", "note": "projectile speed +20%/r ([1085] += p12.s10%); no dummy effect at 1 hit"}], "confidence": "C", "note": "card table p12 (s9 = 200/r, LSSD s11)", "plannerFix": "planner has no cooldown (2 s) and no 1-hit transformation, its skill_range 20/r is the speed term [1085] in the card, and the n-dependent of_total_damage is not represented"},
         "name": "Fingertapped Killshot",
         "description": "Fire a single projectile with significantly increased range and power dealing multiplied damage. Trigger Finger now has a small cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "skill_range": 0, "subtree_damage": 0, "cooldown_added": 2},
-          "perRank": {"of_total_damage": 200, "skill_range": 20, "subtree_damage": 20, "cooldown_added": 0}
+          "base": {"retained_damage_percent": 0, "skill_range": 0, "subtree_damage": 0, "cooldown_added": 2},
+          "perRank": {"retained_damage_percent": 200, "skill_range": 20, "subtree_damage": 20, "cooldown_added": 0}
         }
       },
       {
@@ -233,8 +230,8 @@
         "description": "Fire small shredders dealing damage over time and inflicting bleeding. The shredders projectile speed slows down on impact.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_bleeding_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_bleeding_damage": 90, "subtree_damage": 30}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 30}
         },
         "proc": {
           "trigger": "on_hit",
@@ -288,7 +285,7 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 115, "perLevel": 12 },
-      "attackRatingPct": { "base": 3.75, "perLevel": 3.75 }
+      "attackRatingPct": { "base": 0, "perLevel": 3.75 }
     },
     "bonusSources": [
       { "source": "Execute", "stat": "attack_damage", "value": 2, "per": "skill_level" },
@@ -517,10 +514,11 @@
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 6 },
-      "attackRatingPct": { "base": 3.75, "perLevel": 3.75 }
+      "attackRatingPct": { "base": 0, "perLevel": 3.75 }
     },
     "bonusSources": [
       { "source": "Trigger Finger", "stat": "attack_damage", "value": 1.6, "per": "skill_level" },
@@ -582,10 +580,6 @@
         "name": "Hemorrhaging Possession",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -701,7 +695,7 @@
       {
         "id": "haunting",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.4, 1.8, 2.2, 2.6, 3.0, 3.4], "per": "hit", "note": "Haunting: every hit of the bullet, the ring and the returns leaves a Demons_Heart_obj on the enemy that explodes 0.75 s later for 1 hit of floor(dmg x (1 + 0.4r)); neither rolls PC11 again", "chain": true, "rolls": []}], "confidence": "C", "note": "card table p13 (L311-314, Demons_Heart_obj_Destroy_0)", "plannerFix": "planner models physical_skill_damage 40/r as a multiplier of the bullet; game adds an extra explosion hit of dmg*(1+0.4r) on every base hit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.4, 1.8, 2.2, 2.6, 3.0, 3.4], "per": "hit", "note": "Haunting: every hit of the bullet, the ring and the returns leaves a Demons_Heart_obj on the enemy that explodes 0.75 s later for 1 hit of floor(dmg x (1 + 0.4r)); neither rolls PC11 again", "chain": true, "rolls": []}], "confidence": "C", "note": "card table p13 (L311-314, Demons_Heart_obj_Destroy_0)", "plannerFix": "planner models physical_skill_damage 40/r as a multiplier of the bullet; game adds an extra explosion hit of dmg*(1+0.4r) on every base hit"},
         "name": "Haunting",
         "description": "Bullets now haunt monsters, slowing them and exploding after a short duration, dealing area of effect damage.",
         "maxRank": 3,
@@ -713,7 +707,7 @@
       {
         "id": "malignance",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "projectiles", "base": 0, "perRank": 2, "note": "m += 2r ghosts in the ring; they add hits only through Seeking Host's returns (rows below)"}, {"kind": "extra_hits", "byRank": [1.3, 1.6, 1.9, 2.2, 2.5, 2.8], "per": "hit", "note": "Malignance: every hit of the bullet, the ring and the returns sends a Ghost_obj homing from the player for 1 hit of dmg x (1 + 0.3r); it rolls nothing", "chain": true, "rolls": []}, {"kind": "extra_hits", "byRank": [1.4, 2.8, 4.2, 5.6, 7.0, 8.4], "per": "use", "requires": "seeking_host=1&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"], "note": "with Seeking Host k each of the 2r more ghosts turns back for a hit at 0.7k (sim)"}, {"kind": "extra_hits", "byRank": [2.8, 5.6, 8.4, 11.2, 14.0, 16.8], "per": "use", "requires": "seeking_host=2&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}, {"kind": "extra_hits", "byRank": [4.2, 8.4, 12.6, 16.8, 21.0, 25.2], "per": "use", "requires": "seeking_host=3&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}, {"kind": "extra_hits", "byRank": [5.6, 11.2, 16.8, 22.4, 28.0, 33.6], "per": "use", "requires": "seeking_host=4&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}, {"kind": "extra_hits", "byRank": [7.0, 14.0, 21.0, 28.0, 35.0, 42.0], "per": "use", "requires": "seeking_host=5&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}, {"kind": "extra_hits", "byRank": [8.4, 16.8, 25.2, 33.6, 42.0, 50.4], "per": "use", "requires": "seeking_host=6&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}], "confidence": "C", "note": "card table p14 (Ghost_obj does not copy [630], no recursion)", "plannerFix": "planner has physical_skill_damage 30/r and projectile_count 2/r, but no extra homing ghost hit per base hit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "projectiles", "base": 0, "perRank": 2, "note": "m += 2r ghosts in the ring; they add hits only through Seeking Host's returns (rows below)"}, {"kind": "extra_hits", "byRank": [1.3, 1.6, 1.9, 2.2, 2.5, 2.8], "per": "hit", "note": "Malignance: every hit of the bullet, the ring and the returns sends a Ghost_obj homing from the player for 1 hit of dmg x (1 + 0.3r); it rolls nothing", "chain": true, "rolls": []}, {"kind": "extra_hits", "byRank": [1.4, 2.8, 4.2, 5.6, 7.0, 8.4], "per": "use", "requires": "seeking_host=1&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"], "note": "with Seeking Host k each of the 2r more ghosts turns back for a hit at 0.7k (sim)"}, {"kind": "extra_hits", "byRank": [2.8, 5.6, 8.4, 11.2, 14.0, 16.8], "per": "use", "requires": "seeking_host=2&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}, {"kind": "extra_hits", "byRank": [4.2, 8.4, 12.6, 16.8, 21.0, 25.2], "per": "use", "requires": "seeking_host=3&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}, {"kind": "extra_hits", "byRank": [5.6, 11.2, 16.8, 22.4, 28.0, 33.6], "per": "use", "requires": "seeking_host=4&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}, {"kind": "extra_hits", "byRank": [7.0, 14.0, 21.0, 28.0, 35.0, 42.0], "per": "use", "requires": "seeking_host=5&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}, {"kind": "extra_hits", "byRank": [8.4, 16.8, 25.2, 33.6, 42.0, 50.4], "per": "use", "requires": "seeking_host=6&!ghostwhirl", "rolls": ["blood_ripples", "haunting", "malignance"]}], "confidence": "C", "note": "card table p14 (Ghost_obj does not copy [630], no recursion)", "plannerFix": "planner has physical_skill_damage 30/r and projectile_count 2/r, but no extra homing ghost hit per base hit"},
         "name": "Malignance",
         "description": "Send multiple homing ghosts towards the target dealing damage to monsters on their path.",
         "maxRank": 3,
@@ -750,7 +744,7 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 150, "perLevel": 22.5 },
-      "attackRatingPct": { "base": 5, "perLevel": 5 }
+      "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
       { "source": "Execute", "stat": "attack_damage", "value": 4, "per": "skill_level" },
@@ -816,10 +810,6 @@
         "name": "Ripping Shredderblade",
         "description": "Inflicts bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 40}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -920,9 +910,21 @@
         }
       },
       {
+        "id": "gigashredder",
+        "positionIndex": 14,
+        "dummy": {"effects": [{"kind": "set_hits", "requires": "!circular_cutting&gigashredder=1", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 80, 91, 98, 109, 116, 125, 132, 141, 148, 157, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164], "note": "after landing the trap creeps 3 px a frame at the enemy within 260 px (Step_0 L0x16) and grows to maxScale 0.8 x (1 + 0.45r): every trap of the fan lands on the dummy (skill_mods/shredder_trap.rs)"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=2", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 82, 91, 100, 109, 118, 127, 134, 143, 150, 159, 166, 175, 166, 175, 166, 175, 166, 175, 166, 175, 166, 175, 166, 175, 166], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=3", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 82, 91, 100, 109, 118, 127, 136, 145, 152, 161, 168, 177, 168, 177, 168, 177, 168, 177, 168, 177, 168, 177, 168, 177, 168], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=4", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 82, 91, 100, 109, 118, 127, 136, 145, 154, 161, 170, 177, 170, 177, 170, 177, 170, 177, 170, 177, 170, 177, 170, 177, 170], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=5", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 82, 91, 100, 109, 118, 127, 136, 145, 154, 163, 172, 179, 172, 179, 172, 179, 172, 179, 172, 179, 172, 179, 172, 179, 172], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=6", "byProjectiles": [12, 24, 36, 46, 58, 68, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 190, 200, 190, 200, 190, 200, 190, 200, 190, 200, 190, 200, 190], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=3&bigger_and_sharper_blades=7|bigger_and_sharper_blades=8", "byProjectiles": [12, 22, 36, 44, 58, 66, 78, 86, 98, 106, 116, 126, 136, 144, 156, 164, 174, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182], "note": "with Bigger and Sharper Blades the fading trap lands a 12th hit; the table is the lowest rank's"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=4&bigger_and_sharper_blades=4|bigger_and_sharper_blades=5|bigger_and_sharper_blades=6|bigger_and_sharper_blades=7|bigger_and_sharper_blades=8", "byProjectiles": [12, 22, 36, 44, 58, 66, 78, 86, 98, 106, 116, 126, 136, 144, 156, 164, 174, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=5&bigger_and_sharper_blades=1|bigger_and_sharper_blades=2|bigger_and_sharper_blades=3|bigger_and_sharper_blades=4|bigger_and_sharper_blades=5|bigger_and_sharper_blades=6|bigger_and_sharper_blades=7|bigger_and_sharper_blades=8", "byProjectiles": [12, 22, 36, 44, 58, 66, 78, 86, 98, 106, 116, 126, 136, 144, 156, 164, 174, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=1", "byProjectiles": [10, 20, 30, 38, 48, 54, 64, 70, 80, 86, 94, 100, 108, 114, 122, 126, 134, 138, 146, 138, 146, 138, 146, 138, 146, 138, 146, 138, 146, 138, 146, 138], "note": "Woodshop's smaller traps all creep onto the dummy: hits by trap count, weighed by Woodshop's hits_mult"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=2", "byProjectiles": [10, 20, 30, 38, 48, 54, 64, 70, 80, 86, 94, 100, 108, 114, 122, 128, 134, 140, 146, 140, 146, 140, 146, 140, 146, 140, 146, 140, 146, 140, 146, 140], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=3", "byProjectiles": [10, 22, 30, 40, 48, 58, 66, 76, 82, 94, 100, 108, 116, 122, 132, 136, 146, 150, 160, 150, 160, 150, 160, 150, 160, 150, 160, 150, 160, 150, 160, 150], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=4", "byProjectiles": [11, 22, 33, 42, 53, 62, 71, 80, 89, 98, 107, 114, 123, 130, 139, 146, 155, 160, 169, 160, 169, 160, 169, 160, 169, 160, 169, 160, 169, 160, 169, 160], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=5", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 80, 91, 98, 109, 116, 125, 132, 141, 148, 157, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=6", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 80, 91, 98, 109, 116, 127, 132, 143, 148, 159, 164, 175, 164, 175, 164, 175, 164, 175, 164, 175, 164, 175, 164, 175, 164], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=1", "byProjectiles": [14.35, 28.7, 43.05, 55.4, 69.75, 80.4, 94.75, 103.4, 119.45, 128.1, 142.45, 152.8, 163.45, 175.5, 184.45, 198.2, 207.15, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901], "note": "with Comeback with a Cut the trap creeps on at the cut once Alarm_10 cuts it: 5 full hits and 11 at the cut; the table is rank 1's"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=2", "byProjectiles": [23.7, 47.4, 71.1, 92.8, 116.5, 134.8, 158.5, 174.8, 201.9, 218.2, 241.9, 261.6, 279.9, 303, 317.9, 344.4, 359.3, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801], "note": "the same, for this rank"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=3", "byProjectiles": [33.05, 66.1, 99.15, 130.2, 163.25, 189.2, 222.25, 246.2, 284.35, 308.3, 341.35, 370.4, 396.35, 430.499, 451.349, 490.599, 511.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699], "note": "the same, for this rank"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=4", "byProjectiles": [42.4, 84.8, 127.2, 167.6, 210.0, 243.6, 286.0, 317.6, 366.8, 398.4, 440.8, 479.199, 512.799, 558.0, 584.8, 636.8, 663.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601], "note": "the same, for this rank"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=5", "byProjectiles": [51.75, 103.5, 155.25, 205, 256.75, 298, 349.75, 389, 449.25, 488.5, 540.25, 588, 629.25, 685.5, 718.25, 783, 815.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5], "note": "the same, for this rank"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=6", "byProjectiles": [61.1, 122.2, 183.3, 242.4, 303.5, 352.4, 413.5, 460.4, 531.7, 578.6, 639.7, 696.8, 745.699, 812.999, 851.699, 929.198, 967.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398], "note": "the same, for this rank"}, {"kind": "cooldown_s", "byRank": [8, 8, 8], "note": "cooldown +8 s (1 s -> 9 s)"}, {"kind": "damage_pct", "base": 0, "perRank": 125, "note": "LSSD += p14.s9% (125/r); ST whole-hit scaling"}], "confidence": "C", "note": "sim (I)"},
+        "name": "Gigashredder",
+        "description": "Unleash a big shredder that slowly homes towards the closest monster on range. You can now only spawn one shredder.",
+        "maxRank": 3,
+        "effects": {
+          "base": {"area_of_effect": 0, "subtree_damage": 0, "cooldown_added": 8},
+          "perRank": {"area_of_effect": 45, "subtree_damage": 125, "cooldown_added": 0}
+        }
+      },
+      {
         "id": "woodshop",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0], "note": "every trap (and blade) deals 50r % of the hit; this row weighs the hits for the node's of_total_damage"}, {"kind": "set_hits", "byProjectiles": [10, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20], "note": "1 + 2r + XPR traps at maxScale 0.36, fanned 12 deg: hits by trap count from 1 up, rank-free (n = 3 lands 30, an even n 20; skill_mods/shredder_trap.rs)"}, {"kind": "set_hits", "requires": "comeback_with_a_cut=1", "byProjectiles": [5.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "comeback_with_a_cut=2", "byProjectiles": [6.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "comeback_with_a_cut=3", "byProjectiles": [7.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "comeback_with_a_cut=4", "byProjectiles": [8.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "comeback_with_a_cut=5", "byProjectiles": [9.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "comeback_with_a_cut=6", "byProjectiles": [10.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2], "note": "with Comeback with a Cut at this rank, by trap count"}], "confidence": "I", "note": "sim (I)", "plannerFix": "planner has of_total_damage 50/r and projectile_count 2/r but no +2 s cooldown and no reach limit (only 1-2 of the traps hit the dummy)"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0], "note": "every trap (and blade) deals 50r % of the hit; this row weighs the hits for the node's of_total_damage"}, {"kind": "set_hits", "requires": "!gigashredder", "byProjectiles": [10, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20, 30, 20], "note": "1 + 2r + XPR traps at maxScale 0.36, fanned 12 deg: hits by trap count from 1 up, rank-free (n = 3 lands 30, an even n 20; skill_mods/shredder_trap.rs)"}, {"kind": "set_hits", "requires": "!gigashredder&comeback_with_a_cut=1", "byProjectiles": [5.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7, 15.85, 11.7], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "!gigashredder&comeback_with_a_cut=2", "byProjectiles": [6.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4, 16.7, 13.4], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "!gigashredder&comeback_with_a_cut=3", "byProjectiles": [7.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1, 17.55, 15.1], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "!gigashredder&comeback_with_a_cut=4", "byProjectiles": [8.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8, 18.4, 16.8], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "!gigashredder&comeback_with_a_cut=5", "byProjectiles": [9.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5, 19.25, 18.5], "note": "with Comeback with a Cut at this rank, by trap count"}, {"kind": "set_hits", "requires": "!gigashredder&comeback_with_a_cut=6", "byProjectiles": [10.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2, 20.1, 20.2], "note": "with Comeback with a Cut at this rank, by trap count"}], "confidence": "I", "note": "sim (I)", "plannerFix": "planner has of_total_damage 50/r and projectile_count 2/r but no +2 s cooldown and no reach limit (only 1-2 of the traps hit the dummy)"},
         "name": "Woodshop",
         "description": "Throw multiple smaller shredders at once. Shredder trap now has a cooldown.",
         "maxRank": 3,
@@ -941,18 +943,6 @@
         "effects": {
           "base": {"projectile_count": 1, "subtree_damage": 0, "cooldown_added": 4},
           "perRank": {"projectile_count": 1, "subtree_damage": 15, "cooldown_added": 0}
-        }
-      },
-      {
-        "id": "gigashredder",
-        "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "set_hits", "requires": "!circular_cutting&gigashredder=1", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 80, 91, 98, 109, 116, 125, 132, 141, 148, 157, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164], "note": "after landing the trap creeps 3 px a frame at the enemy within 260 px (Step_0 L0x16) and grows to maxScale 0.8 x (1 + 0.45r): every trap of the fan lands on the dummy (skill_mods/shredder_trap.rs)"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=2", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 82, 91, 100, 109, 118, 127, 134, 143, 150, 159, 166, 175, 166, 175, 166, 175, 166, 175, 166, 175, 166, 175, 166, 175, 166], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=3", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 82, 91, 100, 109, 118, 127, 136, 145, 152, 161, 168, 177, 168, 177, 168, 177, 168, 177, 168, 177, 168, 177, 168, 177, 168], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=4", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 82, 91, 100, 109, 118, 127, 136, 145, 154, 161, 170, 177, 170, 177, 170, 177, 170, 177, 170, 177, 170, 177, 170, 177, 170], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=5", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 82, 91, 100, 109, 118, 127, 136, 145, 154, 163, 172, 179, 172, 179, 172, 179, 172, 179, 172, 179, 172, 179, 172, 179, 172], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=6", "byProjectiles": [12, 24, 36, 46, 58, 68, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 190, 200, 190, 200, 190, 200, 190, 200, 190, 200, 190, 200, 190], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=3&bigger_and_sharper_blades=7|bigger_and_sharper_blades=8", "byProjectiles": [12, 22, 36, 44, 58, 66, 78, 86, 98, 106, 116, 126, 136, 144, 156, 164, 174, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182], "note": "with Bigger and Sharper Blades the fading trap lands a 12th hit; the table is the lowest rank's"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=4&bigger_and_sharper_blades=4|bigger_and_sharper_blades=5|bigger_and_sharper_blades=6|bigger_and_sharper_blades=7|bigger_and_sharper_blades=8", "byProjectiles": [12, 22, 36, 44, 58, 66, 78, 86, 98, 106, 116, 126, 136, 144, 156, 164, 174, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&gigashredder=5&bigger_and_sharper_blades=1|bigger_and_sharper_blades=2|bigger_and_sharper_blades=3|bigger_and_sharper_blades=4|bigger_and_sharper_blades=5|bigger_and_sharper_blades=6|bigger_and_sharper_blades=7|bigger_and_sharper_blades=8", "byProjectiles": [12, 22, 36, 44, 58, 66, 78, 86, 98, 106, 116, 126, 136, 144, 156, 164, 174, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182, 194, 182], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=1", "byProjectiles": [10, 20, 30, 38, 48, 54, 64, 70, 80, 86, 94, 100, 108, 114, 122, 126, 134, 138, 146, 138, 146, 138, 146, 138, 146, 138, 146, 138, 146, 138, 146, 138], "note": "Woodshop's smaller traps all creep onto the dummy: hits by trap count, weighed by Woodshop's hits_mult"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=2", "byProjectiles": [10, 20, 30, 38, 48, 54, 64, 70, 80, 86, 94, 100, 108, 114, 122, 128, 134, 140, 146, 140, 146, 140, 146, 140, 146, 140, 146, 140, 146, 140, 146, 140], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=3", "byProjectiles": [10, 22, 30, 40, 48, 58, 66, 76, 82, 94, 100, 108, 116, 122, 132, 136, 146, 150, 160, 150, 160, 150, 160, 150, 160, 150, 160, 150, 160, 150, 160, 150], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=4", "byProjectiles": [11, 22, 33, 42, 53, 62, 71, 80, 89, 98, 107, 114, 123, 130, 139, 146, 155, 160, 169, 160, 169, 160, 169, 160, 169, 160, 169, 160, 169, 160, 169, 160], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=5", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 80, 91, 98, 109, 116, 125, 132, 141, 148, 157, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164, 171, 164], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&woodshop&gigashredder=6", "byProjectiles": [11, 22, 33, 42, 53, 62, 73, 80, 91, 98, 109, 116, 127, 132, 143, 148, 159, 164, 175, 164, 175, 164, 175, 164, 175, 164, 175, 164, 175, 164, 175, 164], "note": "the same, for these ranks"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=1", "byProjectiles": [14.35, 28.7, 43.05, 55.4, 69.75, 80.4, 94.75, 103.4, 119.45, 128.1, 142.45, 152.8, 163.45, 175.5, 184.45, 198.2, 207.15, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901, 226.151, 220.901], "note": "with Comeback with a Cut the trap creeps on at the cut once Alarm_10 cuts it: 5 full hits and 11 at the cut; the table is rank 1's"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=2", "byProjectiles": [23.7, 47.4, 71.1, 92.8, 116.5, 134.8, 158.5, 174.8, 201.9, 218.2, 241.9, 261.6, 279.9, 303, 317.9, 344.4, 359.3, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801, 395.301, 385.801], "note": "the same, for this rank"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=3", "byProjectiles": [33.05, 66.1, 99.15, 130.2, 163.25, 189.2, 222.25, 246.2, 284.35, 308.3, 341.35, 370.4, 396.35, 430.499, 451.349, 490.599, 511.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699, 564.449, 550.699], "note": "the same, for this rank"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=4", "byProjectiles": [42.4, 84.8, 127.2, 167.6, 210.0, 243.6, 286.0, 317.6, 366.8, 398.4, 440.8, 479.199, 512.799, 558.0, 584.8, 636.8, 663.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601, 733.601, 715.601], "note": "the same, for this rank"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=5", "byProjectiles": [51.75, 103.5, 155.25, 205, 256.75, 298, 349.75, 389, 449.25, 488.5, 540.25, 588, 629.25, 685.5, 718.25, 783, 815.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5, 902.75, 880.5], "note": "the same, for this rank"}, {"kind": "set_hits", "requires": "!circular_cutting&comeback_with_a_cut=6", "byProjectiles": [61.1, 122.2, 183.3, 242.4, 303.5, 352.4, 413.5, 460.4, 531.7, 578.6, 639.7, 696.8, 745.699, 812.999, 851.699, 929.198, 967.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398, 1071.898, 1045.398], "note": "the same, for this rank"}, {"kind": "cooldown_s", "byRank": [8, 8, 8], "note": "cooldown +8 s (1 s -> 9 s)"}, {"kind": "damage_pct", "base": 0, "perRank": 125, "note": "LSSD += p14.s9% (125/r); ST whole-hit scaling"}], "confidence": "C", "note": "sim (I)"},
-        "name": "Gigashredder",
-        "description": "Unleash a big shredder that slowly homes towards the closest monster on range. You can now only spawn one shredder.",
-        "maxRank": 3,
-        "effects": {
-          "base": {"area_of_effect": 0, "subtree_damage": 0, "cooldown_added": 8},
-          "perRank": {"area_of_effect": 45, "subtree_damage": 125, "cooldown_added": 0}
         }
       }
     ]
@@ -1007,7 +997,7 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 100, "perLevel": 35 },
-      "attackRatingPct": { "base": 5, "perLevel": 5 }
+      "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
       { "source": "Trigger Finger", "stat": "attack_damage", "value": 2.5, "per": "skill_level" },
@@ -1094,8 +1084,8 @@
           "trigger": "on_attack",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "physical_skill_damage": 0 },
-            "perRank": { "physical_skill_damage": 15 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 15 }
           }
         }
       },
@@ -1216,10 +1206,11 @@
     "manaCostFormula": { "base": 3.25, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 175, "perLevel": 25 },
-      "attackRatingPct": { "base": 4.25, "perLevel": 4.25 }
+      "attackRatingPct": { "base": 0, "perLevel": 4.25 }
     },
     "bonusSources": [
       { "source": "Heart Attack", "stat": "attack_damage", "value": 5, "per": "skill_level" },
@@ -1309,10 +1300,6 @@
         "name": "Burning Blade",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1377,8 +1364,8 @@
         "description": "Every slice additionally unleashes a wave of fire inflicting burning for a portion of the damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "of_total_damage": 0},
-          "perRank": {"increased_burning_damage": 75, "of_total_damage": 70}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 70}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1391,7 +1378,7 @@
       {
         "id": "detonation_slice",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.433, 0.533, 0.633, 0.733, 0.833, 0.933], "per": "use", "note": "Detonation Slice: stage-3 use (1 in 3) adds one explosion of dmg*(1+30%*r) (p12.s9); expected (1+0.3r)/3 per use"}, {"kind": "utility", "note": "area (detonation radius 25%/r)"}], "confidence": "C", "note": "card table p12 (L259-271)", "plannerFix": "planner models physical 30/r as a full-hit multiplier on every use; the game adds one explosion of dmg*(1+0.3r) every third use"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.433, 0.533, 0.633, 0.733, 0.833, 0.933], "per": "use", "note": "Detonation Slice: stage-3 use (1 in 3) adds one explosion of dmg*(1+30%*r) (p12.s9); expected (1+0.3r)/3 per use"}, {"kind": "utility", "note": "area (detonation radius 25%/r)"}], "confidence": "C", "note": "card table p12 (L259-271)", "plannerFix": "planner models physical 30/r as a full-hit multiplier on every use; the game adds one explosion of dmg*(1+0.3r) every third use"},
         "name": "Detonation Slice",
         "description": "Your third attack now causes monsters to unleash an explosion dealing area of effect damage.",
         "maxRank": 3,
@@ -1415,7 +1402,7 @@
       {
         "id": "high_strike",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.333, 0.667, 1.0, 1.334, 1.667, 2.001], "per": "use", "note": "High Strike: stage 3 (1 use in 3) sets buff 47 = dmg*100%*r on the lifted target, acting as one extra hit of ratio r (assumed, I); expected r/3 per use. Works on the dummy (rule 22)"}], "confidence": "I", "note": "card table p14 (R3, I for hit form)", "plannerFix": "planner has of_total_damage on every use; game ties it to the stage-3 use via buff 47 (once per 3 uses)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.333, 0.667, 1.0, 1.334, 1.667, 2.001], "per": "use", "note": "High Strike: stage 3 (1 use in 3) sets buff 47 = dmg*100%*r on the lifted target, acting as one extra hit of ratio r (assumed, I); expected r/3 per use. Works on the dummy (rule 22)"}], "confidence": "I", "note": "card table p14 (R3, I for hit form)", "plannerFix": "planner has of_total_damage on every use; game ties it to the stage-3 use via buff 47 (once per 3 uses)"},
         "name": "High Strike",
         "description": "Your third attack sends enemies high in the air causing them to deal area of effect damage upon landing.",
         "maxRank": 3,
@@ -1563,10 +1550,6 @@
         "name": "The Fiery Layer of Hell",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1694,6 +1677,7 @@
     "tags": ["Passive"],
     "tree": "Executioner",
     "position": { "row": 1, "col": 2 },
+    "weaponRequirement": "sword",
     "passiveStats": {
       "base": { "life_steal": 1, "attack_rating_pct": 1, "attack_damage": 3 },
       "perRank": { "life_steal": 0.25, "attack_rating_pct": 1, "attack_damage": 3 }
@@ -1720,10 +1704,11 @@
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackKind": "attack",
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 18 },
-      "attackRatingPct": { "base": 5, "perLevel": 5 }
+      "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
       { "source": "Fast Slices", "stat": "attack_damage", "value": 6, "per": "skill_level" },
@@ -1758,8 +1743,8 @@
         "description": "Increases damage dealt by slice of shadows based on your strength.",
         "maxRank": 5,
         "effects": {
-          "base": {"conversion_strength": 0, "subtree_damage": 0},
-          "perRank": {"conversion_strength": 2.5, "subtree_damage": 2.5}
+          "base": {"conversion_strength": 0},
+          "perRank": {"conversion_strength": 2.5}
         }
       },
       {
@@ -1914,8 +1899,8 @@
         "description": "Unleash a shadow ball of fire bouncing from terrain and inflicting burning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "projectile_count": 1},
-          "perRank": {"increased_burning_damage": 90, "projectile_count": 1}
+          "base": {"projectile_count": 1},
+          "perRank": {"projectile_count": 1}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1942,7 +1927,8 @@
     "position": { "row": 2, "col": 1 },
     "passiveStats": {
       "base": { "arcane_skill_damage": 10 },
-      "perRank": { "arcane_skill_damage": 10 }
+      "perRank": { "arcane_skill_damage": 10 },
+      "only": {}
     }
   },
   {

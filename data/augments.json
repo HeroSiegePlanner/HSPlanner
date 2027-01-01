@@ -24,6 +24,7 @@
     "trigger": "on_strike",
     "triggerNote": "OnStrike (14%)",
     "primaryStats": ["enhanced_damage"],
+    "element": "arcane",
     "levels": [
       { "level": 1, "stats": { "enhanced_damage": 135 }, "procChance": 14, "cost": 0 },
       { "level": 2, "stats": { "enhanced_damage": 270 }, "procChance": 14, "cost": 0 },
@@ -372,13 +373,13 @@
     "triggerNote": "OnAttack (18%, 6s cooldown)",
     "primaryStats": ["enhanced_damage"],
     "levels": [
-      { "level": 1, "stats": { "enhanced_damage": 160 }, "procChance": 18, "cost": 0 },
-      { "level": 2, "stats": { "enhanced_damage": 240 }, "procChance": 18, "cost": 0 },
-      { "level": 3, "stats": { "enhanced_damage": 320 }, "procChance": 18, "cost": 1 },
-      { "level": 4, "stats": { "enhanced_damage": 400 }, "procChance": 18, "cost": 2 },
-      { "level": 5, "stats": { "enhanced_damage": 480 }, "procChance": 18, "cost": 3 },
-      { "level": 6, "stats": { "enhanced_damage": 560 }, "procChance": 18, "cost": 4 },
-      { "level": 7, "stats": { "enhanced_damage": 640 }, "procChance": 18, "cost": 5 }
+      { "level": 1, "stats": { "enhanced_damage": 160 }, "hits": 6.67, "procChance": 18, "cost": 0 },
+      { "level": 2, "stats": { "enhanced_damage": 240 }, "hits": 6.67, "procChance": 18, "cost": 0 },
+      { "level": 3, "stats": { "enhanced_damage": 320 }, "hits": 6.67, "procChance": 18, "cost": 1 },
+      { "level": 4, "stats": { "enhanced_damage": 400 }, "hits": 13.33, "procChance": 18, "cost": 2 },
+      { "level": 5, "stats": { "enhanced_damage": 480 }, "hits": 13.33, "procChance": 18, "cost": 3 },
+      { "level": 6, "stats": { "enhanced_damage": 560 }, "hits": 13.33, "procChance": 18, "cost": 4 },
+      { "level": 7, "stats": { "enhanced_damage": 640 }, "hits": 13.33, "procChance": 18, "cost": 5 }
     ],
     "procCooldown": 6,
     "calc": "proc"
@@ -409,14 +410,15 @@
     "trigger": "on_attack",
     "triggerNote": "OnAttack (18%)",
     "primaryStats": ["enhanced_damage"],
+    "element": "arcane",
     "levels": [
-      { "level": 1, "stats": { "enhanced_damage": 180 }, "procChance": 18, "cost": 0 },
-      { "level": 2, "stats": { "enhanced_damage": 360 }, "procChance": 18, "cost": 0 },
-      { "level": 3, "stats": { "enhanced_damage": 540 }, "procChance": 18, "cost": 1 },
-      { "level": 4, "stats": { "enhanced_damage": 720 }, "procChance": 18, "cost": 2 },
-      { "level": 5, "stats": { "enhanced_damage": 900 }, "procChance": 18, "cost": 3 },
-      { "level": 6, "stats": { "enhanced_damage": 1080 }, "procChance": 18, "cost": 4 },
-      { "level": 7, "stats": { "enhanced_damage": 1260 }, "procChance": 18, "cost": 5 }
+      { "level": 1, "stats": { "enhanced_damage": 180 }, "hits": 0.5, "procChance": 18, "cost": 0 },
+      { "level": 2, "stats": { "enhanced_damage": 360 }, "hits": 0.5, "procChance": 18, "cost": 0 },
+      { "level": 3, "stats": { "enhanced_damage": 540 }, "hits": 1, "procChance": 18, "cost": 1 },
+      { "level": 4, "stats": { "enhanced_damage": 720 }, "hits": 1, "procChance": 18, "cost": 2 },
+      { "level": 5, "stats": { "enhanced_damage": 900 }, "hits": 1.5, "procChance": 18, "cost": 3 },
+      { "level": 6, "stats": { "enhanced_damage": 1080 }, "hits": 1.5, "procChance": 18, "cost": 4 },
+      { "level": 7, "stats": { "enhanced_damage": 1260 }, "hits": 2, "procChance": 18, "cost": 5 }
     ],
     "calc": "proc"
   },
@@ -683,6 +685,7 @@
     "trigger": "on_attack",
     "triggerNote": "OnAttack (15%)",
     "primaryStats": ["enhanced_damage"],
+    "element": "fire",
     "levels": [
       { "level": 1, "stats": { "enhanced_damage": 230 }, "procChance": 15, "cost": 0 },
       { "level": 2, "stats": { "enhanced_damage": 410 }, "procChance": 15, "cost": 1 },
@@ -1050,6 +1053,7 @@
     "trigger": "on_spell_hit",
     "triggerNote": "OnSpellHit (15%)",
     "primaryStats": ["flat_poison_skill_damage"],
+    "element": "arcane",
     "synergyPerLevel": 100.0,
     "levels": [
       { "level": 1, "stats": { "flat_poison_skill_damage": 1650 }, "procChance": 15, "cost": 1 },

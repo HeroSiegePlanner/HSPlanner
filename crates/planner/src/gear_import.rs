@@ -7,7 +7,7 @@ use hsplanner_engine::tooltip_parse::{self, LineStatus, TooltipParseResult};
 use hsplanner_ui::components::{ModalSize, PlannerDialogExt};
 use hsplanner_ui::{
     components::{modal_eyebrow, modal_footer, modal_header, modal_layout},
-    controls::{ButtonSize, ButtonTone, command_button, modal_button, segment},
+    controls::{ButtonSize, ButtonTone, command_button, commit_button, modal_button, segment},
 };
 
 impl GearView {
@@ -64,7 +64,7 @@ impl ImportView {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some(tr("gear.import_screenshot").into()),
+            prompt: Some(tr("gear.import").into()),
         });
         cx.spawn(async move |this, cx| {
             let bytes = match paths.await {
@@ -137,7 +137,9 @@ impl ImportView {
                 this.busy = false;
                 match outcome {
                     Ok(result) => this.result = Some(result),
-                    Err(error) => this.error = Some(error),
+                    Err(error) => {
+                        this.error = Some(trf("gear.image_read_error", &[("error", error)]))
+                    }
                 }
                 cx.notify();
             });
@@ -301,13 +303,6 @@ impl Render for ImportView {
                         )
                         .disabled(self.busy)
                         .on_click(cx.listener(|this, _, _, cx| this.paste(cx))),
-                    )
-                    .child(
-                        div()
-                            .font_family(theme::MONO_FONT_FAMILY)
-                            .text_size(rems(10. / 13.))
-                            .text_color(p.faint)
-                            .child(tr("gear.image_source")),
                     ),
             );
         if let Some(image) = &self.image {
@@ -333,7 +328,7 @@ impl Render for ImportView {
                 .font_family(theme::MONO_FONT_FAMILY)
                 .text_size(rems(11. / 13.))
                 .text_color(p.negative)
-                .child(error)
+                .child(tr_error(&error))
         }));
         if let Some(result) = &self.result
             && item.is_some()
@@ -407,16 +402,15 @@ impl Render for ImportView {
                         .on_click(cx.listener(|this, _, window, cx| this.stash(window, cx))),
                     )
                     .child(
-                        modal_button(
+                        commit_button(
                             "import-equip",
                             slot_label.map_or_else(
                                 || tr("gear.equip").to_owned(),
                                 |name| trf("gear.equip_named", &[("name", (name).to_string())]),
                             ),
-                            ButtonTone::Primary,
+                            target.is_some(),
                             cx,
                         )
-                        .disabled(target.is_none())
                         .on_click(cx.listener(|this, _, window, cx| this.equip(window, cx))),
                     ),
             )

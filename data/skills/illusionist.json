@@ -62,10 +62,6 @@
         "id": "deserts_gladiators",
         "positionIndex": 3,
         "dummy": {"effects": [{"kind": "cooldown_pct", "byRank": [-4, -8, -12, -16, -20], "entity": true, "note": "chance 4 %/r that the attack animation repeats with no cooldown: cooldown part of T_g x(1-q3) (T_anim unchanged); no extra damage"}], "confidence": "C", "note": "card 308 table p3; Other_7 0x1482be370", "plannerFix": "planner models an on_hit proc with 100 % extra damage; card: no extra damage, it repeats the attack without cooldown (cadence)"},
-        "effects": {
-          "base": {},
-          "perRank": {}
-        },
         "name": "Deserts Gladiators",
         "description": "Chance to unleash an additional attack.",
         "maxRank": 5,
@@ -134,10 +130,6 @@
         "id": "dashing_sandstrike",
         "positionIndex": 8,
         "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0135, 0.054, 0.1215, 0.216, 0.3375, 0.486, 0.6615, 0.864], "per": "hit", "note": "per attack chance c = 3 %/r times dash damage m = 0.45*r of D: extra per attack = c*m = 0.0135*r^2 (dash hitbox: no crit, no multipliers, no arcane break/stun: card rule 32 'brak')"}, {"kind": "cooldown_pct", "byRank": [-3, -6, -9, -12, -15], "entity": true, "note": "the dash end zeroes attackCooldown with chance c = 3 %/r: cooldown x(1-c)"}], "confidence": "I", "note": "card 308 table p8 (C/I); reading m = 0.45 r of D_hit", "plannerFix": "planner has a proc with 45 %/r of total damage; card: the dash is an unmodified Hitbox (no crit/mult), plus cooldown reset missing in planner"},
-        "effects": {
-          "base": {},
-          "perRank": {}
-        },
         "name": "Dashing Sandstrike",
         "description": "Chance on attack to dash through the target monster dealing area of effect damage.",
         "maxRank": 5,
@@ -289,9 +281,11 @@
     "position": { "row": 1, "col": 2 },
     "ranks": [{ "rank": 1, "manaCost": 9 }],
     "manaCostFormula": { "base": 9, "perLevel": 1 },
+    "triggeredBuff": { "trigger": "on_cast", "chance": 100, "duration": 8 },
     "passiveStats": {
       "base": { "arcane_skill_damage": 2.5 },
-      "perRank": { "arcane_skill_damage": 2.5 }
+      "perRank": { "arcane_skill_damage": 2.5 },
+      "only": { "sand_guardians": { "arcane_skill_damage": "of_total_damage" } }
     }
   },
   {
@@ -305,7 +299,8 @@
     "description": "Conjure a circle of Sand Guardians around you increasing Sand Guardians' arcane damage.",
     "tags": ["Cast", "Active", "Spell", "Guardian", "Summon"],
     "baseCastRate": 1.75,
-    "effectDuration": 10,
+    "baseCooldown": 10,
+    "effectDuration": 7,
     "maxRank": 20,
     "requiresLevel": 16,
     "tree": "Sand Manipulator",
@@ -314,7 +309,8 @@
     "manaCostFormula": { "base": 12.5, "perLevel": 1.5, "rankIndexing": "fullRank" },
     "passiveStats": {
       "base": { "arcane_skill_damage": 10 },
-      "perRank": { "arcane_skill_damage": 1 }
+      "perRank": { "arcane_skill_damage": 1 },
+      "only": { "sand_guardians": { "arcane_skill_damage": "subtree_damage" } }
     },
     "subskills": [
       {
@@ -479,7 +475,7 @@
       {
         "id": "arcanic_sand_tether",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "note": "tether object: own damage floor(D_c*(1 + 35 %/r)) (damage ratio 1 + 0.35*r, not magic damage) per tick; ~0.29 of guardians on the ring (64 px) are on the tether line per tick; tick count = life / (0.75 s * f(p13.s10)) with f unknown (I). 0 hits at 160 px. Value not determined"}], "confidence": "I", "note": "card 315 table p13 + R3 rule 24 (tether 0.29 guardians, I) + R4 (rule 32: tether has no InheritModifiers, no crit/mult)", "plannerFix": "planner maps the 35 %/r to magic_skill_damage and the 15 %/r tick speed to summon_attack_speed; card: tether damage is its own object (1 + 35 %/r) and hit count needs the tick frequency"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "tether object: own damage floor(D_c*(1 + 35 %/r)) (damage ratio 1 + 0.35*r, not magic damage) per tick; ~0.29 of guardians on the ring (64 px) are on the tether line per tick; tick count = life / (0.75 s * f(p13.s10)) with f unknown (I). 0 hits at 160 px. Value not determined"}], "confidence": "I", "note": "card 315 table p13 + R3 rule 24 (tether 0.29 guardians, I) + R4 (rule 32: tether has no InheritModifiers, no crit/mult)", "plannerFix": "planner maps the 35 %/r to magic_skill_damage and the 15 %/r tick speed to summon_attack_speed; card: tether damage is its own object (1 + 35 %/r) and hit count needs the tick frequency"},
         "name": "Arcanic Sand Tether",
         "description": "Create an arcanic sand tether between you and the circle of guardians dealing damage over time to monsters on hit.",
         "maxRank": 3,
@@ -516,7 +512,7 @@
     "tree": "Sand Manipulator",
     "position": { "row": 2, "col": 1 },
     "ranks": [{ "rank": 1 }],
-    "damageFormula": { "base": 0.5, "perLevel": 16.5 },
+    "damageFormula": { "base": 0, "perLevel": 12.5 },
     "bonusSources": [
       { "source": "Piercing Sand", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Call For War", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
@@ -539,7 +535,8 @@
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
       "base": { "arcane_skill_damage": 2.5, "stun_duration": 1, "proc_chance": 22 },
-      "perRank": { "arcane_skill_damage": 2.5, "stun_duration": 0.1, "proc_chance": 0 }
+      "perRank": { "arcane_skill_damage": 2.5, "stun_duration": 0.1, "proc_chance": 0 },
+      "only": {}
     }
   },
   {
@@ -556,9 +553,11 @@
     "tree": "Sand Manipulator",
     "position": { "row": 3, "col": 2 },
     "ranks": [{ "rank": 1 }],
+    "triggeredBuff": { "trigger": "on_cast", "chance": 100, "duration": 8 },
     "passiveStats": {
       "base": { "arcane_skill_damage": 3, "physical_damage_reduction": 1 },
-      "perRank": { "arcane_skill_damage": 3, "physical_damage_reduction": 1 }
+      "perRank": { "arcane_skill_damage": 3, "physical_damage_reduction": 1 },
+      "also": { "sand_guardians": { "arcane_skill_damage": "of_total_damage" } }
     }
   },
   {
@@ -576,7 +575,8 @@
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
       "base": { "arcane_skill_damage": 10, "proc_chance": 15 },
-      "perRank": { "arcane_skill_damage": 1.5, "proc_chance": 0 }
+      "perRank": { "arcane_skill_damage": 1.5, "proc_chance": 0 },
+      "only": {}
     }
   },
   {
@@ -748,10 +748,6 @@
         "name": "Burning Aging",
         "description": "Chance to inflict shadow burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_shadow_burning_damage": 0},
-          "perRank": {"increased_shadow_burning_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
@@ -781,8 +777,8 @@
         "description": "Age proliferation grows in size and deals increased damage with every pulse.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0, "area_of_effect": 0},
-          "perRank": {"arcane_skill_damage": 4, "area_of_effect": 2.5}
+          "base": {"area_of_effect": 0, "of_total_damage": 0},
+          "perRank": {"area_of_effect": 2.5, "of_total_damage": 12}
         }
       },
       {
@@ -816,10 +812,6 @@
         "name": "Scorching Magic",
         "description": "Age proliferation now unleashes scorching fire balls towards monsters on hit inflicting burning and slowing them.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 100}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 12 },
@@ -828,7 +820,7 @@
             "perRank": { "projectile_count": 2 }
           },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 100 } },
+            { "state": "burning", "amount": { "base": 0, "perRank": 100 }, "offTarget": true },
             "slow"
           ]
         }
@@ -877,8 +869,8 @@
         "description": "Increases the damage dealt by gravitation slam.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         }
       },
       {
@@ -939,7 +931,7 @@
       {
         "id": "self_help",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "knock-up proc floor(D_s*40 %/r) with chance 3 %/r only on a grabbed enemy. On the dummy the grab fails (enemyModifier[26] = 1), so the skill has 0 hits and this subskill adds nothing"}], "confidence": "C", "note": "card 318 table p6; skill base 0 hits on dummy (rule 16)", "plannerFix": "planner maps the 40 %/r proc to additive arcane_skill_damage; card: extra knock-up object with chance 3 %/r, 0 on dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "knock-up proc floor(D_s*40 %/r) with chance 3 %/r only on a grabbed enemy. On the dummy the grab fails (enemyModifier[26] = 1), so the skill has 0 hits and this subskill adds nothing"}], "confidence": "C", "note": "card 318 table p6; skill base 0 hits on dummy (rule 16)", "plannerFix": "planner maps the 40 %/r proc to additive arcane_skill_damage; card: extra knock-up object with chance 3 %/r, 0 on dummy"},
         "name": "Self-help",
         "description": "Chance to knock monsters into air on hit dealing increased damage.",
         "maxRank": 5,
@@ -1009,8 +1001,8 @@
         "description": "Increases the area of effect radius pulling monsters towards the center of mass on hit inflicting shadow burning. Gravitation slam now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_shadow_burning_damage": 0, "area_of_effect": 0},
-          "perRank": {"increased_shadow_burning_damage": 150, "area_of_effect": 40}
+          "base": {"area_of_effect": 0, "cooldown_added": 3},
+          "perRank": {"area_of_effect": 40, "cooldown_added": 0}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1028,8 +1020,8 @@
         "description": "Unleash a shockwave of gravitation slams towards target direction with increased radius.",
         "maxRank": 3,
         "effects": {
-          "base": {"area_of_effect": 0, "projectile_count": 1, "arcane_skill_damage": 0},
-          "perRank": {"area_of_effect": 10, "projectile_count": 1, "arcane_skill_damage": 10}
+          "base": {"area_of_effect": 0, "projectile_count": 1, "subtree_damage": 0},
+          "perRank": {"area_of_effect": 10, "projectile_count": 1, "subtree_damage": 10}
         }
       },
       {
@@ -1040,14 +1032,14 @@
         "description": "Smash monsters into a black hole causing them to re-appear from an additional white hole knocked up dealing increased area of effect damage when landing.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 50}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 50}
         }
       },
       {
         "id": "antigravity_slam",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "knockback 80 %/r and soul object (damage D_s) only after a grab hit: 0 on dummy. On the dummy the grab fails (enemyModifier[26] = 1), so the skill has 0 hits and this subskill adds nothing"}], "confidence": "I", "note": "card 318 table p14; skill base 0 hits on dummy (rule 16)", "plannerFix": "planner maps 80 %/r to additive arcane_skill_damage; card: knockback and a soul object after a grab (0 on dummy)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "knockback 80 %/r and soul object (damage D_s) only after a grab hit: 0 on dummy. On the dummy the grab fails (enemyModifier[26] = 1), so the skill has 0 hits and this subskill adds nothing"}], "confidence": "I", "note": "card 318 table p14; skill base 0 hits on dummy (rule 16)", "plannerFix": "planner maps 80 %/r to additive arcane_skill_damage; card: knockback and a soul object after a grab (0 on dummy)"},
         "name": "Antigravity Slam",
         "description": "Knock monsters back from the center of impact with force unleashing homing void souls seeking nearby monsters.",
         "maxRank": 3,
@@ -1162,8 +1154,8 @@
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "buffUptime": { "duration": 25, "cooldown": 70 },
     "passiveStats": {
-      "base": { "arcane_skill_damage": 3, "cast_rate": 1.5 },
-      "perRank": { "arcane_skill_damage": 3, "cast_rate": 1.5 }
+      "base": { "arcane_skill_damage": 3, "faster_cast_rate": 1.5 },
+      "perRank": { "arcane_skill_damage": 3, "faster_cast_rate": 1.5 }
     }
   },
   {
@@ -1212,6 +1204,7 @@
     "kind": "active",
     "description": "Summon a fractal Viking, Pyromancer and Marksman to fight on your side.",
     "damageType": "arcane",
+    "summonHit": { "ranged": 0.6666666666666666, "flat": ["arcane"] },
     "tags": ["Cast", "Active", "Spell", "Summon"],
     "movementDuringUse": 85,
     "baseCastRate": 1.75,

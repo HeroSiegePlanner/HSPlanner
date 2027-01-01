@@ -135,7 +135,7 @@ fn armed(first: &Spawn, tree: &Tree, rolls: &Rolls) -> Spawn {
 /// L0xc7, L0xe1: a lucky Burst of Power adds its fire damage to the subtree's the hit holds.
 fn burst_share(tree: &Tree, rolls: &Rolls) -> f32 {
     let bonus = tree
-        .proc(BURST, "fire_skill_damage")
+        .proc(BURST, "subtree_damage_on_proc")
         .filter(|_| rolls.burst)
         .map_or(0., |(_, damage)| damage);
     let subtree = 100. + tree.stat("subtree_damage");

@@ -92,12 +92,12 @@ fn frost_icicles_frozen_mass_icy_winds_and_cold_singularity_set_each_salvo() {
     let icicles = salvo(&spawns, 1);
     assert_eq!(icicles.len(), 7);
     let orbit = icicles[1].orbit.expect("an orbit");
-    // icicleSpeed 7 × 1.2, icicleRadius 4 × 0.6, maxScale 1.3 for the orb and its icicles.
-    assert!(near(orbit.speed, 8.4) && near(orbit.spread, 2.4));
-    assert!(near(orbit.at, 360. / 7. - 16.8));
+    // icicleSpeed 7 × 1.25, icicleRadius 4 × 0.6, maxScale 1.3 for the orb and its icicles.
+    assert!(near(orbit.speed, 8.75) && near(orbit.spread, 2.4));
+    assert!(near(orbit.at, 360. / 7. - 17.5));
     assert_eq!(icicles[1].scale, Some([1.3; 2]));
     assert_eq!(spawns[0].grow.and_then(|grow| grow.max), Some(1.3));
-    assert!(near(orbit.breakout.expect("a release").speed, 10.4));
+    assert!(near(orbit.breakout.expect("a release").speed, 10.75));
 }
 
 #[test]

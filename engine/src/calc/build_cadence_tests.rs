@@ -111,8 +111,6 @@ fn butcher_primary_attacks_preserve_the_neutral_weapon_packet() {
             let attack = build.run().attack_damage.unwrap();
             close(attack.weapon_damage_pct_min, base + slope * rank as f64);
             close(attack.weapon_damage_pct_max, base + slope * rank as f64);
-            close(attack.skill_flat_phys_min, 0.0);
-            close(attack.skill_flat_phys_max, 0.0);
             assert!(attack.physical_hit_max > 0, "{id}, rank {rank}");
         }
     }
@@ -553,8 +551,6 @@ fn blade_strike_rank_does_not_scale_its_noncritical_weapon_packet() {
             let attack = result.attack_damage.unwrap();
             close(attack.weapon_damage_pct_min, 100.);
             close(attack.weapon_damage_pct_max, 100.);
-            close(attack.skill_flat_phys_min, 0.);
-            close(attack.skill_flat_phys_max, 0.);
             let hit = (attack.physical_hit_min, attack.physical_hit_max);
             assert!(hit.1 > 0);
             if let Some(expected) = ordinary_hit {
@@ -593,7 +589,7 @@ fn blade_strike_intrinsic_critical_damage_scales_only_its_own_hit() {
         let global_damage = blade.stats["crit_damage"].1;
         let intrinsic = 67.5 + 22.5 * rank as f64;
         let attack = blade.attack_damage.unwrap();
-        close(attack.crit_damage_pct, global_damage + intrinsic);
+        close(attack.crit_damage_pct, global_damage * 1.5 + intrinsic);
         let factor = attack
             .calculation()
             .iter()
@@ -601,14 +597,14 @@ fn blade_strike_intrinsic_critical_damage_scales_only_its_own_hit() {
             .unwrap()
             .value()
             .1;
-        close(factor, (1. + global_damage / 100.) * 1.5 + intrinsic / 100.);
+        close(factor, 1. + (global_damage * 1.5 + intrinsic) / 100.);
     }
     build.main = Some("flying_scimitar");
     build.ranks.insert("flying_scimitar".into(), 10);
     let other = build.run();
     close(
         other.attack_damage.unwrap().crit_damage_pct,
-        other.stats["crit_damage"].1,
+        other.stats["crit_damage"].1 * 1.5,
     );
 }
 
@@ -640,8 +636,6 @@ fn blade_critical_subtree_scales_local_damage_without_global_or_flat_leaks() {
         let attack = boosted.attack_damage.unwrap();
         assert_eq!(attack.physical_hit_min, plain.physical_hit_min);
         assert_eq!(attack.physical_hit_max, plain.physical_hit_max);
-        assert_eq!(attack.skill_flat_phys_min, 0.);
-        assert_eq!(attack.skill_flat_phys_max, 0.);
         let vitality = boosted.attributes["vitality"];
         let factor = attack
             .calculation()
@@ -649,7 +643,7 @@ fn blade_critical_subtree_scales_local_damage_without_global_or_flat_leaks() {
             .find(|step| step.label() == "Critical damage multiplier")
             .unwrap()
             .value();
-        let global = (1. + boosted.stats["crit_damage"].1 / 100.) * 1.5;
+        let global = 1. + boosted.stats["crit_damage"].1 * 1.5 / 100.;
         for (actual, rank, vitality) in [(factor.0, 10., vitality.0), (factor.1, 12., vitality.1)] {
             let intrinsic = (67.5 + 22.5 * rank)
                 * (1. + edge as f64 * 5. / 100. + vitality * giant as f64 * 3. / 10000.);

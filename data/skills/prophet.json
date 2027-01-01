@@ -9,6 +9,7 @@
     "kind": "active",
     "description": "Summon a raven circling around you attacking nearby monsters.",
     "damageType": "poison",
+    "summonHit": {},
     "tags": [
       "Cast",
       "Active",
@@ -148,7 +149,7 @@
       {
         "id": "battle_screech",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.048, 0.112, 0.192, 0.288, 0.4, 0.528, 0.672, 0.832], "per": "hit", "note": "screech object with chance 4r% per attack, damage D*(1+0.2r): expected extra = 0.04r*(1+0.2r) per base hit"}], "confidence": "C", "note": "card table p7 (C)", "plannerFix": "planner adds area_of_effect 15r which the card does not give; proc chance 4r and poison 20r match the card's chance and 0.2r damage ratio"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.048, 0.112, 0.192, 0.288, 0.4, 0.528, 0.672, 0.832], "per": "hit", "note": "screech object with chance 4r% per attack, damage D*(1+0.2r): expected extra = 0.04r*(1+0.2r) per base hit"}], "confidence": "C", "note": "card table p7 (C)", "plannerFix": "planner adds area_of_effect 15r which the card does not give; proc chance 4r and poison 20r match the card's chance and 0.2r damage ratio"},
         "name": "Battle Screech",
         "description": "Chance on attack to unleash a battle screech dealing area of effect damage in a cone in front of the raven.",
         "maxRank": 5,
@@ -176,7 +177,7 @@
       {
         "id": "wounds_ripped_open",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [0.75, 3.0, 6.75, 12.0, 18.75], "note": "bleed DoT [22] = floor(D*0.25r) with chance 3r% per attack: expected bleed per attack = 0.03r*0.25r of D (% of D shown); bleed ticks, refreshed every 1.5 s"}], "confidence": "C", "note": "card table p9 (C)", "plannerFix": "planner models a poison_skill_damage 25r proc; the game applies a physical bleed DoT floor(D*0.25r) (buff 3)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "dot", "byRank": [0.75, 3.0, 6.75, 12.0, 18.75], "note": "bleed DoT [22] = floor(D*0.25r) with chance 3r% per attack: expected bleed per attack = 0.03r*0.25r of D (% of D shown); bleed ticks, refreshed every 1.5 s"}], "confidence": "C", "note": "card table p9 (C)", "plannerFix": "planner models a poison_skill_damage 25r proc; the game applies a physical bleed DoT floor(D*0.25r) (buff 3)"},
         "name": "Wounds Ripped Open",
         "description": "Chance on hit to cause bleeding, converting all other damage over time ailments to bleeding.",
         "maxRank": 5,
@@ -187,7 +188,7 @@
             "base": { "poison_skill_damage": 0 },
             "perRank": { "poison_skill_damage": 25 }
           },
-          "appliesStates": ["bleeding"]
+          "appliesStates": [{ "state": "bleeding", "amount": { "base": 0, "perRank": 25 } }]
         }
       },
       {
@@ -198,8 +199,8 @@
         "description": "Summons all ravens at once with increased movement speed and damage for a short duration. Summon Raven now has a cooldown.",
         "maxRank": 5,
         "effects": {
-          "base": {"poison_skill_damage": 0, "movement_speed": 0},
-          "perRank": {"poison_skill_damage": 15, "movement_speed": 15}
+          "base": {"poison_skill_damage": 0, "movement_speed": 0, "cooldown_added": 20},
+          "perRank": {"poison_skill_damage": 15, "movement_speed": 15, "cooldown_added": 0}
         }
       },
       {
@@ -233,15 +234,11 @@
         "name": "Rupturing Pull",
         "description": "Chance on attack to pull nearby monsters towards the raven inflicting bleeding.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 75}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 6 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 75 } }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 75 }, "offTarget": true }
           ]
         }
       },
@@ -253,8 +250,8 @@
         "description": "Ravens now orbit you dealing increased damage on hit. Summon Raven now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"poison_skill_damage": 0},
-          "perRank": {"poison_skill_damage": 75}
+          "base": {"poison_skill_damage": 0, "cooldown_added": 10},
+          "perRank": {"poison_skill_damage": 75, "cooldown_added": 0}
         }
       }
     ]
@@ -290,6 +287,7 @@
         "manaCost": 5
       }
     ],
+    "inflicts": { "state": "poisoned", "percent": { "base": 50, "perLevel": 0 } },
     "damageFormula": { "base": 0, "perLevel": 16 },
     "manaCostFormula": {
       "base": 5,
@@ -384,15 +382,11 @@
         "name": "Poison Ivy",
         "description": "Chance on monster kill to summon a poison ivy which shoots pores at nearby monsters inflicting poisoned on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 25 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 25 }, "offTarget": true }
           ]
         }
       },
@@ -447,6 +441,10 @@
         "name": "Asphyxiating Grasp",
         "description": "Chance on hit to deal double damage.",
         "maxRank": 5,
+        "effects": {
+          "base": {"double_damage_chance": 0},
+          "perRank": {"double_damage_chance": 4}
+        },
         "proc": { "trigger": "on_hit", "chance": { "base": 0, "perRank": 4 } }
       },
       {
@@ -500,7 +498,7 @@
       {
         "id": "hungering_hive_mind",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.6, 2.2, 2.8, 3.4, 4.0, 4.6], "per": "hit", "note": "one explosion per hitting segment with d5*(1+0.6r) (raw [151] = 1 consumed per segment): +(1+0.6r) main-hit units per BASE HIT (2 hitting segments in the R4 base -> 2 explosions per cast, scales with p6/p11 hit changes)"}], "confidence": "I", "note": "card table p14 (R4: 1-2 hitting segments, see base) (C mechanism, value I)", "plannerFix": "planner scales segment damage (poison_skill_damage 60r) and size; the game adds an extra explosion of d5*(1+0.6r) per hitting segment"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.6, 2.2, 2.8, 3.4, 4.0, 4.6], "per": "hit", "note": "one explosion per hitting segment with d5*(1+0.6r) (raw [151] = 1 consumed per segment): +(1+0.6r) main-hit units per BASE HIT (2 hitting segments in the R4 base -> 2 explosions per cast, scales with p6/p11 hit changes)"}], "confidence": "I", "note": "card table p14 (R4: 1-2 hitting segments, see base) (C mechanism, value I)", "plannerFix": "planner scales segment damage (poison_skill_damage 60r) and size; the game adds an extra explosion of d5*(1+0.6r) per hitting segment"},
         "name": "Hungering Hive Mind",
         "description": "Roots travel towards the next closest target after each hit unleashing an area of effect pulse.",
         "maxRank": 3,
@@ -614,10 +612,6 @@
         "name": "Wormtoxins",
         "description": "Increases poisoned damage inflicted by carrion worm.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 40}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -661,8 +655,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
           "effects": {
-            "base": { "poison_skill_damage": 0 },
-            "perRank": { "poison_skill_damage": 35 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 35 }
           },
           "appliesStates": ["stun"]
         }
@@ -670,7 +664,7 @@
       {
         "id": "parasitic_aftershock",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "buff 93 on hit, explosion only on kill (ProjectileKill24Prophet); 0 on a non-dying dummy"}], "confidence": "C", "note": "card table p7 (C)", "plannerFix": "planner proc adds poison 25r on the dummy, but the game effect fires only when the target dies"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "buff 93 on hit, explosion only on kill (ProjectileKill24Prophet); 0 on a non-dying dummy"}], "confidence": "C", "note": "card table p7 (C)", "plannerFix": "planner proc adds poison 25r on the dummy, but the game effect fires only when the target dies"},
         "name": "Parasitic Aftershock",
         "description": "Monsters hit by the carrion worm have a chance to explode when killed dealing increased damage on a large radius.",
         "maxRank": 5,
@@ -686,7 +680,7 @@
       {
         "id": "linked_nervous_systems",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32], "per": "hit", "note": "chance 4r% per worm hit -> Prophet_Worm_Linked_obj with d5 (1 hit on a lone dummy, rule 15); poison part ignored; expected extra hits per base hit = 0.04r"}], "confidence": "I", "note": "card table p8 (I)", "plannerFix": "planner has no linked chain hit; it models only a poison-skill proc (chance 4r, 20r poison)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32], "per": "hit", "note": "chance 4r% per worm hit -> Prophet_Worm_Linked_obj with d5 (1 hit on a lone dummy, rule 15); poison part ignored; expected extra hits per base hit = 0.04r"}], "confidence": "I", "note": "card table p8 (I)", "plannerFix": "planner has no linked chain hit; it models only a poison-skill proc (chance 4r, 20r poison)"},
         "name": "Linked Nervous Systems",
         "description": "Chance to unleash a toxic chain inflicting poisoned on hit.",
         "maxRank": 5,
@@ -755,7 +749,7 @@
       {
         "id": "conjured_branches",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [7.53, 10.08, 9.93], "per": "use", "note": "R4 sim: n = 3+r branches (4/5/6), orbit R = 48+8n = 80/88/96 px, 4 deg/frame, image_angle += 12 deg/frame from 0 (oriented 26x112 mask), map cleared every 90 frames; hits only when the worm surfaces halfway (x ~ 40-80 px from the player): 1.59/1.69/1.38 hits/s, each floor(D*(1+0.35r)) = +2.15/+2.87/+2.83 D/s; per worm attack (use) = D/s * T (3.51 s), main-hit units. Time-based source encoded at the base cycle; sensitivity +-8 % (animation), +-25 % (D = 150-170 px); stun 2 s has no DPS effect"}], "confidence": "I", "note": "card R4 table p13 + 416#2 (logic C, numbers I from worm_sim.py)", "plannerFix": "planner poison_skill_damage 35r + projectile_count 3+r is not the orbit model (count per rotation, multiplier 1+0.35r on each branch)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [7.53, 10.08, 9.93], "per": "use", "note": "R4 sim: n = 3+r branches (4/5/6), orbit R = 48+8n = 80/88/96 px, 4 deg/frame, image_angle += 12 deg/frame from 0 (oriented 26x112 mask), map cleared every 90 frames; hits only when the worm surfaces halfway (x ~ 40-80 px from the player): 1.59/1.69/1.38 hits/s, each floor(D*(1+0.35r)) = +2.15/+2.87/+2.83 D/s; per worm attack (use) = D/s * T (3.51 s), main-hit units. Time-based source encoded at the base cycle; sensitivity +-8 % (animation), +-25 % (D = 150-170 px); stun 2 s has no DPS effect"}], "confidence": "I", "note": "card R4 table p13 + 416#2 (logic C, numbers I from worm_sim.py)", "plannerFix": "planner poison_skill_damage 35r + projectile_count 3+r is not the orbit model (count per rotation, multiplier 1+0.35r on each branch)"},
         "name": "Conjured Branches",
         "description": "Thorned Branches orbit around the carrion worm dealing damage to monsters stunning them on hit.",
         "maxRank": 3,
@@ -846,6 +840,7 @@
         "manaCost": 5
       }
     ],
+    "inflicts": { "state": "poisoned", "percent": { "base": 50, "perLevel": 0 } },
     "damageFormula": { "base": 0, "perLevel": 15 },
     "manaCostFormula": {
       "base": 5,
@@ -924,14 +919,10 @@
       {
         "id": "thorned_splinters",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.052, 0.128, 0.228, 0.352, 0.5, 0.672, 0.868, 1.088], "per": "use", "note": "per cast: chance 4r% (p4.s11, once per cast, L439) -> pack of 7 splinters with one shared singleHitPackId = 1 hit of floor(d5*(1+0.3r)) (R4: Branch_Destroy_0 L28 @0x14956dc0c-0x14956dd23 reads damage[5]*(1+thornedSplinters), thornedSplinters = 0.3r; the lifter had replaced the variable name). Expected 0.04r*(1+0.3r)"}, {"kind": "dot", "byRank": [30, 60, 90, 120, 150], "note": "poison x(1+0.3r) on the proc: the card gives +30%/r on the poison part of the splinter proc (I)"}], "confidence": "C", "note": "card R4 421#2 (C): splinter = floor(d5*(1+0.3r)); chance once per cast", "plannerFix": "planner models increased poisoned damage 30r and a poisoned proc; the game adds a splinter pack hit with chance 4r per cast"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.052, 0.128, 0.228, 0.352, 0.5, 0.672, 0.868, 1.088], "per": "use", "note": "per cast: chance 4r% (p4.s11, once per cast, L439) -> pack of 7 splinters with one shared singleHitPackId = 1 hit of floor(d5*(1+0.3r)) (R4: Branch_Destroy_0 L28 @0x14956dc0c-0x14956dd23 reads damage[5]*(1+thornedSplinters), thornedSplinters = 0.3r; the lifter had replaced the variable name). Expected 0.04r*(1+0.3r)"}, {"kind": "dot", "byRank": [30, 60, 90, 120, 150], "note": "poison x(1+0.3r) on the proc: the card gives +30%/r on the poison part of the splinter proc (I)"}], "confidence": "C", "note": "card R4 421#2 (C): splinter = floor(d5*(1+0.3r)); chance once per cast", "plannerFix": "planner models increased poisoned damage 30r and a poisoned proc; the game adds a splinter pack hit with chance 4r per cast"},
         "name": "Thorned Splinters",
         "description": "Chance for the branch to break when expiring unleashing splinters in all directions inflicting poisoned and dealing additional damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -940,7 +931,7 @@
             "perRank": { "poison_skill_damage": 30 }
           },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 30 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 30 }, "multiplies": true }
           ]
         }
       },
@@ -955,8 +946,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
           "effects": {
-            "base": { "poison_skill_damage": 0 },
-            "perRank": { "poison_skill_damage": 10 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 10 }
           }
         }
       },
@@ -967,6 +958,10 @@
         "name": "Concussive Branchblow",
         "description": "Chance on hit to deal double damage and stun the target for a short duration.",
         "maxRank": 5,
+        "effects": {
+          "base": {"double_damage_chance": 0},
+          "perRank": {"double_damage_chance": 4}
+        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1000,15 +995,11 @@
         "name": "Amplified Venoms",
         "description": "Increases the poisoned damage inflicted by thorned branch.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 15 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 15 }, "multiplies": true }
           ]
         }
       },
@@ -1061,17 +1052,13 @@
         "maxRank": 3,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 12, "perRank": 4 },
-          "effects": {
-            "base": { "poison_skill_damage": 0 },
-            "perRank": { "poison_skill_damage": 25 }
-          }
+          "chance": { "base": 12, "perRank": 4 }
         }
       },
       {
         "id": "growth_of_death",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.198, 0.552, 1.062, 1.728, 2.55, 3.528], "per": "hit", "note": "R4 421#0: Growth_obj is created at the position of the HIT enemy (the dummy) with direction = point_direction(dummy -> nth_nearest(2) = dummy) = 0; its Hitbox_obj 70x36 (origin left-middle) at image_angle 0 sits on the dummy centre -> 1 hit d5*(1+0.65r) per proc, chance 12r % per branch hit: 0.12r*(1+0.65r) per BASE HIT (2 hits per branch -> twice per branch). Geometry factor 1 (was assumed 0.5)"}], "confidence": "C", "note": "card R4 421#0 (C): +1 hit per proc, geometry factor 1"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.198, 0.552, 1.062, 1.728, 2.55, 3.528], "per": "hit", "note": "R4 421#0: Growth_obj is created at the position of the HIT enemy (the dummy) with direction = point_direction(dummy -> nth_nearest(2) = dummy) = 0; its Hitbox_obj 70x36 (origin left-middle) at image_angle 0 sits on the dummy centre -> 1 hit d5*(1+0.65r) per proc, chance 12r % per branch hit: 0.12r*(1+0.65r) per BASE HIT (2 hits per branch -> twice per branch). Geometry factor 1 (was assumed 0.5)"}], "confidence": "C", "note": "card R4 421#0 (C): +1 hit per proc, geometry factor 1"},
         "name": "Growth of Death",
         "description": "Each time you hit a monster with thorned branch, there is a chance a tree is grown which then falls on the nearest monster.",
         "maxRank": 3,
@@ -1087,7 +1074,7 @@
       {
         "id": "falling_branches",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.38, 1.84, 2.3, 2.76, 3.22, 3.68], "per": "use", "note": "R4 421#0 + Resztki D: drops at 79.5 and 147 px of flight (Hitbox_obj 70x36 origin [0, 17], image_angle = irandom(360) inherited from Falling_Branch_obj Create_0); P(hit) per branch main (through the centre, axis 2.15 deg) = 0.114 + 0.806 = 0.92 (own pixel sim at axis 0 deg: 0.116 + 0.842 = 0.96; old card 0.99 was ~3 % high), each hit d5*(1+0.5r): value = 0.92*(1+0.5r) PER BRANCH (with p11 multiply by n, not representable). Variant cursor (x, y-24) with aim from y+6: 0.028 + 0.399 = 0.43"}], "confidence": "I", "note": "card R4 421#0 + Resztki D (P(hit) 0.92 main, 0.43 variant); numbers from a random-angle pixel sim (I)", "plannerFix": "planner adds poison 50r and area 20r to the skill; the game adds separate landing hits d5*(1+0.5r) (no area)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.38, 1.84, 2.3, 2.76, 3.22, 3.68], "per": "use", "note": "R4 421#0 + Resztki D: drops at 79.5 and 147 px of flight (Hitbox_obj 70x36 origin [0, 17], image_angle = irandom(360) inherited from Falling_Branch_obj Create_0); P(hit) per branch main (through the centre, axis 2.15 deg) = 0.114 + 0.806 = 0.92 (own pixel sim at axis 0 deg: 0.116 + 0.842 = 0.96; old card 0.99 was ~3 % high), each hit d5*(1+0.5r): value = 0.92*(1+0.5r) PER BRANCH (with p11 multiply by n, not representable). Variant cursor (x, y-24) with aim from y+6: 0.028 + 0.399 = 0.43"}], "confidence": "I", "note": "card R4 421#0 + Resztki D (P(hit) 0.92 main, 0.43 variant); numbers from a random-angle pixel sim (I)", "plannerFix": "planner adds poison 50r and area 20r to the skill; the game adds separate landing hits d5*(1+0.5r) (no area)"},
         "name": "Falling Branches",
         "description": "While traveling summon falling branches on its path dealing area of effect damage upon landing.",
         "maxRank": 3,
@@ -1108,6 +1095,7 @@
     "kind": "active",
     "description": "Summons an ent colossus to fight by your side.",
     "damageType": "poison",
+    "summonHit": {},
     "tags": [
       "Cast",
       "Active",
@@ -1131,8 +1119,8 @@
       }
     ],
     "damageFormula": {
-      "base": 1,
-      "perLevel": 36
+      "base": 0,
+      "perLevel": 30
     },
     "manaCostFormula": {
       "base": 5,
@@ -1227,10 +1215,6 @@
         "name": "Scorched Bark",
         "description": "Chance on attack for ent colossus to unleash a powerful fiery smash knocking monsters back on a large radius inflicting burning.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 40}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1242,7 +1226,7 @@
       {
         "id": "loaded_branch",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.12, 0.21, 0.32, 0.45, 0.6, 0.77, 0.96], "per": "hit", "note": "chance 4r% per attack -> Colossus_Shockwave object with D*(1+0.25r) at the target: expected 0.04r*(1+0.25r) per base hit (I, shockwave contact assumed)"}], "confidence": "I", "note": "card table p6 (C chance, I hit)", "plannerFix": "planner models a poison 25r proc plus stun; the game adds a shockwave hit D*(1+0.25r) with chance 4r%"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.05, 0.12, 0.21, 0.32, 0.45, 0.6, 0.77, 0.96], "per": "hit", "note": "chance 4r% per attack -> Colossus_Shockwave object with D*(1+0.25r) at the target: expected 0.04r*(1+0.25r) per base hit (I, shockwave contact assumed)"}], "confidence": "I", "note": "card table p6 (C chance, I hit)", "plannerFix": "planner models a poison 25r proc plus stun; the game adds a shockwave hit D*(1+0.25r) with chance 4r%"},
         "name": "Loaded Branch",
         "description": "Chance on attack to unleash a shockwave dealing damage and stunning monsters on hit.",
         "maxRank": 5,
@@ -1301,14 +1285,10 @@
       {
         "id": "scorched_branchsmash",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.15, 0.36, 0.63, 0.96, 1.35, 1.8], "per": "hit", "note": "chance 12r% per attack -> Branchsmash object on the target with D*(1+0.25r): expected 0.12r*(1+0.25r) per base hit"}, {"kind": "dot", "byRank": [0.12, 0.576, 1.512], "note": "burn 0.8r of the object's damage on the same proc: expected burn per attack = 0.12r*(1+0.25r)*0.8r of D (fraction of D, I)"}], "confidence": "C", "note": "card table p11 (C); planner proc chance 12r, poison 25r, burning 80r match"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.15, 0.36, 0.63, 0.96, 1.35, 1.8], "per": "hit", "note": "chance 12r% per attack -> Branchsmash object on the target with D*(1+0.25r): expected 0.12r*(1+0.25r) per base hit"}, {"kind": "dot", "byRank": [0.12, 0.576, 1.512], "note": "burn 0.8r of the object's damage on the same proc: expected burn per attack = 0.12r*(1+0.25r)*0.8r of D (fraction of D, I)"}], "confidence": "C", "note": "card table p11 (C); planner proc chance 12r, poison 25r, burning 80r match"},
         "name": "Scorched Branchsmash",
         "description": "Chance when attacking to smash the ground unleashing burning fissures knocking monsters in air and inflicting burning.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 80}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 12 },
@@ -1317,7 +1297,7 @@
             "perRank": { "poison_skill_damage": 25 }
           },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 80 } }
+            { "state": "burning", "amount": { "byRank": [100, 240, 420, 640, 900, 1200] } }
           ]
         }
       },
@@ -1336,7 +1316,7 @@
       {
         "id": "blood_hungry_roots",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.4, 0.94, 1.69, 2.82, 4.69, 8.45], "per": "use", "note": "root impulse every 1.25*(1-0.125r) s on the n-th nearest enemy with damage floor(D*0.4r): per 1.1 s Ent attack, impulses = 1.1/(1.25*(1-0.125r)) and value = impulses*0.4r; assumes the dummy is hit by each impulse (I)"}, {"kind": "utility", "note": "attack speed x not used here"}], "confidence": "I", "note": "card table p13 (C structure, I hits)", "plannerFix": "planner models poison_skill_damage 40r and summon attack speed 12.5r; the game is a periodic root impulse with damage 0.4r*D, its cadence is 1.25*(1-0.125r) s"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.4, 0.94, 1.69, 2.82, 4.69, 8.45], "per": "use", "note": "root impulse every 1.25*(1-0.125r) s on the n-th nearest enemy with damage floor(D*0.4r): per 1.1 s Ent attack, impulses = 1.1/(1.25*(1-0.125r)) and value = impulses*0.4r; assumes the dummy is hit by each impulse (I)"}, {"kind": "utility", "note": "attack speed x not used here"}], "confidence": "I", "note": "card table p13 (C structure, I hits)", "plannerFix": "planner models poison_skill_damage 40r and summon attack speed 12.5r; the game is a periodic root impulse with damage 0.4r*D, its cadence is 1.25*(1-0.125r) s"},
         "name": "Blood Hungry Roots",
         "description": "Ent colossus constantly sends roots towards nearby monsters dealing damage and rooting them for a short duration.",
         "maxRank": 3,
@@ -1348,7 +1328,7 @@
       {
         "id": "trunk_crusher",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "R4 424#1 (C): the variable trunkCrusher (id 0x1506e4148) has only two references in the whole exe, Create_0 (0x14957ca02) and Alarm_0 (0x149580832), and is never read -> no effect (0)"}], "confidence": "C", "note": "card R4 424#1 (C)", "plannerFix": "planner applies poison_skill_damage 75r; the card found no reader for trunkCrusher, so the game effect is not confirmed"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "R4 424#1 (C): the variable trunkCrusher (id 0x1506e4148) has only two references in the whole exe, Create_0 (0x14957ca02) and Alarm_0 (0x149580832), and is never read -> no effect (0)"}], "confidence": "C", "note": "card R4 424#1 (C)", "plannerFix": "planner applies poison_skill_damage 75r; the card found no reader for trunkCrusher, so the game effect is not confirmed"},
         "name": "Trunk Crusher",
         "description": "Ent Colossus throws a huge tree trunk with each attack dealing increased damage and knocking monsters back on hit.",
         "maxRank": 3,
@@ -1400,6 +1380,7 @@
     "kind": "active",
     "description": "Summons an ent to fight by your side.",
     "damageType": "poison",
+    "summonHit": {},
     "tags": [
       "Cast",
       "Active",
@@ -1543,16 +1524,12 @@
         "name": "Poisoning Bark Smash",
         "description": "Chance on hit to inflict poisoned and dealing increased damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "poison_skill_damage": 0 },
-            "perRank": { "poison_skill_damage": 15 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 15 }
           },
           "appliesStates": [
             { "state": "poisoned", "amount": { "base": 0, "perRank": 30 } }
@@ -1607,7 +1584,7 @@
       {
         "id": "charging_forest",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "R4 420#1 (C): the charge starts only when 96 < dist(Ent, nearest enemy) < 600 (Prophet_Ent_obj_Step_0 L12, constants 0x4058.. and 0x4082c..); the Ent fights in melee (attackRangeMin 16, centre distance ~30-50 px), so after the first charge at summon (dummy 160 px from the Ent) there are none in the steady state: 0. The single charge hits for D*(1+1.5r) (Ent_Charge_obj mask r = 106 px * scale >= 1.25 covers the dummy) once at summon"}], "confidence": "C", "note": "card R4 420#1 (C): steady state 0, one-time D*(1+1.5r) at summon", "plannerFix": "planner models 150r as a damage multiplier on the Ent; the game adds a separate charge object once per 4 s with D*(1+1.5r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "R4 420#1 (C): the charge starts only when 96 < dist(Ent, nearest enemy) < 600 (Prophet_Ent_obj_Step_0 L12, constants 0x4058.. and 0x4082c..); the Ent fights in melee (attackRangeMin 16, centre distance ~30-50 px), so after the first charge at summon (dummy 160 px from the Ent) there are none in the steady state: 0. The single charge hits for D*(1+1.5r) (Ent_Charge_obj mask r = 106 px * scale >= 1.25 covers the dummy) once at summon"}], "confidence": "C", "note": "card R4 420#1 (C): steady state 0, one-time D*(1+1.5r) at summon", "plannerFix": "planner models 150r as a damage multiplier on the Ent; the game adds a separate charge object once per 4 s with D*(1+1.5r)"},
         "name": "Charging Forest",
         "description": "Ents charge towards nearest monsters if far away from target unleashing a strong area of effect pulse on hit dealing additional damage.",
         "maxRank": 3,
@@ -1619,33 +1596,29 @@
       {
         "id": "link_of_nature",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "R4 420#2 (C): the beam is created once per pair (Ent_i -> Ent_{i-1}, the first Ent -> player) in Prophet_Ent_obj_Alarm_0 L140-L217; Prophet_Ent_Link_obj is singleHit with no tick_frequency and no reference to singleHitListClear (asm scan 0x14958e0e0-0x14958febe), so the map is never cleared: <= 1 hit per beam for the whole life of the Ents -> 0 in the steady state (Ent_0 -> player ends on the Ent >= 30 px from the dummy; Ent-Ent pairs near the dummy I)"}], "confidence": "C", "note": "card R4 420#2 (C): steady state 0", "plannerFix": "planner uses proc chance 100 on the dummy; the game is a geometry-dependent beam hit at creation"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "R4 420#2 (C): the beam is created once per pair (Ent_i -> Ent_{i-1}, the first Ent -> player) in Prophet_Ent_obj_Alarm_0 L140-L217; Prophet_Ent_Link_obj is singleHit with no tick_frequency and no reference to singleHitListClear (asm scan 0x14958e0e0-0x14958febe), so the map is never cleared: <= 1 hit per beam for the whole life of the Ents -> 0 in the steady state (Ent_0 -> player ends on the Ent >= 30 px from the dummy; Ent-Ent pairs near the dummy I)"}], "confidence": "C", "note": "card R4 420#2 (C): steady state 0", "plannerFix": "planner uses proc chance 100 on the dummy; the game is a geometry-dependent beam hit at creation"},
         "name": "Link of Nature",
         "description": "Ents are tethered to each other by a chain which inflicts poisoned and deals damage to monsters on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"poison_skill_damage": 0, "increased_poisoned_damage": 0},
-          "perRank": {"poison_skill_damage": 45, "increased_poisoned_damage": 75}
+          "base": {"poison_skill_damage": 0},
+          "perRank": {"poison_skill_damage": 45}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 75 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 75 }, "offTarget": true }
           ]
         }
       },
       {
         "id": "flaming_branch",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.156, 0.384, 0.684, 1.056, 1.5, 2.016], "per": "hit", "note": "chance 12r% per attack -> fiery pulse D*(1+0.3r): expected extra = 0.12r*(1+0.3r) per base hit"}, {"kind": "dot", "byRank": [0.156, 0.768, 2.052], "note": "burn [18] = pulse*r on the same proc: expected burn per attack = 0.12r*(1+0.3r)*r of D (fraction of D, I)"}], "confidence": "C", "note": "card table p14 (C); planner chance 12r, burn 100r and pulse 30r match"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.156, 0.384, 0.684, 1.056, 1.5, 2.016], "per": "hit", "note": "chance 12r% per attack -> fiery pulse D*(1+0.3r): expected extra = 0.12r*(1+0.3r) per base hit"}, {"kind": "dot", "byRank": [0.156, 0.768, 2.052], "note": "burn [18] = pulse*r on the same proc: expected burn per attack = 0.12r*(1+0.3r)*r of D (fraction of D, I)"}], "confidence": "C", "note": "card table p14 (C); planner chance 12r, burn 100r and pulse 30r match"},
         "name": "Flaming Branch",
         "description": "Ents have a chance on attack to unleash a fiery pulse knocking monsters back dealing damage and inflicting burning on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 100}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 12 },
@@ -1654,7 +1627,7 @@
             "perRank": { "poison_skill_damage": 30 }
           },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 100 } }
+            { "state": "burning", "amount": { "byRank": [130, 320, 570, 880, 1250, 1680] } }
           ]
         }
       }
@@ -1670,6 +1643,7 @@
     "kind": "active",
     "description": "Summons a spirit of the forest increasing life and mana for you and your party.",
     "damageType": "poison",
+    "summonHit": { "ranged": 1 },
     "tags": [
       "Cast",
       "Active",
@@ -1695,8 +1669,8 @@
       }
     ],
     "damageFormula": {
-      "base": 0.5,
-      "perLevel": 7.5
+      "base": 0,
+      "perLevel": 7
     },
     "manaCostFormula": {
       "base": 5,
@@ -1891,7 +1865,7 @@
       {
         "id": "mystic_voodoo",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "R4 422#0: buff 293 (value floor(D*1.0r)) has no reader: SetupBuffs L1160-L1165 gives only the name and tal_damage, constant 0x125 is not loaded by any Stat* function, attackClasses or PlayerTakeDamage (scan of mov edx/r8d,0x125: only Prophet_Spirit_obj_Step_0 BuffAdd and SetupBuffs) -> no damage effect (0)"}], "confidence": "I", "note": "card R4 422#0 (C scan, I for dynamic ids)", "plannerFix": "planner models poison_skill_damage 100r; the game gives an aura buff 293 whose effect is unknown"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "R4 422#0: buff 293 (value floor(D*1.0r)) has no reader: SetupBuffs L1160-L1165 gives only the name and tal_damage, constant 0x125 is not loaded by any Stat* function, attackClasses or PlayerTakeDamage (scan of mov edx/r8d,0x125: only Prophet_Spirit_obj_Step_0 BuffAdd and SetupBuffs) -> no damage effect (0)"}], "confidence": "I", "note": "card R4 422#0 (C scan, I for dynamic ids)", "plannerFix": "planner models poison_skill_damage 100r; the game gives an aura buff 293 whose effect is unknown"},
         "name": "Mystic Voodoo",
         "description": "Spirit of the Forest fires thorns at nearby monsters when you or your party member takes damage.",
         "maxRank": 3,
@@ -1937,9 +1911,18 @@
         "rank": 1
       }
     ],
-    "passiveStats": {
-      "base": { "life": 100, "attack_damage": 1 },
-      "perRank": { "life": 6, "attack_damage": 0.2 }
+    "passiveConverts": {
+      "perRank": [
+        {
+          "from": "life",
+          "to": "additive_physical_damage",
+          "basePct": 0.8,
+          "pct": 0.2,
+          "per": 100,
+          "perStep": 6,
+          "wholeSteps": true
+        }
+      ]
     }
   },
   {
@@ -1979,17 +1962,10 @@
       "perLevel": 1
     },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 180, "perLevel": 20 },
-      "flatPhysicalMin": {
-        "base": 4,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 11,
-        "perLevel": 1
-      },
       "attackRatingPct": {
         "base": 45,
         "perLevel": 5
@@ -2031,8 +2007,8 @@
         "description": "Increases damage when using wounding paw.",
         "maxRank": 5,
         "effects": {
-          "base": {"physical_skill_damage": 0},
-          "perRank": {"physical_skill_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         }
       },
       {
@@ -2054,10 +2030,6 @@
         "name": "Shredding Claws",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2077,8 +2049,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
           "effects": {
-            "base": { "physical_skill_damage": 0 },
-            "perRank": { "physical_skill_damage": 20 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 20 }
           },
           "appliesStates": ["stun"]
         }
@@ -2158,19 +2130,19 @@
       {
         "id": "accelerated_slash",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "other", "note": "every 4th use (counter playerEffect[51]) LSSD +50%/r plus stun 3 s and area [71] = 75+25r; average D multiplier 1 + 0.25*0.5r*V1/(100+V1') (depends on L)"}, {"kind": "zero_on_dummy", "note": "area part 0 on a single dummy"}], "confidence": "C", "note": "card table p11 (C)", "plannerFix": "planner applies physical_skill_damage 50r on every use; the game applies it only on every 4th use (averaged 0.25 * 0.5r * V1 term)"},
+        "dummy": {"count": {"base": 4, "share": true}, "effects": [{"kind": "other", "note": "every 4th use (counter playerEffect[51]) LSSD +50%/r plus stun 3 s and area [71] = 75+25r; average D multiplier 1 + 0.25*0.5r*V1/(100+V1') (depends on L)"}, {"kind": "zero_on_dummy", "note": "area part 0 on a single dummy"}], "confidence": "C", "note": "card table p11 (C)", "plannerFix": "planner applies physical_skill_damage 50r on every use; the game applies it only on every 4th use (averaged 0.25 * 0.5r * V1 term)"},
         "name": "Accelerated Slash",
         "description": "Every fourth attack is empowered dealing increased damage on a larger radius.",
         "maxRank": 3,
         "effects": {
-          "base": {"physical_skill_damage": 0, "area_of_effect": 75},
-          "perRank": {"physical_skill_damage": 50, "area_of_effect": 25}
+          "base": {"area_of_effect": 75, "subtree_damage_on_proc": 0},
+          "perRank": {"area_of_effect": 25, "subtree_damage_on_proc": 50}
         }
       },
       {
         "id": "brutalizing_decomposition",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "[909] -> buff 91 -> explosion only on kill; 0 on a non-dying dummy"}], "confidence": "C", "note": "card table p12 (C)", "plannerFix": "planner adds a 14r% proc with physical 25r and area 22.5r on the dummy; the game gives an on-kill effect only"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "[909] -> buff 91 -> explosion only on kill; 0 on a non-dying dummy"}], "confidence": "C", "note": "card table p12 (C)", "plannerFix": "planner adds a 14r% proc with physical 25r and area 22.5r on the dummy; the game gives an on-kill effect only"},
         "name": "Brutalizing Decomposition",
         "description": "Chance on monster kill to unleash a ripple of blood dealing damage on a large radius.",
         "maxRank": 3,
@@ -2249,9 +2221,10 @@
       "perLevel": 1
     },
     "attackScaling": {
-      "weaponDamagePct": { "base": 76, "perLevel": 20 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11, "perLevel": 1 },
+      "weaponBonusScaling": true,
+      "weaponPercent": "whole",
+      "weaponSubtreeScalesFullHit": true,
+      "weaponDamagePct": { "base": 72, "perLevel": 20 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -2301,10 +2274,6 @@
         "name": "Rupturing Charge",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2397,14 +2366,14 @@
         "description": "Reduces charging leaps damage but ignores terrain.",
         "maxRank": 1,
         "effects": {
-          "base": {"physical_skill_damage": -40, "terrain_ignored": 100},
-          "perRank": {"physical_skill_damage": 0, "terrain_ignored": 0}
+          "base": {"of_total_damage": -40, "terrain_ignored": 100},
+          "perRank": {"of_total_damage": 0, "terrain_ignored": 0}
         }
       },
       {
         "id": "skipping_claws",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.36, 2.72, 3.08], "per": "use", "note": "R4 428#2 + Resztki: 1+r claws (Prophet_Leaping_Charge_Claw_obj) in a 12 deg fan (dir_i = aim + 12*(i - r/2), start host + lengthdir(8, a) with 8.0f 0x14f189528, 14 px/frame, projType 0, singleHit, life 120 frames, image_angle += 18/frame, mask 31x32 origin [17, 17] rotated, SetAllModifiersNew); MAIN (aim through the centre, direction from y+6, Resztki B+D+E) hits r1/r2/r3 = 2/2/2 (r2: the ray at -9.85 deg is inside the -10.3 deg limit by 0.45 deg ~ 1 px, I; axis 0 deg gives 2/1/2), each d0*(1+0.18r): value = 2*(1+0.18r) = 2.36/2.72/3.08. Variant cursor (x, y-24): 1/2/2 hits (1.18/2.72/3.08)"}], "confidence": "I", "note": "card Resztki B+D+E (claws 2/2/2, r2 edge I) supersedes Po R4 2/1-2/2 and R4 1/2/2; (1+r)(1+0.18r) upper bound void", "plannerFix": "planner applies physical 18r as a skill-damage multiplier and projectile count 1/r; the game makes 1+r separate claw objects with d0*(1+0.18r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [2.36, 2.72, 3.08], "per": "use", "note": "R4 428#2 + Resztki: 1+r claws (Prophet_Leaping_Charge_Claw_obj) in a 12 deg fan (dir_i = aim + 12*(i - r/2), start host + lengthdir(8, a) with 8.0f 0x14f189528, 14 px/frame, projType 0, singleHit, life 120 frames, image_angle += 18/frame, mask 31x32 origin [17, 17] rotated, SetAllModifiersNew); MAIN (aim through the centre, direction from y+6, Resztki B+D+E) hits r1/r2/r3 = 2/2/2 (r2: the ray at -9.85 deg is inside the -10.3 deg limit by 0.45 deg ~ 1 px, I; axis 0 deg gives 2/1/2), each d0*(1+0.18r): value = 2*(1+0.18r) = 2.36/2.72/3.08. Variant cursor (x, y-24): 1/2/2 hits (1.18/2.72/3.08)"}], "confidence": "I", "note": "card Resztki B+D+E (claws 2/2/2, r2 edge I) supersedes Po R4 2/1-2/2 and R4 1/2/2; (1+r)(1+0.18r) upper bound void", "plannerFix": "planner applies physical 18r as a skill-damage multiplier and projectile count 1/r; the game makes 1+r separate claw objects with d0*(1+0.18r)"},
         "name": "Skipping Claws",
         "description": "Unleash multiple flying claws that deal damage and bounce off terrain while using charging leap.",
         "maxRank": 3,
@@ -2416,7 +2385,7 @@
       {
         "id": "trail_of_agony",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [5.0, 5.0, 5.0], "per": "use", "note": "R4 428#1 (C/I): Prophet_Leaping_Charge_Trail_obj is created at EVERY leap trigger (no chance; [905] = [45r, 25r] has no reader: PC00Skills 125 values and PC24 21 values have no case 905) at the player position: precise ellipse mask 71x62 (semi-axes 35.5 x 31, image_angle 0), destroyTimer 60 frames, tick_frequency 0.5 s -> 2 hits per trail (a 3rd in the fade phase if the map is still cleared, I) on a trail that covers the dummy; the dummy (160, 0) lies in the 3rd and 4th trail (cursor (x, y)) -> 4-6 hits d0 per jump, midpoint 5; (cursor (x, y-24): only the 4th trail -> 2-3). Resztki D: the 3rd and 4th trail still cover the dummy (44.7 px < 47.5 px). Damage d0 is copied by hand (manual pe: crit [1019] kept; multipliers, other bonuses vs ailments and penetration lost - correction of 2026-10-09)"}], "confidence": "I", "note": "card R4 428#1 + Resztki B+D+E (4-6 hits at cursor (x,y); 2-3 at (x,y-24))", "plannerFix": "planner models physical 45r and area 25r as a skill-damage increase; the game adds trail objects with no modifiers along the path"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [5.0, 5.0, 5.0], "per": "use", "note": "R4 428#1 (C/I): Prophet_Leaping_Charge_Trail_obj is created at EVERY leap trigger (no chance; [905] = [45r, 25r] has no reader: PC00Skills 125 values and PC24 21 values have no case 905) at the player position: precise ellipse mask 71x62 (semi-axes 35.5 x 31, image_angle 0), destroyTimer 60 frames, tick_frequency 0.5 s -> 2 hits per trail (a 3rd in the fade phase if the map is still cleared, I) on a trail that covers the dummy; the dummy (160, 0) lies in the 3rd and 4th trail (cursor (x, y)) -> 4-6 hits d0 per jump, midpoint 5; (cursor (x, y-24): only the 4th trail -> 2-3). Resztki D: the 3rd and 4th trail still cover the dummy (44.7 px < 47.5 px). Damage d0 is copied by hand (manual pe: crit [1019] kept; multipliers, other bonuses vs ailments and penetration lost - correction of 2026-10-09)"}], "confidence": "I", "note": "card R4 428#1 + Resztki B+D+E (4-6 hits at cursor (x,y); 2-3 at (x,y-24))", "plannerFix": "planner models physical 45r and area 25r as a skill-damage increase; the game adds trail objects with no modifiers along the path"},
         "name": "Trail of Agony",
         "description": "Leave behind a trail of blood dealing area of effect damage on your path.",
         "maxRank": 3,
@@ -2428,7 +2397,7 @@
       {
         "id": "shuriken_of_claws",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.45, 1.9, 2.35, 2.8, 3.25, 3.7], "per": "use", "note": "transformation adds one Shuriken object per cycle (1 s) with d0 = W*V1%*(1+LSSD+0.45r): one extra hit with ratio (1+0.45r) at LSSD 0; the charge still follows (I, cadence of the shuriken not read)"}], "confidence": "I", "note": "card table p13 (C structure, I cadence)", "plannerFix": "planner applies physical 45r as a skill-damage multiplier and area 20r; the game adds a separate shuriken hit with ratio (1+0.45r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.45, 1.9, 2.35, 2.8, 3.25, 3.7], "per": "use", "note": "transformation adds one Shuriken object per cycle (1 s) with d0 = W*V1%*(1+LSSD+0.45r): one extra hit with ratio (1+0.45r) at LSSD 0; the charge still follows (I, cadence of the shuriken not read)"}], "confidence": "I", "note": "card table p13 (C structure, I cadence)", "plannerFix": "planner applies physical 45r as a skill-damage multiplier and area 20r; the game adds a separate shuriken hit with ratio (1+0.45r)"},
         "name": "Shuriken of Claws",
         "description": "Throw a shuriken of claws dealing damage to monsters on hit and forcing you to charge towards it after a short delay.",
         "maxRank": 3,
@@ -2440,7 +2409,7 @@
       {
         "id": "herald_of_bones",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "[906] -> buff 89 -> bones only on kill; 0 on a non-dying dummy"}], "confidence": "C", "note": "card table p14 (C)", "plannerFix": "planner adds a 10r% proc with physical 22r and 3+r projectiles on hit; the game gives an on-kill effect only"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "[906] -> buff 89 -> bones only on kill; 0 on a non-dying dummy"}], "confidence": "C", "note": "card table p14 (C)", "plannerFix": "planner adds a 10r% proc with physical 22r and 3+r projectiles on hit; the game gives an on-kill effect only"},
         "name": "Herald of Bones",
         "description": "Chance on monster kill to unleash multiple sharp bones bouncing off terrain and dealing damage on hit.",
         "maxRank": 3,
@@ -2457,8 +2426,9 @@
   },
   {
     "id": "storm_hawk",
-    "activationKind": "cast",
-    "speedPath": "cast",
+    "activationKind": "attack",
+    "speedPath": "attack",
+    "dummyHits": {"base": 2.0, "confidence": "C", "note": "Per attack: the shot's hit and the Chain Lightning it makes with the same damage and modifiers (attackClasses L301-L359, ProjectileCollision24Prophet)."},
     "classId": "prophet",
     "name": "Storm Hawk",
     "kind": "active",
@@ -2473,6 +2443,7 @@
     ],
     "movementDuringUse": 0,
     "baseCastRate": 2.5,
+    "formCooldown": 2,
     "maxRank": 20,
     "requiresLevel": 8,
     "tree": "Skinwalker",
@@ -2486,9 +2457,25 @@
         "manaCost": 5
       }
     ],
-    "damageFormula": {
-      "base": 35,
-      "perLevel": 12.5
+    "attackKind": "attack",
+    "attackScaling": {
+      "weaponElements": true,
+      "weaponBonusScaling": true,
+      "weaponDamagePct": { "base": 100, "perLevel": 0 }
+    },
+    "passiveStats": {
+      "base": {
+        "additive_physical_damage": 5,
+        "increased_attack_speed": 26
+      },
+      "perRank": {
+        "additive_physical_damage": 0.5,
+        "increased_attack_speed": 1
+      },
+      "raisedBy": {
+        "additive_physical_damage": "subtree_damage",
+        "increased_attack_speed": "increased_attack_speed"
+      }
     },
     "manaCostFormula": {
       "base": 5,
@@ -2530,8 +2517,8 @@
         "description": "Increases damage dealt while in hawk form.",
         "maxRank": 5,
         "effects": {
-          "base": {"lightning_skill_damage": 0},
-          "perRank": {"lightning_skill_damage": 10}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 10}
         }
       },
       {
@@ -2549,7 +2536,7 @@
       {
         "id": "hawks_focus",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.104, 0.256, 0.456, 0.704, 1.0, 1.344, 1.736, 2.176], "per": "use", "note": "chance 4r% per attack -> Storm_Hawk_Lightning_Bolt with d4 = W*(1+0.3r); the handler runs for the projectile and for the chain (which copies [155]), so 2 bolts: expected 2*0.04r*(1+0.3r) per attack"}], "confidence": "C", "note": "card table p4 (C); planner base hits None so values are extra per attack", "plannerFix": "planner models one bolt per proc (chance 4r, lightning 30r); the game fires the bolt on both the projectile and the chain hit, i.e. 2 bolts"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.104, 0.256, 0.456, 0.704, 1.0, 1.344, 1.736, 2.176], "per": "use", "note": "chance 4r% per attack -> Storm_Hawk_Lightning_Bolt with d4 = W*(1+0.3r); the handler runs for the projectile and for the chain (which copies [155]), so 2 bolts: expected 2*0.04r*(1+0.3r) per attack"}], "confidence": "C", "note": "card table p4 (C); planner base hits None so values are extra per attack", "plannerFix": "planner models one bolt per proc (chance 4r, lightning 30r); the game fires the bolt on both the projectile and the chain hit, i.e. 2 bolts"},
         "name": "Hawk´s Focus",
         "description": "Chance on hit to strike the target with a lightning bolt while in hawk form.",
         "maxRank": 5,
@@ -2582,8 +2569,8 @@
         "description": "Increases attack speed while in hawk form.",
         "maxRank": 3,
         "effects": {
-          "base": {"faster_cast_rate": 0},
-          "perRank": {"faster_cast_rate": 10}
+          "base": {"increased_attack_speed": 0},
+          "perRank": {"increased_attack_speed": 10}
         }
       },
       {
@@ -2593,10 +2580,6 @@
         "name": "Hawk´s Stasis",
         "description": "Chance to inflict stasis on hit while in hawk form.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2654,7 +2637,7 @@
       {
         "id": "stormbolts",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 4, 5, 6, 7, 8], "note": "2+r extra Projectile_Player_obj in a 12 deg fan with W*(1+0.15r) and one shared singleHitPackId"}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "shared pack: 0 extra hits on a lone dummy (card C/I)"}], "confidence": "C", "note": "card table p11 (C/I)", "plannerFix": "planner counts projectile_count 2+r as extra hits with lightning 15r; the game's pack shares one hit list, so 0 extra hits on a lone dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "projectiles", "byRank": [3, 4, 5, 6, 7, 8], "note": "2+r extra Projectile_Player_obj in a 12 deg fan with W*(1+0.15r) and one shared singleHitPackId"}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "shared pack: 0 extra hits on a lone dummy (card C/I)"}], "confidence": "C", "note": "card table p11 (C/I)", "plannerFix": "planner counts projectile_count 2+r as extra hits with lightning 15r; the game's pack shares one hit list, so 0 extra hits on a lone dummy"},
         "name": "Stormbolts",
         "description": "When attacking fire multiple stormbolts in an arc while in hawk form.",
         "maxRank": 3,
@@ -2671,21 +2654,21 @@
         "description": "Increases stasis inflicted while in hawk form with increased stacks.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_stasis_damage": 0, "max_skill_stacks": 0},
-          "perRank": {"increased_stasis_damage": 40, "max_skill_stacks": 1}
+          "base": {"max_skill_stacks": 0},
+          "perRank": {"max_skill_stacks": 1}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "stasis", "amount": { "base": 0, "perRank": 40 } }
+            { "state": "stasis", "amount": { "base": 0, "perRank": 40 }, "multiplies": true }
           ]
         }
       },
       {
         "id": "thundering_bolt",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "R4 433#1 (C switches, I scan): [156] = floor(W*(1+0.5r)) and [157] (random) are written only by attackClasses L346-L347; the ProjectileCollision00Skills (125 values) and ProjectileCollision24Prophet (21 values) switches have no case 156/157 and the byte scan mov r8d,0x9c/0x9d finds no reader (only Define*Tree, GetPlayerSpawner, WormholeUtilityFuncs) -> Thundering Bolt does nothing in this version: 0"}], "confidence": "I", "note": "card R4 433#1 (C for the switches, I for the scan limited to r8d encodings)", "plannerFix": "planner applies lightning 50r and area 15r; the card found no reader of [156]"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "R4 433#1 (C switches, I scan): [156] = floor(W*(1+0.5r)) and [157] (random) are written only by attackClasses L346-L347; the ProjectileCollision00Skills (125 values) and ProjectileCollision24Prophet (21 values) switches have no case 156/157 and the byte scan mov r8d,0x9c/0x9d finds no reader (only Define*Tree, GetPlayerSpawner, WormholeUtilityFuncs) -> Thundering Bolt does nothing in this version: 0"}], "confidence": "I", "note": "card R4 433#1 (C for the switches, I for the scan limited to r8d encodings)", "plannerFix": "planner applies lightning 50r and area 15r; the card found no reader of [156]"},
         "name": "Thundering Bolt",
         "description": "Storm bolts call down bolts of lightning while traveling dealing damage on a large radius while in hawk form. Projectiles are now piercing.",
         "maxRank": 3,
@@ -2697,7 +2680,7 @@
       {
         "id": "electric_screech",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.162, 0.408, 0.738, 1.152, 1.65, 2.232], "per": "use", "note": "chance 12r% per attack -> Storm_Hawk_Screech_obj with d4 = floor(W*(1+0.35r)): expected 0.12r*(1+0.35r) per attack"}], "confidence": "C", "note": "card table p14 (C)", "plannerFix": "planner adds area_of_effect 15r which the card does not give for the screech object; chance 12r and lightning 35r match"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.162, 0.408, 0.738, 1.152, 1.65, 2.232], "per": "use", "note": "chance 12r% per attack -> Storm_Hawk_Screech_obj with d4 = floor(W*(1+0.35r)): expected 0.12r*(1+0.35r) per attack"}], "confidence": "C", "note": "card table p14 (C)", "plannerFix": "planner adds area_of_effect 15r which the card does not give for the screech object; chance 12r and lightning 35r match"},
         "name": "Electric Screech",
         "description": "Chance when attacking in hawk form to unleash an electric screech causing monsters to be struck by lightning bolts on hit.",
         "maxRank": 3,
@@ -2714,8 +2697,8 @@
   },
   {
     "id": "spirit_of_the_ent",
-    "activationKind": "cast",
-    "speedPath": "cast",
+    "activationKind": "attack",
+    "speedPath": "attack",
     "classId": "prophet",
     "name": "Spirit of the Ent",
     "kind": "active",
@@ -2728,6 +2711,7 @@
     ],
     "movementDuringUse": 0,
     "baseCastRate": 2.5,
+    "formCooldown": 2,
     "maxRank": 20,
     "requiresLevel": 16,
     "tree": "Skinwalker",
@@ -2741,9 +2725,11 @@
         "manaCost": 5
       }
     ],
-    "damageFormula": {
-      "base": 6.5,
-      "perLevel": 3
+    "attackKind": "attack",
+    "attackScaling": {
+      "weaponElements": true,
+      "weaponBonusScaling": true,
+      "weaponDamagePct": { "base": 100, "perLevel": 0 }
     },
     "manaCostFormula": {
       "base": 5,
@@ -2751,10 +2737,16 @@
     },
     "passiveStats": {
       "base": {
-        "life": 16.5
+        "additive_physical_damage": 9.5,
+        "increased_life": 16.5
       },
       "perRank": {
-        "life": 2.5
+        "additive_physical_damage": 3,
+        "increased_life": 2.5
+      },
+      "raisedBy": {
+        "additive_physical_damage": "subtree_damage",
+        "increased_life": "increased_life"
       }
     },
     "bonusSources": [
@@ -2816,6 +2808,10 @@
         "name": "Ent´s Weight",
         "description": "Chance to deal double damage on hit while in ent form.",
         "maxRank": 5,
+        "effects": {
+          "base": {"double_damage_chance": 0},
+          "perRank": {"double_damage_chance": 5}
+        },
         "proc": { "trigger": "on_hit", "chance": { "base": 0, "perRank": 5 } }
       },
       {
@@ -2845,7 +2841,7 @@
       {
         "id": "ents_roots",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [4.6, 10.4, 17.55, 25.6, 35.0], "note": "chance 4r% per attack -> Earth Bind with poison [60] = floor(W*(1+0.15r)), 3 s: expected poison per attack = 0.04r*(1+0.15r) of W (% shown, I)"}], "confidence": "C", "note": "card table p7 (C)", "plannerFix": "planner applies physical 15r as a skill-damage increase; the game makes a 4r% proc of an Earth Bind poison DoT of W*(1+0.15r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "dot", "byRank": [4.6, 10.4, 17.55, 25.6, 35.0], "note": "chance 4r% per attack -> Earth Bind with poison [60] = floor(W*(1+0.15r)), 3 s: expected poison per attack = 0.04r*(1+0.15r) of W (% shown, I)"}], "confidence": "C", "note": "card table p7 (C)", "plannerFix": "planner applies physical 15r as a skill-damage increase; the game makes a 4r% proc of an Earth Bind poison DoT of W*(1+0.15r)"},
         "name": "Ent´s Roots",
         "description": "Chance on hit to root monsters in place dealing damage over time while in ent form..",
         "maxRank": 5,
@@ -2899,7 +2895,7 @@
       {
         "id": "reflecting_branches",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "trigger on damage taken (PlayerTakeDamage); the dummy does not attack"}], "confidence": "C", "note": "card table p11 (C)", "plannerFix": "planner adds a 17r% proc with physical 100r on hit; the game triggers only when the player takes damage"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "trigger on damage taken (PlayerTakeDamage); the dummy does not attack"}], "confidence": "C", "note": "card table p11 (C)", "plannerFix": "planner adds a 17r% proc with physical 100r on hit; the game triggers only when the player takes damage"},
         "name": "Reflecting Branches",
         "description": "Chance to throw a huge branch towards monsters when struck while in ent form.",
         "maxRank": 3,
@@ -2927,7 +2923,7 @@
       {
         "id": "dominos_of_trunks",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "spawns on damage taken (PlayerTakeDamage); 0 on the dummy"}], "confidence": "C", "note": "card table p13 (C)", "plannerFix": "planner adds a 8r% proc with physical 40r and 2+r projectiles on hit; the game triggers only on damage taken"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "spawns on damage taken (PlayerTakeDamage); 0 on the dummy"}], "confidence": "C", "note": "card table p13 (C)", "plannerFix": "planner adds a 8r% proc with physical 40r and 2+r projectiles on hit; the game triggers only on damage taken"},
         "name": "Dominos of Trunks",
         "description": "Chance when struck to summon a sequence of falling tree trunks towards the target while in ent form.",
         "maxRank": 3,
@@ -2943,7 +2939,7 @@
       {
         "id": "crushing_trunksmash",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "other", "note": "[108] = floor(W*(1+0.75r)) with slow 0.5 s; no reader of [108] outside attackClasses found, so likely an extra hit but not confirmed (I)"}], "confidence": "I", "note": "card table p14 (I)", "plannerFix": "planner applies physical 75r as a skill-damage increase; the card found no reader of [108] and the effect is unconfirmed"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "[108] = floor(W*(1+0.75r)) with slow 0.5 s; no reader of [108] outside attackClasses found, so likely an extra hit but not confirmed (I)"}], "confidence": "I", "note": "card table p14 (I)", "plannerFix": "planner applies physical 75r as a skill-damage increase; the card found no reader of [108] and the effect is unconfirmed"},
         "name": "Crushing Trunksmash",
         "description": "Knock monsters back on hit while in ent form causing them to take increased damage when colliding with terrain.",
         "maxRank": 3,
@@ -2965,6 +2961,7 @@
     "kind": "active",
     "description": "Summon a maelstrom of frost around you inflicting cold and physical damage on hit.",
     "damageType": "cold",
+    "otherDamageTypes": ["physical"],
     "tags": [
       "Cast",
       "Active",
@@ -3002,14 +2999,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 182, "perLevel": 18 },
-      "flatPhysicalMin": {
-        "base": 4,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 11,
-        "perLevel": 1
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -3060,8 +3049,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 25 },
           "effects": {
-            "base": { "cold_skill_damage": 0 },
-            "perRank": { "cold_skill_damage": 5 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 5 }
           },
           "appliesStates": ["frozen"]
         }
@@ -3097,10 +3086,6 @@
         "name": "Coldsnapping Breeze",
         "description": "Chance to inflict frostbite on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_frost_bite_damage": 0},
-          "perRank": {"increased_frost_bite_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -3208,7 +3193,7 @@
       {
         "id": "meteor_of_ice",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.06, 0.16, 0.3, 0.48, 0.7, 0.96], "per": "hit", "note": "per tick chance 4r% (on the hit of the Maelstrom) -> Prophet_Maelstrom_Meteor_obj created at the position of the hit enemy (r13 = self = the dummy, @0x1452a54b2); after the fall (yy 320, g 1.25, ~23 frames) Destroy_0 (0x1495a9cb0) creates an Explosion_Item_obj (index 0x5d4, scale x3.5) at the meteor position with damage[2], damage[0] (x(1+0.5r)) and InheritModifiers (one call) -> centred on the dummy: +1 hit per proc with d*(1+0.5r); expected 0.04r*(1+0.5r) per base hit (R4 maelstrom 430#2: hit on the dummy is certain)"}], "confidence": "C", "note": "card R4 430#2 (C): the meteor explosion lands on the dummy", "plannerFix": "planner adds an area 20r to the proc; the card gives a meteor object (landing damage) with no area term"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.06, 0.16, 0.3, 0.48, 0.7, 0.96], "per": "hit", "note": "per tick chance 4r% (on the hit of the Maelstrom) -> Prophet_Maelstrom_Meteor_obj created at the position of the hit enemy (r13 = self = the dummy, @0x1452a54b2); after the fall (yy 320, g 1.25, ~23 frames) Destroy_0 (0x1495a9cb0) creates an Explosion_Item_obj (index 0x5d4, scale x3.5) at the meteor position with damage[2], damage[0] (x(1+0.5r)) and InheritModifiers (one call) -> centred on the dummy: +1 hit per proc with d*(1+0.5r); expected 0.04r*(1+0.5r) per base hit (R4 maelstrom 430#2: hit on the dummy is certain)"}], "confidence": "C", "note": "card R4 430#2 (C): the meteor explosion lands on the dummy", "plannerFix": "planner adds an area 20r to the proc; the card gives a meteor object (landing damage) with no area term"},
         "name": "Meteor of Ice",
         "description": "Chance on hit to drop a meteor of ice on its location dealing increased damage on a large radius.",
         "maxRank": 3,
@@ -3236,7 +3221,7 @@
       {
         "id": "storm_of_frost",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "other", "note": "every stormOfFrostTimerSet (about 1 s*(1-0.15r)) an ice block at a random point in a circle of radius sprite_width/2 with cold damage d*(1+0.15r); hit probability ~ (block radius+12)^2/R^2 per burst; block radius and burst count not given (I)"}], "confidence": "I", "note": "card table p14 (I)", "plannerFix": "planner applies cold 15r, area 22.5r and cast speed 15r; the card gives random-point ice blocks with (1+0.15r) damage and a hit probability per burst, cast speed is not in the card"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "every stormOfFrostTimerSet (about 1 s*(1-0.15r)) an ice block at a random point in a circle of radius sprite_width/2 with cold damage d*(1+0.15r); hit probability ~ (block radius+12)^2/R^2 per burst; block radius and burst count not given (I)"}], "confidence": "I", "note": "card table p14 (I)", "plannerFix": "planner applies cold 15r, area 22.5r and cast speed 15r; the card gives random-point ice blocks with (1+0.15r) damage and a hit probability per burst, cast speed is not in the card"},
         "name": "Storm of Frost",
         "description": "The maelstrom drops chunks of ice on a radius around you dealing area of effect damage.",
         "maxRank": 3,
@@ -3301,21 +3286,24 @@
         "rank": 1
       }
     ],
-    "passiveStats": {
-      "base": {
-        "mana": 100,
-        "attack_damage": 1
-      },
-      "perRank": {
-        "mana": 0,
-        "attack_damage": 0.2
-      }
+    "passiveConverts": {
+      "perRank": [
+        {
+          "from": "mana",
+          "to": "additive_physical_damage",
+          "basePct": 0.8,
+          "pct": 0.2,
+          "per": 100,
+          "perStep": 6,
+          "wholeSteps": true
+        }
+      ]
     }
   },
   {
     "id": "spirit_of_the_wendigo",
-    "activationKind": "cast",
-    "speedPath": "cast",
+    "activationKind": "attack",
+    "speedPath": "attack",
     "classId": "prophet",
     "name": "Spirit of The Wendigo",
     "kind": "active",
@@ -3328,6 +3316,7 @@
     ],
     "movementDuringUse": 0,
     "baseCastRate": 2.5,
+    "formCooldown": 2,
     "maxRank": 20,
     "requiresLevel": 30,
     "tree": "Skinwalker",
@@ -3341,9 +3330,11 @@
         "manaCost": 5
       }
     ],
-    "damageFormula": {
-      "base": 8,
-      "perLevel": 4.5
+    "attackKind": "attack",
+    "attackScaling": {
+      "weaponElements": true,
+      "weaponBonusScaling": true,
+      "weaponDamagePct": { "base": 100, "perLevel": 0 }
     },
     "manaCostFormula": {
       "base": 5,
@@ -3351,12 +3342,21 @@
     },
     "passiveStats": {
       "base": {
+        "attack_damage": 12.5,
+        "additive_physical_damage": 12.5,
         "increased_attack_speed": 31,
         "movement_speed": 25
       },
       "perRank": {
+        "attack_damage": 4.5,
+        "additive_physical_damage": 4.5,
         "increased_attack_speed": 2,
         "movement_speed": 0
+      },
+      "raisedBy": {
+        "attack_damage": "subtree_damage",
+        "additive_physical_damage": "subtree_damage",
+        "increased_attack_speed": "increased_attack_speed"
       }
     },
     "bonusSources": [
@@ -3395,8 +3395,8 @@
         "description": "Increases attack speed while in wendigo form.",
         "maxRank": 5,
         "effects": {
-          "base": {"faster_cast_rate": 0},
-          "perRank": {"faster_cast_rate": 15}
+          "base": {"increased_attack_speed": 0},
+          "perRank": {"increased_attack_speed": 15}
         }
       },
       {
@@ -3442,15 +3442,11 @@
         "name": "Wendigo´s Claws",
         "description": "Increases bleed damage inflicted while in wendigo form.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 20}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 20 } }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 20 }, "offTarget": true }
           ]
         }
       },
@@ -3510,14 +3506,14 @@
         "description": "Increases life steal, life steal frequency and damage while in wendigo form.",
         "maxRank": 3,
         "effects": {
-          "base": {"life_steal": 0, "faster_cast_rate": 0, "subtree_damage": 0},
-          "perRank": {"life_steal": 20, "faster_cast_rate": 15, "subtree_damage": 20}
+          "base": {"life_steal": 0, "subtree_damage": 0},
+          "perRank": {"life_steal": 20, "subtree_damage": 30}
         }
       },
       {
         "id": "clawarang",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.4, 1.8, 2.2, 2.6, 3.0, 3.4], "per": "use", "note": "each form attack throws Clawarang (1 hit on departure) with W*(1+0.4r): extra = 1*(1+0.4r) per attack; return trip adds no hit (map not cleared, 10 px/kl.)"}], "confidence": "C", "note": "card table p12 (C)", "plannerFix": "planner models a 40r physical skill damage and projectile size 15r; the game adds one Clawarang hit W*(1+0.4r) per form attack"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.4, 1.8, 2.2, 2.6, 3.0, 3.4], "per": "use", "note": "each form attack throws Clawarang (1 hit on departure) with W*(1+0.4r): extra = 1*(1+0.4r) per attack; return trip adds no hit (map not cleared, 10 px/kl.)"}], "confidence": "C", "note": "card table p12 (C)", "plannerFix": "planner models a 40r physical skill damage and projectile size 15r; the game adds one Clawarang hit W*(1+0.4r) per form attack"},
         "name": "Clawarang",
         "description": "Throw a boomerang of claws when attacking while in vendigo form. Catching the boomerang increases your damage for a short duration.",
         "maxRank": 3,
@@ -3533,10 +3529,6 @@
         "name": "Flesh Ripping Beast",
         "description": "Chance to inflict bleeding on hit with increased stacks of bleeding while in wendigo form.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 20}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 8 },

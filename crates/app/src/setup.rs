@@ -88,8 +88,8 @@ fn open(layout: &Layout) -> std::io::Result<()> {
 /// The language of the saved library, so an update speaks like the application.
 fn language() -> String {
     hsplanner_build::storage::data_directory()
-        .and_then(|directory| hsplanner_build::storage::load(&directory))
-        .map(|state| state.settings.language)
+        .ok()
+        .and_then(|directory| hsplanner_build::storage::saved_language(&directory))
         .unwrap_or_default()
 }
 

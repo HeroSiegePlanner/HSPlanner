@@ -24,7 +24,7 @@ pub enum AppliedStateSpec {
     Full {
         state: String,
         amount: Option<AmountSpec>,
-        conversion: bool,
+        multiplies: bool,
     },
 }
 
@@ -36,9 +36,18 @@ pub struct SubskillProc {
     pub effects: Option<SubskillEffect>,
     pub applies_states: Vec<AppliedStateSpec>,
     pub duration: Option<f64>,
+    /// The node whose chance this proc adds to.
+    pub raises: Option<String>,
 }
 
 impl SubskillProc {
+    fn chance(&self, rank: u32) -> f64 {
+        if rank == 0 {
+            return 0.0;
+        }
+        self.chance_base + self.chance_per_rank * f64::from(rank)
+    }
+
     pub fn rolls_once_a_use(&self) -> bool {
         is_use_trigger(&self.trigger)
     }
@@ -80,7 +89,9 @@ pub struct AppliedStateInfo {
     pub trigger: String,
     pub chance: f64,
     pub amount: Option<f64>,
-    pub conversion: bool,
+    /// The stat each point of which gives the amount.
+    pub of: Option<String>,
+    pub multiplies: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -124,7 +135,8 @@ pub fn use_roll_uptime(chance_pct: f64, duration: f64, uses_per_sec: f64) -> f64
 }
 
 /// `skill` with the use period its learned nodes set: the longest of their `use_frames` dummy
-/// effects replaces `usePeriod.extraFrames`, with its `trigger` when it gives one.
+/// effects replaces `usePeriod.extraFrames`, with its `trigger` when it gives one, and makes a
+/// skill without a use period a toggle.
 pub fn learned_use_period<'a>(
     skill: &'a SkillSpec,
     subskill_ranks: &HashMap<String, u32>,
@@ -143,14 +155,15 @@ pub fn learned_use_period<'a>(
         .filter(|(effect, _)| requires_hold(effect.requires.as_deref(), rank))
         .map(|(effect, at)| (effect.value_at(at), effect.trigger))
         .max_by(|a, b| a.0.total_cmp(&b.0));
-    let (Some((frames, trigger)), Some(period)) = (set, skill.use_period.as_ref()) else {
+    let Some((frames, trigger)) = set else {
         return Cow::Borrowed(skill);
     };
+    let period = (skill.use_period.clone()).unwrap_or_else(UsePeriodSpec::toggle);
     Cow::Owned(SkillSpec {
         use_period: Some(UsePeriodSpec {
             extra_frames: frames,
             trigger: trigger.or(period.trigger),
-            ..period.clone()
+            ..period
         }),
         ..skill.clone()
     })
@@ -206,17 +219,33 @@ pub fn aggregate_subskill_stats(
     let mut proc_stats: StatMap = HashMap::new();
     let mut applied_states: Vec<AppliedStateInfo> = Vec::new();
 
+    let rank_of = |id: &str| {
+        let rank = subskill_ranks.get(&subskill_key(&owner.id, id));
+        rank.copied().unwrap_or(0)
+    };
+    let raised = |id: &str| -> f64 {
+        let procs = (owner.subskills.iter()).filter_map(|sub| Some((sub, sub.proc.as_ref()?)));
+        (procs.filter(|(_, proc)| proc.raises.as_deref() == Some(id)))
+            .map(|(sub, proc)| proc.chance(rank_of(&sub.id)))
+            .sum()
+    };
+
+    let mut seconds = 0.0;
     for sub in &owner.subskills {
-        let rank = subskill_ranks
-            .get(&subskill_key(&owner.id, &sub.id))
-            .copied()
-            .unwrap_or(0);
+        let rank = rank_of(&sub.id);
         if rank == 0 {
             continue;
         }
         let rank_f = rank as f64;
 
         if let Some(effects) = sub.effects.as_ref() {
+            // GetTalentCooldown assigns the seconds a node adds, so the last such node counts.
+            let of = |map: &StatMap| map.get("cooldown_added").copied().unwrap_or(0.0);
+            let added = of(&effects.base) + of(&effects.per_rank) * rank_f;
+            if added > 0.0 {
+                let replaced = std::mem::replace(&mut seconds, added);
+                *stats.entry("cooldown_added".to_string()).or_insert(0.0) -= replaced;
+            }
             let has_conditional = effects
                 .base
                 .keys()
@@ -266,7 +295,7 @@ pub fn aggregate_subskill_stats(
         }
 
         if let Some(proc) = sub.proc.as_ref() {
-            let chance = proc.chance_base + proc.chance_per_rank * rank_f;
+            let chance = proc.chance(rank) + raised(&sub.id);
             let factor = chance / 100.0;
 
             if let Some(eff) = proc.effects.as_ref() {
@@ -283,13 +312,14 @@ pub fn aggregate_subskill_stats(
                             trigger: proc.trigger.clone(),
                             chance,
                             amount: None,
-                            conversion: false,
+                            of: None,
+                            multiplies: false,
                         });
                     }
                     AppliedStateSpec::Full {
                         state,
                         amount,
-                        conversion,
+                        multiplies,
                     } => {
                         let amt = amount.as_ref().map(|a| a.at(rank));
                         let amt_normalized = amt.filter(|v| *v != 0.0);
@@ -298,7 +328,8 @@ pub fn aggregate_subskill_stats(
                             trigger: proc.trigger.clone(),
                             chance,
                             amount: amt_normalized,
-                            conversion: *conversion,
+                            of: amount.as_ref().and_then(|a| a.of.clone()),
+                            multiplies: *multiplies,
                         });
                     }
                 }
@@ -477,6 +508,7 @@ mod tests {
                     effects: Some(effect(&[], &[("life", 20.0)])),
                     applies_states: vec![],
                     duration: None,
+                    raises: None,
                 }),
                 ..Default::default()
             }],
@@ -500,6 +532,7 @@ mod tests {
                     effects: None,
                     applies_states: vec![AppliedStateSpec::Name("burning".into())],
                     duration: None,
+                    raises: None,
                 }),
                 ..Default::default()
             }],
@@ -531,11 +564,12 @@ mod tests {
                         amount: Some(AmountSpec {
                             base: Some(5.0),
                             per_rank: Some(2.0),
-                            by_rank: None,
+                            ..Default::default()
                         }),
-                        conversion: false,
+                        multiplies: false,
                     }],
                     duration: None,
+                    raises: None,
                 }),
                 ..Default::default()
             }],
@@ -562,11 +596,12 @@ mod tests {
                         amount: Some(AmountSpec {
                             base: Some(0.0),
                             per_rank: Some(0.0),
-                            by_rank: None,
+                            ..Default::default()
                         }),
-                        conversion: false,
+                        multiplies: false,
                     }],
                     duration: None,
+                    raises: None,
                 }),
                 ..Default::default()
             }],
@@ -592,6 +627,7 @@ mod tests {
                     effects: Some(effect(&[("life", 5.0)], &[])),
                     applies_states: vec![],
                     duration: None,
+                    raises: None,
                 }),
                 local: false,
             }],
@@ -622,7 +658,7 @@ mod tests {
         let linear = AmountSpec {
             base: Some(5.0),
             per_rank: Some(2.0),
-            by_rank: None,
+            ..Default::default()
         };
         assert_eq!(linear.at(3), 11.0);
     }

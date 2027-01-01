@@ -19,11 +19,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 152, "perLevel": 28 },
-      "flatPhysicalMin": { "base": 3, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 10, "perLevel": 3 },
       "attackRatingPct": { "base": 0, "perLevel": 6 }
     },
     "bonusSources": [
@@ -58,10 +57,6 @@
         "name": "Contagious Mist",
         "description": "Chance to inflict poisoned on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -130,10 +125,6 @@
         "name": "Incendiary Fumes",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -225,8 +216,8 @@
         "description": "Unleash multiple miasma clouds in an arc when attacking. Miasma no longer requires you to strike a target.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "projectile_count": 0},
-          "perRank": {"of_total_damage": 24, "projectile_count": 2}
+          "base": {"retained_damage_percent": 0, "projectile_count": 0},
+          "perRank": {"retained_damage_percent": 24, "projectile_count": 2}
         }
       },
       {
@@ -262,12 +253,15 @@
     "ranks": [{ "rank": 1, "manaCost": 5 }],
     "attackKind": "attack",
     "manaCostFormula": { "base": 5, "perLevel": 1 },
+    "inflicts": {
+      "state": "bleeding",
+      "percent": { "base": 46, "perLevel": 4 },
+      "rankOf": "Malpractice"
+    },
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 176, "perLevel": 24 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 12, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -302,15 +296,11 @@
         "name": "Cutting Edge",
         "description": "Inflict bleeding to targets on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 15 } }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 15 }, "multiplies": true }
           ]
         }
       },
@@ -361,15 +351,11 @@
         "name": "Exsanguination",
         "description": "Chance on attack to inflict increased bleed damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 15 } }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 15 }, "multiplies": true }
           ]
         }
       },
@@ -444,7 +430,7 @@
       {
         "id": "blood_thaumaturgist",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5, 6], "note": "n += 1r scalpels in the fan (projType 0, no [163] chain)"}, {"kind": "extra_hits", "byRank": [5, 5, 5], "per": "use", "replacesProjectileHits": true, "note": "card H(n) with the 6 px offset (Resztki): n = 2, 3, 4 -> H = 2 hitting scalpels (base n = 1: H = 1), each stuck scalpel = 4 ticks (1.5 s / 0.5 s, rule 2; rule 20 may lower it) + 1 retreat hit = 5 hits, the same 5 as base scalpel + chain -> total 10 vs base 5 -> +5 for r = 1..3; the old default conversion (perExtraProjectile 1.0) gave +1, +2, +3"}, {"kind": "other", "byRank": [0.25, 0.5, 0.75], "note": "retreat hit damage ratio 0.25r per 100 Vitality: d0*(1 + Vit/100*0.25r); stuck scalpel hits = 1 + floor(1.5/0.5) = 4 hits d0 + 1 retreat hit; the number is the Vitality-scaled part of the retreat hit (the planner must multiply by Vit/100)"}], "confidence": "I", "note": "card 272 p12 + base 'Trafienia' paragraph with Resztki 9 (H = 1,2,2,2,2,2); retreat timing +-1 hit I", "plannerFix": "stuck-scalpel model (4 ticks + retreat hit, chain removed) is missing; planner conversion_vitality is the retreat damage, not a hit count; the default projectile conversion misses the explicit H(n)"},
+        "dummy": {"count": {"base": 0.2}, "effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5, 6], "note": "n += 1r scalpels in the fan (projType 0, no [163] chain)"}, {"kind": "extra_hits", "byRank": [5, 5, 5], "per": "use", "replacesProjectileHits": true, "note": "card H(n) with the 6 px offset (Resztki): n = 2, 3, 4 -> H = 2 hitting scalpels (base n = 1: H = 1), each stuck scalpel = 4 ticks (1.5 s / 0.5 s, rule 2; rule 20 may lower it) + 1 retreat hit = 5 hits, the same 5 as base scalpel + chain -> total 10 vs base 5 -> +5 for r = 1..3; the old default conversion (perExtraProjectile 1.0) gave +1, +2, +3"}, {"kind": "other", "byRank": [0.25, 0.5, 0.75], "note": "retreat hit damage ratio 0.25r per 100 Vitality: d0*(1 + Vit/100*0.25r); stuck scalpel hits = 1 + floor(1.5/0.5) = 4 hits d0 + 1 retreat hit; the number is the Vitality-scaled part of the retreat hit (the planner must multiply by Vit/100)"}], "confidence": "I", "note": "card 272 p12 + base 'Trafienia' paragraph with Resztki 9 (H = 1,2,2,2,2,2); retreat timing +-1 hit I", "plannerFix": "stuck-scalpel model (4 ticks + retreat hit, chain removed) is missing; planner conversion_vitality is the retreat damage, not a hit count; the default projectile conversion misses the explicit H(n)"},
         "name": "Blood Thaumaturgist",
         "description": "Throw multiple knives in an arc. The knives stick to the targets for a short duration before pulling back to you dealing increased damage according to your vitality.",
         "maxRank": 3,
@@ -468,7 +454,7 @@
       {
         "id": "cutting_storm",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "chance 6r% per hit to spawn 3r Surgical_Storm_obj blades orbiting the hit point at r = 54 px (4 deg/frame); contact needs <= 25.6 px, so 0 hits on a lone dummy at 160 px"}], "confidence": "I", "note": "card 272 p14 (C/I)", "plannerFix": "planner adds 3r projectiles with 15r% damage per proc; in game the orbit never touches the dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "chance 6r% per hit to spawn 3r Surgical_Storm_obj blades orbiting the hit point at r = 54 px (4 deg/frame); contact needs <= 25.6 px, so 0 hits on a lone dummy at 160 px"}], "confidence": "I", "note": "card 272 p14 (C/I)", "plannerFix": "planner adds 3r projectiles with 15r% damage per proc; in game the orbit never touches the dummy"},
         "name": "Cutting Storm",
         "description": "Knives have a chance to conjure a spinning knife tornado on hit dealing increased damage over time.",
         "maxRank": 3,
@@ -589,9 +575,16 @@
     "tree": "Sanguine Physician",
     "position": { "row": 3, "col": 2 },
     "ranks": [{ "rank": 1 }],
-    "passiveStats": {
-      "base": { "physical_damage": 1, "life_converted_to_damage": 300 },
-      "perRank": { "physical_damage": 1, "life_converted_to_damage": 60 }
+    "passiveConverts": {
+      "perRank": [
+        {
+          "from": "life",
+          "to": "additive_physical_damage",
+          "pct": 1,
+          "per": 240,
+          "perStep": 60
+        }
+      ]
     }
   },
   {
@@ -797,8 +790,8 @@
         "description": "Toxic flask emmits toxic clouds towards nearby monsters inflicting poisoned when hitting the ground.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_count": 0, "increased_poisoned_damage": 0},
-          "perRank": {"projectile_count": 2, "increased_poisoned_damage": 25}
+          "base": {"projectile_count": 0},
+          "perRank": {"projectile_count": 2}
         },
         "proc": {
           "trigger": "on_hit",
@@ -912,10 +905,6 @@
         "name": "Corrosive Burning",
         "description": "Chance to inflict poisoned on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -947,7 +936,7 @@
       {
         "id": "trifurcate_blow",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "chance 10r% once per cast: skillTrails = 15r% -> 3 flames per emission 30 deg apart; the middle flame (i = 1) keeps the full d5 (base flame, no change), the side flames (+-30 deg, damage floor(d5*0.15r)) pass 80 px beside the dummy at 160 px (> 12 + 17.3*1.5 = 38 px) and miss -> p5 has no effect on the dummy (R4 283#1)"}], "confidence": "C", "note": "card 283 p5 + R4 283#1 (side multiplier determined: asm 0x149059747-0x1490598c3; was I)", "plannerFix": "planner adds 15r% of total damage on an on_cast proc; in game only the side flames get floor(d5*0.15r) and they miss the dummy at 160 px"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "chance 10r% once per cast: skillTrails = 15r% -> 3 flames per emission 30 deg apart; the middle flame (i = 1) keeps the full d5 (base flame, no change), the side flames (+-30 deg, damage floor(d5*0.15r)) pass 80 px beside the dummy at 160 px (> 12 + 17.3*1.5 = 38 px) and miss -> p5 has no effect on the dummy (R4 283#1)"}], "confidence": "C", "note": "card 283 p5 + R4 283#1 (side multiplier determined: asm 0x149059747-0x1490598c3; was I)", "plannerFix": "planner adds 15r% of total damage on an on_cast proc; in game only the side flames get floor(d5*0.15r) and they miss the dummy at 160 px"},
         "name": "Trifurcate Blow",
         "description": "Chance on cast to unleash two additional trails of crematus dealing a portion of the damage.",
         "maxRank": 5,
@@ -1016,7 +1005,7 @@
       {
         "id": "bursting_pustules",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.1917, 0.3167, 0.4417, 0.5667, 0.6917, 0.8167, 0.9417, 1.0667], "per": "hit", "note": "each hit adds a stack of buff 74 (5 s, max 15); at 15 stacks a Bursting_Pustules_obj with d5*(1 + 15*0.125r) = d5*(1 + 1.875r) and the buff is removed: expected extra per hit = (1 + 1.875r)/15"}], "confidence": "C", "note": "card 283 p10 (C mechanism; multiplier 1 + (1+1.875r)/15 per card)", "plannerFix": "planner poison_skill_damage 12.5/r is the explosion factor, which in game gives one extra hit of (1+1.875r)*d5 per 15 hits, not a damage bonus on all hits"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.1917, 0.3167, 0.4417, 0.5667, 0.6917, 0.8167, 0.9417, 1.0667], "per": "hit", "note": "each hit adds a stack of buff 74 (5 s, max 15); at 15 stacks a Bursting_Pustules_obj with d5*(1 + 15*0.125r) = d5*(1 + 1.875r) and the buff is removed: expected extra per hit = (1 + 1.875r)/15"}], "confidence": "C", "note": "card 283 p10 (C mechanism; multiplier 1 + (1+1.875r)/15 per card)", "plannerFix": "planner poison_skill_damage 12.5/r is the explosion factor, which in game gives one extra hit of (1+1.875r)*d5 per 15 hits, not a damage bonus on all hits"},
         "name": "Bursting Pustules",
         "description": "Damaging a monster with crematus inflicts a stack of pustules. At full stacks unleash a burst of poison dealing area of effect damage.",
         "maxRank": 5,
@@ -1165,10 +1154,6 @@
         "name": "Plague Carriers",
         "description": "Chance for rats to explode into plagued chunks of meat dealing damage and inflicting poisoned on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 8 },
@@ -1276,10 +1261,6 @@
         "name": "Spreading Infestation",
         "description": "Increases the proc chance and poisoned damage of plague carriers. Plague carriers now additionally sends multiple piercing rats towards nearby monsters.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
@@ -1363,6 +1344,7 @@
     "tree": "Plague Caller",
     "position": { "row": 2, "col": 2 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
+    "inflicts": { "state": "poisoned", "percent": { "base": 100, "perLevel": 0 } },
     "damageFormula": { "base": 0, "perLevel": 8.25 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
@@ -1520,8 +1502,8 @@
         "description": "Poisoned from plague master inflicts additional stacks of poisoned.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "max_skill_stacks": 0},
-          "perRank": {"of_total_damage": 30, "max_skill_stacks": 2}
+          "base": {"retained_damage_percent": 0, "max_skill_stacks": 0},
+          "perRank": {"retained_damage_percent": 30, "max_skill_stacks": 2}
         }
       },
       {
@@ -1555,19 +1537,19 @@
       {
         "id": "raise_from_the_pestilence",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "buff 75 on the enemy at its death ([754] = 100%/r, 40%/r; 3 s), the dummy does not die; no LSSD for this subskill in the card"}], "confidence": "I", "note": "card 288 p14 (I)", "plannerFix": "planner adds poison_skill_damage 100/r and on_hit poisoned 40/r, but in game the effect is at enemy death only (no LSSD, no on-hit poison)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "buff 75 on the enemy at its death ([754] = 100%/r, 40%/r; 3 s), the dummy does not die; no LSSD for this subskill in the card"}], "confidence": "I", "note": "card 288 p14 (I)", "plannerFix": "planner adds poison_skill_damage 100/r and on_hit poisoned 40/r, but in game the effect is at enemy death only (no LSSD, no on-hit poison)"},
         "name": "Raise from the Pestilence",
         "description": "Monsters killed by plague master spawn a toxic anomaly. Toxic anomalies seek nearby monsters exploding on hit dealing increased area of effect damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"poison_skill_damage": 0, "increased_poisoned_damage": 0},
-          "perRank": {"poison_skill_damage": 100, "increased_poisoned_damage": 40}
+          "base": {"poison_skill_damage": 0},
+          "perRank": {"poison_skill_damage": 100}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 40 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 40 }, "offTarget": true }
           ]
         }
       }
@@ -1703,10 +1685,6 @@
         "name": "Leaking Dents",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1818,6 +1796,7 @@
     "kind": "active",
     "description": "Summon randy the rancid rat to fight for you dealing poison damage.",
     "damageType": "poison",
+    "summonHit": {},
     "tags": ["Cast", "Active", "Spell", "Summon"],
     "baseCooldown": 15,
     "maxRank": 20,
@@ -1825,7 +1804,7 @@
     "tree": "Plague Caller",
     "position": { "row": 4, "col": 1 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": 1, "perLevel": 109 },
+    "damageFormula": { "base": 0, "perLevel": 15.75 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
       { "source": "Plague of Rats", "stat": "poison_skill_damage", "value": 12.5, "per": "skill_level" },
@@ -1901,8 +1880,8 @@
         "description": "Randy the rancid rat gains an aura inflicting monsters with poisoned.",
         "maxRank": 5,
         "effects": {
-          "base": {"increased_poisoned_damage": 0, "area_of_effect": 0},
-          "perRank": {"increased_poisoned_damage": 10, "area_of_effect": 15}
+          "base": {"area_of_effect": 0},
+          "perRank": {"area_of_effect": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1919,10 +1898,6 @@
         "name": "Disease Hoarder",
         "description": "Increases the poisoned inflicted by randy the rancid rat.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1977,11 +1952,7 @@
         "dummy": {"effects": [{"kind": "other", "byRank": [6, 12, 18, 24, 30], "note": "host.playerEffect[274] = 6%/r: damage/life division with the player (not read in the card); value = the percent; no dummy damage value determined"}], "confidence": "I", "note": "card 289 p10 (I)", "plannerFix": "planner models it as poison_skill_damage 6/r; in game it is a division of damage/life with the player (playerEffect 274), not poison damage"},
         "name": "Vital Division",
         "description": "Redirect a portion of incoming damage to randy the rancid rat.",
-        "maxRank": 5,
-        "effects": {
-          "base": {"poison_skill_damage": 0},
-          "perRank": {"poison_skill_damage": 6}
-        }
+        "maxRank": 5
       },
       {
         "id": "randy_rider",
@@ -1998,7 +1969,7 @@
       {
         "id": "dragorat",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.15, 0.6, 1.35, 2.4, 3.75, 5.4], "per": "use", "note": "R4 289#0 (SummonAttackScript L542-L559, read on every attack, C): dragoRat = [25r%, 15r%, 10r]: chance 10r% per attack -> a Crematus controller at Randy (6 flames, 6 frames apart, aim direction with 8 deg fan, ignoreHost) with damage[5] = floor(d5*25r%) per flame: 0.1r * 6 * 0.25r = 0.15 r^2 hits of d5 per entity action (card: 0.15, 0.6, 1.35, 2.4, 3.75 for r = 1..5); flames reaching the dummy assumed (Randy in strike range, I)"}], "confidence": "I", "note": "card 289 p12 + R4 289#0", "plannerFix": "planner area 15/r and poison 25/r on the on_hit proc; in game a 10r% chance per attack of 6 flames of 25r% d5"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.15, 0.6, 1.35, 2.4, 3.75, 5.4], "per": "use", "note": "R4 289#0 (SummonAttackScript L542-L559, read on every attack, C): dragoRat = [25r%, 15r%, 10r]: chance 10r% per attack -> a Crematus controller at Randy (6 flames, 6 frames apart, aim direction with 8 deg fan, ignoreHost) with damage[5] = floor(d5*25r%) per flame: 0.1r * 6 * 0.25r = 0.15 r^2 hits of d5 per entity action (card: 0.15, 0.6, 1.35, 2.4, 3.75 for r = 1..5); flames reaching the dummy assumed (Randy in strike range, I)"}], "confidence": "I", "note": "card 289 p12 + R4 289#0", "plannerFix": "planner area 15/r and poison 25/r on the on_hit proc; in game a 10r% chance per attack of 6 flames of 25r% d5"},
         "name": "Dragorat",
         "description": "Randy the rancid rat unleashes a breath of fire when attacking.",
         "maxRank": 3,
@@ -2014,7 +1985,7 @@
       {
         "id": "qa3_modified_specimen",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0.4, 0.8, 1.2], "note": "qA3Specimen = [40%/r, 1/r]: every 20 s, 1r QA3_Specimen_obj for 15 s (uptime 0.75) with floor(d5*40r%) per hit; value = damage ratio per specimen hit; the specimen attack cadence is in reports/summons.md (not read here), so the hits per second are not determined (I)"}], "confidence": "I", "note": "card 289 p13 (C spawn rule, I cadence)", "plannerFix": "planner summon_max_amount 1/r and of_total_damage 40/r with no uptime; in game the specimens live 15 of every 20 s"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "byRank": [0.4, 0.8, 1.2], "note": "qA3Specimen = [40%/r, 1/r]: every 20 s, 1r QA3_Specimen_obj for 15 s (uptime 0.75) with floor(d5*40r%) per hit; value = damage ratio per specimen hit; the specimen attack cadence is in reports/summons.md (not read here), so the hits per second are not determined (I)"}], "confidence": "I", "note": "card 289 p13 (C spawn rule, I cadence)", "plannerFix": "planner summon_max_amount 1/r and of_total_damage 40/r with no uptime; in game the specimens live 15 of every 20 s"},
         "name": "QA3-Modified Specimen",
         "description": "Randy the rancid rat summons additional tiny rats armed with blunderbusses dealing a portion of the damage on hit.",
         "maxRank": 3,

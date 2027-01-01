@@ -1,4 +1,5 @@
 //! Application preferences dialog, after the reference SettingsModal.
+use crate::chrome::SAVE_SHORTCUT;
 use gpui_kit::{base::Link, component::checkbox::Checkbox, prelude::*, *};
 use hsplanner_build::session::{Session, Settings};
 use hsplanner_ui::components::{ModalSize, PlannerDialogExt};
@@ -13,16 +14,11 @@ use hsplanner_ui::{
 
 const KOFI_URL: &str = "https://ko-fi.com/zium1337";
 const GITHUB_URL: &str = "https://github.com/zium1337/HSPlanner";
-const SAVE_SHORTCUT: &str = if cfg!(target_os = "macos") {
-    "⌘S"
-} else {
-    "Ctrl+S"
-};
-const NUMBER_SCALES: [(&str, &str, &str); 4] = [
-    ("none", "settings.none", "12,345"),
-    ("thousands", "settings.thousands", "12.3k"),
-    ("millions", "settings.millions", "12.3M"),
-    ("billions", "settings.billions", "12.3B"),
+const NUMBER_SCALES: [(&str, &str, f64); 4] = [
+    ("none", "settings.none", 12_345.),
+    ("thousands", "settings.thousands", 12_345.),
+    ("millions", "settings.millions", 12_345_678.),
+    ("billions", "settings.billions", 12_345_678_901.),
 ];
 const PREVIEW_SAMPLES: [f64; 3] = [45_678., 12_345_678., 2_500_000_000.];
 
@@ -176,7 +172,7 @@ impl Render for SettingsView {
                     .children(NUMBER_SCALES.into_iter().map(|(key, label, sample)| {
                         segment(
                             SharedString::from(format!("settings-scale-{key}")),
-                            format!("{} · {sample}", tr(label)),
+                            format!("{} · {}", tr(label), compact(sample, key)),
                             scale == key,
                             cx,
                         )
@@ -214,8 +210,7 @@ impl Render for SettingsView {
                             this.edit(cx, |settings| settings.ui_zoom = step);
                         }))
                     })),
-            )
-            .child(hint(tr("settings.zoom_hint").into(), p.faint));
+            );
         let updates = section("settings-updates", tr("settings.updates"), cx)
             .child(
                 Checkbox::new("settings-beta")
@@ -306,5 +301,16 @@ impl Render for SettingsView {
                     .child(updates)
                     .child(credits),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{NUMBER_SCALES, compact};
+
+    #[test]
+    fn each_number_scale_shows_what_it_does_to_a_number() {
+        let samples = NUMBER_SCALES.map(|(key, _, sample)| compact(sample, key));
+        assert_eq!(samples, ["12,345", "12.3k", "12.3M", "12.3B"]);
     }
 }

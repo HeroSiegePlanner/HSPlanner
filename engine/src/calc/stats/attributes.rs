@@ -9,7 +9,7 @@ const ELEMS: [&str; 5] = [
 ];
 
 // (item display key, target key, label, target is an attribute → attr_sources)
-const MAP: [(&str, &str, &str, bool); 13] = [
+const MAP: [(&str, &str, &str, bool); 14] = [
     (
         "mana_based_on_level",
         "mana",
@@ -34,6 +34,13 @@ const MAP: [(&str, &str, &str, bool); 13] = [
         "Enhanced Damage (Based on Level)",
         false,
     ),
+    (
+        "defense_based_on_level",
+        "defense",
+        "Defense (Based on Level)",
+        false,
+    ),
+    // That of an item raises the item; this is left for jewels in the tree.
     (
         "enhanced_defense_based_on_level",
         "enhanced_defense",
@@ -472,6 +479,7 @@ pub(crate) fn skill_spec_to_subskill_owner(
                         chance_base: p.chance.base.unwrap_or(0.0),
                         chance_per_rank: p.chance.per_rank.unwrap_or(0.0),
                         duration: p.duration,
+                        raises: p.raises.clone(),
                         effects: p.effects.as_ref().map(|e| effect(sub, e)),
                         applies_states: p
                             .applies_states
@@ -486,11 +494,12 @@ pub(crate) fn skill_spec_to_subskill_owner(
                                         AppliedStateValue::Full {
                                             state,
                                             amount,
-                                            conversion,
+                                            multiplies,
+                                            ..
                                         } => AppliedStateSpec::Full {
                                             state: state.clone(),
                                             amount: amount.clone(),
-                                            conversion: *conversion,
+                                            multiplies: *multiplies,
                                         },
                                     })
                                     .collect()
@@ -558,7 +567,9 @@ pub fn apply_subskill_aggregation(
                 } else {
                     value
                 };
-                if value == 0.0 {
+                // A form's own values already hold what these nodes add.
+                let raises_form = (skill.form_raises().into_iter().flatten()).any(|r| r.1 == key);
+                if value == 0.0 || raises_form {
                     continue;
                 }
                 let target = if local || is_skill_scoped(key) {
@@ -798,9 +809,7 @@ fn granting_item_stat_sum(inventory: &Inventory, skill_name: &str) -> Ranged {
         if !grants {
             continue;
         }
-        let stars = data::can_star_forge(slot, &base.rarity)
-            .then_some(item.stars)
-            .flatten();
+        let stars = data::effective_stars(slot, base, item);
         let sum = base
             .implicit
             .iter()
@@ -823,6 +832,7 @@ pub fn apply_item_granted_passive_stats(
     player_conditions: &HashMap<String, bool>,
     attr_sources: &mut SourceMap,
     stat_sources: &mut SourceMap,
+    reach: &mut PassiveReach,
 ) -> HashMap<String, Ranged> {
     let mut ranks = aggregate_item_skill_bonuses(inventory, &data::data().items);
     if let Some(extra) = extra_ranks {
@@ -833,6 +843,7 @@ pub fn apply_item_granted_passive_stats(
             entry.1 = entry.1.max(max);
         }
     }
+    ranks.retain(|name, _| !reach.learned.contains(name));
     let proc_ranks = proc_buff_ranks(inventory);
     for granted in data::item_granted_skills().iter() {
         let key = normalize_skill_name(&granted.name);
@@ -841,7 +852,7 @@ pub fn apply_item_granted_passive_stats(
             Some(proc) if granted.condition.is_some() => (own.0.max(proc.0), own.1.max(proc.1)),
             _ => own,
         };
-        if rank_max <= 0.0 {
+        if rank_max <= 0.0 || unmet_weapon(granted.weapon_requirement, inventory).is_some() {
             continue;
         }
         let Some(passive) = granted.passive_stats.as_ref() else {
@@ -896,6 +907,20 @@ pub fn apply_item_granted_passive_stats(
             if is_zero(*v) {
                 continue;
             }
+            if let Some(only) = passive.only.as_ref() {
+                for (skill_id, keys) in only {
+                    if let Some(read) = keys.get(k) {
+                        let source = SourceContribution {
+                            label: label.clone(),
+                            source_type: SourceType::Item,
+                            value: *v,
+                            forge: None,
+                        };
+                        reach.of_skills.push((skill_id, read, source));
+                    }
+                }
+                continue;
+            }
             apply_contribution(
                 attr_sources,
                 stat_sources,
@@ -946,7 +971,8 @@ pub fn apply_class_scoped_all_skills(class_id: Option<&str>, stat_sources: &mut 
     }
 }
 
-// Every point of summed elemental resistance adds `damage_per_resist_point`% ED.
+// Every point of summed elemental resistance adds `damage_per_resist_point`% Total Damage; a sum
+// below zero takes nothing away.
 // Runs after fan-out so buckets already include the all_resistances spread.
 pub fn apply_damage_per_resist(stat_sources: &mut SourceMap) {
     // Raw (unfloored) sums: the per-point rate is fractional (e.g. 0.4).
@@ -965,13 +991,13 @@ pub fn apply_damage_per_resist(stat_sources: &mut SourceMap) {
             resist.1 += r.1;
         }
     }
-    let bonus = (resist.0 * rate.0, resist.1 * rate.1);
+    let bonus = (resist.0.max(0.0) * rate.0, resist.1.max(0.0) * rate.1);
     if bonus.0 == 0.0 && bonus.1 == 0.0 {
         return;
     }
     push_source(
         stat_sources,
-        "enhanced_damage",
+        "damage",
         SourceContribution {
             label: "Damage from Resistances".to_string(),
             source_type: SourceType::Item,

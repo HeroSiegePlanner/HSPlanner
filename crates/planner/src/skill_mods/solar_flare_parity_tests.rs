@@ -15,6 +15,10 @@ const OUTGROWN: [[(&str, u32); 2]; 3] = [
     [("solar_orbs", 6), ("searing_flares", 6)],
 ];
 
+/// The rows count a lucky cast's extra flares at Burst of Power's whole bonus, which the tree's
+/// other damage dilutes in the game: how far over the sim that leaves them, at the most.
+const UNDILUTED: f32 = 0.1;
+
 type Ranks = Vec<(&'static str, u32)>;
 
 /// The odds, 0 to 1, of `node`'s cast roll in `ranks`.
@@ -58,45 +62,14 @@ fn expected(ranks: &[(&str, u32)]) -> f32 {
     })
 }
 
-/// Hits a use lands with Burst of Power's bonus whole on its lucky casts, as the engine's pools
-/// take it: the sim dilutes it by the subtree's other damage (L0xe1).
-fn undiluted(ranks: &[(&str, u32)]) -> f32 {
-    let bonus = burst_bonus(ranks);
-    over_rolls(ranks, |cast, burning, burst| {
-        let timeline = parity::play(SKILL, &made(ranks, cast, burning, burst), 1);
-        let hits = timeline.hits.len() as f32;
-        if burst { hits * (1. + bonus) } else { hits }
-    })
-}
-
-/// Burst of Power's fire damage on a lucky cast at its rank in `ranks`, 0 to 1.
-fn burst_bonus(ranks: &[(&str, u32)]) -> f32 {
-    let (chance, rank) = (
-        odds(ranks, BURST),
-        ranks.iter().find(|(id, _)| *id == BURST),
-    );
-    let node = parity::nodes(CLASS, SKILL)
-        .iter()
-        .find(|node| node.id == BURST);
-    match (node, rank) {
-        (Some(node), Some(&(_, rank))) if chance > 0. => {
-            node.planner_stat("fire_skill_damage", rank) as f32 / 100. / chance
-        }
-        _ => 0.,
-    }
-}
-
-/// The engine averages Burst of Power's roll, which the sim draws as a share of the whole cast,
-/// into its hit as fire skill damage.
 fn engine(ranks: &[(&str, u32)]) -> f32 {
-    let burst = parity::engine_skill_roll(CLASS, SKILL, ranks, BURST);
-    parity::engine_weighted(CLASS, SKILL, ranks) * burst
+    parity::engine_weighted(CLASS, SKILL, ranks)
 }
 
-/// Each of `together` landed by `sim` and counted by the engine within 0.01.
-fn agree(sim: impl Fn(&[(&str, u32)]) -> f32, together: &[Ranks]) {
+/// Each of `together` landed by the sim and counted by the engine within 0.01.
+fn agree(together: &[Ranks]) {
     let miss = |ranks: &Ranks| {
-        let (sim, engine) = (sim(ranks), engine(ranks));
+        let (sim, engine) = (expected(ranks), engine(ranks));
         let off = (sim - engine).abs() >= 0.01;
         off.then(|| format!("{ranks:?}: sim {sim:.4}, engine {engine:.4}"))
     };
@@ -130,8 +103,8 @@ fn the_engines_subskill_hits_follow_the_sim() {
     );
     let wrong = parity::misses_past(CLASS, SKILL, expected, engine, 0.01, parity::GRANTED);
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
-    agree(expected, &pairs((BURST, 5), ("solar_fireworks", 4)));
-    agree(expected, &pairs((BURST, 5), ("searing_flares", 3)));
+    agree(&pairs((BURST, 5), ("solar_fireworks", 4)));
+    agree(&pairs((BURST, 5), ("searing_flares", 3)));
 }
 
 #[test]
@@ -166,7 +139,7 @@ fn the_engine_follows_the_transformations_and_the_flares_they_ring_out() {
         }
     }
     together.retain(|ranks| !ranks.is_empty() && !OUTGROWN.iter().any(|c| ranks.as_slice() == c));
-    agree(expected, &together);
+    agree(&together);
 }
 
 #[test]
@@ -181,13 +154,19 @@ fn explosive_flares_go_off_only_on_a_cast_that_burns() {
     ] {
         together.push(vec![("explosive_flares", 5), (BURNING, 3), node]);
     }
-    agree(expected, &together);
+    agree(&together);
 }
 
 #[test]
-fn burst_of_powers_flares_follow_the_sim_under_grand_flare_and_suns_orbit() {
+fn burst_of_powers_flares_run_over_the_sim_once_the_tree_dilutes_their_bonus() {
     let mut together = pairs(("grand_flare", 3), (BURST, 5));
     together.extend(pairs(("suns_orbit", 3), (BURST, 5)));
     together.push(vec![("grand_flare", 1), (BURST, 3), ("solar_fireworks", 2)]);
-    agree(undiluted, &together);
+    let miss = |ranks: &Ranks| {
+        let over = engine(ranks) / expected(ranks) - 1.;
+        let off = !(-0.005..UNDILUTED).contains(&over);
+        off.then(|| format!("{ranks:?}: {over:.4}"))
+    };
+    let wrong: Vec<String> = together.iter().filter_map(miss).collect();
+    assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }

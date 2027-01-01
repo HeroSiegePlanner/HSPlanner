@@ -2,33 +2,20 @@ use gpui_kit::{
     App, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div, relative, rems,
 };
 use hsplanner_engine::calc::{performance_diff::PerformanceDiff, skills::Ranged};
-use hsplanner_ui::i18n::{tr, trf};
+use hsplanner_ui::{
+    i18n::{tr, trf},
+    numbers::{number, range},
+};
 
 use crate::{build_session::PreviewResult, theme::TooltipTheme};
 
 pub fn format_number(value: f64, percent: bool) -> String {
-    let number = if (value - value.round()).abs() < 0.05 {
-        format!("{value:.0}")
-    } else {
-        format!("{value:.1}")
-    };
-    if percent {
-        format!("{number}%")
-    } else {
-        number
-    }
+    format_range((value, value), percent)
 }
 
 pub fn format_range(value: Ranged, percent: bool) -> String {
-    if (value.1 - value.0).abs() < 0.001 {
-        format_number(value.0, percent)
-    } else {
-        format!(
-            "{}–{}",
-            format_number(value.0, percent),
-            format_number(value.1, percent)
-        )
-    }
+    let text = range(&number(value.0, 1), &number(value.1, 1));
+    if percent { format!("{text}%") } else { text }
 }
 
 pub(crate) fn change_row(change: &PerformanceDiff, palette: &TooltipTheme) -> Stateful<Div> {
@@ -145,4 +132,17 @@ pub fn preview_changes(
         panel = panel.child(group);
     }
     panel
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[::core::prelude::v1::test]
+    fn a_range_says_its_unit_once() {
+        assert_eq!(format_range((25., 35.), true), "25–35%");
+        assert_eq!(format_range((-33.4, -12.3), true), "-33.4 – -12.3%");
+        assert_eq!(format_range((12_345., 12_345.), false), "12,345");
+        assert_eq!(format_range((1.71, 1.88), false), "1.7–1.9");
+    }
 }

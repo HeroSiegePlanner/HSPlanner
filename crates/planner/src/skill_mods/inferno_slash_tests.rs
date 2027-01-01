@@ -131,10 +131,10 @@ fn the_base_use_is_the_swing_and_one_wave_hitting_once_mid_flight() {
 
 #[test]
 fn infernal_reach_speeds_the_wave_up_so_it_hits_sooner() {
-    let timeline = play(&spawns(&[("infernal_reach", 5)]));
-    // projEffect[197] = 1 + 15 % × rank sets deltaSpeed 5 × 1.75 = 8.75 px a frame.
-    assert_eq!(shapes_at(&timeline, WAVE, 2)[0].pos, [8.75, 0.]);
-    assert_eq!(timeline.hits, [10]);
+    let timeline = play(&spawns(&[("infernal_reach", 3)]));
+    // projEffect[197] = 1 + 35 % × rank sets deltaSpeed 5 × 2.05 = 10.25 px a frame.
+    assert_eq!(shapes_at(&timeline, WAVE, 2)[0].pos, [10.25, 0.]);
+    assert_eq!(timeline.hits, [9]);
 }
 
 #[test]

@@ -1742,13 +1742,17 @@
     "mountain_fall": {
       "add": [
         "Explosion"
+      ],
+      "remove": [
+        "Area of Effect"
       ]
     }
   },
   "seismic_slam": {
     "polar_shift": {
       "add": [
-        "Movement"
+        "Movement",
+        "Leap"
       ]
     }
   },
@@ -1764,6 +1768,11 @@
     "chainslicing_tomahawk": {
       "add": [
         "Ranged"
+      ]
+    },
+    "scattering_battlegear": {
+      "add": [
+        "Projectile"
       ]
     }
   },

@@ -1,21 +1,68 @@
 //! Equipped-item editor presentation; draft and calculation operations remain in GearView.
 use super::*;
 use crate::gear_sections::{
-    Section, Tone, chip, empty_note, eyebrow, ghost_button, group_header, header_action, hint,
-    icon_button, mono_summary, row_box, row_index, section_card, units,
+    Section, Tone, chip, empty_note, eyebrow, ghost_button, header_action, hint, icon_button,
+    mono_summary, row_index, section_card, section_rows, units,
 };
 use crate::item_tooltip;
 use crate::skill_details::stat_name;
-use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants};
+use gpui_kit::base::TestSupportExt;
+use gpui_kit::component::{
+    Icon, IconName,
+    button::{ButtonCustomVariant, ButtonVariants},
+};
 use hsplanner_engine::calc::affix::{apply_stars_to_ranged_value, rolled_affix_value_with_stars};
-use hsplanner_engine::calc::rank::{item_skill_bonus_override, item_skill_rank_range};
-use hsplanner_engine::calc::types::{ItemBase, ItemSet};
-use hsplanner_ui::controls::{ButtonSize, ButtonTone, command_button, modal_button};
+use hsplanner_engine::calc::affix_skills::{as_rolled, chance_range, rolled_chance, rolls_a_skill};
+use hsplanner_engine::calc::rank::{
+    RANDOM_SKILL_NAME, item_skill_bonus_override, item_skill_rank_range,
+};
+use hsplanner_engine::calc::stats::is_rainbow_socket;
+use hsplanner_engine::calc::types::{Affix, EquippedAffix, ItemBase, ItemSet};
+use hsplanner_ui::components::modal_footer;
+use hsplanner_ui::controls::{ButtonSize, ButtonTone, command_button, commit_button, modal_button};
 use hsplanner_ui::scroll::PageScroll;
 use hsplanner_ui::tooltip::CursorTooltipExt;
 use hsplanner_ui::tooltip_text::TooltipText;
 
 const KEY: &str = "relic-tier";
+
+const MAX_STARS: u32 = 5;
+const COMPARISON_WIDTH: f32 = 37.5;
+/// Below this window width, in rems, the comparison goes under the sections.
+const STACKED_BELOW: f32 = 72.;
+
+fn is_stacked(window: &Window) -> bool {
+    window.viewport_size().width < window.rem_size() * STACKED_BELOW
+}
+
+/// The affix's text without its first number, and its name where the text does not say it.
+fn affix_label(affix: &Affix, worn: &EquippedAffix, value: f64) -> String {
+    let rolled = as_rolled(affix, worn, RANDOM_SKILL_NAME);
+    let level = chance_range(affix);
+    let level = level.and_then(|_| item_tooltip::describe_affix_value(&rolled, value));
+    let text = level.as_deref().unwrap_or(&rolled.description);
+    let label = item_tooltip::description_without_value(text);
+    if label.to_lowercase().contains(&affix.name.to_lowercase()) {
+        return label;
+    }
+    format!("{label} ({})", affix.name)
+}
+
+/// One rolled stat: its value and label over a slider as wide as the row.
+#[derive(Default)]
+struct RollRow {
+    index: Option<usize>,
+    value: String,
+    label: String,
+    tier: Option<u32>,
+    range: Option<String>,
+    is_set: bool,
+    /// The slider's key and what a screen reader calls it.
+    slider: Option<(String, String)>,
+    /// Picks the skill the roll landed on.
+    pick: Option<Button>,
+    remove: Option<Button>,
+}
 
 impl GearView {
     fn card(&self, section: Section, cx: &Context<Self>) -> Stateful<Div> {
@@ -48,23 +95,14 @@ impl GearView {
 
     pub(super) fn inspector(&mut self, window: &Window, cx: &mut Context<Self>) -> Div {
         let p = cx.global::<TooltipTheme>();
-        let (faint, muted, negative) = (p.faint, p.muted, p.negative);
+        let (faint, muted) = (p.faint, p.muted);
         let mut content = div()
             .flex()
             .flex_col()
             .gap_4()
-            .p_5()
-            .text_size(units(12.))
-            .children(self.error.as_ref().map(|error| {
-                div()
-                    .border_1()
-                    .border_color(negative.opacity(0.3))
-                    .bg(negative.opacity(0.08))
-                    .px_3()
-                    .py_2p5()
-                    .text_color(negative)
-                    .child(error.clone())
-            }));
+            .px_6()
+            .py_5()
+            .text_size(units(12.));
         let Some(item) = self.candidate.clone() else {
             return content.child(
                 div()
@@ -88,12 +126,13 @@ impl GearView {
                             )
                             .child(div().text_color(muted).child(tr("gear.slot_will_empty"))),
                     )
-                    .child(self.picker_button(
-                        "choose-empty-item",
-                        tr("gear.choose_item"),
-                        Picker::Items,
-                        cx,
-                    )),
+                    .child(
+                        header_action("choose-empty-item", tr("gear.choose_item"), cx).on_click(
+                            cx.listener(|this, _, window, cx| {
+                                this.choose_picker(Picker::Items, window, cx)
+                            }),
+                        ),
+                    ),
             );
         };
         let Some(base) = data::get_item(&item.base_id) else {
@@ -185,7 +224,14 @@ impl GearView {
                             .is_some_and(|affix| affix.stat_key.as_deref() == Some(key))
                     }));
             if present {
-                content = content.child(self.pick_section(key, label, picker, picked, cx));
+                content = content.child(self.choice_section(
+                    key,
+                    label,
+                    picker,
+                    picked,
+                    tr("gear.not_rolled"),
+                    cx,
+                ));
             }
         }
         if hsplanner_build::gear::accepts_affixes(base) || !item.affixes.is_empty() {
@@ -200,25 +246,94 @@ impl GearView {
         content
     }
 
-    fn set_section(&self, set: &ItemSet, item: &EquippedItem, cx: &Context<Self>) -> Stateful<Div> {
+    fn roll_row(&self, row: RollRow, window: &Window, cx: &Context<Self>) -> Div {
         let p = cx.global::<TooltipTheme>();
+        let indent = row.index.is_some();
+        div()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .children(row.index.map(|index| row_index(index, cx)))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .items_baseline()
+                            .gap_1p5()
+                            .children((!row.value.is_empty()).then(|| {
+                                div()
+                                    .flex_none()
+                                    .font_family(theme::MONO_FONT_FAMILY)
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(p.accent_hot)
+                                    .child(row.value)
+                            }))
+                            .child(
+                                // The picked skill comes last, so its text wraps.
+                                div()
+                                    .min_w_0()
+                                    .when(row.pick.is_none(), |label| label.truncate())
+                                    .text_color(p.text.opacity(0.85))
+                                    .child(row.label),
+                            )
+                            .children(row.tier.map(|tier| {
+                                chip(
+                                    trf("item.tier_short", &[("tier", tier.to_string())]),
+                                    p.accent_hot.opacity(0.75),
+                                    p.accent_deep.opacity(0.4),
+                                )
+                                .flex_none()
+                            })),
+                    )
+                    .children(row.pick)
+                    .children(row.range.map(|range| {
+                        div()
+                            .flex_none()
+                            .font_family(theme::MONO_FONT_FAMILY)
+                            .text_size(units(10.))
+                            .text_color(p.faint)
+                            .child(range)
+                    }))
+                    .children(row.remove),
+            )
+            .children(row.slider.map(|(key, label)| {
+                div()
+                    .mt_1()
+                    .when(indent, |view| view.pl(units(18.)))
+                    .when(!row.is_set, |view| view.opacity(0.45))
+                    .flex()
+                    .child(self.roll_control(&key, &label, window, cx))
+            }))
+    }
+
+    /// The bases worn once `item` is applied to its slot.
+    fn worn_with(&self, item: Option<&EquippedItem>, cx: &App) -> Vec<String> {
         let snapshot = self.session.read(cx).snapshot();
         let inventory = if self.mercenary {
             &snapshot.merc_inventory
         } else {
             &snapshot.inventory
         };
-        let equipped_ids: Vec<String> = inventory
+        inventory
             .iter()
             .filter(|(slot, _)| **slot != self.slot)
-            .map(|(_, equipped)| equipped.base_id.clone())
-            .chain(std::iter::once(item.base_id.clone()))
-            .collect();
+            .map(|(_, equipped)| equipped)
+            .chain(item)
+            .map(|equipped| equipped.base_id.clone())
+            .collect()
+    }
+
+    fn set_section(&self, set: &ItemSet, item: &EquippedItem, cx: &Context<Self>) -> Stateful<Div> {
+        let p = cx.global::<TooltipTheme>();
+        let equipped_ids = self.worn_with(Some(item), cx);
         let count = equipped_ids
             .iter()
             .filter(|id| data::get_item(id).is_some_and(|b| b.set_id.as_deref() == Some(&set.id)))
             .count();
-        let mut body = div().px_3p5().py_2p5().flex().flex_col().gap_1p5();
+        let mut body = section_rows().gap_1p5();
         for bonus in &set.bonuses {
             let active = count >= bonus.pieces as usize;
             body = body.child(
@@ -334,7 +449,7 @@ impl GearView {
         unique.dedup();
         let summary = match (names.len(), unique.len()) {
             (0, _) => None,
-            (n, 1) => Some(format!("{} ×{n}", unique[0].to_uppercase())),
+            (n, 1) => Some(format!("{} ×{n}", unique[0])),
             (n, _) => Some(trf("gear.socketed_count", &[("n", (n).to_string())])),
         };
         let right = div()
@@ -343,7 +458,7 @@ impl GearView {
             .gap_2()
             .children(summary.map(|text| mono_summary(text, p.faint)))
             .child(
-                icon_button("sockets-minus", "−", cx)
+                icon_button("sockets-minus", "−", tr("gear.socket_remove"), cx)
                     .disabled(item.socket_count == 0)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.edit(cx, |item| {
@@ -353,7 +468,8 @@ impl GearView {
             )
             .child(
                 div()
-                    .min_w(units(42.))
+                    .flex_none()
+                    .min_w(units(30.))
                     .text_center()
                     .font_family(theme::MONO_FONT_FAMILY)
                     .text_size(units(11.))
@@ -361,7 +477,7 @@ impl GearView {
                     .child(format!("{}/{max}", item.socket_count)),
             )
             .child(
-                icon_button("sockets-plus", "+", cx)
+                icon_button("sockets-plus", "+", tr("gear.socket_add"), cx)
                     .disabled(item.socket_count >= max)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.edit(cx, |item| {
@@ -370,16 +486,15 @@ impl GearView {
                     })),
             );
         let body = if item.socket_count == 0 {
-            empty_note("no-sockets", tr("gear.no_sockets"), cx)
+            empty_note(tr("gear.no_sockets"), cx)
         } else {
-            let mut rows = div().p_2().flex().flex_col().gap_1p5();
+            let mut rows = section_rows().gap_2();
             for index in 0..item.socket_count as usize {
                 rows = rows.child(self.socket_row(item, base, index, cx));
             }
             if let Some(count) = base.sockets.filter(|count| *count != item.socket_count) {
                 rows = rows.child(hint(
-                    "base-sockets",
-                    &trf("gear.base_socket_count", &[("count", (count).to_string())]),
+                    trf("gear.base_socket_count", &[("count", (count).to_string())]),
                     cx,
                 ));
             }
@@ -387,7 +502,7 @@ impl GearView {
         };
         self.card(
             Section::new("sockets", tr("gear.sockets"), Tone::Default)
-                .default_open(item.socketed.iter().any(Option::is_some))
+                .default_open(true)
                 .right(right)
                 .body(body),
             cx,
@@ -407,7 +522,7 @@ impl GearView {
             .rainbow_sockets
             .as_ref()
             .is_some_and(|slots| slots.contains(&(index as u32 + 1)));
-        let rainbow = built_in || item.socket_types.get(index) == Some(&SocketType::Rainbow);
+        let rainbow = is_rainbow_socket(item, base, index);
         let (name, tier) = match socketed.as_deref() {
             Some(id) => (Some(socketable_name(id)), socketable_tier(id)),
             None => (None, None),
@@ -415,44 +530,47 @@ impl GearView {
         let icon = name
             .as_deref()
             .and_then(super::presentation::socketable_icon);
+        let (kind, color) = if rainbow {
+            (tr("gear.socket_rainbow"), p.angelic)
+        } else {
+            (tr("gear.socket_normal"), p.muted)
+        };
         let toggle = if built_in {
-            chip(tr("gear.rainbow_short"), p.angelic, p.angelic.opacity(0.6))
-                .size(units(20.))
-                .flex()
-                .items_center()
-                .justify_center()
+            div()
+                .flex_none()
+                .min_w(units(72.))
+                .text_center()
+                .text_color(color)
+                .child(kind)
                 .into_any_element()
         } else {
-            icon_button(
-                SharedString::from(format!("socket-type-{index}")),
-                if rainbow {
-                    tr("gear.rainbow_short")
+            ghost_button(SharedString::from(format!("socket-type-{index}")), kind, cx)
+                .flex_none()
+                .min_w(units(72.))
+                .text_color(color)
+                .cursor_tooltip(if rainbow {
+                    tr("gear.rainbow_socket_hint")
                 } else {
-                    tr("gear.normal_short")
-                },
-                cx,
-            )
-            .when(rainbow, |b| {
-                b.text_color(p.angelic).border_color(p.angelic.opacity(0.6))
-            })
-            .cursor_tooltip(if rainbow {
-                tr("gear.rainbow_socket_hint")
-            } else {
-                tr("gear.normal_socket_hint")
-            })
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.edit(cx, |item| {
-                    item.socket_types
-                        .resize(item.socket_count as usize, SocketType::Normal);
-                    item.socket_types[index] = if rainbow {
-                        SocketType::Normal
-                    } else {
-                        SocketType::Rainbow
-                    };
+                    tr("gear.normal_socket_hint")
                 })
-            }))
-            .into_any_element()
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.edit(cx, |item| {
+                        item.socket_types
+                            .resize(item.socket_count as usize, SocketType::Normal);
+                        item.socket_types[index] = if rainbow {
+                            SocketType::Normal
+                        } else {
+                            SocketType::Rainbow
+                        };
+                    })
+                }))
+                .into_any_element()
         };
+        let content = name.as_deref().unwrap_or(tr("gear.empty_socket"));
+        let trigger_label = trf(
+            "gear.socket_named",
+            &[("n", (index + 1).to_string()), ("name", content.to_owned())],
+        );
         let placeholder = div()
             .size(units(12.))
             .flex_shrink_0()
@@ -461,12 +579,16 @@ impl GearView {
             .border_dashed()
             .border_color(p.accent_deep.opacity(0.4));
         let trigger = Button::new(SharedString::from(format!("socket-pick-{index}")))
+            .when(self.picker == Picker::Socket(index), |button| {
+                button.track_focus(&self.socket_focus)
+            })
             .custom(
                 ButtonCustomVariant::new(cx)
                     .color(p.panel_secondary.opacity(0.4))
                     .foreground(p.text)
                     .hover(p.panel_secondary),
             )
+            .accessibility_label(trigger_label)
             .flex_1()
             .min_w_0()
             .h_auto()
@@ -502,10 +624,7 @@ impl GearView {
                                     .truncate()
                                     .text_size(units(12.))
                                     .when(name.is_none(), |v| v.italic().text_color(p.faint))
-                                    .child(
-                                        name.clone()
-                                            .unwrap_or_else(|| tr("gear.empty_socket").into()),
-                                    ),
+                                    .child(content.to_owned()),
                             )
                             .children(tier.map(|tier| {
                                 chip(
@@ -516,39 +635,36 @@ impl GearView {
                             })),
                     )
                     .child(
-                        div()
-                            .flex_shrink_0()
-                            .font_family(theme::MONO_FONT_FAMILY)
-                            .text_size(units(9.))
-                            .text_color(p.faint)
-                            .child(TooltipText::new(
-                                SharedString::from(format!("browse-{index}")),
-                                tr("gear.browse"),
-                                0.14,
-                            )),
+                        Icon::new(IconName::ChevronDown)
+                            .flex_none()
+                            .size(units(12.))
+                            .text_color(p.faint),
                     ),
             )
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.choose_picker(Picker::Socket(index), window, cx)
             }));
-        row_box(cx)
+        div()
             .flex()
             .items_center()
             .gap_1p5()
             .child(row_index(index, cx))
             .child(toggle)
             .child(trigger)
-            .when(socketed.is_some(), |row| {
-                row.child(
-                    icon_button(SharedString::from(format!("socket-clear-{index}")), "×", cx)
-                        .cursor_tooltip(tr("gear.clear_socket"))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.edit(cx, |item| {
-                                let _ = gear::set_socket(item, index, None);
-                            })
-                        })),
+            .child(
+                icon_button(
+                    SharedString::from(format!("socket-clear-{index}")),
+                    "×",
+                    tr("gear.clear_socket"),
+                    cx,
                 )
-            })
+                .when(socketed.is_none(), |button| button.invisible())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.edit(cx, |item| {
+                        let _ = gear::set_socket(item, index, None);
+                    })
+                })),
+            )
     }
 
     fn rolls_section(
@@ -563,139 +679,92 @@ impl GearView {
             return None;
         }
         let p = cx.global::<TooltipTheme>();
-        let (accent_hot, faint, text) = (p.accent_hot, p.faint, p.text);
-        let mut rows = div().p_2().flex().flex_col().gap_1p5();
+        let (accent_hot, faint) = (p.accent_hot, p.faint);
+        let mut rows = section_rows();
         for entry in &entries {
-            let (key, stat, is_skill, is_runeword) = (
-                entry.key.clone(),
-                entry.stat.clone(),
-                entry.is_skill,
-                entry.is_runeword,
-            );
+            let key = entry.key.clone();
             let (lo, hi) = entry.bounds;
             self.roll_slider(
                 key.clone(),
                 (lo, hi),
                 entry.pinned.unwrap_or(hi).clamp(lo, hi),
                 RollTarget {
-                    affix: None,
-                    forged: false,
-                    stat,
-                    skill: is_skill,
-                    runeword: is_runeword,
-                    relic_tier: false,
+                    stat: entry.stat.clone(),
+                    skill: entry.is_skill,
+                    runeword: entry.is_runeword,
+                    ..Default::default()
                 },
                 cx,
             );
-            let shown = match entry.pinned {
-                Some(value) => item_tooltip::format_ranged((value, value), &entry.format_key),
-                None => item_tooltip::format_ranged((lo, hi), &entry.format_key),
-            };
             let range = item_tooltip::format_ranged((lo, hi), &entry.format_key);
-            let pinned = entry.pinned.is_some();
+            let pinned = entry
+                .pinned
+                .map(|value| item_tooltip::format_ranged((value, value), &entry.format_key));
+            let is_set = pinned.is_some();
             let reset = entry.clone();
-            rows = rows.child(
-                row_box(cx)
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_1p5()
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .flex()
-                                    .items_baseline()
-                                    .gap_1p5()
-                                    .child(
-                                        div()
-                                            .font_family(theme::MONO_FONT_FAMILY)
-                                            .font_weight(FontWeight::SEMIBOLD)
-                                            .text_color(accent_hot)
-                                            .child(shown),
-                                    )
-                                    .child(
-                                        div()
-                                            .truncate()
-                                            .text_color(text.opacity(0.85))
-                                            .child(entry.label.clone()),
-                                    )
-                                    .when(pinned, |v| {
-                                        v.child(chip(
-                                            tr("gear.custom"),
-                                            accent_hot,
-                                            accent_hot.opacity(0.6),
-                                        ))
-                                    }),
-                            )
-                            .child(
-                                icon_button(SharedString::from(format!("reset-{key}")), "×", cx)
-                                    .cursor_tooltip(tr("gear.reset_full_range"))
-                                    .when(!pinned, |b| b.invisible())
-                                    .on_click(cx.listener(move |this, _, window, cx| {
-                                        this.unpin_roll(&reset, window, cx)
-                                    })),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .mt_1()
-                            .flex()
-                            .items_center()
-                            .gap_2()
-                            .child(self.roll_control(&key, &entry.label, window, cx))
-                            .child(
-                                div()
-                                    .flex_shrink_0()
-                                    .font_family(theme::MONO_FONT_FAMILY)
-                                    .text_size(units(9.))
-                                    .text_color(faint)
-                                    .child(range),
-                            ),
-                    ),
-            );
+            let remove = icon_button(
+                SharedString::from(format!("reset-{key}")),
+                "×",
+                tr("gear.reset_full_range"),
+                cx,
+            )
+            .when(!is_set, |button| button.invisible())
+            .on_click(cx.listener(move |this, _, window, cx| this.unpin_roll(&reset, window, cx)));
+            rows = rows.child(self.roll_row(
+                RollRow {
+                    index: None,
+                    range: is_set.then(|| range.clone()),
+                    value: pinned.unwrap_or(range),
+                    label: entry.label.clone(),
+                    tier: None,
+                    is_set,
+                    slider: Some((key, entry.label.clone())),
+                    remove: Some(remove),
+                    ..Default::default()
+                },
+                window,
+                cx,
+            ));
         }
-        rows = rows.child(hint("rolls-hint", tr("gear.roll_hint"), cx));
+        rows = rows.child(hint(tr("gear.roll_hint"), cx));
         let total = entries.len();
         let pinned_count = entries.iter().filter(|e| e.pinned.is_some()).count();
-        let right = div()
-            .flex()
-            .items_center()
-            .gap_2()
-            .child(mono_summary(
-                if pinned_count > 0 {
-                    trf(
-                        "gear.pinned_count",
-                        &[
-                            ("pinned_count", (pinned_count).to_string()),
-                            ("total", (total).to_string()),
-                        ],
-                    )
-                } else {
-                    trf("gear.rollable_count", &[("total", (total).to_string())])
-                },
-                if pinned_count > 0 {
-                    accent_hot.opacity(0.8)
-                } else {
-                    faint
-                },
-            ))
-            .when(pinned_count > 0, |v| {
-                v.child(
-                    header_action("rolls-reset", tr("gear.reset"), true, cx).on_click(cx.listener(
-                        move |this, _, window, cx| {
+        let right =
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(mono_summary(
+                    if pinned_count > 0 {
+                        trf(
+                            "gear.pinned_count",
+                            &[
+                                ("pinned_count", (pinned_count).to_string()),
+                                ("total", (total).to_string()),
+                            ],
+                        )
+                    } else {
+                        trf("gear.rollable_count", &[("total", (total).to_string())])
+                    },
+                    if pinned_count > 0 {
+                        accent_hot.opacity(0.8)
+                    } else {
+                        faint
+                    },
+                ))
+                .when(pinned_count > 0, |v| {
+                    v.child(header_action("rolls-reset", tr("gear.reset"), cx).on_click(
+                        cx.listener(move |this, _, window, cx| {
                             for entry in entries.iter().filter(|e| e.pinned.is_some()) {
                                 this.unpin_roll(entry, window, cx);
                             }
-                        },
-                    )),
-                )
-            });
+                        }),
+                    ))
+                });
         Some(
             self.card(
                 Section::new("stat-rolls", tr("gear.stat_rolls"), Tone::Default)
-                    .default_open(pinned_count > 0)
+                    .default_open(true)
                     .right(right)
                     .body(rows),
                 cx,
@@ -717,40 +786,30 @@ impl GearView {
             (1., f64::from(gear::RELIC_MAX_TIER)),
             f64::from(tier),
             RollTarget {
-                affix: None,
-                forged: false,
-                stat: String::new(),
-                skill: false,
-                runeword: false,
                 relic_tier: true,
+                ..Default::default()
             },
             cx,
         );
-        let body = div()
-            .p_2()
-            .flex()
-            .flex_col()
-            .gap_1p5()
+        let body = section_rows()
             .child(
-                row_box(cx).child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .child(self.roll_control(KEY, tr("gear.relic_tier"), window, cx))
-                        .child(
-                            div()
-                                .flex_shrink_0()
-                                .font_family(theme::MONO_FONT_FAMILY)
-                                .text_size(units(9.))
-                                .text_color(faint)
-                                .child(format!("1–{}", gear::RELIC_MAX_TIER)),
-                        ),
-                ),
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(self.roll_control(KEY, tr("gear.relic_tier"), window, cx))
+                    .child(
+                        div()
+                            .flex_none()
+                            .font_family(theme::MONO_FONT_FAMILY)
+                            .text_size(units(10.))
+                            .text_color(faint)
+                            .child(format!("1–{}", gear::RELIC_MAX_TIER)),
+                    ),
             )
-            .child(hint("relic-tier-hint", tr("gear.relic_tier_hint"), cx));
+            .child(hint(tr("gear.relic_tier_hint"), cx));
         self.card(
-            Section::new("relic-tier", tr("gear.relic_tier_title"), Tone::Default)
+            Section::new("relic-tier", tr("gear.relic_tier"), Tone::Default)
                 .default_open(true)
                 .right(mono_summary(
                     trf("item.tier_short", &[("tier", (tier).to_string())]),
@@ -779,70 +838,80 @@ impl GearView {
         if count == 0 {
             return None;
         }
-        let p = cx.global::<TooltipTheme>();
         let active = item_tooltip::runeword_for(base, Some(item)).map(|r| r.name.clone());
-        let right = mono_summary(
-            trf("gear.compatible_count", &[("count", (count).to_string())]),
-            p.faint,
-        );
-        let body = div().px_3().py_2().child(
-            ghost_button("pick-runeword", tr("gear.browse_runewords"), cx).on_click(
-                cx.listener(|this, _, window, cx| this.choose_picker(Picker::Runeword, window, cx)),
+        let compatible = trf("gear.compatible_count", &[("count", count.to_string())]);
+        Some(self.choice_section(
+            "pick-runeword",
+            tr("gear.runeword_presets"),
+            Picker::Runeword,
+            active,
+            &compatible,
+            cx,
+        ))
+    }
+
+    /// A header with the current choice and the button that opens its list.
+    fn choice_section(
+        &self,
+        id: &'static str,
+        label: &str,
+        picker: Picker,
+        choice: Option<String>,
+        empty: &str,
+        cx: &Context<Self>,
+    ) -> Stateful<Div> {
+        let p = cx.global::<TooltipTheme>();
+        let action = if choice.is_some() {
+            tr("gear.change")
+        } else {
+            tr("gear.pick")
+        };
+        let summary = match choice {
+            Some(choice) => mono_summary(choice, p.accent_hot),
+            None => mono_summary(empty, p.faint),
+        };
+        self.card(
+            Section::new(id, label, Tone::Default).right(
+                div()
+                    .min_w_0()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(summary)
+                    .child(
+                        header_action(id, action, cx)
+                            .accessibility_label(format!("{label}: {action}"))
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.choose_picker(picker, window, cx)
+                            })),
+                    ),
             ),
-        );
-        Some(
-            self.card(
-                Section::new("runeword", tr("gear.runeword_presets"), Tone::Default)
-                    .default_open(active.is_some())
-                    .right(right)
-                    .body(body),
-                cx,
-            ),
+            cx,
         )
     }
 
     fn stars_section(&self, item: &EquippedItem, cx: &Context<Self>) -> Stateful<Div> {
         let p = cx.global::<TooltipTheme>();
         let stars = item.stars.unwrap_or(0);
-        let right = div().flex().items_center().gap_2().map(|v| {
-            if stars > 0 {
-                v.child(mono_summary("★".repeat(stars as usize), p.accent_hot))
-                    .child(
-                        header_action("stars-clear", tr("gear.clear"), true, cx).on_click(
-                            cx.listener(|this, _, _, cx| {
-                                this.edit(cx, |item| item.stars = Some(0))
-                            }),
-                        ),
-                    )
-            } else {
-                v.child(mono_summary(tr("gear.no_bonus"), p.faint))
-            }
-        });
-        let mut row = div().flex().items_center().gap_1p5();
-        for target in 1..=5u32 {
+        let mut right = div().flex().flex_none().items_center().gap_1p5();
+        for target in 1..=MAX_STARS {
             let filled = target <= stars;
-            row = row.child(
+            let count = trf("gear.star_count", &[("n", target.to_string())]);
+            right = right.child(
                 Button::new(SharedString::from(format!("star-{target}")))
                     .ghost()
                     .h_auto()
                     .p_0()
-                    .text_size(units(20.))
+                    .text_size(units(18.))
                     .line_height(relative(1.))
                     .text_color(if filled {
                         p.accent_hot
                     } else {
                         p.muted.opacity(0.3)
                     })
-                    .when(filled, |b| {
-                        b.shadow(vec![BoxShadow {
-                            color: p.accent_hot.opacity(0.45),
-                            offset: point(px(0.), px(0.)),
-                            blur_radius: px(10.),
-                            spread_radius: px(0.),
-                            inset: false,
-                        }])
-                    })
                     .label("★")
+                    .accessibility_label(count.clone())
+                    .cursor_tooltip(count)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.edit(cx, |item| {
                             let current = item.stars.unwrap_or(0);
@@ -855,61 +924,13 @@ impl GearView {
                     })),
             );
         }
-        if stars > 0 {
-            row = row.child(
-                div()
-                    .ml_1p5()
-                    .font_family(theme::MONO_FONT_FAMILY)
-                    .text_size(units(10.))
-                    .text_color(p.faint)
-                    .child(format!("{stars}/5")),
-            );
-        }
-        let body = div().p_3().flex().flex_col().gap_2().child(row).child(hint(
-            "stars-hint",
-            tr("gear.stars_hint"),
-            cx,
-        ));
+        let clear = icon_button("stars-clear", "×", tr("gear.stars_clear"), cx)
+            .when(stars == 0, |button| button.invisible())
+            .on_click(cx.listener(|this, _, _, cx| this.edit(cx, |item| item.stars = Some(0))));
         self.card(
             Section::new("stars", tr("gear.stars"), Tone::Default)
-                .default_open(stars > 0)
-                .right(right)
-                .body(body),
-            cx,
-        )
-    }
-
-    fn pick_section(
-        &self,
-        key: &'static str,
-        label: &str,
-        picker: Picker,
-        picked: Option<String>,
-        cx: &Context<Self>,
-    ) -> Stateful<Div> {
-        let p = cx.global::<TooltipTheme>();
-        let right = match &picked {
-            Some(name) => mono_summary(name.to_uppercase(), p.accent_hot),
-            None => mono_summary(tr("gear.not_rolled"), p.faint),
-        };
-        let body = div().px_3().py_2().child(
-            ghost_button(
-                key,
-                &trf(
-                    "gear.pick_named",
-                    &[("arg0", (label.to_lowercase()).to_string())],
-                ),
-                cx,
-            )
-            .on_click(
-                cx.listener(move |this, _, window, cx| this.choose_picker(picker, window, cx)),
-            ),
-        );
-        self.card(
-            Section::new(key, label, Tone::Default)
-                .default_open(picked.is_some())
-                .right(right)
-                .body(body),
+                .right(right.child(clear))
+                .body(section_rows().child(hint(tr("gear.stars_hint"), cx))),
             cx,
         )
     }
@@ -921,11 +942,8 @@ impl GearView {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        let p = cx.global::<TooltipTheme>();
-        let (accent_hot, accent_deep, text) = (p.accent_hot, p.accent_deep, p.text);
-        let stars = data::can_star_forge(&base.slot, &base.rarity)
-            .then_some(item.stars)
-            .flatten();
+        let accent_hot = cx.global::<TooltipTheme>().accent_hot;
+        let stars = data::effective_stars(&base.slot, base, item);
         let at_cap = base
             .max_affixes
             .is_some_and(|max| item.affixes.len() as u32 >= max);
@@ -941,163 +959,144 @@ impl GearView {
                 accent_hot.opacity(0.8),
             ))
             .child(
-                header_action("affix-add", tr("gear.add"), false, cx)
+                header_action("affix-add", tr("gear.add"), cx)
                     .disabled(at_cap)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.choose_picker(Picker::Affix, window, cx)
                     })),
             );
         let body = if item.affixes.is_empty() {
-            empty_note("no-affixes", tr("gear.no_affixes"), cx)
+            empty_note(tr("gear.no_affixes"), cx)
         } else {
-            let mut rows = div().p_2().flex().flex_col().gap_1p5();
-            for (index, eq) in item.affixes.iter().enumerate() {
-                let Some(affix) = data::get_affix(&eq.affix_id) else {
-                    continue;
-                };
-                let value = eq
-                    .custom_value
-                    .unwrap_or_else(|| rolled_affix_value_with_stars(affix, eq.roll, stars));
-                let shown = match &affix.stat_key {
-                    Some(key) => item_tooltip::format_ranged((value, value), key),
-                    None => item_tooltip::format_affix_value(affix, value),
-                };
-                let label = item_tooltip::description_without_value(&affix.description);
-                let show_name = !label.to_lowercase().contains(&affix.name.to_lowercase());
-                let key = format!("affix-roll-{index}");
-                let bounds =
-                    gear::affix_roll_bounds(&eq.affix_id, stars).filter(|(lo, hi)| lo < hi);
-                if let Some(bounds) = bounds {
-                    self.roll_slider(
-                        key.clone(),
-                        bounds,
-                        value.abs().clamp(bounds.0, bounds.1),
-                        RollTarget {
-                            affix: Some(index),
-                            forged: false,
-                            stat: String::new(),
-                            skill: false,
-                            runeword: false,
-                            relic_tier: false,
-                        },
-                        cx,
-                    );
+            let mut rows = section_rows();
+            for (index, worn) in item.affixes.iter().enumerate() {
+                if let Some(affix) = data::get_affix(&worn.affix_id) {
+                    rows = rows.children(self.affix_rows(index, worn, affix, stars, window, cx));
                 }
-                rows = rows.child(
-                    row_box(cx)
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_1p5()
-                                .child(row_index(index, cx))
-                                .child(
-                                    div()
-                                        .flex_1()
-                                        .min_w_0()
-                                        .flex()
-                                        .items_baseline()
-                                        .gap_1p5()
-                                        .child(
-                                            div()
-                                                .font_family(theme::MONO_FONT_FAMILY)
-                                                .font_weight(FontWeight::SEMIBOLD)
-                                                .text_color(accent_hot)
-                                                .child(shown),
-                                        )
-                                        .child(
-                                            div().truncate().text_color(text.opacity(0.85)).child(
-                                                if show_name {
-                                                    format!("{label} ({})", affix.name)
-                                                } else {
-                                                    label
-                                                },
-                                            ),
-                                        )
-                                        .child(chip(
-                                            trf(
-                                                "item.numbered_tier_short",
-                                                &[("arg0", (affix.tier).to_string())],
-                                            ),
-                                            accent_hot.opacity(0.75),
-                                            accent_deep.opacity(0.4),
-                                        ))
-                                        .when(eq.custom_value.is_some(), |v| {
-                                            v.child(chip(
-                                                tr("gear.custom"),
-                                                accent_hot,
-                                                accent_hot.opacity(0.6),
-                                            ))
-                                        }),
-                                )
-                                .child(
-                                    icon_button(
-                                        SharedString::from(format!("affix-remove-{index}")),
-                                        "×",
-                                        cx,
-                                    )
-                                    .cursor_tooltip(tr("gear.remove_affix"))
-                                    .on_click(cx.listener(
-                                        move |this, _, _, cx| {
-                                            this.edit(cx, |item| {
-                                                item.affixes.remove(index);
-                                            });
-                                            this.sliders
-                                                .retain(|key, _| !key.starts_with("affix-roll-"));
-                                        },
-                                    )),
-                                ),
-                        )
-                        .when_some(bounds, |view, (lo, hi)| {
-                            view.child(
-                                div()
-                                    .mt_1()
-                                    .pl(units(26.))
-                                    .flex()
-                                    .items_center()
-                                    .gap_2()
-                                    .child(self.roll_control(
-                                        &key,
-                                        &trf(
-                                            "gear.named_roll",
-                                            &[("arg0", (affix.name).to_string())],
-                                        ),
-                                        window,
-                                        cx,
-                                    ))
-                                    .child(
-                                        div()
-                                            .flex_none()
-                                            .font_family(theme::MONO_FONT_FAMILY)
-                                            .text_size(units(9.))
-                                            .text_color(accent_hot.opacity(0.6))
-                                            .child(format!("{lo}–{hi}")),
-                                    ),
-                            )
-                        }),
-                );
             }
             rows
         };
         self.card(
             Section::new(
                 "affixes",
-                if base
-                    .random_affix_group_id
-                    .as_deref()
-                    .is_some_and(hsplanner_build::gear::is_unholy_group)
-                {
+                if is_unholy_slot(base) {
                     tr("gear.unholy_affixes")
                 } else {
                     tr("gear.affixes")
                 },
                 Tone::Default,
             )
-            .default_open(!item.affixes.is_empty())
+            .default_open(true)
             .right(right)
             .body(body),
             cx,
         )
+    }
+
+    /// The rows of one affix. One that casts a skill has its chance above its level.
+    fn affix_rows(
+        &mut self,
+        index: usize,
+        worn: &EquippedAffix,
+        affix: &Affix,
+        stars: Option<f64>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<Div> {
+        let value = worn
+            .custom_value
+            .unwrap_or_else(|| rolled_affix_value_with_stars(affix, worn.roll, stars));
+        let key = format!("affix-roll-{index}");
+        let bounds = gear::affix_roll_bounds(&affix.id, stars).filter(|(lo, hi)| lo < hi);
+        if let Some(bounds) = bounds {
+            let target = RollTarget {
+                affix: Some(index),
+                ..Default::default()
+            };
+            let value = value.abs().clamp(bounds.0, bounds.1);
+            self.roll_slider(key.clone(), bounds, value, target, cx);
+        }
+        let range = bounds.map(|bounds| item_tooltip::span(bounds, ""));
+        let label = affix_label(affix, worn, value);
+        let row = RollRow {
+            index: Some(index),
+            tier: Some(affix.tier),
+            is_set: true,
+            pick: rolls_a_skill(affix).then(|| self.pick_affix_skill(index, worn, &label, cx)),
+            remove: Some(self.remove_affix(index, cx)),
+            label: label.clone(),
+            ..Default::default()
+        };
+        let cast = rolled_chance(affix, worn).zip(chance_range(affix));
+        let Some((chance, chances)) = cast else {
+            let name = trf("gear.named_roll", &[("arg0", affix.name.clone())]);
+            let row = RollRow {
+                value: item_tooltip::format_affix_value(affix, value),
+                range,
+                slider: bounds.map(|_| (key, name)),
+                ..row
+            };
+            return vec![self.roll_row(row, window, cx)];
+        };
+        let chance_key = format!("affix-chance-{index}");
+        let target = RollTarget {
+            affix: Some(index),
+            chance: true,
+            ..Default::default()
+        };
+        self.roll_slider(chance_key.clone(), chances, chance, target, cx);
+        let chance = RollRow {
+            value: format!("{chance}%"),
+            range: Some(item_tooltip::span(chances, "%")),
+            slider: Some((chance_key, label)),
+            ..row
+        };
+        let level_label = stat_name(affix.stat_key.as_deref().unwrap_or_default());
+        let level = RollRow {
+            value: value.to_string(),
+            label: level_label.clone(),
+            range,
+            is_set: true,
+            slider: bounds.map(|_| (key, level_label)),
+            ..Default::default()
+        };
+        let level = self.roll_row(level, window, cx).pl(units(18.));
+        vec![self.roll_row(chance, window, cx), level]
+    }
+
+    fn pick_affix_skill(
+        &self,
+        index: usize,
+        worn: &EquippedAffix,
+        label: &str,
+        cx: &Context<Self>,
+    ) -> Button {
+        let picker = Picker::AffixSkill(index);
+        let action = match worn.skill_id {
+            Some(_) => tr("gear.change"),
+            None => tr("gear.pick"),
+        };
+        let id = SharedString::from(format!("affix-skill-{index}"));
+        header_action(id, action, cx)
+            .when(self.picker == picker, |button| {
+                button.track_focus(&self.socket_focus)
+            })
+            .accessibility_label(format!("{label}: {action}"))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.choose_picker(picker, window, cx);
+            }))
+    }
+
+    fn remove_affix(&self, index: usize, cx: &Context<Self>) -> Button {
+        let id = SharedString::from(format!("affix-remove-{index}"));
+        icon_button(id, "×", tr("gear.remove_affix"), cx).on_click(cx.listener(
+            move |this, _, _, cx| {
+                this.edit(cx, |item| {
+                    item.affixes.remove(index);
+                });
+                this.sliders.retain(|key, _| !key.starts_with("affix-"));
+            },
+        ))
     }
 
     fn forged_section(
@@ -1106,12 +1105,10 @@ impl GearView {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        let p = cx.global::<TooltipTheme>();
-        let (negative, text, accent_hot, accent_deep) =
-            (p.negative, p.text, p.accent_hot, p.accent_deep);
+        let negative = cx.global::<TooltipTheme>().negative;
         let right =
             if item.forged_mods.is_empty() {
-                header_action("forge-add", tr("gear.add"), true, cx)
+                header_action("forge-add", tr("gear.add"), cx)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.choose_picker(Picker::Forge, window, cx)
                     }))
@@ -1127,9 +1124,9 @@ impl GearView {
                 .into_any_element()
             };
         let body = if item.forged_mods.is_empty() {
-            empty_note("no-forge", tr("gear.no_forged"), cx)
+            empty_note(tr("gear.no_forged"), cx)
         } else {
-            let mut rows = div().p_2().flex().flex_col().gap_1p5();
+            let mut rows = section_rows();
             for (index, eq) in item.forged_mods.iter().enumerate() {
                 let (name, tier) = data::get_crystal_mod(&eq.affix_id)
                     .map(|m| (m.name.clone(), Some(m.tier)))
@@ -1152,10 +1149,7 @@ impl GearView {
                         RollTarget {
                             affix: Some(index),
                             forged: true,
-                            stat: String::new(),
-                            skill: false,
-                            runeword: false,
-                            relic_tier: false,
+                            ..Default::default()
                         },
                         cx,
                     );
@@ -1163,92 +1157,39 @@ impl GearView {
                 let shown = definition.zip(range).map(|(a, range)| {
                     let value = eq.custom_value.map(|v| (v, v)).unwrap_or(range);
                     a.stat_key.as_ref().map_or_else(
-                        || format!("{}–{}", value.0, value.1),
+                        || item_tooltip::span(value, ""),
                         |key| item_tooltip::format_ranged(value, key),
                     )
                 });
-                rows = rows.child(
-                    row_box(cx)
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_1p5()
-                                .child(row_index(index, cx))
-                                .child(
-                                    div()
-                                        .flex_1()
-                                        .min_w_0()
-                                        .flex()
-                                        .items_baseline()
-                                        .gap_1p5()
-                                        .children(shown.map(|shown| {
-                                            div()
-                                                .font_family(theme::MONO_FONT_FAMILY)
-                                                .font_weight(FontWeight::SEMIBOLD)
-                                                .text_color(accent_hot)
-                                                .child(shown)
-                                        }))
-                                        .child(
-                                            div()
-                                                .truncate()
-                                                .text_color(text.opacity(0.85))
-                                                .child(name.clone()),
-                                        )
-                                        .children(tier.map(|tier| {
-                                            chip(
-                                                trf(
-                                                    "item.tier_short",
-                                                    &[("tier", (tier).to_string())],
-                                                ),
-                                                accent_hot.opacity(0.75),
-                                                accent_deep.opacity(0.4),
-                                            )
-                                        })),
-                                )
-                                .child(
-                                    icon_button(
-                                        SharedString::from(format!("forge-remove-{index}")),
-                                        "×",
-                                        cx,
-                                    )
-                                    .cursor_tooltip(tr("gear.remove_forged"))
-                                    .on_click(cx.listener(
-                                        |this, _, _, cx| {
-                                            this.edit(cx, |item| {
-                                                let _ = gear::set_forge(item, None);
-                                            });
-                                            this.sliders
-                                                .retain(|key, _| !key.starts_with("forge-roll-"));
-                                        },
-                                    )),
-                                ),
-                        )
-                        .when_some(bounds, |view, (lo, hi)| {
-                            view.child(
-                                div()
-                                    .mt_1()
-                                    .pl(units(26.))
-                                    .flex()
-                                    .items_center()
-                                    .gap_2()
-                                    .child(self.roll_control(
-                                        &key,
-                                        &trf("gear.forged_roll", &[("name", (name).to_string())]),
-                                        window,
-                                        cx,
-                                    ))
-                                    .child(
-                                        div()
-                                            .flex_none()
-                                            .font_family(theme::MONO_FONT_FAMILY)
-                                            .text_size(units(9.))
-                                            .text_color(accent_hot.opacity(0.6))
-                                            .child(format!("{lo}–{hi}")),
-                                    ),
-                            )
-                        }),
-                );
+                let remove = icon_button(
+                    SharedString::from(format!("forge-remove-{index}")),
+                    "×",
+                    tr("gear.remove_forged"),
+                    cx,
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.edit(cx, |item| {
+                        let _ = gear::set_forge(item, None);
+                    });
+                    this.sliders
+                        .retain(|key, _| !key.starts_with("forge-roll-"));
+                }));
+                let slider_label = trf("gear.forged_roll", &[("name", name.clone())]);
+                rows = rows.child(self.roll_row(
+                    RollRow {
+                        index: Some(index),
+                        value: shown.unwrap_or_default(),
+                        label: name,
+                        tier,
+                        range: bounds.map(|bounds| item_tooltip::span(bounds, "")),
+                        is_set: eq.custom_value.is_some(),
+                        slider: bounds.map(|_| (key, slider_label)),
+                        remove: Some(remove),
+                        ..Default::default()
+                    },
+                    window,
+                    cx,
+                ));
             }
             rows
         };
@@ -1276,26 +1217,26 @@ impl GearView {
                     trf(
                         "gear.augment_level",
                         &[
-                            ("arg0", (augment.name.to_uppercase()).to_string()),
+                            ("arg0", augment.name.clone()),
                             ("level", (level).to_string()),
                         ],
                     ),
                     p.angelic.opacity(0.9),
                 ))
                 .child(
-                    header_action("augment-remove", tr("gear.remove"), true, cx).on_click(
+                    header_action("augment-remove", tr("gear.remove"), cx).on_click(
                         cx.listener(|this, _, _, cx| this.edit(cx, |item| item.augment = None)),
                     ),
                 )
                 .into_any_element(),
-            None => header_action("augment-add", tr("gear.add"), false, cx)
+            None => header_action("augment-add", tr("gear.add"), cx)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.choose_picker(Picker::Augment, window, cx)
                 }))
                 .into_any_element(),
         };
         let body = match augment {
-            None => empty_note("no-augment", tr("gear.no_augment"), cx),
+            None => empty_note(tr("gear.no_augment"), cx),
             Some((augment, level)) => self.augment_body(augment, level, cx),
         };
         self.card(
@@ -1349,7 +1290,7 @@ impl GearView {
                     .py_1p5()
                     .child(label("augment-level-label", tr("gear.level")))
                     .child(
-                        icon_button("augment-minus", "−", cx)
+                        icon_button("augment-minus", "−", tr("gear.level_down"), cx)
                             .disabled(level <= 1)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.edit(cx, |item| {
@@ -1369,7 +1310,7 @@ impl GearView {
                             .child(level.to_string()),
                     )
                     .child(
-                        icon_button("augment-plus", "+", cx)
+                        icon_button("augment-plus", "+", tr("gear.level_up"), cx)
                             .disabled(level >= 7)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.edit(cx, |item| {
@@ -1413,126 +1354,171 @@ impl GearView {
             })
     }
 
-    pub(super) fn comparison(&self, window: &Window, cx: &Context<Self>) -> Div {
+    /// The draft beside the equipped item and what it changes; an unchanged draft shows once.
+    pub(super) fn comparison(
+        &self,
+        stacked: bool,
+        window: &Window,
+        cx: &Context<Self>,
+    ) -> AnyElement {
         let p = cx.global::<TooltipTheme>();
         let snapshot = self.session.read(cx).snapshot();
         let baseline = snapshot.inventory.get(&self.slot);
-        let summary = div()
-            .flex()
-            .gap(rems(1. / 13.))
-            .rounded_sm()
-            .border_1()
-            .border_color(p.border)
-            .overflow_hidden()
-            .bg(p.border)
-            .child(compare_identity(
-                "current-item",
-                tr("gear.currently_equipped"),
-                baseline,
-                cx,
-            ))
-            .child(compare_identity(
-                "selected-item",
-                tr("gear.selected"),
-                self.candidate.as_ref(),
-                cx,
-            ));
-        let mut details = div().flex().flex_col().gap_4().px_5().pt_3().pb_5();
-        let same = same_item(baseline, self.candidate.as_ref());
-        let equipped_ids = item_tooltip::equipped_ids(&snapshot.inventory);
+        let candidate = self.candidate.as_ref();
+        let same = same_item(baseline, candidate);
         // Both cards repeat the same TooltipText ids; an id'd wrapper keeps a11y nodes distinct.
         let card = |id: &'static str, item: Option<&EquippedItem>| {
             div()
                 .id(id)
+                .test_support()
                 .min_w_0()
-                .child(item_tooltip::item_card(item, &equipped_ids, window, cx))
+                .child(item_tooltip::item_card(
+                    item,
+                    &self.worn_with(item, cx),
+                    window,
+                    cx,
+                ))
         };
-        let item_cards = if same {
+        let titled = |id: &'static str, title: &str| {
             div()
+                .flex_1()
                 .min_w_0()
                 .flex()
                 .flex_col()
-                .child(compare_heading(
-                    "compare-item-heading",
-                    tr("gear.item"),
-                    Some(tr("gear.unchanged")),
-                    cx,
-                ))
-                .child(card("compare-selected-card", self.candidate.as_ref()))
+                .child(compare_heading(id, title, None, cx))
+        };
+        let details = div().flex().flex_col().gap_4().px_6().pt_4().pb_5();
+        let details = if same {
+            details.child(card("compare-selected-card", candidate))
         } else {
-            div()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .child(compare_heading(
-                    "compare-items-heading",
-                    tr("gear.items"),
-                    None,
-                    cx,
-                ))
+            details
                 .child(
                     div()
                         .min_w_0()
                         .flex()
                         .items_start()
                         .gap_3()
-                        .child(card("compare-before-card", baseline).flex_1())
-                        .child(card("compare-after-card", self.candidate.as_ref()).flex_1()),
+                        .child(
+                            titled("current-item", tr("gear.currently_equipped"))
+                                .child(card("compare-before-card", baseline)),
+                        )
+                        .child(
+                            titled("selected-item", tr("gear.selected"))
+                                .child(card("compare-after-card", candidate)),
+                        ),
                 )
+                .child(self.changed_numbers(cx))
         };
-        // compare_heading already supplies the reference mb-2. Keep it inside
-        // this group so the spacing between sections is not added before a card.
-        details = details.child(item_cards);
-        if let Some(rows) = &self.differences {
-            if rows.is_empty() {
-                details = details.child(
-                    div()
-                        .text_size(rems(11. / 13.))
-                        .text_color(p.faint)
-                        .child(tr("gear.no_calculated_change")),
-                );
-            } else {
-                let damage = |row: &&PerformanceDiff| {
-                    matches!(
-                        row.key().split(':').next_back().unwrap_or(row.key()),
-                        "hit_dps" | "combined_dps" | "avg_hit"
-                    )
-                };
-                let scale = &self.session.read(cx).state().settings.number_scale;
-                let damage_rows = rows.iter().filter(damage).collect::<Vec<_>>();
-                let stat_rows = rows.iter().filter(|row| !damage(row)).collect::<Vec<_>>();
-                for (id, title, changes) in [
-                    ("damage-changes", tr("gear.active_skill"), damage_rows),
-                    ("build-changes", tr("gear.build_stats"), stat_rows),
-                ] {
-                    if !changes.is_empty() {
-                        let count = trf(
-                            "gear.changes_count",
-                            &[("count", changes.len().to_string())],
-                        );
-                        details = details.child(
-                            div()
-                                .id(id)
-                                .flex()
-                                .flex_col()
-                                .child(compare_heading(id, title, Some(&count), cx))
-                                .children(changes.into_iter().map(|row| diff_row(row, scale, cx))),
-                        );
-                    }
-                }
-            }
+        let title = if same {
+            tr("gear.no_changes")
         } else {
-            details = details.child(
+            tr("gear.net_change")
+        };
+        let header = div()
+            .flex_none()
+            .flex()
+            .items_center()
+            .justify_between()
+            .gap_3()
+            .px_6()
+            .py_4()
+            .border_b_1()
+            .border_color(p.border)
+            .bg(linear_gradient(
+                180.,
+                linear_color_stop(p.muted.opacity(0.04), 0.),
+                linear_color_stop(p.shadow.opacity(0.), 1.),
+            ))
+            .child(
                 div()
-                    .text_size(rems(11. / 13.))
-                    .text_color(p.faint)
-                    .child(tr("gear.calculating_changes")),
-            );
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(editor_eyebrow(
+                        "comparison-heading",
+                        tr("gear.comparison"),
+                        cx,
+                    ))
+                    .child(
+                        div()
+                            .text_size(rems(16. / 13.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(p.text.opacity(0.85))
+                            .child(title),
+                    ),
+            )
+            .children(verdict_badge(self.verdict.filter(|_| !same), cx));
+        let panel = div()
+            .id("comparison")
+            .test_support()
+            .flex()
+            .flex_col()
+            .bg(p.shadow.opacity(0.15))
+            .border_color(p.border)
+            .child(header);
+        if stacked {
+            return panel.border_t_1().child(details).into_any_element();
         }
+        panel
+            .w(rems(COMPARISON_WIDTH))
+            .flex_none()
+            .h_full()
+            .min_h_0()
+            .border_l_1()
+            .child(self.scrolling_details(details, cx))
+            .into_any_element()
+    }
+
+    fn changed_numbers(&self, cx: &Context<Self>) -> Div {
+        let note = |text: &'static str| {
+            div()
+                .text_size(units(11.))
+                .text_color(cx.global::<TooltipTheme>().faint)
+                .child(text)
+        };
+        let numbers = div().flex().flex_col().gap_4();
+        let Some(rows) = &self.differences else {
+            return numbers.child(note(tr("gear.calculating_changes")));
+        };
+        if rows.is_empty() {
+            return numbers.child(note(tr("gear.no_calculated_change")));
+        }
+        let damage = |row: &&PerformanceDiff| {
+            matches!(
+                row.key().split(':').next_back().unwrap_or(row.key()),
+                "hit_dps" | "combined_dps" | "avg_hit"
+            )
+        };
+        let scale = &self.session.read(cx).state().settings.number_scale;
+        let (damage_rows, stat_rows): (Vec<_>, Vec<_>) = rows.iter().partition(damage);
+        numbers.children(
+            [
+                ("damage-changes", tr("gear.active_skill"), damage_rows),
+                ("build-changes", tr("gear.build_stats"), stat_rows),
+            ]
+            .into_iter()
+            .filter(|(_, _, changes)| !changes.is_empty())
+            .map(|(id, title, changes)| {
+                let count = trf(
+                    "gear.changes_count",
+                    &[("count", changes.len().to_string())],
+                );
+                div()
+                    .id(id)
+                    .flex()
+                    .flex_col()
+                    .child(compare_heading(id, title, Some(&count), cx))
+                    .children(changes.into_iter().map(|row| diff_row(row, scale, cx)))
+            }),
+        )
+    }
+
+    /// The comparison's own scroll area; its bar takes room only while there is something to scroll.
+    fn scrolling_details(&self, details: Div, cx: &Context<Self>) -> Stateful<Div> {
         let scroll = self.comparison_scroll.clone();
         let weak = cx.entity().downgrade();
         let had_vertical_scroll = self.comparison_has_vertical_scroll;
-        let details = div()
+        div()
             .on_children_prepainted(move |_, _, cx| {
                 let has_vertical_scroll = scroll.max_offset().y > px(0.);
                 if has_vertical_scroll != had_vertical_scroll {
@@ -1553,56 +1539,6 @@ impl GearView {
             .scrollbar_width(rems(if had_vertical_scroll { 10. / 13. } else { 0. }))
             .page_scroll(&self.comparison_scroll)
             .overflow_y_scroll()
-            .child(details);
-        div()
-            .h_full()
-            .min_h_0()
-            .flex()
-            .flex_col()
-            .bg(p.shadow.opacity(0.15))
-            .child(
-                div()
-                    .flex_none()
-                    .flex()
-                    .flex_col()
-                    .gap_3()
-                    .px_5()
-                    .py_4()
-                    .border_b_1()
-                    .border_color(p.border)
-                    .bg(linear_gradient(
-                        180.,
-                        linear_color_stop(p.muted.opacity(0.04), 0.),
-                        linear_color_stop(p.shadow.opacity(0.), 1.),
-                    ))
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .justify_between()
-                            .gap_3()
-                            .child(
-                                div()
-                                    .flex()
-                                    .flex_col()
-                                    .gap_1()
-                                    .child(editor_eyebrow(
-                                        "comparison-heading",
-                                        tr("gear.comparison"),
-                                        cx,
-                                    ))
-                                    .child(
-                                        div()
-                                            .text_size(rems(16. / 13.))
-                                            .font_weight(FontWeight::SEMIBOLD)
-                                            .text_color(p.text.opacity(0.85))
-                                            .child(tr("gear.net_change")),
-                                    ),
-                            )
-                            .children(verdict_badge(self.verdict, cx)),
-                    )
-                    .child(summary),
-            )
             .child(details)
     }
 }
@@ -1610,367 +1546,53 @@ impl GearView {
     pub(super) fn editor(&mut self, window: &Window, cx: &mut Context<Self>) -> Div {
         if self.picker_rem != window.rem_size() {
             self.picker_rem = window.rem_size();
-            self.picker_list
-                .reset(if matches!(self.picker, Picker::Items | Picker::Stash) {
-                    self.visible_items.len()
-                } else {
-                    self.rows.len()
-                });
+            self.reset_picker_list(self.choices.list.item_count(), cx);
         }
-        let (border, muted) = {
-            let p = cx.global::<TooltipTheme>();
-            (p.border, p.muted)
-        };
         if !self.choosing {
+            let stacked = is_stacked(window);
+            let comparison = (!self.mercenary).then(|| self.comparison(stacked, window, cx));
+            let identity = self.item_identity(cx);
+            let editor = div()
+                .id("gear-editor")
+                .test_support()
+                .flex_1()
+                .min_h_0()
+                .w_full()
+                .page_scroll(&self.editor_scroll)
+                .overflow_y_scroll();
+            let column = div().size_full().min_w_0().flex().flex_col();
+            if stacked {
+                return column.child(
+                    editor
+                        .child(identity)
+                        .child(self.inspector(window, cx))
+                        .children(comparison),
+                );
+            }
             return div()
                 .size_full()
                 .flex()
                 .items_stretch()
                 .child(
-                    div()
+                    column
                         .flex_1()
-                        .min_w_0()
-                        .h_full()
-                        .flex()
-                        .flex_col()
-                        .child(self.item_identity(cx))
-                        .child(
-                            div()
-                                .id("gear-editor")
-                                .flex_1()
-                                .min_h_0()
-                                .w_full()
-                                .overflow_y_scroll()
-                                .child(self.inspector(window, cx)),
-                        ),
+                        .child(identity)
+                        .child(editor.child(self.inspector(window, cx))),
                 )
-                .when(!self.mercenary, |v| {
-                    v.child(
-                        div()
-                            .w(rems(37.5))
-                            .flex_none()
-                            .h_full()
-                            .border_l_1()
-                            .border_color(border)
-                            .child(self.comparison(window, cx)),
-                    )
-                });
+                .children(comparison);
         }
-        if matches!(self.picker, Picker::Items | Picker::Stash) {
-            return self.item_picker(cx);
+        match self.picker {
+            Picker::Items | Picker::Stash => self.item_picker(cx),
+            _ => self.choice_picker(cx),
         }
-        let choices = div()
-            .id("gear-choices")
-            .flex_1()
-            .min_h_0()
-            .when(self.rows.is_empty(), |view| {
-                view.child(
-                    div()
-                        .p_10()
-                        .text_center()
-                        .text_size(units(13.))
-                        .text_color(muted)
-                        .child(tr("gear.no_matches")),
-                )
-            })
-            .when(!self.rows.is_empty(), |view| {
-                view.child(
-                    list(self.picker_list.clone(), cx.processor(Self::render_choice)).size_full(),
-                )
-            });
-        div().size_full().flex().flex_col().child(
-            div()
-                .w_full()
-                .h_full()
-                .flex()
-                .flex_col()
-                .child(
-                    div()
-                        .flex_none()
-                        .flex()
-                        .flex_col()
-                        .gap_2()
-                        .px_4()
-                        .py_3()
-                        .border_b_1()
-                        .border_color(border)
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_2()
-                                .child(
-                                    div()
-                                        .text_size(units(17.))
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .text_color(cx.global::<TooltipTheme>().text)
-                                        .child(self.picker_title()),
-                                )
-                                .child(div().flex_1())
-                                .child(
-                                    ghost_button("back-to-configure", tr("gear.back"), cx)
-                                        .on_click(cx.listener(|this, _, _, cx| {
-                                            this.choosing = false;
-                                            cx.notify();
-                                        })),
-                                ),
-                        )
-                        .child(
-                            Input::new(&self.search).planner_style(cx).prefix(
-                                gpui_kit::component::Icon::new(
-                                    gpui_kit::component::IconName::Search,
-                                )
-                                .size_3p5()
-                                .text_color(cx.global::<TooltipTheme>().faint),
-                            ),
-                        ),
-                )
-                .child(choices)
-                .when(self.picker == Picker::Affix, |view| {
-                    let pool = self
-                        .candidate
-                        .as_ref()
-                        .and_then(|item| data::get_item(&item.base_id))
-                        .filter(|base| base.random_affix_group_id.is_none())
-                        .and_then(gear::affix_pool_type);
-                    view.children(pool.map(|pool| {
-                        let label = pool.split_once(':').map_or_else(
-                            || pool.to_owned(),
-                            |(head, style)| format!("{style} {head}"),
-                        );
-                        div().px_4().py_2().child(
-                            gpui_kit::component::checkbox::Checkbox::new("affixes-outside-pool")
-                                .label(trf("gear.all_affixes", &[("label", (label).to_string())]))
-                                .checked(self.show_all_affixes)
-                                .on_click(cx.listener(|this, checked: &bool, _, cx| {
-                                    this.show_all_affixes = *checked;
-                                    this.refresh_rows(cx);
-                                    cx.notify();
-                                })),
-                        )
-                    }))
-                })
-                .child(
-                    div()
-                        .flex_none()
-                        .flex()
-                        .gap_2()
-                        .items_center()
-                        .px_4()
-                        .py_2()
-                        .border_t_1()
-                        .border_color(border)
-                        .text_size(units(11.))
-                        .text_color(muted)
-                        .child(trf(
-                            "gear.results_count",
-                            &[("arg0", (self.rows.len()).to_string())],
-                        )),
-                ),
-        )
     }
 }
 
-impl GearView {
-    /// What the open choice picker fills; the item picker has its own tabs instead.
-    fn picker_title(&self) -> String {
-        let unholy = || {
-            self.candidate
-                .as_ref()
-                .and_then(|item| data::get_item(&item.base_id))
-                .is_some_and(|base| {
-                    base.random_affix_group_id
-                        .as_deref()
-                        .is_some_and(hsplanner_build::gear::is_unholy_group)
-                })
-        };
-        match self.picker {
-            Picker::Socket(index) => trf("gear.pick_socket", &[("n", (index + 1).to_string())]),
-            Picker::Runeword => tr("gear.pick_runeword").to_owned(),
-            Picker::RandomElement => tr("gear.random_skill_element").to_owned(),
-            Picker::RandomSkill => tr("gear.random_skill").to_owned(),
-            Picker::Subskill => tr("gear.subskill_bonus").to_owned(),
-            Picker::Class => tr("gear.class_bonus").to_owned(),
-            Picker::Forge => tr("gear.pick_satanic_affix").to_owned(),
-            Picker::Augment => tr("gear.pick_angelic_augment").to_owned(),
-            Picker::Affix if unholy() => tr("gear.pick_unholy_affix").to_owned(),
-            Picker::Affix | Picker::Items | Picker::Stash => tr("gear.add_affix").to_owned(),
-        }
-    }
-
-    fn render_choice(
-        &mut self,
-        index: usize,
-        _: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let Some(row) = self.rows.get(index) else {
-            return div().into_any_element();
-        };
-        let header =
-            !row.group.is_empty() && (index == 0 || self.rows[index - 1].group != row.group);
-        let current = self.current_pick();
-        div()
-            .w_full()
-            .when(header, |view| {
-                view.child(group_header(
-                    match row.group {
-                        "Prefixes" => tr("gear.prefixes"),
-                        "Suffixes" => tr("gear.suffixes"),
-                        "Gems" => tr("gear.group_gems"),
-                        "Jewels" => tr("gear.group_jewels"),
-                        "Soulgems" => tr("gear.group_soulgems"),
-                        "Runes" => tr("gear.group_runes"),
-                        group => group,
-                    },
-                    cx,
-                ))
-            })
-            .child(self.choice_row(row, current.as_deref() == Some(row.id.as_str()), cx))
-            .into_any_element()
-    }
-
-    /// One row of the generic picker (sockets, runewords, affixes, forge, augment, skills, class).
-    fn choice_row(&self, row: &Row, selected: bool, cx: &Context<Self>) -> Stateful<Div> {
-        let p = cx.global::<TooltipTheme>();
-        let (accent_hot, accent, border, muted, text) =
-            (p.accent_hot, p.accent, p.border, p.muted, p.text);
-        let id = row.id.clone();
-        let description = format!("{}\n{}", row.label, row.detail);
-        let augment = (self.picker == Picker::Augment)
-            .then(|| data::get_augment(&row.id))
-            .flatten();
-        let socket = matches!(self.picker, Picker::Socket(_));
-        div()
-            .id(SharedString::from(format!("choice-{}", row.id)))
-            .map(|view| match augment {
-                Some(augment) => view.cursor_tooltip_view(item_tooltip::augment_tooltip(augment)),
-                None if socket => {
-                    view.cursor_tooltip_view(item_tooltip::socketable_tooltip(row.id.clone()))
-                }
-                None => view.cursor_tooltip_view(move |window, cx| {
-                    gpui_kit::component::tooltip::Tooltip::new(description.clone())
-                        .build(window, cx)
-                }),
-            })
-            .relative()
-            .w_full()
-            .flex_none()
-            .flex()
-            .items_center()
-            .gap_3()
-            .px_4()
-            .map(|view| {
-                if row.icon.is_some() {
-                    view.py_2p5()
-                } else {
-                    view.py_1p5()
-                }
-            })
-            .border_b_1()
-            .border_color(border)
-            .cursor_pointer()
-            .when(selected, |v| v.bg(accent_hot.opacity(0.05)))
-            .hover(|v| v.bg(accent_hot.opacity(0.05)))
-            .on_click(cx.listener(move |this, _, _, cx| this.pick(&id, cx)))
-            .child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .top_0()
-                    .bottom_0()
-                    .w_0p5()
-                    .bg(accent)
-                    .when(!selected, |v| v.invisible()),
-            )
-            .when(!row.kind.is_empty() || row.icon.is_some(), |view| {
-                view.child(
-                    div()
-                        .size(units(36.))
-                        .flex_none()
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .map(|view| match row.icon.clone() {
-                            Some(icon) => {
-                                view.child(img(icon).size_full().object_fit(ObjectFit::Contain))
-                            }
-                            None => view.child(
-                                div()
-                                    .size(units(20.))
-                                    .rounded_sm()
-                                    .border_1()
-                                    .border_color(row.tone.unwrap_or(accent).opacity(0.6))
-                                    .bg(row.tone.unwrap_or(accent).opacity(0.16)),
-                            ),
-                        }),
-                )
-            })
-            .when(!row.kind.is_empty(), |view| {
-                view.child(
-                    div()
-                        .w(units(56.))
-                        .flex_none()
-                        .font_family(theme::MONO_FONT_FAMILY)
-                        .text_size(units(10.))
-                        .text_color(p.faint)
-                        .child(match row.kind {
-                            "PREFIX" => tr("gear.prefix"),
-                            "SUFFIX" => tr("gear.suffix"),
-                            "AFFIX" => tr("gear.affix"),
-                            "CRYSTAL" => tr("gear.crystal"),
-                            "AUGMENT" => tr("gear.augment"),
-                            kind => kind,
-                        }),
-                )
-            })
-            .child(
-                div()
-                    .map(|view| {
-                        if row.icon.is_some() && row.kind.is_empty() {
-                            view.w(units(190.)).flex_none()
-                        } else {
-                            view.flex_1()
-                        }
-                    })
-                    .min_w_0()
-                    .truncate()
-                    .text_size(units(12.))
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(row.tone.unwrap_or(text))
-                    .child(row.label.clone()),
-            )
-            .children(row.tier.map(|tier| {
-                let tone = if tier >= 4 {
-                    theme::rarity_color("relic", cx)
-                } else {
-                    accent_hot
-                };
-                div().w(units(42.)).flex_none().child(
-                    chip(
-                        trf("item.tier_short", &[("tier", (tier).to_string())]),
-                        tone,
-                        p.accent_deep,
-                    )
-                    .px_2()
-                    .py_0p5()
-                    .font_family(theme::MONO_FONT_FAMILY)
-                    .text_size(units(11.)),
-                )
-            }))
-            .when(!row.detail.is_empty(), |v| {
-                v.child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .font_family(theme::MONO_FONT_FAMILY)
-                        .text_size(units(11.))
-                        .text_color(muted)
-                        .child(row.detail.clone()),
-                )
-            })
-    }
+/// Whether the base's own affix slot takes only Unholy affixes.
+pub(super) fn is_unholy_slot(base: &ItemBase) -> bool {
+    base.random_affix_group_id
+        .as_deref()
+        .is_some_and(gear::is_unholy_group)
 }
 
 fn editor_eyebrow(id: &'static str, text: &'static str, cx: &App) -> Div {
@@ -1994,8 +1616,9 @@ impl GearView {
             .flex_wrap()
             .items_center()
             .justify_between()
-            .gap_3()
-            .px_5()
+            .gap_x_3()
+            .gap_y_2()
+            .px_6()
             .py_3()
             .border_b_1()
             .border_color(p.border)
@@ -2027,49 +1650,65 @@ impl GearView {
             .child(
                 gpui_kit::component::toolbar::Toolbar::new("gear-item-actions")
                     .p_0()
+                    // The first label, not its padding, lines up with the name above it.
+                    .ml(rems(-8. / 13.))
                     .min_h_0()
-                    .gap_2()
+                    .min_w_0()
+                    .flex_shrink(1.)
+                    .flex_wrap()
+                    .gap_1()
                     .when(base.is_some(), |v| {
                         v.content(
                             ghost_button("item-text-edit", tr("gear.text_edit"), cx).on_click(
                                 cx.listener(|this, _, window, cx| this.open_text_edit(window, cx)),
                             ),
                         )
-                        .when(!self.is_relic_slot(), |v| {
-                            v.content(
-                                ghost_button("stash-item", tr("gear.save_to_stash"), cx).on_click(
-                                    cx.listener(|this, _, _, cx| {
-                                        if let Some(item) = this.candidate.clone() {
-                                            this.session.update(cx, |session, cx| {
-                                                session.edit(|draft| gear::stash(draft, &item));
-                                                cx.notify();
-                                            });
-                                        }
-                                    }),
-                                ),
-                            )
-                        })
+                        .when(!self.is_relic_slot(), |v| v.content(self.stash_button(cx)))
                         .content(
-                            ghost_button("unequip-item", tr("gear.remove"), cx)
-                                .text_color(p.negative)
-                                .on_click(cx.listener(|this, _, _, cx| {
+                            ghost_button("change-item", tr("gear.change_item"), cx).on_click(
+                                cx.listener(|this, _, window, cx| {
+                                    this.choose_picker(Picker::Items, window, cx)
+                                }),
+                            ),
+                        )
+                        .content(
+                            ghost_button("unequip-item", tr("gear.remove"), cx).on_click(
+                                cx.listener(|this, _, _, cx| {
                                     this.candidate = None;
                                     this.load_icon();
                                     this.changed(cx);
-                                })),
+                                }),
+                            ),
                         )
-                    })
-                    .content(
-                        ghost_button("change-item", tr("gear.change_item"), cx).on_click(
-                            cx.listener(|this, _, window, cx| {
-                                this.choose_picker(Picker::Items, window, cx)
-                            }),
-                        ),
-                    ),
+                    }),
             )
     }
 
-    fn editor_dirty(&self, cx: &App) -> bool {
+    fn stash_button(&self, cx: &Context<Self>) -> Button {
+        let draft = self.session.read(cx).draft();
+        let is_stashed = self
+            .candidate
+            .as_ref()
+            .is_some_and(|item| gear::is_stashed(draft, item));
+        let label = if is_stashed {
+            tr("gear.in_stash")
+        } else {
+            tr("gear.save_to_stash")
+        };
+        ghost_button("stash-item", label, cx)
+            .disabled(is_stashed)
+            .on_click(cx.listener(|this, _, _, cx| {
+                let Some(item) = this.candidate.clone() else {
+                    return;
+                };
+                this.session.update(cx, |session, cx| {
+                    session.edit(|draft| gear::stash(draft, &item));
+                    cx.notify();
+                });
+            }))
+    }
+
+    pub(super) fn editor_dirty(&self, cx: &App) -> bool {
         let snapshot = self.session.read(cx).snapshot();
         let inventory = if self.mercenary {
             &snapshot.merc_inventory
@@ -2081,84 +1720,51 @@ impl GearView {
 
     pub(super) fn editor_footer(&self, cx: &Context<Self>) -> Div {
         let p = cx.global::<TooltipTheme>();
-        let dirty = self.editor_dirty(cx);
-        let label = self
-            .candidate
-            .as_ref()
-            .and_then(|item| data::get_item(&item.base_id))
-            .map_or_else(
-                || tr("gear.empty_slot").to_string(),
-                |base| format!("{} · {}", base.name, rarity_label(&base.rarity)),
-            );
-        div()
-            .flex_none()
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap_3()
-            .px_5()
-            .py_3()
-            .border_t_1()
-            .border_color(p.border)
+        let is_dirty = self.editor_dirty(cx);
+        let unsaved = is_dirty.then(|| {
+            (
+                "item-unsaved",
+                tr("gear.unsaved").to_owned(),
+                p.muted,
+                p.accent_hot,
+            )
+        });
+        let status = match &self.error {
+            Some(error) => Some(("item-error", tr_error(error), p.negative, p.negative)),
+            None => unsaved,
+        };
+        modal_footer(cx)
             .bg(p.shadow.opacity(0.2))
-            .child(
+            .children(status.map(|(id, text, color, dot)| {
                 div()
+                    .id(id)
+                    .test_support()
                     .flex_1()
                     .min_w_0()
                     .flex()
                     .items_center()
                     .gap_2()
-                    .child(div().size_1p5().flex_none().rounded_full().bg(
-                        if self.candidate.is_some() {
-                            p.accent
-                        } else {
-                            p.faint
-                        },
-                    ))
-                    .child(
-                        div()
-                            .min_w_0()
-                            .text_ellipsis()
-                            .text_size(rems(12. / 13.))
-                            .child(label),
-                    )
-                    .when(dirty, |v| {
-                        v.child(
-                            div()
-                                .flex_none()
-                                .rounded_sm()
-                                .border_1()
-                                .border_color(p.accent_hot.opacity(0.4))
-                                .px_1p5()
-                                .py_0p5()
-                                .text_size(rems(10. / 13.))
-                                .text_color(p.accent_hot)
-                                .child(tr("gear.unsaved")),
-                        )
-                    }),
+                    .text_size(units(12.))
+                    .text_color(color)
+                    .child(div().size_1p5().flex_none().rounded_full().bg(dot))
+                    .child(div().min_w_0().child(text))
+            }))
+            .child(
+                modal_button("revert-item", tr("gear.revert"), ButtonTone::Neutral, cx)
+                    .disabled(!is_dirty)
+                    .on_click(cx.listener(|this, _, _, cx| this.revert(cx))),
             )
             .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .gap_2()
-                    .child(
-                        editor_button("revert-item", tr("gear.revert"), false, cx)
-                            .on_click(cx.listener(|this, _, _, cx| this.revert(cx))),
-                    )
-                    .child(
-                        editor_button("apply-item", tr("gear.apply"), true, cx)
-                            .text_color(p.accent_hot)
-                            .border_color(p.accent_deep)
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.apply(cx);
-                                if this.error.is_none() {
-                                    this.editing = false;
-                                    this.revert(cx);
-                                    window.close_dialog(cx);
-                                }
-                            })),
-                    ),
+                commit_button("apply-item", tr("gear.apply"), is_dirty, cx).on_click(cx.listener(
+                    |this, _, window, cx| {
+                        this.apply(cx);
+                        if this.error.is_none() {
+                            this.editing = false;
+                            this.revert(cx);
+                            window.close_dialog(cx);
+                        }
+                    },
+                )),
             )
     }
 }
@@ -2177,45 +1783,6 @@ pub(crate) fn rarity_label(rarity: &str) -> String {
         "angelic" => tr("gear.rarity_angelic").into(),
         _ => rarity.into(),
     }
-}
-
-fn compare_identity(
-    id: &'static str,
-    title: &'static str,
-    item: Option<&EquippedItem>,
-    cx: &App,
-) -> Stateful<Div> {
-    let p = cx.global::<TooltipTheme>();
-    let base = item.and_then(|item| data::get_item(&item.base_id));
-    div()
-        .id(id)
-        .flex_1()
-        .min_w_0()
-        .bg(p.panel_secondary.opacity(0.8))
-        .px_3()
-        .py_2()
-        .child(
-            div()
-                .font_family(theme::MONO_FONT_FAMILY)
-                .text_size(rems(9. / 13.))
-                .text_color(p.muted)
-                .child(TooltipText::new(
-                    "identity-label",
-                    title.to_uppercase(),
-                    0.16,
-                )),
-        )
-        .child(
-            div()
-                .mt_1()
-                .text_size(rems(1.))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(base.map_or(p.faint, |base| theme::rarity_color(&base.rarity, cx)))
-                .child(
-                    base.map_or(tr("gear.empty_slot"), |base| base.name.as_str())
-                        .to_owned(),
-                ),
-        )
 }
 
 fn compare_heading(id: &'static str, title: &str, trailing: Option<&str>, cx: &App) -> Div {
@@ -2326,7 +1893,7 @@ pub(super) fn comparison_verdict(
     }
 }
 
-fn verdict_badge(verdict: Option<Verdict>, cx: &App) -> Option<Div> {
+fn verdict_badge(verdict: Option<Verdict>, cx: &App) -> Option<impl IntoElement> {
     let p = cx.global::<TooltipTheme>();
     let (label, arrow, color, glow) = match verdict? {
         Verdict::Upgrade => (tr("gear.upgrade"), "▲", p.positive, true),
@@ -2335,6 +1902,9 @@ fn verdict_badge(verdict: Option<Verdict>, cx: &App) -> Option<Div> {
     };
     Some(
         div()
+            .id("verdict")
+            .test_support()
+            .flex_none()
             .flex()
             .items_center()
             .gap_2()
@@ -2479,17 +2049,10 @@ impl RollEntry {
 
 use hsplanner_build::item_text::resolved_implicit_key;
 
-// Ranged implicits, runeword stats and skill bonuses the user can pin; runeword items get
-// no star scaling.
+// Ranged implicits, runeword stats and skill bonuses the user can pin; stars skip the
+// runeword's own.
 fn roll_entries(item: &EquippedItem, base: &ItemBase) -> Vec<RollEntry> {
-    let stars = data::can_star_forge(&base.slot, &base.rarity)
-        .then_some(item.stars)
-        .flatten();
-    let implicit_stars = if item_tooltip::runeword_for(base, Some(item)).is_some() {
-        None
-    } else {
-        stars
-    };
+    let stars = data::effective_stars(&base.slot, base, item);
     let mut entries = Vec::new();
     if let Some(implicit) = &base.implicit {
         for key in item_tooltip::implicit_keys(base) {
@@ -2508,7 +2071,7 @@ fn roll_entries(item: &EquippedItem, base: &ItemBase) -> Vec<RollEntry> {
                 stat: key.clone(),
                 label: stat_name(key),
                 format_key: key.clone(),
-                bounds: apply_stars_to_ranged_value((min, max), &resolved, implicit_stars),
+                bounds: apply_stars_to_ranged_value((min, max), &resolved, stars),
                 pinned,
                 is_skill: false,
                 is_runeword: false,
@@ -2593,15 +2156,6 @@ pub(super) fn same_item(a: Option<&EquippedItem>, b: Option<&EquippedItem>) -> b
     }
 }
 
-fn editor_button(id: &'static str, label: &'static str, primary: bool, cx: &App) -> Button {
-    let tone = if primary {
-        ButtonTone::Primary
-    } else {
-        ButtonTone::Neutral
-    };
-    modal_button(id, label, tone, cx)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2610,7 +2164,7 @@ mod tests {
     fn comparison_values_follow_the_number_scale() {
         let hit = diff_value((5_180_534.3, 19_693_443.2), false, "billions");
         assert_eq!(hit.matches('M').count(), 2, "{hit}");
-        assert_eq!(diff_value((78., 170.), true, "billions"), "78%–170%");
+        assert_eq!(diff_value((78., 170.), true, "billions"), "78–170%");
     }
 
     #[::core::prelude::v1::test]
@@ -2661,6 +2215,27 @@ mod tests {
         assert_eq!(pinned.pinned, Some(entry.bounds.0));
         pinned.clear_pin(&mut item);
         assert!(item.runeword_overrides.is_empty());
+    }
+
+    #[::core::prelude::v1::test]
+    fn stars_raise_the_rolls_of_the_base_but_not_those_of_its_runeword() {
+        let base = data::get_item("boots_normal_boneweave_boots").unwrap();
+        let mut item = hsplanner_build::gear::make_item(&base.id).unwrap();
+        hsplanner_build::gear::apply_runeword(&mut item, "rw_quickstep").unwrap();
+        item.stars = Some(5);
+        let bounds: Vec<_> = roll_entries(&item, base)
+            .into_iter()
+            .map(|entry| (entry.key, entry.bounds))
+            .collect();
+        assert_eq!(
+            bounds,
+            [
+                ("implicit:movement_speed".into(), (18., 36.)),
+                ("runeword:defense_vs_missiles".into(), (30., 50.)),
+                ("runeword:increased_attack_speed".into(), (20., 40.)),
+                ("runeword:movement_speed".into(), (50., 70.)),
+            ]
+        );
     }
 
     #[::core::prelude::v1::test]
@@ -2739,6 +2314,7 @@ mod tests {
                 (1., 10.),
             ),
             ("gloves_satanic_thor_s_battle_gloves", "Holy Aura", (4., 6.)),
+            ("boots_satanic_rocket_boots", "Zoooooom", (6., 8.)),
         ] {
             let base = data::get_item(id).unwrap();
             let mut item = EquippedItem {

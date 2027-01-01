@@ -18,6 +18,7 @@ pub struct BuildSnapshot {
     pub level: u32,
     pub difficulty: String,
     pub allocated: HashMap<String, u32>,
+    #[serde(deserialize_with = "crate::saved_gear::inventory")]
     pub inventory: Inventory,
     pub skill_ranks: HashMap<String, u32>,
     pub subskill_ranks: HashMap<String, u32>,
@@ -47,6 +48,7 @@ pub struct BuildSnapshot {
     pub allocated_ether_nodes: Vec<u32>,
     pub merc_class_id: Option<String>,
     pub merc_skill_ranks: HashMap<String, u32>,
+    #[serde(deserialize_with = "crate::saved_gear::inventory")]
     pub merc_inventory: Inventory,
     pub merc_disabled_auras: HashMap<String, bool>,
 }

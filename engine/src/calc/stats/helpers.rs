@@ -76,11 +76,6 @@ pub fn apply_contribution(
         return;
     }
     let def_opt = stat_def(stat_key);
-    if let Some(def) = def_opt {
-        if def.item_only.unwrap_or(false) {
-            return;
-        }
-    }
     let contribution = SourceContribution {
         label,
         source_type,
@@ -102,22 +97,13 @@ pub fn apply_contribution(
     push_source(stat_sources, stat_key, contribution);
 }
 
-// ---------- compute_item_effective_defense ----------
+// ---------- item_total ----------
 
-// Returns the Ranged defense after applying enhanced_defense% (caller
-// star-scales it), or None when the base has no defense range.
-pub fn compute_item_effective_defense(
-    defense_min: Option<f64>,
-    defense_max: Option<f64>,
-    enhanced_defense: Option<Ranged>,
-) -> Option<Ranged> {
-    let (Some(min_base), Some(max_base)) = (defense_min, defense_max) else {
-        return None;
-    };
-    let (ed_min, ed_max) = enhanced_defense.unwrap_or((0.0, 0.0));
-    let min = (min_base * (1.0 + ed_min / 100.0)).floor();
-    let max = (max_base * (1.0 + ed_max / 100.0)).floor();
-    Some((min, max))
+/// The Defense or block of one item with the item's own percent. GetItemStats rounds it up;
+/// in this order of operations 100 at 10% stays 110.
+pub fn item_total(flat: Ranged, percent: Ranged) -> Ranged {
+    let raise = |flat: f64, percent: f64| (flat + flat * (percent * 0.01)).ceil();
+    (raise(flat.0, percent.0), raise(flat.1, percent.1))
 }
 
 // ---------- multiplier helpers ----------
@@ -126,9 +112,10 @@ pub fn compute_item_effective_defense(
 // rounded to 6 decimals via JS-style Math.round (`(x + 0.5).floor()`).
 pub fn combine_additive_and_more(additive: Ranged, more: Ranged) -> Ranged {
     let round = |n: f64| ((n * 1e6) + 0.5).floor() / 1e6;
-    let min = round(((1.0 + additive.0 / 100.0) * (1.0 + more.0 / 100.0) - 1.0) * 100.0);
-    let max = round(((1.0 + additive.1 / 100.0) * (1.0 + more.1 / 100.0) - 1.0) * 100.0);
-    (min, max)
+    (
+        round(additive.0 * (1.0 + more.0 / 100.0)),
+        round(additive.1 * (1.0 + more.1 / 100.0)),
+    )
 }
 
 // ---------- diminishing returns ----------

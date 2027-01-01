@@ -1,16 +1,17 @@
-use crate::shell::{OpenSettings, Save, SaveAs, Section, SelectSection};
-use gpui_kit::base::Disableable;
+use crate::shell::{OpenSettings, Save, SaveAs, Section, SelectSection, shortcuts};
 use gpui_kit::component::{
     Icon, IconName, Sizable,
     button::{Button, ButtonCustomVariant, ButtonVariants},
+    kbd::Kbd,
     link::Link,
     menu::DropdownMenu,
 };
 use gpui_kit::{IntoElement, prelude::*, *};
 use hsplanner_ui::components::{
-    ModalSize, PlannerDialogExt, modal_body, modal_eyebrow, modal_header, modal_layout,
+    ModalSize, PlannerDialogExt, modal_body, modal_eyebrow, modal_header, modal_label, modal_layout,
 };
 use hsplanner_ui::i18n::{tr, trf};
+use hsplanner_ui::scroll::side_scroll;
 use hsplanner_ui::tooltip::CursorTooltipExt;
 use hsplanner_ui::{
     theme::{self, TooltipTheme},
@@ -19,11 +20,39 @@ use hsplanner_ui::{
 use std::{rc::Rc, sync::Arc};
 
 const KOFI_URL: &str = "https://ko-fi.com/zium1337";
-const SAVE_SHORTCUT: &str = if cfg!(target_os = "macos") {
+/// Window width, in rems, from which the brand and the release channel fit beside the actions.
+const FULL_BOTTOM_BAR: f32 = 72.;
+/// Every tab beside a long build name, in English at 100% zoom.
+const ENGLISH_BAR_PX: f32 = 1256.;
+pub(crate) const SAVE_SHORTCUT: &str = if cfg!(target_os = "macos") {
     "⌘S"
 } else {
     "Ctrl+S"
 };
+/// Keys that the views answer to themselves, beside the shortcuts of the whole app.
+const VIEW_SHORTCUTS: [(&str, &[(&str, &str)]); 2] = [
+    (
+        "chrome.shortcuts_tree",
+        &[
+            ("F", "chrome.shortcut_fit"),
+            ("C", "chrome.shortcut_start"),
+            ("+ −", "chrome.shortcut_zoom"),
+            ("Enter", "chrome.shortcut_allocate"),
+            ("Enter", "chrome.shortcut_next_match"),
+        ],
+    ),
+    (
+        "chrome.shortcuts_lists",
+        &[
+            ("↑ ↓", "chrome.shortcut_move"),
+            ("Enter", "chrome.shortcut_choose"),
+            ("← →", "chrome.shortcut_slider"),
+            ("PgUp PgDn", "chrome.shortcut_page"),
+            ("Alt", "chrome.shortcut_drops"),
+            ("Esc", "chrome.shortcut_escape"),
+        ],
+    ),
+];
 const BUILD_CHANNEL: &str = if cfg!(debug_assertions) {
     "chrome.dev"
 } else if crate::update::PRE_RELEASE {
@@ -223,11 +252,12 @@ impl TopBar {
 impl RenderOnce for TopBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let palette = cx.global::<TooltipTheme>();
-        let (panel, panel_secondary, border, accent_hot, shadow) = (
+        let (panel, panel_secondary, border, accent_hot, faint, shadow) = (
             palette.panel,
             palette.panel_secondary,
             palette.border,
             palette.accent_hot,
+            palette.faint,
             palette.shadow,
         );
         if self.section == Section::Library {
@@ -321,7 +351,7 @@ impl RenderOnce for TopBar {
         let expansion = Section::NAV
             .into_iter()
             .map(Section::key)
-            .chain(["chrome.filters"])
+            .chain(["chrome.builds", "library.share"])
             .map(|key| {
                 measure(tr(key), tracking)
                     - measure(
@@ -332,7 +362,7 @@ impl RenderOnce for TopBar {
             .fold(px(0.), |total, width| total + width)
             .max(px(0.));
         let navigation_overflows =
-            window.viewport_size().width < window.rem_size() * (1330. / 13.) + expansion;
+            window.viewport_size().width < window.rem_size() * (ENGLISH_BAR_PX / 13.) + expansion;
         let selected_section = self.section;
         div()
             .flex_none()
@@ -373,38 +403,17 @@ impl RenderOnce for TopBar {
                     }),
             )
             .child(
-                div()
-                    .id("topbar-navigation")
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .overflow_x_scroll()
-                    .child(
-                        div().h_full().flex().items_stretch().children(tabs).child(
-                            Button::new("nav-filters")
-                                .disabled(true)
-                                .h_full()
-                                .rounded_none()
-                                .px_3p5()
-                                .gap_2()
-                                .custom(ButtonCustomVariant::new(cx).foreground(palette.muted))
-                                .accessibility_label(tr("chrome.filters"))
-                                .cursor_tooltip(tr("chrome.filters_unavailable"))
-                                .child(diamond(palette.faint, 4.875, None))
-                                .child(
-                                    mono_label(
-                                        "nav-filters-label",
-                                        tr("chrome.filters"),
-                                        11.,
-                                        0.16,
-                                        None,
-                                    )
-                                    .font_family(theme::FONT_FAMILY)
-                                    .font_weight(FontWeight::NORMAL)
-                                    .line_height(relative(1.5)),
-                                ),
-                        ),
-                    ),
+                side_scroll(
+                    div().id("topbar-navigation").h_full().flex().children(tabs),
+                    Section::NAV
+                        .iter()
+                        .position(|section| *section == selected_section),
+                    // Halfway down the bar's own gradient.
+                    panel.blend(panel_secondary.opacity(0.5)),
+                    window,
+                    cx,
+                )
+                .h_full(),
             )
             .when(navigation_overflows, |view| {
                 view.child(
@@ -413,7 +422,7 @@ impl RenderOnce for TopBar {
                         .ml_1()
                         .p_1p5()
                         .child(Icon::new(IconName::ChevronDown).size_3p5())
-                        .cursor_tooltip(tr("chrome.all_views"))
+                        .tooltip(tr("chrome.all_views"))
                         .dropdown_menu(move |menu, _, _| {
                             Section::NAV.into_iter().fold(menu, |menu, section| {
                                 menu.menu_with_check(
@@ -438,17 +447,15 @@ impl RenderOnce for TopBar {
                             .child(chrome_icon("bookmark"))
                             .child(tr("chrome.builds"))
                             .when(!compact && !self.build_name.is_empty(), |button| {
-                                button
-                                    .child(div().text_color(palette.faint).child("·"))
-                                    .child(div().max_w(rems(8.)).overflow_hidden().child(
-                                        mono_label(
-                                            "build-name",
-                                            compact_build_name(&self.build_name),
-                                            10.,
-                                            0.14,
-                                            Some(accent_hot),
-                                        ),
-                                    ))
+                                button.child(div().text_color(faint).child("·")).child(
+                                    div().max_w(rems(8.)).overflow_hidden().child(mono_label(
+                                        "build-name",
+                                        compact_build_name(&self.build_name),
+                                        10.,
+                                        0.14,
+                                        Some(accent_hot),
+                                    )),
+                                )
                             })
                             .cursor_tooltip(trf(
                                 "chrome.library_hint",
@@ -459,7 +466,7 @@ impl RenderOnce for TopBar {
                     .child(
                         chrome_button("build-actions", tr("loadouts.build_actions"), cx)
                             .child(Icon::new(IconName::Ellipsis).size_4())
-                            .cursor_tooltip(tr("loadouts.build_actions"))
+                            .tooltip(tr("loadouts.build_actions"))
                             .dropdown_menu(|menu, _, _| {
                                 menu.menu(tr("shell.save"), Box::new(Save))
                                     .menu(tr("loadouts.save_as"), Box::new(SaveAs))
@@ -473,9 +480,9 @@ impl RenderOnce for TopBar {
                         )
                         .small()
                         .gap_1p5()
-                        .accessibility_label(tr("chrome.share"))
+                        .accessibility_label(tr("library.share"))
                         .child(chrome_icon("share"))
-                        .child(tr("chrome.share"))
+                        .child(tr("library.share"))
                         .cursor_tooltip(tr("chrome.share_hint"))
                         .on_click(self.on_share),
                     )
@@ -483,35 +490,7 @@ impl RenderOnce for TopBar {
                         chrome_button("help", tr("chrome.help"), cx)
                             .label("?")
                             .cursor_tooltip(tr("chrome.shortcuts"))
-                            .on_click(|_, window, cx| {
-                                window.open_planner_modal(
-                                    cx,
-                                    ModalSize::Form,
-                                    |dialog, window, cx| {
-                                        dialog.child(
-                                            modal_layout(window)
-                                                .child(modal_header(
-                                                    modal_eyebrow(
-                                                        "shortcuts-eyebrow",
-                                                        tr("chrome.help"),
-                                                    ),
-                                                    tr("chrome.shortcuts"),
-                                                    None,
-                                                    cx,
-                                                ))
-                                                .child(
-                                                    modal_body("shortcuts-body")
-                                                        .gap_2()
-                                                        .text_size(rems(12. / 13.))
-                                                        .child(tr("chrome.shortcut_save"))
-                                                        .child(tr("chrome.shortcut_tree"))
-                                                        .child(tr("chrome.shortcut_search"))
-                                                        .child(tr("chrome.shortcut_escape")),
-                                                ),
-                                        )
-                                    },
-                                )
-                            }),
+                            .on_click(|_, window, cx| open_help(window, cx)),
                     )
                     .child(
                         chrome_button("settings", tr("settings.title"), cx)
@@ -525,6 +504,67 @@ impl RenderOnce for TopBar {
             )
             .into_any_element()
     }
+}
+
+fn open_help(window: &mut Window, cx: &mut App) {
+    window.open_planner_modal(cx, ModalSize::Form, |dialog, window, cx| {
+        let build = shortcuts().map(|(name, binding)| (keys(&binding), name));
+        dialog.child(
+            modal_layout(window)
+                .child(modal_header(
+                    modal_eyebrow("shortcuts-eyebrow", tr("chrome.help")),
+                    tr("chrome.shortcuts"),
+                    None,
+                    cx,
+                ))
+                .child(
+                    modal_body("shortcuts-body")
+                        .gap_5()
+                        .child(shortcut_section("chrome.shortcuts_build", build, cx))
+                        .children(VIEW_SHORTCUTS.map(|(title, rows)| {
+                            let rows = rows.iter().map(|(keys, name)| (keys.to_string(), *name));
+                            shortcut_section(title, rows, cx)
+                        })),
+                ),
+        )
+    })
+}
+
+fn keys(binding: &KeyBinding) -> String {
+    binding
+        .keystrokes()
+        .iter()
+        .map(|stroke| Kbd::format(stroke.inner()))
+        .collect()
+}
+
+fn shortcut_section(
+    title: &'static str,
+    rows: impl IntoIterator<Item = (String, &'static str)>,
+    cx: &App,
+) -> Div {
+    let palette = cx.global::<TooltipTheme>();
+    div()
+        .flex()
+        .flex_col()
+        .gap_1p5()
+        .child(modal_label(title, tr(title), cx))
+        .children(rows.into_iter().map(|(keys, name)| {
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .gap_4()
+                .text_size(rems(12. / 13.))
+                .text_color(palette.text)
+                .child(div().min_w_0().child(tr(name)))
+                .child(
+                    div().flex_none().flex().gap_1().children(
+                        keys.split(' ')
+                            .map(|key| Kbd::label(key.to_owned()).outline()),
+                    ),
+                )
+        }))
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -598,6 +638,7 @@ impl RenderOnce for BottomBar {
             palette.shadow,
         );
         let rem = window.rem_size();
+        let is_roomy = window.viewport_size().width >= rem * FULL_BOTTOM_BAR;
         let (dot_color, save_label, save_tooltip) = match self.save {
             SaveState::Saving => (faint, tr("shell.saving"), None),
             SaveState::Auto => (positive, tr("chrome.autosaved"), None),
@@ -637,21 +678,23 @@ impl RenderOnce for BottomBar {
                 linear_color_stop(panel_secondary, 1.),
             ))
             .shadow(vec![hairline_shadow(shadow.opacity(0.4), -1.)])
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_1p5()
-                    .child(diamond(accent_deep, 4., Some(accent_deep)))
-                    .child(mono_label(
-                        "footer-brand",
-                        "HSPlanner",
-                        10.,
-                        0.18,
-                        Some(accent_deep),
-                    )),
-            )
-            .child(div().text_color(faint).child("·"))
+            .when(is_roomy, |bar| {
+                bar.child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1p5()
+                        .child(diamond(accent_deep, 4., Some(accent_deep)))
+                        .child(mono_label(
+                            "footer-brand",
+                            "HSPlanner",
+                            10.,
+                            0.18,
+                            Some(accent_deep),
+                        )),
+                )
+                .child(div().text_color(faint).child("·"))
+            })
             .child(
                 Button::new("changelog")
                     .custom(ButtonCustomVariant::new(cx).foreground(faint))
@@ -668,22 +711,24 @@ impl RenderOnce for BottomBar {
                     ))
                     .on_click(|_, window, cx| crate::changelog::open(window, cx)),
             )
-            .child(
-                div()
-                    .px_1p5()
-                    .py_px()
-                    .rounded(rem * (3. / 13.))
-                    .border_1()
-                    .border_color(channel_border.opacity(0.5))
-                    .bg(panel_secondary.opacity(0.6))
-                    .child(mono_label(
-                        "footer-channel",
-                        tr(BUILD_CHANNEL),
-                        9.,
-                        0.18,
-                        Some(channel_color),
-                    )),
-            )
+            .when(is_roomy, |bar| {
+                bar.child(
+                    div()
+                        .px_1p5()
+                        .py_px()
+                        .rounded(rem * (3. / 13.))
+                        .border_1()
+                        .border_color(channel_border.opacity(0.5))
+                        .bg(panel_secondary.opacity(0.6))
+                        .child(mono_label(
+                            "footer-channel",
+                            tr(BUILD_CHANNEL),
+                            9.,
+                            0.18,
+                            Some(channel_color),
+                        )),
+                )
+            })
             .child(divider(border))
             .child(update_button(self.updater, cx))
             .children(
@@ -903,7 +948,43 @@ fn paint_diamond(window: &mut Window, center: Point<Pixels>, radius: Pixels, col
 
 #[cfg(test)]
 mod tests {
-    use super::SaveState;
+    use super::{SAVE_SHORTCUT, SaveState, VIEW_SHORTCUTS, keys};
+    use crate::shell::shortcuts;
+    use hsplanner_ui::i18n::tr;
+
+    #[test]
+    fn the_help_names_every_shortcut_the_app_binds() {
+        let rows = shortcuts().map(|(name, binding)| format!("{} {}", tr(name), keys(&binding)));
+        let expected = if cfg!(target_os = "macos") {
+            [
+                "Save ⌘S",
+                "Save as… ⇧⌘S",
+                "Undo ⌘Z",
+                "Redo ⇧⌘Z",
+                "Quit HSPlanner ⌘Q",
+            ]
+        } else {
+            [
+                "Save Ctrl+S",
+                "Save as… Ctrl+Shift+S",
+                "Undo Ctrl+Z",
+                "Redo Ctrl+Shift+Z",
+                "Quit HSPlanner Ctrl+Q",
+            ]
+        };
+        assert_eq!(rows, expected);
+        assert_eq!(keys(&shortcuts()[0].1), SAVE_SHORTCUT);
+    }
+
+    #[test]
+    fn every_key_in_the_help_says_what_it_does() {
+        for (title, rows) in VIEW_SHORTCUTS {
+            assert_ne!(tr(title), "⟦missing translation⟧", "{title}");
+            for (keys, action) in rows {
+                assert_ne!(tr(action), "⟦missing translation⟧", "{keys} {action}");
+            }
+        }
+    }
 
     #[test]
     fn save_state_prefers_saving_then_auto_then_flash() {

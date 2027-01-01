@@ -30,7 +30,7 @@ const PER_MANA_STATS: &[(&str, &str, f64)] = &[
         "ranged_projectile_damage",
         500.0,
     ),
-    ("additive_physical_per_500_mana", "enhanced_damage", 500.0),
+    ("additive_physical_per_500_mana", "attack_damage", 500.0),
 ];
 
 const PER_LIGHT_RADIUS_STATS: &[(&str, &str, f64)] = &[
@@ -232,10 +232,32 @@ fn finalize_global_extra_damage(
     );
 }
 
+/// Each source of Enhanced Defense outside the armor becomes the flat Defense it adds,
+/// so the breakdown shows what it is worth.
+pub fn apply_character_enhanced_defense(stat_sources: &mut SourceMap) {
+    let Some(enhanced) = stat_sources.get("enhanced_defense").cloned() else {
+        return;
+    };
+    let flat = stat_sources
+        .get("defense")
+        .map(|sources| sum_contributions(sources))
+        .unwrap_or_default();
+    for source in enhanced {
+        let value = (
+            flat.0 * source.value.0 / 100.0,
+            flat.1 * source.value.1 / 100.0,
+        );
+        push_source(
+            stat_sources,
+            "defense",
+            SourceContribution { value, ..source },
+        );
+    }
+}
+
 // life/mana × increased × more; replenishes opt out of floor.
 pub fn apply_multipliers_pass(stats: &mut HashMap<String, Ranged>) {
-    // Item-local Enhanced Defense is already baked into each armor base.
-    // Tree Defense bonuses scale the resulting character total once.
+    // Enhanced Defense is already in the flat sum; Increased Defense scales it once.
     apply_multiplier(
         stats,
         "defense",
@@ -416,6 +438,7 @@ pub fn apply_item_granted_conversions(
     stat_sources: &mut SourceMap,
 ) -> HashSet<String> {
     let mut touched: HashSet<String> = HashSet::new();
+    let total = |key: &str| stats.get(key).copied().unwrap_or_default();
     for granted in data::item_granted_skills().iter() {
         let Some(converts) = granted.passive_converts.as_ref() else {
             continue;
@@ -431,69 +454,63 @@ pub fn apply_item_granted_conversions(
             }
         }
         let key = normalize_skill_name(&granted.name);
-        let (rank_min, rank_max) = item_granted_ranks.get(&key).copied().unwrap_or((0.0, 0.0));
-        if rank_max <= 0.0 {
+        let rank = item_granted_ranks.get(&key).copied().unwrap_or((0.0, 0.0));
+        if rank.1 <= 0.0 {
             continue;
         }
         for conv in converts.per_rank.iter() {
-            let from = stats.get(&conv.from).copied().unwrap_or((0.0, 0.0));
-            let from_more = stats
-                .get(&format!("{}_more", conv.from))
-                .copied()
-                .unwrap_or((0.0, 0.0));
-            let effective = combine_additive_and_more(from, from_more);
-            let share_min = conv.share(rank_min);
-            let share_max = conv.share(rank_max);
-            let add_min = share_min * effective.0;
-            let add_max = share_max * effective.1;
-            if add_min == 0.0 && add_max == 0.0 {
-                continue;
-            }
-            let rank_label = if rank_min == rank_max {
-                format!("{rank_min}")
-            } else {
-                format!("{rank_min}-{rank_max}")
-            };
-            let label = format!(
-                "Converted from {} ({}, rank {rank_label})",
-                stat_name(&conv.from),
-                granted.name
-            );
-            push_source(
-                stat_sources,
-                &conv.to,
-                SourceContribution {
-                    label: label.clone(),
-                    source_type: SourceType::Item,
-                    value: (add_min, add_max),
-                    forge: None,
-                },
-            );
-            touched.insert(conv.to.clone());
-            if conv.replaces {
-                // Take the share out of each half separately. The combined
-                // figure includes the `_more` multiplier, so subtracting it
-                // from the additive key alone would drive that key negative.
-                for (key, val) in [
-                    (conv.from.clone(), from),
-                    (format!("{}_more", conv.from), from_more),
-                ] {
-                    push_source(
-                        stat_sources,
-                        &key,
-                        SourceContribution {
-                            label: format!("{label} (removed)"),
-                            source_type: SourceType::Item,
-                            value: (-share_min * val.0, -share_max * val.1),
-                            forge: None,
-                        },
-                    );
-                    touched.insert(key);
-                }
-            }
+            let source = (granted.name.as_str(), SourceType::Item);
+            apply_conversion(conv, rank, source, total, stat_sources, &mut touched);
         }
     }
     touched
+}
+
+/// Adds what `conv` turns its stat into at `rank`, and the changed keys to `touched`.
+pub(super) fn apply_conversion(
+    conv: &PassiveConvert,
+    (rank_min, rank_max): Ranged,
+    (name, source_type): (&str, SourceType),
+    total: impl Fn(&str) -> Ranged,
+    stat_sources: &mut SourceMap,
+    touched: &mut HashSet<String>,
+) {
+    let from = total(&conv.from);
+    let effective = combine_additive_and_more(from, total(&format!("{}_more", conv.from)));
+    let value = (
+        conv.gain(effective.0, rank_min),
+        conv.gain(effective.1, rank_max),
+    );
+    if value == (0.0, 0.0) {
+        return;
+    }
+    let rank_label = if rank_min == rank_max {
+        format!("{rank_min}")
+    } else {
+        format!("{rank_min}-{rank_max}")
+    };
+    let label = format!(
+        "Converted from {} ({name}, rank {rank_label})",
+        stat_name(&conv.from)
+    );
+    let mut add = |key: &str, label: String, value: Ranged| {
+        let source = SourceContribution {
+            label,
+            source_type,
+            value,
+            forge: None,
+        };
+        push_source(stat_sources, key, source);
+        touched.insert(key.to_string());
+    };
+    add(&conv.to, label.clone(), value);
+    if conv.replaces {
+        let removed = (
+            -conv.share(rank_min) * from.0,
+            -conv.share(rank_max) * from.1,
+        );
+        add(&conv.from, format!("{label} (removed)"), removed);
+    }
 }
 
 // Tree conversions can target attributes (re-summed in place) or stats

@@ -9,6 +9,9 @@ use fs2::FileExt;
 
 use crate::session::WorkspaceState;
 
+/// The error of a library that another HSPlanner window holds open.
+pub const LIBRARY_IN_USE: &str =
+    "HSPlanner is already using this library. Switch to the open window.";
 const MAX_STATE_BYTES: u64 = 64 * 1024 * 1024;
 
 pub fn data_directory() -> Result<PathBuf, String> {
@@ -59,6 +62,14 @@ pub fn restore_backup(directory: &Path) -> Result<WorkspaceState, String> {
     Ok(state)
 }
 
+/// The interface language of a library, also of one that does not open.
+pub fn saved_language(directory: &Path) -> Option<String> {
+    ["state.json", "state.backup.json"].iter().find_map(|name| {
+        let state: serde_json::Value = read_json(&directory.join(name)).ok()?;
+        Some(state["settings"]["language"].as_str()?.to_owned())
+    })
+}
+
 fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
     let file = File::open(path).map_err(|e| format!("Cannot open {}: {e}", path.display()))?;
     let mut bytes = Vec::new();
@@ -78,7 +89,7 @@ fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
 
 fn validate(state: &WorkspaceState) -> Result<(), String> {
     if state.version != 2 {
-        return Err("Unsupported saved-data version. The original file is unchanged.".into());
+        return Err("Unsupported saved-data version".into());
     }
     state.library.validate()?;
     state.draft.loadouts.validate()
@@ -146,6 +157,14 @@ pub struct Writer {
     results: Arc<Mutex<mpsc::Receiver<Result<u64, String>>>>,
 }
 
+fn lock_error(error: &std::io::Error) -> String {
+    if error.raw_os_error() == fs2::lock_contended_error().raw_os_error() {
+        LIBRARY_IN_USE.to_owned()
+    } else {
+        error.to_string()
+    }
+}
+
 impl Writer {
     pub fn open(directory: PathBuf) -> Result<(Self, WorkspaceState), String> {
         Self::open_inner(directory, false)
@@ -162,9 +181,7 @@ impl Writer {
             .truncate(false)
             .open(directory.join("state.lock"))
             .map_err(|e| e.to_string())?;
-        lock.try_lock_exclusive().map_err(|_| {
-            "HSPlanner is already using this library. Switch to the open window.".to_owned()
-        })?;
+        lock.try_lock_exclusive().map_err(|e| lock_error(&e))?;
         let state = if recover {
             restore_backup(&directory)?
         } else {
@@ -252,11 +269,21 @@ impl Writer {
 mod tests {
     use super::*;
     #[test]
+    fn only_a_held_lock_means_the_library_is_open_elsewhere() {
+        let unsupported = std::io::Error::from(std::io::ErrorKind::Unsupported);
+
+        assert_eq!(lock_error(&fs2::lock_contended_error()), LIBRARY_IN_USE);
+        assert_eq!(lock_error(&unsupported), unsupported.to_string());
+    }
+    #[test]
     fn saves_are_atomic_ordered_locked_and_recoverable() {
         let temp = tempfile::tempdir().unwrap();
         let directory = temp.path().join("gpui");
         let (writer, mut state) = Writer::open(directory.clone()).unwrap();
-        assert!(Writer::open(directory.clone()).is_err());
+        assert_eq!(
+            Writer::open(directory.clone()).err().as_deref(),
+            Some(LIBRARY_IN_USE)
+        );
         state.revision = 1;
         state.draft.snapshot.level = 20;
         writer.save(&state).unwrap();
@@ -288,6 +315,42 @@ mod tests {
         let path = temp.path().join("state.json");
         fs::write(&path, br#"{"version":999}"#).unwrap();
         assert!(load(temp.path()).is_err());
-        assert_eq!(fs::read_to_string(path).unwrap(), "{\"version\":999}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), "{\"version\":999}");
+
+        let library = |version| format!(r#"{{"version":{version},"builds":[],"folders":[]}}"#);
+        for (saved, version, reason) in [
+            (999, 4, "Unsupported saved-data version"),
+            (2, 999, "Unsupported library version at line 1 column 64"),
+        ] {
+            let library = library(version);
+            fs::write(
+                &path,
+                format!(r#"{{"version":{saved},"library":{library}}}"#),
+            )
+            .unwrap();
+            assert_eq!(
+                load(temp.path()).unwrap_err(),
+                format!(
+                    "Cannot read {}: {reason}. The original file is unchanged.",
+                    path.display()
+                )
+            );
+        }
+    }
+    #[test]
+    fn a_library_that_does_not_open_still_tells_its_language() {
+        let temp = tempfile::tempdir().unwrap();
+        let write = |name, text: &str| fs::write(temp.path().join(name), text).unwrap();
+        assert_eq!(saved_language(temp.path()), None);
+
+        write("state.backup.json", r#"{"settings":{"language":"ko"}}"#);
+        write("state.json", "incomplete");
+        assert_eq!(saved_language(temp.path()).as_deref(), Some("ko"));
+
+        write(
+            "state.json",
+            r#"{"version":999,"settings":{"language":"ru"}}"#,
+        );
+        assert_eq!(saved_language(temp.path()).as_deref(), Some("ru"));
     }
 }

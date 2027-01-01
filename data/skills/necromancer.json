@@ -94,8 +94,8 @@
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0, "projectile_size": 0 },
-            "perRank": { "arcane_skill_damage": 30, "projectile_size": 15 }
+            "base": { "subtree_damage_on_proc": 0, "projectile_size": 0 },
+            "perRank": { "subtree_damage_on_proc": 30, "projectile_size": 15 }
           }
         }
       },
@@ -114,7 +114,7 @@
       {
         "id": "bonerang",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "[461] = 10r% multiplies only the return damage after a wall; the dummy is already hit by the outgoing pass and the map is not cleared, so 0 extra hits on the dummy"}], "confidence": "C", "note": "card p7 row (C), dekompilacja 0x148bdf090", "plannerFix": "planner gives arcane_skill_damage +10/r to the whole skill; in game it only scales the return object after a wall (no dummy hit)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "[461] = 10r% multiplies only the return damage after a wall; the dummy is already hit by the outgoing pass and the map is not cleared, so 0 extra hits on the dummy"}], "confidence": "C", "note": "card p7 row (C), dekompilacja 0x148bdf090", "plannerFix": "planner gives arcane_skill_damage +10/r to the whole skill; in game it only scales the return object after a wall (no dummy hit)"},
         "name": "Bonerang",
         "description": "Bone shreds now return to the necromancer dealing increased damage.",
         "maxRank": 5,
@@ -130,10 +130,6 @@
         "name": "Exposed Fracture",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -425,10 +421,6 @@
         "name": "Rotten Corpses",
         "description": "Converts meat bombs damage to poison inflicting poisoned. Consumed corpses unleash a poison nova.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 125}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -537,10 +529,6 @@
         "name": "Venomous Essence",
         "description": "Inflicts poisoned on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -561,7 +549,7 @@
       {
         "id": "acid_components",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "execute below 1r% life ([140] = p5.s9) and puddle on execute ([466]); the training dummy never dies, so 0"}], "confidence": "C", "note": "card p5 row (C)", "plannerFix": "planner adds poison_skill_damage +12/r; card gives no LSSD for p5 (only execute and puddle on kill)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "execute below 1r% life ([140] = p5.s9) and puddle on execute ([466]); the training dummy never dies, so 0"}], "confidence": "C", "note": "card p5 row (C)", "plannerFix": "planner adds poison_skill_damage +12/r; card gives no LSSD for p5 (only execute and puddle on kill)"},
         "name": "Acid Components",
         "description": "Dissolve low life monsters into pools of acid dealing additional damage and slowing on hit.",
         "maxRank": 5,
@@ -643,8 +631,8 @@
         "description": "Spew out multiple poison projectiles exploding into acid novas inflicting increased poisoned damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "increased_poisoned_damage": 0},
-          "perRank": {"of_total_damage": 5, "increased_poisoned_damage": 60}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 5}
         },
         "proc": {
           "trigger": "on_hit",
@@ -787,10 +775,6 @@
         "name": "Disease Ridden Bone",
         "description": "Chance to inflict poisoned on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 65}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1013,8 +997,8 @@
         "description": "Corpses spawned from meat bomb causes corpse explosions to deal additional damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 15}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 15}
         }
       },
       {
@@ -1083,8 +1067,8 @@
         "description": "Corpse explosion now inflicts poisoned and poison break on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_poisoned_damage": 0, "poison_break": 0},
-          "perRank": {"increased_poisoned_damage": 40, "poison_break": 15}
+          "base": {"poison_break": 0},
+          "perRank": {"poison_break": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1122,8 +1106,8 @@
         "description": "Activate an aura around you consuming nearby corpses per second casting corpse explosion for a short period. Corpse explosion now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"faster_cast_rate": 0},
-          "perRank": {"faster_cast_rate": 15}
+          "base": {"faster_cast_rate": 0, "cooldown_added": 10},
+          "perRank": {"faster_cast_rate": 15, "cooldown_added": 0}
         }
       },
       {
@@ -1134,8 +1118,8 @@
         "description": "Corpses are now lit on fire with increased size, dealing increased damage and inflicting burning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"projectile_size": 0, "increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"projectile_size": 25, "increased_burning_damage": 35, "subtree_damage": 30}
+          "base": {"projectile_size": 0, "subtree_damage": 0},
+          "perRank": {"projectile_size": 25, "subtree_damage": 30}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1276,13 +1260,13 @@
       {
         "id": "follow_the_leader",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.05, 1.1, 1.15, 1.2, 1.25], "note": "explosionDamage = 1 + 10r%: applies to the explosion hit only, not to the shards. Value is exact for the base pattern (2 hits: 1 explosion + 1 shard) = 1 + 0.05r; with more shards the factor is 1 + 0.1r * (explosion share of hits)"}], "confidence": "C", "note": "card p3 row (C)", "plannerFix": "planner adds arcane +10/r to LSSD (all hits); game multiplies only the explosion damage (explosionDamage)"},
+        "dummy": {"count": {"base": 0.5}, "effects": [{"kind": "damage_mult", "byRank": [1.05, 1.1, 1.15, 1.2, 1.25], "note": "explosionDamage = 1 + 10r%: applies to the explosion hit only, not to the shards. Value is exact for the base pattern (2 hits: 1 explosion + 1 shard) = 1 + 0.05r; with more shards the factor is 1 + 0.1r * (explosion share of hits)"}], "confidence": "C", "note": "card p3 row (C)", "plannerFix": "planner adds arcane +10/r to LSSD (all hits); game multiplies only the explosion damage (explosionDamage)"},
         "name": "Follow the Leader",
         "description": "Increases the damage dealt by bone spirits explosion.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 10}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 10}
         }
       },
       {
@@ -1293,8 +1277,8 @@
         "description": "Increases bone spirit size and damage scaling with your explosion area of effect stat.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0, "projectile_size": 0},
-          "perRank": {"arcane_skill_damage": 7, "projectile_size": 10}
+          "base": {"projectile_size": 0, "conversion_explosion_aoe": 0},
+          "perRank": {"projectile_size": 10, "conversion_explosion_aoe": 7}
         }
       },
       {
@@ -1329,8 +1313,8 @@
         "description": "Summon increased amount of souls inflicting burning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "projectile_count": 0},
-          "perRank": {"increased_burning_damage": 80, "projectile_count": 3}
+          "base": {"projectile_count": 0},
+          "perRank": {"projectile_count": 3}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1347,10 +1331,7 @@
         "name": "Soul Sacrifice",
         "description": "Now consumes a portion of your mana on hit converting it into additional damage.",
         "maxRank": 3,
-        "effects": {
-          "base": {"conversion_max_mana": 0},
-          "perRank": {"conversion_max_mana": 15}
-        }
+        "tooltipNote": "The game adds floor(current mana × 0.15% a rank) to the hit's multiplier and spends that mana; regained mana never covers it, so the planner counts nothing."
       },
       {
         "id": "spirit_festival",
@@ -1360,8 +1341,8 @@
         "description": "Consume multiple corpses in a radius around you summoning a bone spirit from each. Cooldown is now increased.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0, "skill_range": 0},
-          "perRank": {"arcane_skill_damage": 10, "skill_range": 15}
+          "base": {"arcane_skill_damage": 0, "skill_range": 0, "cooldown_added": 4},
+          "perRank": {"arcane_skill_damage": 10, "skill_range": 15, "cooldown_added": 0}
         }
       }
     ]
@@ -1410,6 +1391,7 @@
     "tree": "Venomancer",
     "position": { "row": 4, "col": 1 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
+    "inflicts": { "state": "poisoned", "percent": { "base": 25, "perLevel": 0 } },
     "damageFormula": { "base": 0, "perLevel": 12.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
@@ -1457,10 +1439,6 @@
         "name": "Embrace the Venom",
         "description": "Increases the poisoned amount when dealing damage with poison nova.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1610,8 +1588,8 @@
         "description": "Cast a poison nova from all nearby poisoned enemies with increased damage based on poisoned. Poison nova now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"poison_skill_damage": 0, "skill_range": 0},
-          "perRank": {"poison_skill_damage": 65, "skill_range": 35}
+          "base": {"retained_damage_percent": 0, "skill_range": 0, "cooldown_added": 8},
+          "perRank": {"retained_damage_percent": 65, "skill_range": 35, "cooldown_added": 0}
         }
       }
     ]
@@ -1649,6 +1627,7 @@
     "kind": "active",
     "description": "Raise a skeleton warrior from target corpse to fight on your side.",
     "damageType": "arcane",
+    "summonHit": {},
     "tags": ["Cast", "Active", "Spell", "Summon"],
     "movementDuringUse": 85,
     "baseCastRate": 1.75,
@@ -1744,7 +1723,7 @@
       {
         "id": "undead_berserker",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "splash pe[58] = 0.75 + 25r% applies only to other targets (mult = 1 for the main target); a single dummy gets 0 splash"}], "confidence": "C", "note": "card p5 row (C)", "plannerFix": "planner adds of_total_damage 25/r as extra damage; game splash only on other enemies, 0 on the single dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "splash pe[58] = 0.75 + 25r% applies only to other targets (mult = 1 for the main target); a single dummy gets 0 splash"}], "confidence": "C", "note": "card p5 row (C)", "plannerFix": "planner adds of_total_damage 25/r as extra damage; game splash only on other enemies, 0 on the single dummy"},
         "name": "Undead Berserker",
         "description": "Skeleton warriors now deal a portion of their damage as area of effect damage.",
         "maxRank": 5,
@@ -1804,7 +1783,7 @@
       {
         "id": "last_stand",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "life x0.5; on death 6 shards with damage x(1 + p10%); the skeleton never dies on the dummy, so 0"}], "confidence": "C", "note": "card p10 row (C)", "plannerFix": "planner gives arcane +10/r LSSD; game only creates shards on death (never on the dummy), so 0"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "life x0.5; on death 6 shards with damage x(1 + p10%); the skeleton never dies on the dummy, so 0"}], "confidence": "C", "note": "card p10 row (C)", "plannerFix": "planner gives arcane +10/r LSSD; game only creates shards on death (never on the dummy), so 0"},
         "name": "Last Stand",
         "description": "Skeleton warrior life is reduced and they explode upon death unleashing bone shrapnel around them.",
         "maxRank": 5,
@@ -1820,15 +1799,11 @@
         "name": "Zombies!",
         "description": "Skeleton warriors are spawned as zombies rapidly draining their life and exploding into pieces inflicting poisoned.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 150}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "poisoned", "amount": { "base": 0, "perRank": 150 } }
+            { "state": "poisoned", "amount": { "base": 0, "perRank": 150 }, "offTarget": true }
           ]
         }
       },
@@ -1843,8 +1818,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 6 },
           "effects": {
-            "base": { "arcane_skill_damage": 0, "area_of_effect": 0 },
-            "perRank": { "arcane_skill_damage": 32.5, "area_of_effect": 30 }
+            "base": { "of_total_damage": 0, "area_of_effect": 0 },
+            "perRank": { "of_total_damage": 32.5, "area_of_effect": 30 }
           }
         }
       },
@@ -1856,8 +1831,8 @@
         "description": "Increases the maximum summon amount of skeleton warriors. Skeleton warriors damage and life is reduced.",
         "maxRank": 3,
         "effects": {
-          "base": {"summon_max_amount": 0},
-          "perRank": {"summon_max_amount": 4}
+          "base": {"summon_max_amount": 0, "retained_damage_percent": 50},
+          "perRank": {"summon_max_amount": 4, "retained_damage_percent": 0}
         }
       },
       {
@@ -1873,11 +1848,7 @@
         "maxRank": 3,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 20 },
-          "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 30 }
-          }
+          "chance": { "base": 0, "perRank": 20 }
         }
       }
     ]
@@ -1897,7 +1868,12 @@
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
       "base": { "summon_damage": 2, "summon_life": 5 },
-      "perRank": { "summon_damage": 2, "summon_life": 5 }
+      "perRank": { "summon_damage": 2, "summon_life": 5 },
+      "only": {
+        "raise_skeleton": { "summon_damage": "subtree_damage", "summon_life": "summon_life" },
+        "raise_skeleton_mage": { "summon_damage": "subtree_damage", "summon_life": "summon_life" },
+        "summon_damned_legion": { "summon_damage": "subtree_damage", "summon_life": "summon_life" }
+      }
     }
   },
   {
@@ -1910,6 +1886,7 @@
     "kind": "active",
     "description": "Raise a skeleton mage from target corpse to fight on your side.",
     "damageType": "arcane",
+    "summonHit": { "ranged": 1 },
     "tags": ["Cast", "Active", "Spell", "Summon", "Explosion", "Projectile"],
     "movementDuringUse": 85,
     "baseCastRate": 1.75,
@@ -2026,10 +2003,6 @@
         "name": "Festering Scorch",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 20}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -2089,13 +2062,13 @@
       {
         "id": "summon_archmage",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [0.25, 0.5, 0.75], "note": "limit to 1 mage (L1214), damage b * (1 + p1) * 25r% (skill scale 2.25): per-mage damage ratio 0.25r (p1 = 0 here)"}, {"kind": "other", "note": "entity count drops to 1 mage (instead of 2 + p1 + RSS360): engine summon_max_amount must be 1 for this rank; the DPS factor is 0.25r * 1 / (2 + p1)"}], "confidence": "C", "note": "card p13 row (C)", "plannerFix": "planner adds conversion_summon_count 25/r and keeps the mage count; game sets the count to 1 with damage ratio 0.25r per rank"},
+        "dummy": {"count": {"base": 1, "nodes": ["undead_coven"], "entities": true}, "effects": [{"kind": "damage_mult", "byRank": [0.25, 0.5, 0.75], "note": "limit to 1 mage (L1214), damage b * (1 + p1) * 25r% (skill scale 2.25): per-mage damage ratio 0.25r (p1 = 0 here)"}, {"kind": "other", "note": "entity count drops to 1 mage (instead of 2 + p1 + RSS360): engine summon_max_amount must be 1 for this rank; the DPS factor is 0.25r * 1 / (2 + p1)"}], "confidence": "C", "note": "card p13 row (C)", "plannerFix": "planner adds conversion_summon_count 25/r and keeps the mage count; game sets the count to 1 with damage ratio 0.25r per rank"},
         "name": "Summon Archmage",
         "description": "You can now only summon one skeleton mage but it scales according to the maximum amount of skeleton mages.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_summon_count": 0},
-          "perRank": {"conversion_summon_count": 25}
+          "base": {"retained_damage_percent": 0},
+          "perRank": {"retained_damage_percent": 25}
         }
       },
       {
@@ -2187,6 +2160,7 @@
     "kind": "active",
     "description": "Summon a damned legion to fight on your side.",
     "damageType": "arcane",
+    "summonHit": {},
     "tags": ["Cast", "Active", "Spell", "Summon"],
     "movementDuringUse": 85,
     "baseCastRate": 1.75,
@@ -2267,7 +2241,7 @@
       {
         "id": "vile_shock",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.081, 0.204, 0.369, 0.576, 0.825, 1.116, 1.449, 1.824], "per": "use", "note": "chance 3r% per strike, the burst's strike rolling its own: six Necromancer_Vile_Shock_obj in a line from 24 px toward the target, 60 px and 7 frames apart, each dealing (1 + 0.35r) * dmg, stun 2 s; the first two reach the dummy (preview sim): expected 2 * 0.03r * (1 + 0.35r) per strike"}], "confidence": "I", "note": "card p5 row (C/I)", "plannerFix": "planner adds physical_skill_damage 35/r on on_hit chance 3r; game adds 1-2 explosion hits of (1 + 0.35r) * dmg per proc, and the explosions are arcane"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.081, 0.204, 0.369, 0.576, 0.825, 1.116, 1.449, 1.824], "per": "use", "note": "chance 3r% per strike, the burst's strike rolling its own: six Necromancer_Vile_Shock_obj in a line from 24 px toward the target, 60 px and 7 frames apart, each dealing (1 + 0.35r) * dmg, stun 2 s; the first two reach the dummy (preview sim): expected 2 * 0.03r * (1 + 0.35r) per strike"}], "confidence": "I", "note": "card p5 row (C/I)", "plannerFix": "planner adds physical_skill_damage 35/r on on_hit chance 3r; game adds 1-2 explosion hits of (1 + 0.35r) * dmg per proc, and the explosions are arcane"},
         "name": "Vile Shock",
         "description": "Chance on attack to cast shockwave dealing area of effect damage and stunning monsters in a line.",
         "maxRank": 5,
@@ -2405,6 +2379,7 @@
     "kind": "active",
     "description": "Summon a vengeful spirit to fight on your side.",
     "damageType": "arcane",
+    "summonHit": { "ranged": 1 },
     "tags": ["Cast", "Active", "Spell", "Summon", "Chain Lightning"],
     "movementDuringUse": 85,
     "baseCastRate": 1.75,
@@ -2534,7 +2509,7 @@
       {
         "id": "retaliatory_transfusion",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "aura every 1 s (r about 192 px) around the spirit; R4/Resztki A(3): the earlier '0 because the spirit stands ~220 px from the dummy' is not derived from code: if the spirit stays where it was created (CreateInFreePos at the cursor, 30-60 px from the dummy, I) the 192 px aura reaches the dummy once per second (was 0). The card does NOT enter this in the DPS (I), so the model keeps zero_on_dummy; alternative reading: +1 hit/s with damage floor(x*(1 + p10.s9%))"}], "confidence": "I", "note": "card p10 row + Resztki A(3); position of the spirit is I (SummonStepLoop conditions not decoded)", "plannerFix": "planner adds arcane +25/r LSSD and life replenish 1/r; game aura damage only within about 192 px of the spirit (0 at the dummy, about 220 px)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "aura every 1 s (r about 192 px) around the spirit; R4/Resztki A(3): the earlier '0 because the spirit stands ~220 px from the dummy' is not derived from code: if the spirit stays where it was created (CreateInFreePos at the cursor, 30-60 px from the dummy, I) the 192 px aura reaches the dummy once per second (was 0). The card does NOT enter this in the DPS (I), so the model keeps zero_on_dummy; alternative reading: +1 hit/s with damage floor(x*(1 + p10.s9%))"}], "confidence": "I", "note": "card p10 row + Resztki A(3); position of the spirit is I (SummonStepLoop conditions not decoded)", "plannerFix": "planner adds arcane +25/r LSSD and life replenish 1/r; game aura damage only within about 192 px of the spirit (0 at the dummy, about 220 px)"},
         "name": "Retaliatory Transfusion",
         "description": "Vengeful spirit gains an aura dealing damage and draining a portion of it to heal it self.",
         "maxRank": 5,
@@ -2550,10 +2525,6 @@
         "name": "Contaminated Spirit",
         "description": "Vengeful spirit now deals poison damage inflicting poisoned for a portion of its damage. Additionally gains a chance to unleash a poison nova on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 33}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
@@ -2577,13 +2548,13 @@
       {
         "id": "sacrificial_offering",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "note": "sacrifices all Necro_Summon_Parent summons: damageExtra = lifeExtra = sum of 15r% per sacrificed summon, so DPS x(1 + 0.15r * k), k = number of sacrificed summons (depends on the build, not on the dummy); blocks other summons (playerEffect 267)"}], "confidence": "C", "note": "card p13 row (C)"},
+        "dummy": {"count": {"base": 1, "items": true, "entities": true}, "effects": [{"kind": "other", "note": "sacrifices all Necro_Summon_Parent summons: damageExtra = lifeExtra = sum of 15r% per sacrificed summon, so DPS x(1 + 0.15r * k), k = number of sacrificed summons (depends on the build, not on the dummy); blocks other summons (playerEffect 267)"}], "confidence": "C", "note": "card p13 row (C)"},
         "name": "Sacrificial Offering",
         "description": "Sacrifice all existing necromancer summons increasing the stats of vengeful spirit per summon sacrificed. You can no longer summon any minion while vengeful spirit is active.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_summon_count": 0},
-          "perRank": {"conversion_summon_count": 15}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 15}
         }
       },
       {

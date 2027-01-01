@@ -92,7 +92,7 @@ pub(super) fn cast(spawns: &[Spawn], tree: &Tree, rolls: &Rolls) -> Vec<Spawn> {
     };
     let subtree = 100. + tree.stat("subtree_damage");
     let bonus = tree
-        .proc(DEMOLISHING, "cold_skill_damage")
+        .proc(DEMOLISHING, "subtree_damage_on_proc")
         .filter(|_| rolls.demolishes)
         .map_or(0., |(_, bonus)| bonus);
     let cast = Cast {

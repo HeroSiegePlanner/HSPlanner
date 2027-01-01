@@ -5,6 +5,7 @@ use hsplanner_engine::calc::build::BuildPerformance;
 use hsplanner_engine::calc::{
     performance_diff::{PerformanceDiff, compare_planner},
     planner::{PlannerPerformance, evaluate},
+    speed_step::speed_step,
 };
 
 use crate::tree::{Graph, TreeKind};
@@ -123,12 +124,19 @@ pub fn calculate(
     cached: Option<Arc<PlannerPerformance>>,
 ) -> CalculationResult {
     let start = Instant::now();
-    let compute = |nodes: &[u32]| {
+    let planner_input = |nodes: &[u32]| {
         let mut input = input.clone();
         request.kind.apply(&mut input, nodes);
-        evaluate(&input.planner_input())
+        input.planner_input()
     };
-    let current = cached.unwrap_or_else(|| Arc::new(compute(&request.selected)));
+    let compute = |nodes: &[u32]| evaluate(&planner_input(nodes));
+    let current = cached.unwrap_or_else(|| {
+        let input = planner_input(&request.selected);
+        Arc::new(PlannerPerformance {
+            speed_step: speed_step(&input),
+            ..evaluate(&input)
+        })
+    });
     let preview = request.preview.as_ref().map(|preview| {
         let single = compute(&preview.single);
         let single_diff = compare_planner(&current, &single);
@@ -224,6 +232,22 @@ mod tests {
                 .collect::<Vec<_>>()
         );
         assert!(actual.iter().any(|r| r.key().starts_with("ether:")));
+    }
+
+    #[test]
+    fn the_shown_build_carries_its_speed_step_and_a_cached_one_keeps_it() {
+        let graph = Graph::load();
+        let mut input = example_input();
+        input.class_id = Some("demonspawn".into());
+        input.active_skill_ids = vec!["bone_fragments".into()];
+        input.skill_ranks.insert("bone_fragments".into(), 20);
+        let request = CalculationRequest::new(&graph, &HashSet::new(), None);
+        let first = calculate(&input, request.clone(), None);
+        let step = first.current.speed_step.clone().expect("a cast rate step");
+        assert_eq!(step, speed_step(&input.planner_input()).unwrap());
+        assert_eq!(step.skill_id, "bone_fragments");
+        let again = calculate(&input, request, Some(first.current));
+        assert_eq!(again.current.speed_step, Some(step));
     }
 
     #[test]

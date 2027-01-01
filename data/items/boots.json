@@ -5,10 +5,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "D",
     "defenseMin": 2,
     "defenseMax": 6,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         5,
@@ -22,10 +23,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "D",
     "defenseMin": 2,
     "defenseMax": 6,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         5,
@@ -39,10 +41,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "D",
     "defenseMin": 2,
     "defenseMax": 6,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         5,
@@ -56,10 +59,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 8,
     "defenseMax": 16,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         8,
@@ -73,10 +77,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 8,
     "defenseMax": 16,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         8,
@@ -90,10 +95,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 8,
     "defenseMax": 16,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         8,
@@ -107,10 +113,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "B",
     "defenseMin": 18,
     "defenseMax": 26,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         10,
@@ -124,10 +131,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "B",
     "defenseMin": 18,
     "defenseMax": 26,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         10,
@@ -141,10 +149,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "B",
     "defenseMin": 18,
     "defenseMax": 26,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 2,
     "implicit": {
       "movement_speed": [
         10,
@@ -158,10 +167,11 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 34,
     "defenseMax": 48,
     "sockets": 0,
-    "maxSockets": 4,
+    "maxSockets": 3,
     "implicit": {
       "movement_speed": [
         10,
@@ -175,6 +185,7 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 34,
     "defenseMax": 48,
     "sockets": 0,
@@ -192,6 +203,7 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 34,
     "defenseMax": 48,
     "sockets": 0,
@@ -209,6 +221,7 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 52,
     "defenseMax": 64,
     "sockets": 0,
@@ -226,6 +239,7 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 52,
     "defenseMax": 64,
     "sockets": 0,
@@ -243,6 +257,7 @@
     "baseType": "Boots",
     "slot": "boots",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 52,
     "defenseMax": 64,
     "sockets": 0,
@@ -608,7 +623,7 @@
         32,
         60
       ],
-      "extra_damage_shadow_burning": [
+      "extra_arcane_dmg_to_shadowburn": [
         15,
         25
       ],
@@ -649,7 +664,7 @@
         22,
         45
       ],
-      "extra_damage_bleeding": [
+      "extra_physical_dmg_to_bleeding": [
         15,
         25
       ],
@@ -690,7 +705,7 @@
         32,
         60
       ],
-      "extra_damage_frost_bitten": [
+      "extra_cold_dmg_to_frostbitten": [
         15,
         25
       ],
@@ -2542,7 +2557,8 @@
       "damage_return": [
         35,
         60
-      ]
+      ],
+      "damage_return_more": 25
     },
     "procs": [
       {
@@ -2553,10 +2569,7 @@
       }
     ],
     "sockets": 0,
-    "maxSockets": 0,
-    "uniqueEffects": [
-      "+25% increased Damage Returned to the Attacker"
-    ]
+    "maxSockets": 0
   },
   {
     "id": "boots_satanic_stalwart_sabatons",

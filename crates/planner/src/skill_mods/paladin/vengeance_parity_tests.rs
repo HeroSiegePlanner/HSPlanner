@@ -23,8 +23,8 @@ const SURGE: &str = "power_surge";
 /// Ranks, the sim's hits at the hit split the ranks give and the engine's at the base build's.
 type Gap = (&'static [(&'static str, u32)], f32, f32);
 const GAPS: &[Gap] = &[
-    (&[(AMPED, 5), (CHARGE, 3)], 5.279, 5.159),
-    (&[(SURGE, 5), (THUNDER, 3)], 4.651, 5.317),
+    (&[(AMPED, 5), (CHARGE, 3)], 6.596, 6.408),
+    (&[(SURGE, 5), (THUNDER, 3)], 6.618, 6.628),
 ];
 
 /// The preview's modifiers for `ranks`, its hit split as the engine splits it with `split` learned.

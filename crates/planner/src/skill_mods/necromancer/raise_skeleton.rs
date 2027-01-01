@@ -47,7 +47,7 @@ pub(super) fn rolled(spawns: &[Spawn], tree: &Tree, winds: bool) -> Vec<Spawn> {
             STRIKE if winds => Some(Spawn {
                 object: WHIRL_STRIKE.into(),
                 scale: Some([scale; 2]),
-                share: Some(1. + bonus("arcane_skill_damage")),
+                share: Some(1. + bonus("of_total_damage")),
                 ..spawn.clone()
             }),
             WARRIOR if winds => Some(Spawn {

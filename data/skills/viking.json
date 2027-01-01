@@ -21,6 +21,7 @@
       "row": 0,
       "col": 1
     },
+    "weaponRequirement": "noShield",
     "passiveStats": {
       "base": {
         "attack_damage": 8,
@@ -216,8 +217,8 @@
         "description": "Chance to critically hit with increased critical strike damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 4, "crit_damage": 35}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 4, "spell_crit_damage": 35}
         }
       },
       {
@@ -240,14 +241,14 @@
         "description": "Grab monsters on your path dealing damage and stunning them when you crash into terrain.",
         "maxRank": 3,
         "effects": {
-          "base": {"area_of_effect": 0, "arcane_skill_damage": 0},
-          "perRank": {"area_of_effect": 25, "arcane_skill_damage": 30}
+          "base": {"area_of_effect": 0, "retained_damage_percent": 100},
+          "perRank": {"area_of_effect": 25, "retained_damage_percent": 30}
         }
       },
       {
         "id": "crashquake",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "requires": "!berserking_ram|whirling_charge", "byRank": [1.35, 4.5, 9.45, 16.2, 24.75, 35.1], "per": "use", "replacesProjectileHits": true}, {"kind": "extra_hits", "requires": "berserking_ram&!whirling_charge", "byRank": [0.45, 2.7, 6.75, 12.6, 20.25, 29.7], "per": "use", "replacesProjectileHits": true}, {"kind": "extra_hits", "requires": "whirling_charge", "byRank": [0.0, 1.8, 0.0, 3.6, 0.0, 5.4], "per": "use", "replacesProjectileHits": true}], "confidence": "I", "note": "card p12 (R4 11#3): 3r Crash Quake waves every 360/(3r) deg from the run direction pe[154], first segment 32 px from the player, then every 60 px (circle mask r ~40, singleHit, no pack); the player stops 18-41 px from the dummy. Segments hitting the dummy per use (segment 0 and 1 of each wave, threshold 52 px): mean ~0.65*n, n = 3r: 2.0 (1-3), 4.0 (3-6), 5.8 (4-9) for r = 1..3 (r = 4, 5 would be 8.0 and 9.8; planner maxRank 3). Each hit floor(0.45r*d1): extra = hits*0.45r = 0.9, 3.6, 7.83. Replaces the old '1-2 segments x 1 aimed wave'. C for directions/32 px/60 px, I for pe[154], the circular mask and the start phase. Preview replay 2026-12-18: 2r + 1 of the 3r chains start 23.8 px short of the dummy; Berserking Ram stops the run farther out, and after Whirling Charge's run only chains running back reach it.", "plannerFix": "Crashquake waves are 3r projectiles but only those aimed at the dummy hit; planner projectile_count 3/r with perExtraProjectile 0 gives 0 extra hits, and arcane 45/r is applied to every hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "requires": "!berserking_ram|whirling_charge", "byRank": [1.35, 4.5, 9.45, 16.2, 24.75, 35.1], "per": "use", "replacesProjectileHits": true}, {"kind": "extra_hits", "requires": "berserking_ram&!whirling_charge", "byRank": [0.45, 2.7, 6.75, 12.6, 20.25, 29.7], "per": "use", "replacesProjectileHits": true}, {"kind": "extra_hits", "requires": "whirling_charge", "byRank": [0.0, 1.8, 0.0, 3.6, 0.0, 5.4], "per": "use", "replacesProjectileHits": true}], "confidence": "I", "note": "card p12 (R4 11#3): 3r Crash Quake waves every 360/(3r) deg from the run direction pe[154], first segment 32 px from the player, then every 60 px (circle mask r ~40, singleHit, no pack); the player stops 18-41 px from the dummy. Segments hitting the dummy per use (segment 0 and 1 of each wave, threshold 52 px): mean ~0.65*n, n = 3r: 2.0 (1-3), 4.0 (3-6), 5.8 (4-9) for r = 1..3 (r = 4, 5 would be 8.0 and 9.8; planner maxRank 3). Each hit floor(0.45r*d1): extra = hits*0.45r = 0.9, 3.6, 7.83. Replaces the old '1-2 segments x 1 aimed wave'. C for directions/32 px/60 px, I for pe[154], the circular mask and the start phase. Preview replay 2026-12-18: 2r + 1 of the 3r chains start 23.8 px short of the dummy; Berserking Ram stops the run farther out, and after Whirling Charge's run only chains running back reach it.", "plannerFix": "Crashquake waves are 3r projectiles but only those aimed at the dummy hit; planner projectile_count 3/r with perExtraProjectile 0 gives 0 extra hits, and arcane 45/r is applied to every hit."},
         "name": "Crashquake",
         "description": "Unleash powerful shockwaves when crashing into monsters or terrain.",
         "maxRank": 3,
@@ -259,7 +260,7 @@
       {
         "id": "whirling_charge",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1.2, 2.4, 7.2, 9.6, 12.0, 14.4]}, {"kind": "set_hits", "requires": "berserking_ram", "byRank": [0]}, {"kind": "set_hits", "requires": "berserking_ram=1", "byRank": [1.2, 2.4, 3.6, 4.8, 12.0, 14.4]}, {"kind": "set_hits", "requires": "berserking_ram=2", "byRank": [0.0, 2.4, 3.6, 4.8, 6.0, 7.2]}, {"kind": "set_hits", "requires": "berserking_ram=3", "byRank": [0.0, 0.0, 3.6, 4.8, 6.0, 7.2]}, {"kind": "set_hits", "requires": "berserking_ram=4", "byRank": [0.0, 0.0, 0.0, 0.0, 6.0, 7.2]}, {"kind": "set_hits", "requires": "berserking_ram=5", "byRank": [0.0, 0.0, 0.0, 0.0, 0.0, 7.2]}], "confidence": "I", "note": "card p13 (R3, playerEffect[42]): whirlwinds damage d1*(1+1.2r) each; 1-2 hit the dummy per pass (I, midpoint 1.5), so set_hits = 1.5*(1+1.2r) = 3.3, 5.1, 6.9 per use. Preview replay 2026-12-18: the whirlwind made 12 frames on catches the dummy from behind, from r3 a second one too, 1.2r each; Berserking Ram's faster run leaves them behind (rows by its rank).", "plannerFix": "Whirling Charge is a transformation: the charge passes through the dummy and leaves whirlwinds (every ~12 frames) instead of one ring; planner applies arcane 120/r and area 50/r to the ring only."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "set_hits", "byRank": [1.2, 2.4, 7.2, 9.6, 12.0, 14.4]}, {"kind": "set_hits", "requires": "berserking_ram", "byRank": [0]}, {"kind": "set_hits", "requires": "berserking_ram=1", "byRank": [1.2, 2.4, 3.6, 4.8, 12.0, 14.4]}, {"kind": "set_hits", "requires": "berserking_ram=2", "byRank": [0.0, 2.4, 3.6, 4.8, 6.0, 7.2]}, {"kind": "set_hits", "requires": "berserking_ram=3", "byRank": [0.0, 0.0, 3.6, 4.8, 6.0, 7.2]}, {"kind": "set_hits", "requires": "berserking_ram=4", "byRank": [0.0, 0.0, 0.0, 0.0, 6.0, 7.2]}, {"kind": "set_hits", "requires": "berserking_ram=5", "byRank": [0.0, 0.0, 0.0, 0.0, 0.0, 7.2]}], "confidence": "I", "note": "card p13 (R3, playerEffect[42]): whirlwinds damage d1*(1+1.2r) each; 1-2 hit the dummy per pass (I, midpoint 1.5), so set_hits = 1.5*(1+1.2r) = 3.3, 5.1, 6.9 per use. Preview replay 2026-12-18: the whirlwind made 12 frames on catches the dummy from behind, from r3 a second one too, 1.2r each; Berserking Ram's faster run leaves them behind (rows by its rank).", "plannerFix": "Whirling Charge is a transformation: the charge passes through the dummy and leaves whirlwinds (every ~12 frames) instead of one ring; planner applies arcane 120/r and area 50/r to the ring only."},
         "name": "Whirling Charge",
         "description": "Charge forward in a straight line unleashing a massive whirlwind around you.",
         "maxRank": 3,
@@ -271,7 +272,7 @@
       {
         "id": "mountain_fall",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.35, 1.4, 3.15, 5.6, 8.75, 12.6], "per": "use", "requires": "!whirling_charge"}], "confidence": "C", "note": "card p14: [196] = [1/r, 35 %/r]: r boulders at each enemy within 80*[71] px, damage floor(d1*0.35r); the dummy at the ring centre gets all of them. Extra = r*0.35r = 0.35, 1.4, 3.15. Preview replay 2026-12-18: after Whirling Charge's run the boulders fall 480 px past the dummy: no hit.", "plannerFix": "Mountain Fall adds r boulders per use, each 0.35r*d1 (extra hits = 0.35 r^2); planner gives projectile_count +1/r with perExtraProjectile 0 (0 hits) and arcane 35/r on the whole hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.35, 1.4, 3.15, 5.6, 8.75, 12.6], "per": "use", "requires": "!whirling_charge"}], "confidence": "C", "note": "card p14: [196] = [1/r, 35 %/r]: r boulders at each enemy within 80*[71] px, damage floor(d1*0.35r); the dummy at the ring centre gets all of them. Extra = r*0.35r = 0.35, 1.4, 3.15. Preview replay 2026-12-18: after Whirling Charge's run the boulders fall 480 px past the dummy: no hit.", "plannerFix": "Mountain Fall adds r boulders per use, each 0.35r*d1 (extra hits = 0.35 r^2); planner gives projectile_count +1/r with perExtraProjectile 0 (0 hits) and arcane 35/r on the whole hit."},
         "name": "Mountain Fall",
         "description": "The mountain breaks and huge boulders fall down on monsters around you when crashing into monsters or terrain.",
         "maxRank": 3,
@@ -306,10 +307,10 @@
     },
     "passiveStats": {
       "base": {
-        "defense": 10.5
+        "defense_pct": 10.5
       },
       "perRank": {
-        "defense": 3
+        "defense_pct": 3
       }
     }
   },
@@ -345,7 +346,8 @@
       "perRank": {
         "arcane_skill_damage": 5,
         "attack_rating": 2
-      }
+      },
+      "only": {}
     }
   },
   {
@@ -413,10 +415,10 @@
     },
     "passiveStats": {
       "base": {
-        "defense": 10
+        "enhanced_defense": 10
       },
       "perRank": {
-        "defense": 2
+        "enhanced_defense": 2
       }
     }
   },
@@ -534,10 +536,6 @@
         "name": "Flaming Fury",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -577,10 +575,6 @@
         "name": "Emotional Damage",
         "description": "Inflicts bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -635,7 +629,7 @@
       {
         "id": "warcry",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "I", "note": "card p11 Warcry: [279] = floor(LTD(V1)*(LSSD+35 %/r)) is never read; slow only (C/I).", "plannerFix": "Warcry arcane_skill_damage 35/r has no damage effect in game: the card's [279] value has no reader, the skill only slows (0 dummy damage)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy"}], "confidence": "I", "note": "card p11 Warcry: [279] = floor(LTD(V1)*(LSSD+35 %/r)) is never read; slow only (C/I).", "plannerFix": "Warcry arcane_skill_damage 35/r has no damage effect in game: the card's [279] value has no reader, the skill only slows (0 dummy damage)."},
         "name": "Warcry",
         "description": "Odin’s fury now knocks back monsters and if they hit a wall or an object they take extra damage, get stunned and are pulled back to the player.",
         "maxRank": 3,
@@ -647,7 +641,7 @@
       {
         "id": "pulsing_echo",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.2, 3.36, 8.256, 21.37, 62.0, 206.03], "per": "use", "replacesProjectileHits": true}], "confidence": "C", "note": "card p12: pulseAmount=r, pulse k=1..r has d1*(1+0.2r)^k; extra hits per use = sum_{k=1..r}(1+0.2r)^k = 1.2 / 3.36 / 8.256 (r=1/2/3). Base hit 1.0 counts the main hit. Children inherit effects (C). Pulses use the same centre (in-zone).", "plannerFix": "Pulsing Echo is r extra pulses with damage d1*(1+0.2r)^k (growing per pulse, its own hit map); planner gives projectile_count +1/r with perExtraProjectile 0.0, so no extra hits; the 20/r arcane is a per-pulse growth, not LSSD."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.2, 3.36, 8.256, 21.37, 62.0, 206.03], "per": "use", "replacesProjectileHits": true}], "confidence": "C", "note": "card p12: pulseAmount=r, pulse k=1..r has d1*(1+0.2r)^k; extra hits per use = sum_{k=1..r}(1+0.2r)^k = 1.2 / 3.36 / 8.256 (r=1/2/3). Base hit 1.0 counts the main hit. Children inherit effects (C). Pulses use the same centre (in-zone).", "plannerFix": "Pulsing Echo is r extra pulses with damage d1*(1+0.2r)^k (growing per pulse, its own hit map); planner gives projectile_count +1/r with perExtraProjectile 0.0, so no extra hits; the 20/r arcane is a per-pulse growth, not LSSD."},
         "name": "Pulsing Echo",
         "description": "Now performs an echoing shout pulsating multiple times dealing increased damage with each pulse.",
         "maxRank": 3,
@@ -671,7 +665,7 @@
       {
         "id": "roaring_carnage",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.701, 1.402, 2.103, 2.804, 3.505, 4.206], "per": "use"}], "confidence": "I", "note": "card p14 [139]=75/r lifts the dummy; landing hit floor(0.75r*sum d_t) once per lift (~46 frames, class 'brak': no crit/mults). Per use = 0.75r*min(1, period/46 frames) with the R4 cast period 43 frames (ceil(72/c)+1 at c = 1.75; was T_cast 34 frames): 0.75r*43/46 = 0.701r. The card tells to recompute period-derived formulas with the new period (R4 'Wzory pochodne'). Lift cadence and landing timing are I.", "plannerFix": "Roaring Carnage gives a landing hit of 0.75r*sum(d) per lift (not arcane +75/r damage); one landing per lift (~46 frames) and the lift is triggered by the dummy hit (buff 47), so per use it is ~0.75r*(34/46)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.701, 1.402, 2.103, 2.804, 3.505, 4.206], "per": "use"}], "confidence": "I", "note": "card p14 [139]=75/r lifts the dummy; landing hit floor(0.75r*sum d_t) once per lift (~46 frames, class 'brak': no crit/mults). Per use = 0.75r*min(1, period/46 frames) with the R4 cast period 43 frames (ceil(72/c)+1 at c = 1.75; was T_cast 34 frames): 0.75r*43/46 = 0.701r. The card tells to recompute period-derived formulas with the new period (R4 'Wzory pochodne'). Lift cadence and landing timing are I.", "plannerFix": "Roaring Carnage gives a landing hit of 0.75r*sum(d) per lift (not arcane +75/r damage); one landing per lift (~46 frames) and the lift is triggered by the dummy hit (buff 47), so per use it is ~0.75r*(34/46)."},
         "name": "Roaring Carnage",
         "description": "Knock up monsters causing them to take damage when they land.",
         "maxRank": 3,
@@ -799,14 +793,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 226, "perLevel": 24 },
-      "flatPhysicalMin": {
-        "base": 5,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 14,
-        "perLevel": 1
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 6
@@ -912,7 +898,7 @@
       {
         "id": "earth_root",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [2, 8, 18, 32, 50]}], "confidence": "C", "note": "card p7 (L196): [60] = floor(dmg*40 %/r), [61] = 4 s. byRank = expected DoT per use in % of one hit = chance*value: 0.05r*40r = 2, 8, 18, 32, 50 %. Per proc value would be 40/80/120/160/200 %.", "plannerFix": "card: per-use roll (chance 5r %) that applies a poison DoT of 40r % of the hit for 4 s (Earth Bind, buff 0); planner applies root state with on_hit chance 5r and +40 %/r physical damage."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "dot", "byRank": [2, 8, 18, 32, 50]}], "confidence": "C", "note": "card p7 (L196): [60] = floor(dmg*40 %/r), [61] = 4 s. byRank = expected DoT per use in % of one hit = chance*value: 0.05r*40r = 2, 8, 18, 32, 50 %. Per proc value would be 40/80/120/160/200 %.", "plannerFix": "card: per-use roll (chance 5r %) that applies a poison DoT of 40r % of the hit for 4 s (Earth Bind, buff 0); planner applies root state with on_hit chance 5r and +40 %/r physical damage."},
         "name": "Earth Root",
         "description": "Chance to root targets in place on hit dealing additional damage over time.",
         "maxRank": 5,
@@ -945,7 +931,7 @@
       {
         "id": "defiling_carcass",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "C", "note": "card p9 Defiling Carcass: [281] creates a corpse explosion only; 0 on the dummy.", "plannerFix": "planner adds physical +3 %/r and area +10 %/r to the slam itself; the card's damage source is a corpse explosion (Collision_Corpse_obj) that does not exist on a dummy, so the slam hit is unchanged."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy"}], "confidence": "C", "note": "card p9 Defiling Carcass: [281] creates a corpse explosion only; 0 on the dummy.", "plannerFix": "planner adds physical +3 %/r and area +10 %/r to the slam itself; the card's damage source is a corpse explosion (Collision_Corpse_obj) that does not exist on a dummy, so the slam hit is unchanged."},
         "name": "Defiling Carcass",
         "description": "Hitting a corpse with seismic slam causes it to explode dealing increased area of effect damage to nearby targets.",
         "maxRank": 5,
@@ -957,7 +943,7 @@
       {
         "id": "shattered_earth",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.052, 0.128, 0.228, 0.352, 0.5, 0.672, 0.868, 1.088], "per": "use"}], "confidence": "C", "note": "card p10 Shattered Earth (L206, Viking_Shattered_Earth_obj at target, singleHit, copies crit/stun): expected extra hits per use = 0.04r*(1+0.3r) = 0.052, 0.128, 0.228, 0.352, 0.5.", "plannerFix": "card: separate object d0*(1+0.3r) rolled per USE (chance 4r %), not on hit; planner on_hit proc with 30 %/r physical."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.052, 0.128, 0.228, 0.352, 0.5, 0.672, 0.868, 1.088], "per": "use"}], "confidence": "C", "note": "card p10 Shattered Earth (L206, Viking_Shattered_Earth_obj at target, singleHit, copies crit/stun): expected extra hits per use = 0.04r*(1+0.3r) = 0.052, 0.128, 0.228, 0.352, 0.5.", "plannerFix": "card: separate object d0*(1+0.3r) rolled per USE (chance 4r %), not on hit; planner on_hit proc with 30 %/r physical."},
         "name": "Shattered Earth",
         "description": "Chance to strike target with an earth pillar on hit knocking them airborne dealing additional damage.",
         "maxRank": 5,
@@ -985,7 +971,7 @@
       {
         "id": "echoing_slam",
         "positionIndex": 12,
-        "dummy": {"effects": [], "confidence": "I", "note": "card p12 Echoing Slam: pulse k of the crack has d0 + k*floor(0.35r*d0) (Alarm_0 L34). Only pulse k=1 covers the dummy at the first-crack centre (264 px), so extra hits = 1 + 0.35r = 1.35, 1.70, 2.05 (requires p13). Geometry of the pulse positions is I. Preview replay 2026-12-18: the crack's pulses come 193 px apart, so at 160 px none hits: no row.", "plannerFix": "Echoing Slam adds pulses only together with Seismic Crack (p13); without p13 it adds 0. Planner gives physical +35 %/r and projectile_count +1/r with no requirement."},
+        "dummy": {"ownDamage": true, "effects": [], "confidence": "I", "note": "card p12 Echoing Slam: pulse k of the crack has d0 + k*floor(0.35r*d0) (Alarm_0 L34). Only pulse k=1 covers the dummy at the first-crack centre (264 px), so extra hits = 1 + 0.35r = 1.35, 1.70, 2.05 (requires p13). Geometry of the pulse positions is I. Preview replay 2026-12-18: the crack's pulses come 193 px apart, so at 160 px none hits: no row.", "plannerFix": "Echoing Slam adds pulses only together with Seismic Crack (p13); without p13 it adds 0. Planner gives physical +35 %/r and projectile_count +1/r with no requirement."},
         "name": "Echoing Slam",
         "description": "Slam multiple waves on a short distance increasing damage with each wave.",
         "maxRank": 3,
@@ -997,7 +983,7 @@
       {
         "id": "seismic_crack",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1]}, {"kind": "extra_hits", "byRank": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0], "per": "use"}], "confidence": "I", "note": "card p13 (main result, in-zone, aim line through the dummy centre: gap offset 0 px, PoR4 a): dummy at the first-crack centre (~264 px) gets 2 hits; at 160 px it gets 1 (set_hits 2 in-zone convention; base is in-zone 1). Landing hit floor(sum d*0.5r) once per lift (~46 frames, class 'brak', I): per use = 0.5r*min(1, period/46) with the R4 attack period (no jump) ceil(72/S)+1 = 37 frames at S = 2 (was T_att ~34 frames): 0.5r*37/46 = 0.402r (S = 1.2: period 61 -> 0.5r; S = 3: 25 frames -> 0.27r). Preview replay 2026-12-18: at 160 px only the crack hits (its pulses come 193 px apart), and it throws the dummy 32 up (projEffect[110], case 10 L0xe3) with buff 47 of the node's 50r % ([139], L0x10f) set off at the landing: 1 + 0.5r a use.", "plannerFix": "Seismic Crack is a transformation: no jump (period = T_att), a 483 px crack 64 px in front of the player, a lift and a landing hit floor(0.5r*sum d). Planner only applies physical +50 %/r to the jump hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "set_hits", "byRank": [1]}, {"kind": "extra_hits", "byRank": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0], "per": "use"}], "confidence": "I", "note": "card p13 (main result, in-zone, aim line through the dummy centre: gap offset 0 px, PoR4 a): dummy at the first-crack centre (~264 px) gets 2 hits; at 160 px it gets 1 (set_hits 2 in-zone convention; base is in-zone 1). Landing hit floor(sum d*0.5r) once per lift (~46 frames, class 'brak', I): per use = 0.5r*min(1, period/46) with the R4 attack period (no jump) ceil(72/S)+1 = 37 frames at S = 2 (was T_att ~34 frames): 0.5r*37/46 = 0.402r (S = 1.2: period 61 -> 0.5r; S = 3: 25 frames -> 0.27r). Preview replay 2026-12-18: at 160 px only the crack hits (its pulses come 193 px apart), and it throws the dummy 32 up (projEffect[110], case 10 L0xe3) with buff 47 of the node's 50r % ([139], L0x10f) set off at the landing: 1 + 0.5r a use.", "plannerFix": "Seismic Crack is a transformation: no jump (period = T_att), a 483 px crack 64 px in front of the player, a lift and a landing hit floor(0.5r*sum d). Planner only applies physical +50 %/r to the jump hit."},
         "name": "Seismic Crack",
         "description": "Now smash in front of you in a long narrow line knocking monsters in air causing them to unleash an aoe pulse upon landing.",
         "maxRank": 3,
@@ -1009,7 +995,7 @@
       {
         "id": "younger_dryas",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "requires": "!polar_shift|seismic_crack", "byRank": [1.75, 2.5, 3.25, 4.0, 4.75, 5.5], "per": "use"}, {"kind": "cooldown_s", "byRank": [1.5, 1.5, 1.5]}], "confidence": "C", "note": "card p14 (Alarm_0 L38-48): comet lands 283.5 px from jump start (inside the 168-304 px zone) -> +1 hit d0*(1+0.75r) per use; at 160 px 0 hits. Cooldown +1.5 s (period max(T_att, 1.5 s)). Comet blast radius is I. Preview replay 2026-12-18: after Polar Shift's leap the comet lands 283 px out and after Seismic Crack 426 px out: no hit.", "plannerFix": "card: Younger Dryas is a separate cold comet hit d0*(1+0.75r) landing 283.5 px from the jump start plus +1.5 s cooldown; planner applies physical +75 %/r to the whole hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "requires": "!polar_shift|seismic_crack", "byRank": [1.75, 2.5, 3.25, 4.0, 4.75, 5.5], "per": "use"}, {"kind": "cooldown_s", "byRank": [1.5, 1.5, 1.5]}], "confidence": "C", "note": "card p14 (Alarm_0 L38-48): comet lands 283.5 px from jump start (inside the 168-304 px zone) -> +1 hit d0*(1+0.75r) per use; at 160 px 0 hits. Cooldown +1.5 s (period max(T_att, 1.5 s)). Comet blast radius is I. Preview replay 2026-12-18: after Polar Shift's leap the comet lands 283 px out and after Seismic Crack 426 px out: no hit.", "plannerFix": "card: Younger Dryas is a separate cold comet hit d0*(1+0.75r) landing 283.5 px from the jump start plus +1.5 s cooldown; planner applies physical +75 %/r to the whole hit."},
         "name": "Younger Dryas",
         "description": "Smashing the ground now drops a massive asteroid from the sky sending a huge tsunami dealing increased damage. Seismic Slam now has a cooldown.",
         "maxRank": 3,
@@ -1175,7 +1161,7 @@
       {
         "id": "flipper",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "I", "note": "card p5 Flipper: [287]/[288] copied only; no reader found, so 0 (I).", "plannerFix": "Flipper has no consumer in the code (sets [287] = 1 and [288] = 10 %/r copied to the explosion); planner adds arcane 10/r to the hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy"}], "confidence": "I", "note": "card p5 Flipper: [287]/[288] copied only; no reader found, so 0 (I).", "plannerFix": "Flipper has no consumer in the code (sets [287] = 1 and [288] = 10 %/r copied to the explosion); planner adds arcane 10/r to the hit."},
         "name": "Flipper",
         "description": "Thrown monsters bounce off of walls increasing damage dealt with every bounce.",
         "maxRank": 5,
@@ -1187,7 +1173,7 @@
       {
         "id": "power_fall",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0, 0, 0, 0], "per": "use"}], "confidence": "I", "note": "card p6 (L57-69): 8 shrapnel of floor(d1*0.25r), 16x16 mask, dummy r 12 -> typically 0 extra hits (range 0-8 by start offset). Best reading 0 (I); the per-shrapnel damage would be 0.25r each.", "plannerFix": "Power Fall is 8 shrapnel objects of 0.25r*d1 starting at the landing point; they mostly miss the dummy. Planner adds arcane +25 %/r to the whole hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0, 0, 0, 0, 0], "per": "use"}], "confidence": "I", "note": "card p6 (L57-69): 8 shrapnel of floor(d1*0.25r), 16x16 mask, dummy r 12 -> typically 0 extra hits (range 0-8 by start offset). Best reading 0 (I); the per-shrapnel damage would be 0.25r each.", "plannerFix": "Power Fall is 8 shrapnel objects of 0.25r*d1 starting at the landing point; they mostly miss the dummy. Planner adds arcane +25 %/r to the whole hit."},
         "name": "Power Fall",
         "description": "Thrown monsters smash into the ground with force causing ground fragments to fly around dealing damage.",
         "maxRank": 5,
@@ -1218,7 +1204,7 @@
       {
         "id": "bouncing_around",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "hits_mult", "requires": "!dimensional_pitch", "byRank": [2.1, 3.52, 3.9934, 4.7136, 5.8643, 7.8168, 9.5222, 16.1579]}, {"kind": "hits_mult", "requires": "dimensional_pitch=1", "byRank": [2.1, 3.52, 3.233, 3.6768, 4.3384, 5.4034, 5.4361, 8.779]}, {"kind": "hits_mult", "requires": "dimensional_pitch=2", "byRank": [2.1, 3.52, 2.9795, 3.3312, 3.8298, 4.5989, 4.0741, 6.3193]}, {"kind": "hits_mult", "requires": "dimensional_pitch=3", "byRank": [2.1, 3.52, 2.8527, 3.1584, 3.5755, 3.3517, 3.3931, 5.0895]}, {"kind": "hits_mult", "requires": "dimensional_pitch=4", "byRank": [2.1, 3.278, 2.7767, 3.0547, 3.1104, 3.2794, 2.9844, 4.3516]}, {"kind": "hits_mult", "requires": "dimensional_pitch=5", "byRank": [2.1, 3.3183, 2.726, 2.5056, 2.8003, 2.6678, 2.712, 3.8597]}, {"kind": "hits_mult", "requires": "dimensional_pitch=6", "byRank": [2.1, 3.0014, 2.3119, 2.5248, 2.5788, 2.7138, 2.5175, 3.5083]}, {"kind": "period_frames", "byRank": [43, 43, 86, 129, 172], "note": "delta of the effective-throw period vs the base 43 frames at c = 1.75: period = U*ceil(T_fl/U), U = ceil(72/c)+1, T_fl = 35.9 + sum T_b = 55.7, 80.8, 111.4, 147.6, 189.4 frames (r = 1..5); p3 Power Throw (gravity x(1+0.1r)) shortens T_fl. Kept as a note, not use_frames: throw has no usePeriod; TalentsViking case 13 (Sep 16 exe) throws only the nearest enemy while it is visible (instance_nearest, then its visible flag), so on a lone dummy a cast during the thrown dummy's flight whiffs and the next throw comes with the first cast after the landing, U ceil(T_fl / U) frames with U = ceil(72/S) + 1, which a fixed use_frames value cannot follow"}], "confidence": "I", "note": "card p8 (R4 13#3 + PoR4 rule 40): the explosion mask is Odins_Fury x size (r ~80 px, 92 px reach to the dummy centre); landings (r8 = 1..5, d1 = 64): 58.7|94.6; 58.7|106.0|141.9; 58.7|115.4|162.7|198.7; 58.7|126.8|183.5|230.8|266.8; 58.7|136.2|204.4|261.1|308.4|344.4 px; the last landing always hits (carried dummy), landings k = 1..r hit when |D - L_k| <= 92. Hit counts for D = 16, 40, 64, 100, 128 (aim line far, d1 = 64): r8=1: 2,2,2,2,2; 2: 3,3,3,3,3; 3: 2,3,3,4,4; 4: 2,3,3,4,4; 5: 2,2,3,3,4. Damage: landing k is m^k and the last m^r with m = 1+0.05r (old card formula, assumed unchanged). extra = total - 1 main hit; byRank = midpoint of the D range (rank 1, 2 constant 1.1, 2.52 = the old values; r8 = 3: 1.671..4.514, grid mean 3.337; 4: 2.274..5.442, mean 4.117; 5: 3.302..6.817, mean 4.63). Cursor on the dummy and D < 64 (d1 = tupm[6] < 64) gives r8=3: 4,4,3,4,4; 4: 5,4,3,4,4; 5: 6,4,3,3,4 hits (Resztki E; note only). Dummy beyond 128 px: 0 (base). Damage weighting by landing is my derivation (I). Preview replay 2026-12-18: first landing, the second up to r6 and the last hit, each 5 %/r bigger a bounce; rows by Dimensional Pitch's rank from the replay's grid, whose extra carriers land the bounces elsewhere.", "plannerFix": "Bouncing Around is a growth per bounce x(1+0.05r) with 1+r explosions at the landing point (dummy there); planner adds arcane +5 %/r to every hit and projectile_bounces 1/r."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "hits_mult", "requires": "!dimensional_pitch", "byRank": [2.1, 3.52, 3.9934, 4.7136, 5.8643, 7.8168, 9.5222, 16.1579]}, {"kind": "hits_mult", "requires": "dimensional_pitch=1", "byRank": [2.1, 3.52, 3.233, 3.6768, 4.3384, 5.4034, 5.4361, 8.779]}, {"kind": "hits_mult", "requires": "dimensional_pitch=2", "byRank": [2.1, 3.52, 2.9795, 3.3312, 3.8298, 4.5989, 4.0741, 6.3193]}, {"kind": "hits_mult", "requires": "dimensional_pitch=3", "byRank": [2.1, 3.52, 2.8527, 3.1584, 3.5755, 3.3517, 3.3931, 5.0895]}, {"kind": "hits_mult", "requires": "dimensional_pitch=4", "byRank": [2.1, 3.278, 2.7767, 3.0547, 3.1104, 3.2794, 2.9844, 4.3516]}, {"kind": "hits_mult", "requires": "dimensional_pitch=5", "byRank": [2.1, 3.3183, 2.726, 2.5056, 2.8003, 2.6678, 2.712, 3.8597]}, {"kind": "hits_mult", "requires": "dimensional_pitch=6", "byRank": [2.1, 3.0014, 2.3119, 2.5248, 2.5788, 2.7138, 2.5175, 3.5083]}, {"kind": "period_frames", "byRank": [43, 43, 86, 129, 172], "note": "delta of the effective-throw period vs the base 43 frames at c = 1.75: period = U*ceil(T_fl/U), U = ceil(72/c)+1, T_fl = 35.9 + sum T_b = 55.7, 80.8, 111.4, 147.6, 189.4 frames (r = 1..5); p3 Power Throw (gravity x(1+0.1r)) shortens T_fl. Kept as a note, not use_frames: throw has no usePeriod; TalentsViking case 13 (Sep 16 exe) throws only the nearest enemy while it is visible (instance_nearest, then its visible flag), so on a lone dummy a cast during the thrown dummy's flight whiffs and the next throw comes with the first cast after the landing, U ceil(T_fl / U) frames with U = ceil(72/S) + 1, which a fixed use_frames value cannot follow"}], "confidence": "I", "note": "card p8 (R4 13#3 + PoR4 rule 40): the explosion mask is Odins_Fury x size (r ~80 px, 92 px reach to the dummy centre); landings (r8 = 1..5, d1 = 64): 58.7|94.6; 58.7|106.0|141.9; 58.7|115.4|162.7|198.7; 58.7|126.8|183.5|230.8|266.8; 58.7|136.2|204.4|261.1|308.4|344.4 px; the last landing always hits (carried dummy), landings k = 1..r hit when |D - L_k| <= 92. Hit counts for D = 16, 40, 64, 100, 128 (aim line far, d1 = 64): r8=1: 2,2,2,2,2; 2: 3,3,3,3,3; 3: 2,3,3,4,4; 4: 2,3,3,4,4; 5: 2,2,3,3,4. Damage: landing k is m^k and the last m^r with m = 1+0.05r (old card formula, assumed unchanged). extra = total - 1 main hit; byRank = midpoint of the D range (rank 1, 2 constant 1.1, 2.52 = the old values; r8 = 3: 1.671..4.514, grid mean 3.337; 4: 2.274..5.442, mean 4.117; 5: 3.302..6.817, mean 4.63). Cursor on the dummy and D < 64 (d1 = tupm[6] < 64) gives r8=3: 4,4,3,4,4; 4: 5,4,3,4,4; 5: 6,4,3,3,4 hits (Resztki E; note only). Dummy beyond 128 px: 0 (base). Damage weighting by landing is my derivation (I). Preview replay 2026-12-18: first landing, the second up to r6 and the last hit, each 5 %/r bigger a bounce; rows by Dimensional Pitch's rank from the replay's grid, whose extra carriers land the bounces elsewhere.", "plannerFix": "Bouncing Around is a growth per bounce x(1+0.05r) with 1+r explosions at the landing point (dummy there); planner adds arcane +5 %/r to every hit and projectile_bounces 1/r."},
         "name": "Bouncing Around",
         "description": "Thrown monster bounce off the ground dealing increased damage with every bounce.",
         "maxRank": 5,
@@ -1230,7 +1216,7 @@
       {
         "id": "bulls_eye",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]}], "confidence": "C", "note": "card p9 (handler L40): Universal_Damage_Return_obj with floor(d1*0.25r) on each explosion hit; 1 explosion hit per use -> 0.25r extra hits. Preview replay 2026-12-18: returns a share of every blast that hits, so it multiplies the other nodes' blasts.", "plannerFix": "Bulls Eye adds a separate damage return hit of 0.25r*d1 (Universal_Damage_Return_obj); planner adds arcane +25 %/r to the hit instead."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "hits_mult", "byRank": [1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]}], "confidence": "C", "note": "card p9 (handler L40): Universal_Damage_Return_obj with floor(d1*0.25r) on each explosion hit; 1 explosion hit per use -> 0.25r extra hits. Preview replay 2026-12-18: returns a share of every blast that hits, so it multiplies the other nodes' blasts.", "plannerFix": "Bulls Eye adds a separate damage return hit of 0.25r*d1 (Universal_Damage_Return_obj); planner adds arcane +25 %/r to the hit instead."},
         "name": "Bulls Eye",
         "description": "When directly hitting another monster, cause the monster to be knocked up dealing area of effect damage when landing.",
         "maxRank": 5,
@@ -1278,7 +1264,7 @@
       {
         "id": "dimensional_pitch",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [2, 3, 4, 5, 6, 7]}], "confidence": "I", "note": "card p13 (L708): loop of 1+1/r objects with the same myEnemy; each explosion is a separate hit. Assumed each object carries the dummy -> +r hits (I whether all carry it). Preview replay 2026-12-18: each carrier's blast multiplies the bounces, pulses and returns; this row counts its projectiles.", "plannerFix": "Dimensional Pitch gives +r throw objects, each with its own explosion (+r hits, base damage); planner adds arcane +40 %/r which the card does not contain, plus projectile_count 1/r converted by perExtraProjectile."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "hits_mult", "byRank": [2, 3, 4, 5, 6, 7]}], "confidence": "I", "note": "card p13 (L708): loop of 1+1/r objects with the same myEnemy; each explosion is a separate hit. Assumed each object carries the dummy -> +r hits (I whether all carry it). Preview replay 2026-12-18: each carrier's blast multiplies the bounces, pulses and returns; this row counts its projectiles.", "plannerFix": "Dimensional Pitch gives +r throw objects, each with its own explosion (+r hits, base damage); planner adds arcane +40 %/r which the card does not contain, plus projectile_count 1/r converted by perExtraProjectile."},
         "name": "Dimensional Pitch",
         "description": "Additionally throw shadow copies of the monster with increased damage.",
         "maxRank": 3,
@@ -1290,7 +1276,7 @@
       {
         "id": "echoing_throw",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [2.25, 4.75, 11.1719, 31.0, 102.9971, 406.2344]}], "confidence": "I", "note": "card p14: [292] = 1/r impulses, [293] = 25 %/r growth per impulse (Explosion_Item_obj_Step_0 pulseDamage). Extra hits = sum_{k=1..r} (1+0.25r)^k = 1.25, 3.75, 10.172 (type of damage I). Preview replay 2026-12-18: the pulses follow every blast; this row counts its projectiles.", "plannerFix": "Echoing Throw: r impulses, each x(1+0.25r) of the previous explosion (sum m^k); planner adds arcane +25 %/r to the hit and projectile_count 1/r (converted by perExtraProjectile 1.0)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "hits_mult", "byRank": [2.25, 4.75, 11.1719, 31.0, 102.9971, 406.2344]}], "confidence": "I", "note": "card p14: [292] = 1/r impulses, [293] = 25 %/r growth per impulse (Explosion_Item_obj_Step_0 pulseDamage). Extra hits = sum_{k=1..r} (1+0.25r)^k = 1.25, 3.75, 10.172 (type of damage I). Preview replay 2026-12-18: the pulses follow every blast; this row counts its projectiles.", "plannerFix": "Echoing Throw: r impulses, each x(1+0.25r) of the previous explosion (sum m^k); planner adds arcane +25 %/r to the hit and projectile_count 1/r (converted by perExtraProjectile 1.0)."},
         "name": "Echoing Throw",
         "description": "When thrown monster lands it shocks the ground multiple times with increased damage.",
         "maxRank": 3,
@@ -1338,11 +1324,10 @@
       "rankIndexing": "fullRank"
     },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 220, "perLevel": 30 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -1424,7 +1409,7 @@
       {
         "id": "axes_more_axes",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "C", "note": "card p5 Axes, More Axes! (R4 12#1): Viking_Zeal_Axe_obj is created at the position of the hit enemy (the dummy; xxx = self.x @0x14b26af71, ProjectileCollision01Viking L83 with self = the hit enemy, asm 0x1451634a0-0x1451634e1) and Step_0 orbits it at orbitRadius 48; mask Paladin_Magic_Hammer_Hitbox_spr 54x54 x0.75 reaches at most ~28.7 px from the object centre, 48 - 28.7 = 19.3 > 12 px dummy radius -> 0 hits (not 0-3). C.", "plannerFix": "card: the axe is rolled per USE (chance 8r %) and is created at the target point and orbits it (radius 48, mask ~20 px), so the dummy sits at the orbit centre and gets 0 hits. Planner uses on_hit chance 8r with +15 %/r physical."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy"}], "confidence": "C", "note": "card p5 Axes, More Axes! (R4 12#1): Viking_Zeal_Axe_obj is created at the position of the hit enemy (the dummy; xxx = self.x @0x14b26af71, ProjectileCollision01Viking L83 with self = the hit enemy, asm 0x1451634a0-0x1451634e1) and Step_0 orbits it at orbitRadius 48; mask Paladin_Magic_Hammer_Hitbox_spr 54x54 x0.75 reaches at most ~28.7 px from the object centre, 48 - 28.7 = 19.3 > 12 px dummy radius -> 0 hits (not 0-3). C.", "plannerFix": "card: the axe is rolled per USE (chance 8r %) and is created at the target point and orbits it (radius 48, mask ~20 px), so the dummy sits at the orbit centre and gets 0 hits. Planner uses on_hit chance 8r with +15 %/r physical."},
         "name": "Axes, More Axes!",
         "description": "Chance to summon an orbiting axe around the target on hit.",
         "maxRank": 5,
@@ -1456,10 +1441,6 @@
         "name": "Hemorrhaging Blows",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
@@ -1519,7 +1500,7 @@
       {
         "id": "blood_ripple",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.225, 0.6, 1.125, 1.8, 2.625, 3.6], "per": "hit"}], "confidence": "C", "note": "card p12 (handler L103): chance 0.15r per hit of an Explosion_Item_obj with damage d0*(1+0.5r); per hit = c*m = 0.15r*(1+0.5r) = 0.225, 0.6, 1.125 (main-hit units).", "plannerFix": "Blood Ripple spawns an explosion on the hit with chance 15r % of floor(d0*(1+0.5r)); planner applies physical +50 %/r and area 20/r to the hit itself, not a separate hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.225, 0.6, 1.125, 1.8, 2.625, 3.6], "per": "hit"}], "confidence": "C", "note": "card p12 (handler L103): chance 0.15r per hit of an Explosion_Item_obj with damage d0*(1+0.5r); per hit = c*m = 0.15r*(1+0.5r) = 0.225, 0.6, 1.125 (main-hit units).", "plannerFix": "Blood Ripple spawns an explosion on the hit with chance 15r % of floor(d0*(1+0.5r)); planner applies physical +50 %/r and area 20/r to the hit itself, not a separate hit."},
         "name": "Blood Ripple",
         "description": "Each strike has a chance to unleash a ripple of blood dealing area of effect damage.",
         "maxRank": 3,
@@ -1554,13 +1535,13 @@
       {
         "id": "zealing_blow",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "other", "byRank": [8.2, 15.4, 22.6]}], "confidence": "C", "note": "card p14: blow multiplier vs the normal blow = (1 + V1*(LSSD+r)/100)/(1 + V1*LSSD/100); with LSSD = 0 and L = 20 (V1 = 720) = 1 + 7.2r = 8.2, 15.4, 22.6. Per series average = that value on one of n = 2+r strikes (divide by n in the DPS, I). Stun 1.5 s/r on the last blow adds 0 on a dummy.", "plannerFix": "Zealing Blow adds LSSD +100 %*r only to ONE blow per series (the one before the last, first in base); planner applies physical +100 %/r to every hit plus skill_range and stun."},
+        "dummy": {"count": {"base": 2, "nodes": ["rapid_striking"], "share": true}, "effects": [{"kind": "other", "byRank": [8.2, 15.4, 22.6]}], "confidence": "C", "note": "card p14: blow multiplier vs the normal blow = (1 + V1*(LSSD+r)/100)/(1 + V1*LSSD/100); with LSSD = 0 and L = 20 (V1 = 720) = 1 + 7.2r = 8.2, 15.4, 22.6. Per series average = that value on one of n = 2+r strikes (divide by n in the DPS, I). Stun 1.5 s/r on the last blow adds 0 on a dummy.", "plannerFix": "Zealing Blow adds LSSD +100 %*r only to ONE blow per series (the one before the last, first in base); planner applies physical +100 %/r to every hit plus skill_range and stun."},
         "name": "Zealing Blow",
         "description": "Your last zeal strike deals increased damage stunning the target taunting nearby monsters.",
         "maxRank": 3,
         "effects": {
-          "base": {"physical_skill_damage": 0, "skill_range": 0, "stun_duration_pct": 0},
-          "perRank": {"physical_skill_damage": 100, "skill_range": 25, "stun_duration_pct": 1.5}
+          "base": {"skill_range": 0, "stun_duration_pct": 0, "subtree_damage_on_proc": 0},
+          "perRank": {"skill_range": 25, "stun_duration_pct": 1.5, "subtree_damage_on_proc": 100}
         }
       }
     ]
@@ -1595,6 +1576,7 @@
       "col": 1
     },
     "damageType": "cold",
+    "otherDamageTypes": ["physical"],
     "attackKind": "attack",
     "effectDuration": 2,
     "movementDuringUse": 65,
@@ -1605,11 +1587,10 @@
       "rankIndexing": "fullRank"
     },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 100, "perLevel": 23.5 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 6, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -1733,7 +1714,7 @@
       {
         "id": "frosted_blow",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "requires": "!scattering_battlegear", "byRank": [0.0227, 0.0908, 0.2043, 0.3632, 0.5675, 0.8172, 1.1123, 1.4528], "per": "use"}], "confidence": "C", "note": "card p8 (L791, handler L132): expected extra hits per use = (0.04r) * 2 axe hits * (0.25r * A/M) = 0.0454 r^2 in main-hit units (A/M = 2.27 at the planner reference L20, W=4; W-dependent). Preview replay 2026-12-18 (dummy 64 px out): rolled once a use, it bursts on the axe's first hit, half the two-pass row; no axe passes the dummy with Scattering Battlegear.", "plannerFix": "Frosted Blow is rolled per USE (chance 4r %) and makes one nova per axe hit with damage 0.25r*(d0+d2); planner uses on_hit proc and +25 %/r damage."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "requires": "!scattering_battlegear", "byRank": [0.0227, 0.0908, 0.2043, 0.3632, 0.5675, 0.8172, 1.1123, 1.4528], "per": "use"}], "confidence": "C", "note": "card p8 (L791, handler L132): expected extra hits per use = (0.04r) * 2 axe hits * (0.25r * A/M) = 0.0454 r^2 in main-hit units (A/M = 2.27 at the planner reference L20, W=4; W-dependent). Preview replay 2026-12-18 (dummy 64 px out): rolled once a use, it bursts on the axe's first hit, half the two-pass row; no axe passes the dummy with Scattering Battlegear.", "plannerFix": "Frosted Blow is rolled per USE (chance 4r %) and makes one nova per axe hit with damage 0.25r*(d0+d2); planner uses on_hit proc and +25 %/r damage."},
         "name": "Frosted Blow",
         "description": "Chance to unleash an ice nova on hit.",
         "maxRank": 5,
@@ -1773,7 +1754,7 @@
       {
         "id": "collateral_damage",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "requires": "!scattering_battlegear", "byRank": [1.362, 2.724, 4.086, 5.448, 6.81, 8.172], "per": "use"}], "confidence": "I", "note": "card p11 (handler L295): <= 1 flying axe per axe hit, damage 0.6r*A; 2 axe hits on the dummy per use -> 2*0.6r*A/M = 2.72r (flight direction and dummy hit by flying axe assumed, I). Preview replay 2026-12-18 (dummy 64 px out): the two passes are 6 frames apart and collateralCooldown is 0.5 s (PC01Viking L0x128-L0x136), so one thrown axe for both.", "plannerFix": "Collateral Damage launches a flying axe on each axe hit (cooldown 0.5 s, 0.6r*(d0+d2) per flying axe); planner gives cold +60 %/r on the hit itself."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "requires": "!scattering_battlegear", "byRank": [1.362, 2.724, 4.086, 5.448, 6.81, 8.172], "per": "use"}], "confidence": "I", "note": "card p11 (handler L295): <= 1 flying axe per axe hit, damage 0.6r*A; 2 axe hits on the dummy per use -> 2*0.6r*A/M = 2.72r (flight direction and dummy hit by flying axe assumed, I). Preview replay 2026-12-18 (dummy 64 px out): the two passes are 6 frames apart and collateralCooldown is 0.5 s (PC01Viking L0x128-L0x136), so one thrown axe for both.", "plannerFix": "Collateral Damage launches a flying axe on each axe hit (cooldown 0.5 s, 0.6r*(d0+d2) per flying axe); planner gives cold +60 %/r on the hit itself."},
         "name": "Collateral Damage",
         "description": "Whenever the axes hit a target they send another piercing axe outwards in a straight line towards the target.",
         "maxRank": 3,
@@ -1790,8 +1771,8 @@
         "description": "Axes now chain through monsters and then return back to you dealing damage to monsters in its path.",
         "maxRank": 3,
         "effects": {
-          "base": {"cold_skill_damage": 0, "projectile_bounces": 0},
-          "perRank": {"cold_skill_damage": 35, "projectile_bounces": 3}
+          "base": {"subtree_damage": 0, "projectile_bounces": 0},
+          "perRank": {"subtree_damage": 35, "projectile_bounces": 3}
         }
       },
       {
@@ -1809,7 +1790,7 @@
       {
         "id": "shattering_axes",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "requires": "!scattering_battlegear", "byRank": [2.4516, 2.6332, 2.8148, 2.9964, 3.178, 3.3596], "per": "use"}, {"kind": "extra_hits", "requires": "chainslicing_tomahawk&!scattering_battlegear", "byRank": [4.9032, 5.2664, 5.6296, 5.9928, 6.356, 6.7192], "per": "use"}], "confidence": "I", "note": "card p14 (R4 14#5 + PoR4 e + Resztki B): Destroy_0 0x14b253ef0: 10 shards at absolute angles 36*i, start lengthdir(8, 36*i) from the axe (0x14f189528 = 8.0f), deltaSpeed 3, ~60 frames, Mask_Arrow_spr 16x16 unrotated, singleHit; each shard floor(d*(1 + 0.08r)) with d = the axe hit damage (physical V2 flat + cold V1, A). Shards hitting the dummy per axe, cursor through the dummy centre: D = 16/24/32/40/48/56/64/72 px = 4.1/3.6/2.85/2.25/1.8/1.5/1.3/1.1 (cursor (x, y-24): 2.6/2.2/1.9/1.6/1.4/1.3/1.1/1.0); at 160 px 0.46 per axe (0-1; D = 80..176: 0.99/0.80/0.68/0.59/0.52/0.46/0.41; independent of the p14 rank). Used here: D = 48 px (middle of the dummy-model ring 32-64) = 1.8 shards per axe, 1 axe, shard = A/M*(1 + 0.08r) main hits with A/M = 2.27 (planner reference L20, W = 4): 1.8*(1 + 0.08r)*2.27 = [4.413, 4.74, 5.067]. At the strict 160 px the extra would be 0.46*(1 + 0.08r)*2.27 = 1.13, 1.21, 1.29. With p10 the shards of each of the 1 + r10 axes are divided by (1 + r10) like the axe damage. C for angles/length/speed/mask, I for the axe position +-1 frame, the check phase and that a shard carries d0 and d2 like the axe. Preview replay 2026-12-18 (dummy 64 px out): one shard hits where the axe ends on its circle, three when Chainslicing ends it on the dummy.", "plannerFix": "Shattering Axes: 10 shards every 36 deg from the axe position when it dies (60 frames, radius 14-65 px, start 8 px from the axe along the shard angle), 3 px/frame for ~60 frames (reach ~204 px with the 16 px mask); they hit the dummy both in the ring (1.0-4.1 per axe) and at 160 px (0.46 per axe); planner adds cold +8 %/r to the hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "requires": "!scattering_battlegear", "byRank": [2.4516, 2.6332, 2.8148, 2.9964, 3.178, 3.3596], "per": "use"}, {"kind": "extra_hits", "requires": "chainslicing_tomahawk&!scattering_battlegear", "byRank": [4.9032, 5.2664, 5.6296, 5.9928, 6.356, 6.7192], "per": "use"}], "confidence": "I", "note": "card p14 (R4 14#5 + PoR4 e + Resztki B): Destroy_0 0x14b253ef0: 10 shards at absolute angles 36*i, start lengthdir(8, 36*i) from the axe (0x14f189528 = 8.0f), deltaSpeed 3, ~60 frames, Mask_Arrow_spr 16x16 unrotated, singleHit; each shard floor(d*(1 + 0.08r)) with d = the axe hit damage (physical V2 flat + cold V1, A). Shards hitting the dummy per axe, cursor through the dummy centre: D = 16/24/32/40/48/56/64/72 px = 4.1/3.6/2.85/2.25/1.8/1.5/1.3/1.1 (cursor (x, y-24): 2.6/2.2/1.9/1.6/1.4/1.3/1.1/1.0); at 160 px 0.46 per axe (0-1; D = 80..176: 0.99/0.80/0.68/0.59/0.52/0.46/0.41; independent of the p14 rank). Used here: D = 48 px (middle of the dummy-model ring 32-64) = 1.8 shards per axe, 1 axe, shard = A/M*(1 + 0.08r) main hits with A/M = 2.27 (planner reference L20, W = 4): 1.8*(1 + 0.08r)*2.27 = [4.413, 4.74, 5.067]. At the strict 160 px the extra would be 0.46*(1 + 0.08r)*2.27 = 1.13, 1.21, 1.29. With p10 the shards of each of the 1 + r10 axes are divided by (1 + r10) like the axe damage. C for angles/length/speed/mask, I for the axe position +-1 frame, the check phase and that a shard carries d0 and d2 like the axe. Preview replay 2026-12-18 (dummy 64 px out): one shard hits where the axe ends on its circle, three when Chainslicing ends it on the dummy.", "plannerFix": "Shattering Axes: 10 shards every 36 deg from the axe position when it dies (60 frames, radius 14-65 px, start 8 px from the axe along the shard angle), 3 px/frame for ~60 frames (reach ~204 px with the 16 px mask); they hit the dummy both in the ring (1.0-4.1 per axe) and at 160 px (0.46 per axe); planner adds cold +8 %/r to the hit."},
         "name": "Shattering Axes",
         "description": "At the end of their duration the axes shatter into weapon shards dealing additional damage.",
         "maxRank": 3,
@@ -1861,8 +1842,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 160, "perLevel": 40 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 8, "perLevel": 3 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -1968,7 +1947,7 @@
       {
         "id": "second_wind",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.011, 0.044, 0.099, 0.176, 0.275, 0.396, 0.539, 0.704], "per": "hit"}], "confidence": "C", "note": "card p7 (handler L151): per hit: chance 0.05r * tornado 0.22r*d0 = c*m = 0.011 r^2 = 0.011, 0.044, 0.099, 0.176, 0.275 (main-hit units).", "plannerFix": "Second Wind is a separate tornado (chance 5r % per hit, damage 0.22r*d0), not a physical damage increase; planner gives physical +22/r to the hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.011, 0.044, 0.099, 0.176, 0.275, 0.396, 0.539, 0.704], "per": "hit"}], "confidence": "C", "note": "card p7 (handler L151): per hit: chance 0.05r * tornado 0.22r*d0 = c*m = 0.011 r^2 = 0.011, 0.044, 0.099, 0.176, 0.275 (main-hit units).", "plannerFix": "Second Wind is a separate tornado (chance 5r % per hit, damage 0.22r*d0), not a physical damage increase; planner gives physical +22/r to the hit."},
         "name": "Second Wind",
         "description": "Chance on hit to unleash a twister.",
         "maxRank": 5,
@@ -1989,13 +1968,14 @@
         "description": "Chance on hit to inflict burning dealing damage based on your total attack speed.",
         "maxRank": 5,
         "proc": {
-          "trigger": "on_hit",
+          "trigger": "on_attack",
           "chance": { "base": 0, "perRank": 4 },
-          "effects": {
-            "base": { "conversion_attack_speed": 0 },
-            "perRank": { "conversion_attack_speed": 0.25 }
-          },
-          "appliesStates": ["burning"]
+          "appliesStates": [
+            {
+              "state": "burning",
+              "amount": { "base": 0, "perRank": 0.25, "of": "increased_attack_speed" }
+            }
+          ]
         }
       },
       {
@@ -2006,14 +1986,14 @@
         "description": "Leave a trail of fire behind you inflicting monsters with burning.",
         "maxRank": 6,
         "effects": {
-          "base": {"increased_burning_damage": 0, "area_of_effect": 0},
-          "perRank": {"increased_burning_damage": 30, "area_of_effect": 30}
+          "base": {"area_of_effect": 0},
+          "perRank": {"area_of_effect": 30}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 30 } }
+            { "state": "burning", "amount": { "base": 0, "perRank": 30 }, "offTarget": true }
           ]
         }
       },
@@ -2032,7 +2012,7 @@
       {
         "id": "sharpened_blades",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "requires": "!negative_pressure|typhoon", "byRank": [1.5, 0], "per": "use"}], "confidence": "C", "note": "card p11 (L1173-L1190; R4 17#2 C): the base blade L1152 is created unconditionally (the p6 branch L1148 skips only BuffAdd, 0x1462278f8) and p11 adds a SECOND Viking_Whirlwind_obj (sharpenedEdge = 1, damage[0] = floor(dmg*(1+0.5r))) in the same rotation, both singleHit without a shared pack: 2 hits per swing (dmg + dmg*(1+0.5r)). Extra = 1*(1+0.5r) = 1.5, 2.0, 2.5 per use. Scale of both blades +15 %/r, so reach R_full ~77.6*2*(1+0.15r) px: at 160 px the base hit is 1.0 instead of 0.70 from r11 = 1 (160-px-only gain, not in the in-zone number). Preview replay 2026-12-18: the edge is a thin band 68-79 sprite px out; grown 15 %/r it passes the dummy 128 px out from r2, and at r1 with Negative Pressure or Typhoon too.", "plannerFix": "Sharpened Blades adds a second blade (sharpenedEdge) with damage d*(1+0.5r) on every swing; planner adds physical +50 %/r to the single blade and area 15/r."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "requires": "!negative_pressure|typhoon", "byRank": [1.5, 0], "per": "use"}], "confidence": "C", "note": "card p11 (L1173-L1190; R4 17#2 C): the base blade L1152 is created unconditionally (the p6 branch L1148 skips only BuffAdd, 0x1462278f8) and p11 adds a SECOND Viking_Whirlwind_obj (sharpenedEdge = 1, damage[0] = floor(dmg*(1+0.5r))) in the same rotation, both singleHit without a shared pack: 2 hits per swing (dmg + dmg*(1+0.5r)). Extra = 1*(1+0.5r) = 1.5, 2.0, 2.5 per use. Scale of both blades +15 %/r, so reach R_full ~77.6*2*(1+0.15r) px: at 160 px the base hit is 1.0 instead of 0.70 from r11 = 1 (160-px-only gain, not in the in-zone number). Preview replay 2026-12-18: the edge is a thin band 68-79 sprite px out; grown 15 %/r it passes the dummy 128 px out from r2, and at r1 with Negative Pressure or Typhoon too.", "plannerFix": "Sharpened Blades adds a second blade (sharpenedEdge) with damage d*(1+0.5r) on every swing; planner adds physical +50 %/r to the single blade and area 15/r."},
         "name": "Sharpened Blades",
         "description": "Greatly increases area of effect radius dealing increased damage at the outer edge.",
         "maxRank": 3,
@@ -2075,7 +2055,7 @@
       {
         "id": "airborne",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.335, 0.67, 1.005, 1.34, 1.675, 2.01], "per": "use"}], "confidence": "I", "note": "card p14: [139] = 40 %*r lifts the dummy (+60 px); landing hit floor(sum d*0.4r) once per flight (~37 frames for [110]=60). Per use = 0.4r * min(1, period/37 fr) with the R4 Whirlwind period ceil(60/S)+1 = 31 frames at S = 2 (was T_att ~34 fr): 0.4r*31/37 = 0.335r (S = 1.2: 51 frames -> 0.4r; S = 3: 21 -> 0.23r; S = 4: 16 -> 0.17r). Class 'brak'; lift length I.", "plannerFix": "Airborne lifts the dummy with buff 47; the landing explosion (0.4r*d0 per flight, class 'brak') is the damage, not a physical +40 %/r on the swing; planner adds physical 40/r to every hit."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.335, 0.67, 1.005, 1.34, 1.675, 2.01], "per": "use"}], "confidence": "I", "note": "card p14: [139] = 40 %*r lifts the dummy (+60 px); landing hit floor(sum d*0.4r) once per flight (~37 frames for [110]=60). Per use = 0.4r * min(1, period/37 fr) with the R4 Whirlwind period ceil(60/S)+1 = 31 frames at S = 2 (was T_att ~34 fr): 0.4r*31/37 = 0.335r (S = 1.2: 51 frames -> 0.4r; S = 3: 21 -> 0.23r; S = 4: 16 -> 0.17r). Class 'brak'; lift length I.", "plannerFix": "Airborne lifts the dummy with buff 47; the landing explosion (0.4r*d0 per flight, class 'brak') is the damage, not a physical +40 %/r on the swing; planner adds physical 40/r to every hit."},
         "name": "Airborne",
         "description": "Knock monsters high into air causing them to take increased damage upon landing.",
         "maxRank": 3,
@@ -2126,8 +2106,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 220, "perLevel": 20 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -2193,8 +2171,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "physical_skill_damage": 0 },
-            "perRank": { "physical_skill_damage": 30 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 30 }
           }
         }
       },
@@ -2244,7 +2222,7 @@
       {
         "id": "meteorology",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.016, 1.064, 1.144, 1.256, 1.4, 1.576, 1.784, 2.024]}], "confidence": "C", "note": "card p7 (L952, handler L263): expected extra hits per use = 0.04r * h(2) * 0.4r = 0.032, 0.128, 0.288, 0.512, 0.8 (meteor lands on the dummy with its segment). Preview replay 2026-12-18: the 4r % roll drops a meteor of 0.4r from every segment hit, so the use's hits x(1 + 0.016r^2).", "plannerFix": "Meteorology is rolled per USE (chance 4r %); when it procs every segment that hits the dummy drops a fire meteor of 0.4r*d0. Planner uses on_hit proc with +40 %/r physical."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "hits_mult", "byRank": [1.016, 1.064, 1.144, 1.256, 1.4, 1.576, 1.784, 2.024]}], "confidence": "C", "note": "card p7 (L952, handler L263): expected extra hits per use = 0.04r * h(2) * 0.4r = 0.032, 0.128, 0.288, 0.512, 0.8 (meteor lands on the dummy with its segment). Preview replay 2026-12-18: the 4r % roll drops a meteor of 0.4r from every segment hit, so the use's hits x(1 + 0.016r^2).", "plannerFix": "Meteorology is rolled per USE (chance 4r %); when it procs every segment that hits the dummy drops a fire meteor of 0.4r*d0. Planner uses on_hit proc with +40 %/r physical."},
         "name": "Meteorology",
         "description": "Chance on hit to drop a meteor on the target dealing additional damage.",
         "maxRank": 5,
@@ -2334,11 +2312,7 @@
         "maxRank": 3,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 8 },
-          "effects": {
-            "base": { "physical_skill_damage": 0 },
-            "perRank": { "physical_skill_damage": 45 }
-          }
+          "chance": { "base": 0, "perRank": 8 }
         }
       },
       {
@@ -2392,11 +2366,10 @@
       "rankIndexing": "fullRank"
     },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "bonusStacks": 8,
       "weaponDamagePct": { "base": 0, "perLevel": 3.5 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 6, "perLevel": 0 },
       "attackRatingPct": { "base": 0, "perLevel": 4 }
     },
     "passiveStats": {
@@ -2407,7 +2380,13 @@
       "perRank": {
         "increased_attack_speed": 0.5,
         "movement_speed": 0.4
-      }
+      },
+      "only": {
+        "berserk": {
+          "increased_attack_speed": "increased_attack_speed"
+        }
+      },
+      "share": 1.2
     },
     "bonusSources": [
       {
@@ -2492,7 +2471,7 @@
       {
         "id": "brutalize",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "C", "note": "card p5 (L1261, handler L177; R4 18#2 C): the attack projectile carries the player's singleHitPackId (attackClasses copies it when pe[78] = 0, 0x1402b4075, 0x1402c2e2f-0x1402c2e84; Berserk does not set pe[78]) and ProjectileCollision01Viking L187 gives the 5 Viking_Ragesling_obj the SAME id (0x1451666c2-0x145166717), the dummy's pack list already contains it from the attack hit (rule 36) -> 0 Ragesling hits (without the pack it would be +5 hits).", "plannerFix": "Brutalize spawns 5 Ragesling objects with the attacking swing's singleHitPackId; that pack was already used on the dummy, so 0 extra hits. Planner adds on_hit proc physical 15/r."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy"}], "confidence": "C", "note": "card p5 (L1261, handler L177; R4 18#2 C): the attack projectile carries the player's singleHitPackId (attackClasses copies it when pe[78] = 0, 0x1402b4075, 0x1402c2e2f-0x1402c2e84; Berserk does not set pe[78]) and ProjectileCollision01Viking L187 gives the 5 Viking_Ragesling_obj the SAME id (0x1451666c2-0x145166717), the dummy's pack list already contains it from the attack hit (rule 36) -> 0 Ragesling hits (without the pack it would be +5 hits).", "plannerFix": "Brutalize spawns 5 Ragesling objects with the attacking swing's singleHitPackId; that pack was already used on the dummy, so 0 extra hits. Planner adds on_hit proc physical 15/r."},
         "name": "Brutalize",
         "description": "Chance to strike the monster with force causing pieces of it to scatter around and damage nearby targets.",
         "maxRank": 5,
@@ -2527,7 +2506,7 @@
       {
         "id": "bursting_madness",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "zero_on_dummy"}], "confidence": "I", "note": "card p7 (L211): Explosion_Item_obj with damage 0 and BuffAdd(gracz, 6, floor(d0*0.03r), 5 s); buff 6 has no stat map -> 0 dummy damage.", "plannerFix": "Bursting Madness deals 0 damage (explosion damage 0, buff 6 without a stat map); planner gives of_total_damage +3 %/r."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy"}], "confidence": "I", "note": "card p7 (L211): Explosion_Item_obj with damage 0 and BuffAdd(gracz, 6, floor(d0*0.03r), 5 s); buff 6 has no stat map -> 0 dummy damage.", "plannerFix": "Bursting Madness deals 0 damage (explosion damage 0, buff 6 without a stat map); planner gives of_total_damage +3 %/r."},
         "name": "Bursting Madness",
         "description": "Every strike now stacks to an additional buff unleashing a powerful area of effect pulse when reaching max stacks.",
         "maxRank": 5,
@@ -2620,8 +2599,8 @@
         "description": "Increases the power of attack damage from berserk stacks lowering attack speed scaling.",
         "maxRank": 3,
         "effects": {
-          "base": {"physical_skill_damage": 0},
-          "perRank": {"physical_skill_damage": 150}
+          "base": {"retained_damage_percent": 100},
+          "perRank": {"retained_damage_percent": 150}
         }
       }
     ]
@@ -2651,8 +2630,9 @@
     },
     "damageType": "physical",
     "passiveStats": {
-      "base": { "physical_skill_damage": 20 },
-      "perRank": { "physical_skill_damage": 5 }
+      "base": { "physical_skill_damage": 30 },
+      "perRank": { "physical_skill_damage": 5 },
+      "only": {}
     }
   }
 ]

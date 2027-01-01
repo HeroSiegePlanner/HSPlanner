@@ -20,8 +20,6 @@ const SHAPING: [&str; 6] = [
     "circle_of_slugs",
     "slick_slugs",
 ];
-/// One Slug's pellet deals 0.85r × n0; the engine multiplies the whole hit by 0.85r.
-const ONE_PART: f32 = 0.85;
 
 type Gap = (&'static [(&'static str, u32)], f32, f32);
 
@@ -79,23 +77,20 @@ fn the_pellet_hits_once_and_its_explosion_falls_short() {
 #[test]
 fn the_engines_subskill_hits_follow_the_sim() {
     assert!(parity::owned(CLASS, SKILL).is_empty());
-    let mut wrong = parity::misses_past(CLASS, SKILL, expected, engine, 0.01, parity::GRANTED);
-    wrong.retain(|line| !line.starts_with(ONE));
+    let wrong = parity::misses_past(CLASS, SKILL, expected, engine, 0.01, parity::GRANTED);
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }
 
-/// Stack of Slugs' extra pellets go once One Slug fires one; that pellet's share grows with
-/// them (n0 = 1 + Stack's rank), which the engine's of_total_damage doesn't (known gap).
+/// Stack of Slugs' extra pellets go once One Slug fires one; the engine's hit grows with them
+/// instead (engine skill_data_tests), so the pellet is one whole hit.
 #[test]
-fn one_slugs_pellet_deals_its_part_of_one_hit() {
+fn one_slugs_pellet_is_one_whole_hit() {
     let stacks = (0..=top(STACK)).map(|r| (r > 0).then_some((STACK, r)));
     for (stack, rank) in stacks.flat_map(|s| (1..=top(ONE)).map(move |r| (s, r))) {
         let ranks: Vec<_> = stack.into_iter().chain([(ONE, rank)]).collect();
-        let n0 = 1 + stack.map_or(0, |(_, r)| r);
-        let part = ONE_PART * (rank * n0) as f32;
         let (sim, engine) = (expected(&ranks), engine(&ranks));
         assert!(
-            (sim - part).abs() < 1e-3 && (engine - 1.).abs() < 1e-3,
+            (sim - 1.).abs() < 1e-3 && (engine - 1.).abs() < 1e-3,
             "{ranks:?}: sim {sim}, engine {engine}"
         );
     }

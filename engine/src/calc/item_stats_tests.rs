@@ -3,10 +3,10 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use crate::calc::commands::BuildPerformanceInput;
 use crate::calc::data;
 use crate::calc::planner::{evaluate, PlannerInput, PlannerPerformance};
-use crate::calc::stats::{ComputedStats, SourceMap};
+use crate::calc::stats::{stat_def, ComputedStats, SourceMap};
 use crate::calc::types::{
     augment_toggle_key, AugmentCalc, AugmentRef, CustomStat, EquippedAffix, EquippedItem,
-    Inventory, SkillKind,
+    Inventory, SkillKind, StatDef,
 };
 
 const WEAPON_ID: &str = "base_sword_scimitar";
@@ -64,12 +64,12 @@ const NOT_IN_CALCULATION: &[(&str, &[&str])] = &[
             "damage_taken_reduced",
             "decreased_merchant_prices",
             "defense",
-            "defense_based_on_level",
             "defense_vs_missiles",
             "experience_gain",
             "extra_jump_count",
             "faster_hit_recovery",
             "gold_find",
+            "half_freeze_duration",
             "increased_experience_gain_below_100",
             "jumping_power",
             "life_per_kill",
@@ -94,14 +94,28 @@ const NOT_IN_CALCULATION: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "of the potion alone, read when it is drunk (flask.rs)",
+        &[
+            "flask_charge_on_kill",
+            "flask_charges",
+            "flask_charges_per_second",
+            "flask_duration",
+            "flask_faster_regeneration",
+            "flask_increased_life",
+            "flask_increased_mana",
+            "flask_instant_life",
+            "flask_instant_mana",
+            "flask_life",
+            "flask_mana",
+        ],
+    ),
+    (
         "read only by the planner's hit-area and flight diagrams",
         &[
-            "area_of_effect",
             "attack_radius",
             "explosion_aoe",
             "melee_range",
             "orbiting_relic_size",
-            "projectile_size",
             "projectile_size_increase",
             "projectile_speed",
             "projectile_speed_pct",
@@ -121,15 +135,12 @@ const NOT_IN_CALCULATION: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "needs more resistance than its only carrier, Lucifer's Crown, takes away",
+        &["damage_per_resist_point"],
+    ),
+    (
         "not modelled",
         &[
-            "additive_arcane_damage",
-            "additive_cold_damage",
-            "additive_fire_damage",
-            "additive_lightning_damage",
-            "additive_poison_damage",
-            "ailment_crit_chance",
-            "ailment_crit_damage",
             "attacks_hit_multiple_enemies",
             "buffing_aura_range",
             "defense_ignored",
@@ -142,15 +153,11 @@ const NOT_IN_CALCULATION: &[(&str, &[&str])] = &[
             "guardian_attack_range",
             "guardian_duration",
             "increased_stasis_frequency",
-            "less_dmg_with_cd_skills",
             "open_wounds",
             "orbital_projectile_duration_increased",
             "orbiting_relic_amount",
-            "orbiting_relic_damage",
             "orbiting_relic_execute_below_health",
             "orbiting_relic_radius_increase",
-            "phys_dmg_taken_as_arcane",
-            "phys_dmg_taken_as_cold",
             "proc_non_buff_relic_chance",
             "projectile_random_direction",
             "projectile_return",
@@ -161,13 +168,16 @@ const NOT_IN_CALCULATION: &[(&str, &[&str])] = &[
             "sentry_duration",
             "skill_relic_additional_casts",
             "skill_relic_cooldown",
-            "skill_relic_damage",
             "skill_relic_projectiles",
             "slow_target",
             "summon_all_resist",
             "summon_movement_speed",
             "summon_reduced_dmg_taken",
         ],
+    ),
+    (
+        "of the affix alone, read with the skill it rolled (affix_skills.rs)",
+        &["item_granted_skill_rank", "item_proc_level"],
     ),
 ];
 
@@ -290,6 +300,16 @@ fn build(scenario: &Scenario, item: EquippedItem) -> BuildPerformanceInput {
     }
 }
 
+/// An orbiting relic and a skill relic at work, for the stats only relics read.
+fn with_relics(build: &mut BuildPerformanceInput) {
+    build.granted_skill_ranks = ["the eye", "burning vision"]
+        .map(|name| (name.to_string(), (1.0, 1.0)))
+        .into();
+    build.proc_toggles = ["granted:the_eye", "granted:burning_vision"]
+        .map(|key| (key.to_string(), true))
+        .into();
+}
+
 fn run(build: BuildPerformanceInput) -> PlannerPerformance {
     evaluate(&PlannerInput {
         active_skill_ids: build.main_skill_id.iter().cloned().collect(),
@@ -328,7 +348,11 @@ fn stat_reaches_calculation(key: &str, carrier: &str, scenarios: &[Scenario]) ->
         let with = |value: f64| {
             let mut item = equipped(carrier);
             item.implicit_overrides = HashMap::from([(probe.clone(), value)]);
-            observable(&run(build(s, item)), &probe)
+            let mut input = build(s, item);
+            if key.contains("_relic_") {
+                with_relics(&mut input);
+            }
+            observable(&run(input), &probe)
         };
         with(0.0) != with(PROBE_VALUE)
     })
@@ -415,7 +439,11 @@ fn item_failures(scenario: &Scenario) -> Vec<String> {
         }
         let computed = &perf.computed;
         for key in item.implicit.iter().flat_map(|m| m.keys()) {
-            if ROLLED_KEYS.contains(&key.as_str()) || key == "enhanced_defense" {
+            // Percents of the item itself are already in its Defense and block.
+            let own_percent =
+                key.starts_with("enhanced_defense") || key == "increased_block_chance";
+            let stays = stat_def(key).is_some_and(StatDef::stays_on_item);
+            if ROLLED_KEYS.contains(&key.as_str()) || own_percent || stays {
                 continue;
             }
             if !credited(computed, key, &item.name) {
@@ -463,7 +491,7 @@ fn crystal_failures(scenario: &Scenario) -> Vec<String> {
     }
     let life = crystals
         .iter()
-        .find(|c| c.stat_key.as_deref() == Some("life"))
+        .find(|c| c.stat_key.as_deref() == Some("life_based_on_level"))
         .unwrap();
     let mut items: Vec<_> = d
         .items
@@ -473,7 +501,7 @@ fn crystal_failures(scenario: &Scenario) -> Vec<String> {
     items.sort_by(|a, b| a.id.cmp(&b.id));
     for item in items {
         let perf = run(build(scenario, forged(&item.id, &life.id)));
-        if !credited(&perf.computed, "life", &life.name) {
+        if !credited(&perf.computed, "life_based_on_level", &life.name) {
             failures.push(format!("item {}: its satanic crystal is ignored", item.id));
         }
     }
@@ -590,6 +618,96 @@ fn roll_the_dice_blesses_only_above_777_combined_stats() {
     assert!(blessed(400.0), "790 combined stats");
     assert!(!blessed(387.0), "777 combined stats");
     assert!(!blessed(310.0), "700 combined stats");
+}
+
+// Points open a skill to every "+X to skills"; ranks from an item alone stay as they are.
+#[test]
+fn a_synergy_counts_a_skill_known_only_from_an_item() {
+    let scenarios = scenarios();
+    let landmine = scenarios.iter().find(|s| s.skill_id == "landmine").unwrap();
+    for all_skills in ["0", "4"] {
+        let hit = |turrets: f64| {
+            let mut gun = equipped("gun_angelic_commander_s_sentry_blaster");
+            gun.skill_bonus_overrides = ["Cannon Turret", "Arrow Turret", "Rocket Turret"]
+                .map(|turret| (turret.to_string(), turrets))
+                .into();
+            let mut input = build(landmine, gun);
+            input.custom_stats.push(CustomStat {
+                stat_key: "all_skills".into(),
+                value: all_skills.into(),
+            });
+            let current = run(input).current;
+            let intelligence = current.attributes["intelligence"].1;
+            (current.damage.unwrap().hit_max as f64, intelligence)
+        };
+        let ((without, intelligence), (with, _)) = (hit(0.0), hit(10.0));
+        // Cannon Turret gives Landmine 10% per rank, Rocket Turret 15%, Intelligence 8.5%.
+        let expected = 1.0 + 10.0 * (10.0 + 15.0) / (100.0 + 8.5 * intelligence);
+        assert!(
+            (with / without / expected - 1.0).abs() < 2e-3,
+            "+{all_skills} to all skills: {} instead of {expected}",
+            with / without
+        );
+    }
+}
+
+#[test]
+fn item_skills_that_change_the_critical_hit_give_their_stats() {
+    for (item, skill, rank, key, value) in [
+        (
+            "amulet_heroic_signet_of_kadosh",
+            "Magnum Opus",
+            3.0,
+            "magnum_opus_chance",
+            30.0,
+        ),
+        (
+            "sword_heroic_shadow_carver",
+            "Reaper's Culling",
+            1.0,
+            "reapers_culling",
+            100.0,
+        ),
+        (
+            "sword_heroic_shadowfury",
+            "Reaper's Culling",
+            1.0,
+            "reapers_culling",
+            100.0,
+        ),
+    ] {
+        let scenarios = scenarios();
+        let mut worn = equipped(item);
+        worn.skill_bonus_overrides = HashMap::from([(skill.to_string(), rank)]);
+        let stats = run(build(&scenarios[0], worn)).current.stats;
+        assert_eq!(stats.get(key), Some(&(value, value)), "{item}");
+    }
+}
+
+// The gloves raise the Arcane cap to 80%, so half the hit loses four fifths.
+#[test]
+fn st_ahtos_gloves_turn_half_of_a_physical_hit_into_arcane() {
+    let mut input = build(
+        &scenarios()[0],
+        equipped("gloves_angelic_st_ahto_s_diamond_hands"),
+    );
+    input.custom_stats.push(CustomStat {
+        stat_key: "arcane_resistance".into(),
+        value: "500".into(),
+    });
+    let ehp = run(input).current.ehp;
+    let physical = ehp
+        .entries
+        .iter()
+        .find(|entry| entry.damage_type == "physical")
+        .unwrap();
+    let converted: Vec<_> = physical
+        .layers
+        .iter()
+        .filter(|layer| layer.label.starts_with("Taken as arcane"))
+        .collect();
+    assert_eq!(converted.len(), 1, "{:?}", physical.layers);
+    assert!((converted[0].pct - 40.0).abs() < 1e-6, "{converted:?}");
 }
 
 // #217: Jagged Gauntlet's proc reaches spells, and grows with its rank.

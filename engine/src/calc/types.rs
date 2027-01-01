@@ -4,6 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use super::skills::Ranged;
 
+/// `UsePeriodSpec::kind` of a toggle.
+const TOGGLE: &str = "toggle";
+
 pub type SlotKey = String;
 pub type StatMap = HashMap<String, f64>;
 pub type RangedStatMap = HashMap<String, RangedValue>;
@@ -50,7 +53,7 @@ pub enum AffixFormat {
     Percent,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum AffixKind {
     Prefix,
@@ -83,12 +86,22 @@ pub struct Affix {
     pub kind: Option<AffixKind>,
     #[serde(default)]
     pub slots: Option<Vec<SlotKey>>,
-    /// Charms roll one element per item; only their elemental affixes carry it.
+    /// Set where charms roll the affix, as each of them keeps to one element.
     #[serde(default)]
     pub element: Option<String>,
     /// Random pool rows: the game's stat categories that roll them.
     #[serde(default)]
     pub categories: Vec<String>,
+}
+
+/// An affix family that casts a skill when its trigger fires; the affix itself rolls the level.
+#[derive(Debug, Clone, Deserialize)]
+pub struct AffixProc {
+    pub trigger: String,
+    /// Lowest and highest chance, the same in every tier.
+    pub chance: (f64, f64),
+    /// The skills it rolls, by id.
+    pub skills: Vec<String>,
 }
 
 // ---------- rune / gem / runeword ----------
@@ -226,7 +239,7 @@ pub struct ItemBase {
     #[serde(default)]
     pub max_affixes: Option<u32>,
     #[serde(default)]
-    pub socket_transforms: Option<HashMap<String, StatMap>>,
+    pub socket_transforms: Option<HashMap<String, SocketEffect>>,
     #[serde(default)]
     pub random_affix_group_id: Option<String>,
     /// The one stat category the game rolls its random affixes from; none means any.
@@ -322,6 +335,9 @@ pub struct AugmentLevel {
     /// Stats for `proc_duration_sec` once `burst_stacks` stacks are full (Monstrosity).
     #[serde(default)]
     pub burst: Option<StatMap>,
+    /// Full hits one target takes from a proc; one when absent.
+    #[serde(default)]
+    pub hits: Option<f64>,
     /// Shown-only facts (range, projectiles, summon life, immunity).
     #[serde(default)]
     pub meta: HashMap<String, f64>,
@@ -359,6 +375,9 @@ pub struct AngelicAugment {
     /// "+X% damage per level of this augment" on its flat proc damage.
     #[serde(default)]
     pub synergy_per_level: Option<f64>,
+    /// Element a weapon augment deals its hit as; physical when absent.
+    #[serde(default)]
+    pub element: Option<String>,
     /// Hits (one stack each) that fill the burst.
     #[serde(default)]
     pub burst_stacks: Option<f64>,
@@ -373,6 +392,13 @@ pub struct AngelicAugment {
 }
 
 impl AngelicAugment {
+    /// The constant and the step per level behind the even level values of `stat`.
+    pub(crate) fn formula(&self, stat: &str) -> Option<(f64, f64)> {
+        let at = |level: usize| self.levels.get(level)?.stats.get(stat).copied();
+        let (first, second) = (at(0)?, at(1)?);
+        Some((2.0 * first - second, second - first))
+    }
+
     /// The level's stats, clamped to the augment's level range.
     pub fn tier(&self, level: u32) -> Option<&AugmentLevel> {
         let last = self.levels.len() as u32;
@@ -412,6 +438,23 @@ pub struct PassiveStatsSpec {
     pub base: Option<StatMap>,
     #[serde(default)]
     pub per_rank: Option<StatMap>,
+    /// The stats work in these skills instead of on the character: skill id, then the stat here
+    /// and the one that skill reads. Empty when only the passive's own proc uses them.
+    #[serde(default)]
+    pub only: Option<HashMap<String, HashMap<String, String>>>,
+    /// Like `only`, on top of what the character gets.
+    #[serde(default)]
+    pub also: Option<HashMap<String, HashMap<String, String>>>,
+    /// Factor on every value: the part of the uses that get them, or the stacks they build up to.
+    #[serde(default)]
+    pub share: Option<f64>,
+    /// Stats that need another buff up: the stat and that buff's skill id.
+    #[serde(default)]
+    pub during: Option<HashMap<String, String>>,
+    /// Set on a shapeshift form without a hit of its own: the stat and the node stat that raises
+    /// it by percent.
+    #[serde(default)]
+    pub raised_by: Option<HashMap<String, String>>,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -436,13 +479,30 @@ pub struct PassiveConvert {
     pub per: Option<f64>,
     #[serde(default)]
     pub per_step: f64,
+    /// Only full steps of `per` count.
+    #[serde(default)]
+    pub whole_steps: bool,
 }
 
 impl PassiveConvert {
+    fn step(&self, rank: f64) -> f64 {
+        self.per.map_or(100.0, |per| per + self.per_step * rank)
+    }
+
     /// Fraction of `from` added to `to` at `rank`.
     pub fn share(&self, rank: f64) -> f64 {
-        let per = self.per.map_or(100.0, |per| per + self.per_step * rank);
-        (self.base_pct + self.pct * rank) / per
+        (self.base_pct + self.pct * rank) / self.step(rank)
+    }
+
+    /// What `from` adds to `to` at `rank`.
+    pub fn gain(&self, from: f64, rank: f64) -> f64 {
+        let step = self.step(rank);
+        let from = if self.whole_steps {
+            (from / step).floor() * step
+        } else {
+            from
+        };
+        self.share(rank) * from
     }
 }
 
@@ -462,6 +522,18 @@ pub struct ProcDamageSpec {
     pub base: f64,
     #[serde(default)]
     pub per_rank: f64,
+}
+
+/// What an item adds for one gem in its socket, next to the gem's own stats.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SocketEffect {
+    #[serde(default)]
+    pub skill_bonuses: RangedStatMap,
+    #[serde(default)]
+    pub procs: Vec<ItemProcSpec>,
+    #[serde(flatten)]
+    pub stats: RangedStatMap,
 }
 
 /// An item proc. Only the "cast a class skill" kind reaches the calc: `target`
@@ -498,7 +570,9 @@ pub struct ItemSkillGrant {
 pub enum AffixEffect {
     Rank,
     Damage,
-    DamageMore,
+    /// Adds to the bonuses against the target's state instead of the skill's own percents.
+    ExtraDamage,
+    TotalDamage,
     FlatDamage,
     CriticalDamage,
     AttackSpeed,
@@ -509,6 +583,9 @@ pub enum AffixEffect {
 #[derive(Debug, Clone, Deserialize)]
 pub struct AffixTag {
     pub tags: Vec<String>,
+    /// Tags that keep the affix off a skill.
+    #[serde(default)]
+    pub not: Vec<String>,
     pub effect: AffixEffect,
 }
 
@@ -535,6 +612,8 @@ pub struct ItemGrantedSkill {
     #[serde(default)]
     pub passive_converts: Option<PassiveConverts>,
     #[serde(default)]
+    pub weapon_requirement: SkillWeaponRequirement,
+    #[serde(default)]
     pub condition: Option<String>,
     /// Applies only while the granting item's rolled implicit values sum above this.
     #[serde(default)]
@@ -543,6 +622,12 @@ pub struct ItemGrantedSkill {
     pub proc_damage: Option<Vec<ProcDamageSpec>>,
     #[serde(default)]
     pub proc_cooldown: Option<f64>,
+    /// "+X% damage per level of this skill" on its own `proc_damage`.
+    #[serde(default)]
+    pub synergy_per_level: f64,
+    /// Tags whose damage bonuses reach `proc_damage`.
+    #[serde(default)]
+    pub tags: Vec<String>,
     // GetDisabledUpgradeStats: a few granted skills never gain rank from stars.
     #[serde(default)]
     pub star_rank_locked: bool,
@@ -609,17 +694,6 @@ pub struct DamageFormulaSpec {
     pub per_level: f64,
 }
 
-/// Verified formula model. `RankAndFlat` uses the direct elemental helper's
-/// unscaled intercept, total-damage pool and ceil/floor stages; the class's own
-/// subtree multiplier follows. Only source-audited casts opt in.
-#[derive(Debug, Clone, Copy, Deserialize, Default, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub enum DamageScaling {
-    #[default]
-    Full,
-    RankAndFlat,
-}
-
 #[derive(Debug, Clone, Copy, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct ManaCostFormulaSpec {
@@ -657,7 +731,46 @@ pub enum AttackKindSpec {
     Spell,
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, Default)]
+/// How the talent code turns the weapon percent V into the hit of a weapon dealing W.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WeaponPercent {
+    /// W × (1 + V %), the 100 % included in the stored percent.
+    #[default]
+    Bonus,
+    /// W × V %.
+    Whole,
+    /// W + V / 100: a flat number, not a percent.
+    Added,
+}
+
+/// The critical strikes and the Elemental Break an attack's parts use.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CritPool {
+    /// The weapon part crits like an attack, the elemental part never does.
+    #[default]
+    Attack,
+    /// A talent of the element alone: that part crits and breaks like a spell, the weapon part
+    /// never crits.
+    Spell,
+    /// Each part crits on its own pool.
+    Both,
+}
+
+/// How a summon's own attack reads its owner's stats.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SummonHit {
+    /// Share of the attacks that take Summon Projectile Damage; the others take the melee one.
+    #[serde(default)]
+    pub ranged: f64,
+    /// Elements of the gear's flat damage each attack adds: every one when absent.
+    #[serde(default)]
+    pub flat: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct AttackSkillScalingSpec {
     /// The weapon formula includes a neutral 100%; synergies and matching tag
@@ -666,15 +779,21 @@ pub struct AttackSkillScalingSpec {
     pub weapon_bonus_scaling: bool,
     #[serde(default)]
     pub weapon_subtree_scales_full_hit: bool,
+    #[serde(default)]
+    pub weapon_percent: WeaponPercent,
+    #[serde(default)]
+    pub crit_pool: CritPool,
+    /// The game strikes with the weapon itself, so the hit carries the gear's flat elements.
+    #[serde(default)]
+    pub weapon_elements: bool,
+    /// The skill whose percents, at that skill's level, this one's talent code reads.
+    #[serde(default)]
+    pub percents_of: Option<String>,
     /// Stacks at full build-up; `weapon_damage_pct` and synergies are one stack's bonus.
     #[serde(default)]
     pub bonus_stacks: Option<f64>,
     #[serde(default)]
     pub weapon_damage_pct: Option<DamageFormulaSpec>,
-    #[serde(default)]
-    pub flat_physical_min: Option<DamageFormulaSpec>,
-    #[serde(default)]
-    pub flat_physical_max: Option<DamageFormulaSpec>,
     #[serde(default)]
     pub attack_rating_pct: Option<DamageFormulaSpec>,
     #[serde(default)]
@@ -770,6 +889,21 @@ pub struct UsePeriodSpec {
     pub note: Option<String>,
 }
 
+impl UsePeriodSpec {
+    /// A skill a node turns into a toggle: it keeps summoning, whatever the cast speed and cooldown.
+    pub fn toggle() -> Self {
+        Self {
+            kind: TOGGLE.into(),
+            trigger: Some(false),
+            ..Self::default()
+        }
+    }
+
+    pub fn is_toggle(&self) -> bool {
+        self.kind == TOGGLE
+    }
+}
+
 /// Damage object the skill spawns, from the Hero Siege hit model. `lifetime` is
 /// absent when the game kills the object by animation/alarm instead of a timer.
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -795,17 +929,33 @@ pub struct SubskillEffectSpec {
     pub per_rank: Option<StatMap>,
 }
 
+/// An ailment every hit of the skill applies, ticking for `percent` of the raw hit.
+/// Synergies on the ailment's damage stat add to the percent.
 #[derive(Debug, Clone, Deserialize)]
-#[serde(untagged)]
+#[serde(rename_all = "camelCase")]
+pub struct InflictsSpec {
+    pub state: String,
+    pub percent: DamageFormulaSpec,
+    /// The skill whose rank sets the percent, when it is not this one's own.
+    #[serde(default)]
+    pub rank_of: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(untagged, rename_all_fields = "camelCase")]
 pub enum AppliedStateValue {
     Name(String),
     Full {
         state: String,
+        /// For an ailment: the share of the raw hit, in percent, each tick deals.
         #[serde(default)]
         amount: Option<AmountSpec>,
-        /// `amount` is the share of the hit, in percent, that the state deals each second.
+        /// The amount raises every share the skill already inflicts instead of adding one.
         #[serde(default)]
-        conversion: bool,
+        multiplies: bool,
+        /// The game never puts it on the target the skill hits.
+        #[serde(default)]
+        off_target: bool,
     },
 }
 
@@ -820,6 +970,9 @@ pub struct AmountSpec {
     /// table the last one holds.
     #[serde(default)]
     pub by_rank: Option<Vec<f64>>,
+    /// The stat each point of which gives the amount.
+    #[serde(default)]
+    pub of: Option<String>,
 }
 
 impl AmountSpec {
@@ -857,6 +1010,9 @@ pub struct SubskillProcSpec {
     pub target: Option<String>,
     #[serde(default)]
     pub applies_states: Option<Vec<AppliedStateValue>>,
+    /// The node whose proc this one's chance adds to; it rolls nothing itself.
+    #[serde(default)]
+    pub raises: Option<String>,
     /// Seconds the state lasts when the roll is made once a use (`on_cast` / `on_attack`): the
     /// node's effects then hold for that state's uptime (`subskill::use_roll_uptime`).
     #[serde(default)]
@@ -955,10 +1111,34 @@ pub struct SubskillDummySpec {
     /// the game gives them only to the node's own objects (its effects count them) or nowhere.
     #[serde(default)]
     pub own_damage: bool,
+    /// What the game multiplies the node's damage percent by.
+    #[serde(default)]
+    pub count: Option<CountSpec>,
     #[serde(default)]
     pub confidence: Option<String>,
     #[serde(default)]
     pub note: Option<String>,
+}
+
+/// A count of shots, entities or stacks: its own `base`, what `nodes` add and, with `items`, what
+/// the build adds. A node that keeps a share of the hit folds that many shots into one projectile.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CountSpec {
+    pub base: f64,
+    #[serde(default)]
+    pub nodes: Vec<String>,
+    #[serde(default)]
+    pub items: bool,
+    /// It counts the skill's entities, and the node leaves one that stands for them all.
+    #[serde(default)]
+    pub entities: bool,
+    /// Percent each rank adds on top of the count.
+    #[serde(default)]
+    pub growth: f64,
+    /// One hit in the count takes the percent, so each takes its share of it.
+    #[serde(default)]
+    pub share: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -1054,6 +1234,11 @@ pub enum SkillWeaponRequirement {
     Melee,
     Ranged,
     Shield,
+    NoShield,
+    /// One of the kind in either hand.
+    Chainsaw,
+    Mace,
+    Sword,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -1082,6 +1267,11 @@ pub struct SkillSpec {
     pub ranks: Vec<SkillRankSpec>,
     #[serde(default)]
     pub damage_type: Option<String>,
+    /// The rest of the game's `abilityDamageType` list.
+    #[serde(default)]
+    pub other_damage_types: Vec<String>,
+    #[serde(default)]
+    pub summon_hit: Option<SummonHit>,
     #[serde(default)]
     pub tags: Option<Vec<String>>,
     #[serde(default)]
@@ -1112,6 +1302,9 @@ pub struct SkillSpec {
     pub dot_tick_seconds: Option<f64>,
     #[serde(default)]
     pub base_cooldown: Option<f64>,
+    /// Wait to change into a shapeshift form again; the attacks made in it do not wait for it.
+    #[serde(default)]
+    pub form_cooldown: Option<f64>,
     #[serde(default)]
     pub effect_duration: Option<f64>,
     #[serde(default)]
@@ -1119,13 +1312,15 @@ pub struct SkillSpec {
     #[serde(default)]
     pub damage_formula: Option<DamageFormulaSpec>,
     #[serde(default)]
-    pub damage_scaling: DamageScaling,
+    pub inflicts: Option<InflictsSpec>,
     #[serde(default)]
     pub mana_cost_formula: Option<ManaCostFormulaSpec>,
     #[serde(default)]
     pub bonus_sources: Option<Vec<BonusSourceSpec>>,
     #[serde(default)]
     pub passive_stats: Option<PassiveStatsSpec>,
+    #[serde(default)]
+    pub passive_converts: Option<PassiveConverts>,
     #[serde(default)]
     pub buff_uptime: Option<BuffUptimeSpec>,
     #[serde(default)]
@@ -1151,9 +1346,20 @@ pub struct SkillSpec {
 }
 
 impl SkillSpec {
+    pub fn damage_types(&self) -> impl Iterator<Item = &str> {
+        let others = self.other_damage_types.iter().map(String::as_str);
+        self.damage_type.as_deref().into_iter().chain(others)
+    }
+
+    /// What raises each value of a form that only feeds the character's stats.
+    pub fn form_raises(&self) -> Option<&HashMap<String, String>> {
+        self.passive_stats.as_ref()?.raised_by.as_ref()
+    }
+
     pub fn has_buff_toggle(&self) -> bool {
         self.kind == SkillKind::Buff
             || self.triggered_buff.is_some()
+            || self.form_raises().is_some()
             || self
                 .tags
                 .as_ref()
@@ -1195,9 +1401,18 @@ pub struct StatDef {
     #[serde(default)]
     pub cap: Option<f64>,
     #[serde(default)]
-    pub item_only: Option<bool>,
-    #[serde(default)]
     pub skill_scoped: Option<bool>,
+}
+
+impl StatDef {
+    /// Read from the item that rolls it, never from the sheet of the character.
+    pub fn stays_on_item(&self) -> bool {
+        self.category == "item"
+    }
+
+    pub fn is_on_sheet(&self) -> bool {
+        !self.skill_scoped.unwrap_or(false) && !self.stays_on_item()
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -1257,9 +1472,6 @@ pub struct GameConfig {
     pub levels_per_subskill_point: u32,
     #[serde(default)]
     pub default_base_stats: Option<StatMap>,
-    /// Per-second share of the triggering hit that each ailment deals.
-    #[serde(default)]
-    pub ailment_base_fraction: Option<StatMap>,
     #[serde(default)]
     pub default_base_attributes: Option<HashMap<String, f64>>,
     #[serde(default)]
@@ -1293,7 +1505,7 @@ pub enum SocketType {
     Rainbow,
 }
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EquippedAffix {
     #[serde(default)]
@@ -1304,6 +1516,12 @@ pub struct EquippedAffix {
     pub roll: f64,
     #[serde(default)]
     pub custom_value: Option<f64>,
+    /// The skill a "Random Skill" in the affix's text landed on, picked by the user.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill_id: Option<String>,
+    /// The chance an affix that casts a skill rolled; the highest until the user picks one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chance: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]

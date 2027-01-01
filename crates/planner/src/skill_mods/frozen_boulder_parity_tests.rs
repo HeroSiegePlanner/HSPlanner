@@ -104,10 +104,9 @@ pub(super) fn expected(ranks: &[(&str, u32)]) -> f32 {
     }
 }
 
-/// The engine's damage-weighted hits, Demolishing Frostone's roll averaged into its hit.
+/// The engine's damage-weighted hits, Demolishing Frostone's roll at its odds.
 pub(super) fn engine(ranks: &[(&str, u32)]) -> f32 {
-    let roll = parity::engine_skill_roll(CLASS, SKILL, ranks, DEMOLISHING);
-    parity::engine_weighted(CLASS, SKILL, ranks) * roll
+    parity::engine_weighted(CLASS, SKILL, ranks)
 }
 
 fn near(a: f32, b: f32) -> bool {
@@ -176,14 +175,13 @@ fn demolishing_frostones_roll_on_the_whole_cast_follows_the_engines_average_with
 }
 
 /// The game adds Demolishing Frostone's 22.5r% to the subtree's LSSD (case 326 L0x3a), which
-/// Petrifying Frost's and Boulder Barrage's subtree damage dilute; the engine adds it to the
-/// skill-damage pool, which they do not (known gap, as Comet's Molten Aftershock).
+/// Petrifying Frost's and Boulder Barrage's subtree damage dilute.
 #[test]
-fn subtree_damage_dilutes_demolishing_frostones_bonus_in_the_game_but_not_the_engine_a_known_gap() {
+fn subtree_damage_dilutes_demolishing_frostones_bonus() {
     for diluting in [PETRIFYING, BARRAGE] {
         let ranks = [(DEMOLISHING, 5), (diluting, 3)];
         let (sim, engine) = (expected(&ranks), engine(&ranks));
-        assert!(sim < engine - 0.05, "{ranks:?}: sim {sim}, engine {engine}");
+        assert!(near(sim, engine), "{ranks:?}: sim {sim}, engine {engine}");
     }
 }
 
