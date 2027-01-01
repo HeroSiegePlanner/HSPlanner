@@ -223,7 +223,7 @@ pub fn compute_ehp(stats: &Stats, armor: f64) -> EhpResult {
             let (multiplier, layers) = multiplier_for(damage_type, stats, armor, None);
             EhpEntry {
                 damage_type: damage_type.to_string(),
-                ehp: (multiplier > 0.0).then(|| life / multiplier),
+                ehp: (multiplier > 0.0).then_some(life / multiplier),
                 multiplier,
                 layers,
             }
@@ -260,7 +260,7 @@ pub fn derive_defense_insights(stats: &Stats) -> Vec<DefenseInsight> {
             continue;
         }
         let (capped, _) = multiplier_for(element, stats, 0.0, Some(cap));
-        let gain_pct = (capped > 0.0).then(|| (now / capped - 1.0) * 100.0);
+        let gain_pct = (capped > 0.0).then_some((now / capped - 1.0) * 100.0);
         if gain_pct.is_some_and(|g| g <= INSIGHT_MIN_GAIN_PCT) {
             continue;
         }
