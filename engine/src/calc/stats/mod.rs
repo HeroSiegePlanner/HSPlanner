@@ -14,39 +14,16 @@ use super::data::{self, ForgeKind};
 use super::defense::{self, DefenseInsight, EhpResult};
 use super::rank::{aggregate_item_skill_bonuses, normalize_skill_name, rank_bonus_for};
 use super::skill_cost::{self, SkillCost, SkillCostInput};
-use super::skills::Ranged;
+use super::skills::{requirements::unmet_weapon, Ranged};
 use super::tree::parse::{
     parse_tree_node_meta, parse_tree_node_mod, DisableTarget, ParsedConversion, ParsedMeta,
 };
-use super::types::{CustomStat, Inventory, SkillKind, SocketType, StatDef, TreeSocketContent};
+use super::types::{
+    CustomStat, EquippedItem, Inventory, ItemBase, PassiveConvert, SkillKind, SkillSpec,
+    SocketType, StatDef, TreeSocketContent,
+};
 
 pub const RAINBOW_MULTIPLIER: f64 = 1.5;
-
-/// Rainbow bonuses are floored per socket, before equal stats are combined.
-pub fn socket_stat_value(value: f64, rainbow: bool) -> f64 {
-    if rainbow {
-        (value * RAINBOW_MULTIPLIER).floor()
-    } else {
-        value
-    }
-}
-
-// ---------- top-level types ----------
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum SourceType {
-    Class,
-    Allocated,
-    Level,
-    Attribute,
-    Item,
-    Socket,
-    Skill,
-    Subskill,
-    Custom,
-    Tree,
-}
 
 pub const CUSTOM_SOURCE_LABEL: &str = "Custom Config";
 
@@ -84,6 +61,54 @@ pub const STAT_FAN_OUTS: &[(&str, &[&str])] = &[
         ],
     ),
 ];
+
+/// Built into the item, or switched on by the user.
+pub fn is_rainbow_socket(item: &EquippedItem, base: &ItemBase, index: usize) -> bool {
+    base.rainbow_sockets
+        .as_ref()
+        .is_some_and(|slots| slots.contains(&(index as u32 + 1)))
+        || item.socket_types.get(index) == Some(&SocketType::Rainbow)
+}
+
+/// Stats the gem or rune `id` gives in the item's socket `index`, each with whether the item adds it.
+/// A rainbow socket raises only the gem's own stats, floored one by one.
+pub fn socket_stats<'a>(
+    item: &EquippedItem,
+    base: &'a ItemBase,
+    index: usize,
+    id: &str,
+) -> impl Iterator<Item = (&'a String, Ranged, bool)> {
+    let is_rainbow = is_rainbow_socket(item, base, index);
+    let own = data::get_socketable_by_id(id).map(|socketable| socketable.stats());
+    let own = own.into_iter().flatten().map(move |(key, &value)| {
+        let value = if is_rainbow {
+            (value * RAINBOW_MULTIPLIER).floor()
+        } else {
+            value
+        };
+        (key, (value, value), false)
+    });
+    let added = data::socket_effect(base, item, index, id).into_iter();
+    let added = added.flat_map(|effect| &effect.stats);
+    own.chain(added.map(|(key, value)| (key, value.as_ranged(), true)))
+}
+
+// ---------- top-level types ----------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SourceType {
+    Class,
+    Allocated,
+    Level,
+    Attribute,
+    Item,
+    Socket,
+    Skill,
+    Subskill,
+    Custom,
+    Tree,
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -236,7 +261,12 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
     apply_base_attributes(input.class_id, input.allocated_attrs, &mut attr_sources);
 
     // 2. Inventory loop (implicits + affixes + sockets + runeword + augment)
-    let weapon_has_aps = apply_inventory(input.inventory, &mut attr_sources, &mut stat_sources);
+    let weapon_has_aps = apply_inventory(
+        input.inventory,
+        input.level,
+        &mut attr_sources,
+        &mut stat_sources,
+    );
     apply_toggled_augments(
         input.inventory,
         input.player_conditions,
@@ -352,12 +382,6 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
             "While dual wielding Axes",
         ),
         (
-            weapon_base.is_none(),
-            "damage_unarmed",
-            "attack_damage",
-            "While Unarmed",
-        ),
-        (
             kind == "Dagger",
             "physical_damage_with_dagger",
             "additive_physical_damage",
@@ -438,7 +462,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
         (
             has_shield,
             "damage_with_shield",
-            "melee_damage",
+            "attack_damage",
             "While using a Shield",
         ),
         (
@@ -504,7 +528,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
         (
             two_handed,
             "ailment_damage_all_more_with_two_handed",
-            "ailment_damage_all_more",
+            "ailment_damage_all",
             "While using a Two Handed Weapon",
         ),
         (
@@ -522,7 +546,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
         (
             kind == "Bow",
             "damage_with_bow",
-            "ranged_projectile_damage",
+            "projectile_damage_increase",
             "While using a Bow",
         ),
         (
@@ -534,7 +558,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
         (
             kind == "Gun",
             "damage_with_gun",
-            "ranged_projectile_damage",
+            "projectile_damage_increase",
             "While using a Gun",
         ),
         (
@@ -546,7 +570,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
         (
             kind == "Throwing",
             "damage_with_throwing",
-            "ranged_projectile_damage",
+            "projectile_damage_increase",
             "While using a Throwing Weapon",
         ),
         (
@@ -584,7 +608,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
     if is_dual_wielding {
         for (cond_key, target_key) in [
             ("damage_dual_wield", "attack_damage"),
-            ("damage_dual_wield_more", "attack_damage_more"),
+            ("damage_dual_wield_more", "attack_damage"),
         ] {
             let sum = sum_ranged_from_map(&stat_sources, cond_key);
             if sum != (0.0, 0.0) {
@@ -604,8 +628,11 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
     // 7d. In-combat stacks (Rage): count × per-stack effects.
     apply_stack_effects(input.stack_counts, &mut attr_sources, &mut stat_sources);
 
+    // 7e. Class-scoped "+X to All Skills (Class)" folds into all_skills, which passives read.
+    apply_class_scoped_all_skills(input.class_id, &mut stat_sources);
+
     // 8. Skill ranks → passive stats
-    apply_skill_ranks(
+    let mut reach = apply_skill_ranks(
         input.class_id,
         input.skill_ranks,
         input.active_aura_id,
@@ -615,10 +642,21 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
         &mut attr_sources,
         &mut stat_sources,
     );
+    apply_forms(input, &mut stat_sources);
 
     for (key, sources) in triggered_buff_sources {
         stat_sources.entry(key).or_default().extend(sources);
     }
+
+    // 8a. Item-granted skill passives, before the attribute passes; ranks reused in step 19.
+    let item_granted_ranks = apply_item_granted_passive_stats(
+        input.inventory,
+        input.granted_skill_ranks,
+        input.player_conditions,
+        &mut attr_sources,
+        &mut stat_sources,
+        &mut reach,
+    );
 
     // 8b. Light radius folded into increased all attributes %, before the
     // attribute passes read that key.
@@ -649,7 +687,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
     }
 
     // 12. Subskill aggregation (gates skill-scoped stats out)
-    let subtree = apply_subskill_aggregation(
+    let mut subtree = apply_subskill_aggregation(
         input.class_id,
         input.main_skill_id,
         input.subskill_ranks,
@@ -658,6 +696,23 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
         &mut stat_sources,
         &kind,
     );
+    for (skill_id, key, contribution) in reach.of_skills {
+        let agg = subtree.entry(skill_id.to_string()).or_default();
+        let is_scoped = is_skill_scoped(key);
+        let target = if is_scoped {
+            &mut agg.scoped
+        } else {
+            &mut agg.shared
+        };
+        let total = target.entry(key.to_string()).or_default();
+        *total = (
+            total.0 + contribution.value.0,
+            total.1 + contribution.value.1,
+        );
+        if !is_scoped && input.main_skill_id == Some(skill_id) {
+            push_source(&mut stat_sources, key, contribution);
+        }
+    }
 
     // 13. Compute attribute totals
     let mut attributes = compute_final_attributes(&attr_sources);
@@ -666,18 +721,6 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
     apply_attribute_divided_stats(&attributes, &mut stat_sources);
     apply_strength_to_life(&attributes, &mut stat_sources);
     apply_charge_attribute_damage(&attributes, &mut stat_sources);
-
-    // 15. Item-granted skill bonuses → passive stats; ranks reused in step 19.
-    let item_granted_ranks = apply_item_granted_passive_stats(
-        input.inventory,
-        input.granted_skill_ranks,
-        input.player_conditions,
-        &mut attr_sources,
-        &mut stat_sources,
-    );
-
-    // 15b. Class-scoped "+X to All Skills (Class)" folds into all_skills.
-    apply_class_scoped_all_skills(input.class_id, &mut stat_sources);
 
     // 16. Stat fan-outs (all_resistances → per-element variants)
     apply_stat_fan_outs(&mut stat_sources);
@@ -688,6 +731,9 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
     // 16c. Crushing Blow stacks on the target, once every chance source is in.
     apply_crushing_blow(input.stack_counts, &mut attr_sources, &mut stat_sources);
 
+    // 16d. Jewelry, charms, jewels and buffs raise the whole flat Defense.
+    apply_character_enhanced_defense(&mut stat_sources);
+
     // 17. Compute stat totals from sources
     let mut stats = compute_final_stats(&stat_sources);
 
@@ -697,13 +743,28 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
     finalize_extra_damage_bleeding(&stat_sources, &mut stats);
     finalize_extra_damage_stunned(&stat_sources, &mut stats);
 
-    // 19. Item-granted skill conversions
-    let touched_item = apply_item_granted_conversions(
+    // 19. Item-granted and learned skill conversions
+    let mut touched_item = apply_item_granted_conversions(
         &item_granted_ranks,
         &stats,
         input.player_conditions,
         &mut stat_sources,
     );
+    for (skill, rank) in &reach.converts {
+        for conv in skill.passive_converts.iter().flat_map(|c| &c.per_rank) {
+            apply_conversion(
+                conv,
+                *rank,
+                (&skill.name, SourceType::Skill),
+                |key| {
+                    let total = attributes.get(key).or(stats.get(key));
+                    total.copied().unwrap_or_default()
+                },
+                &mut stat_sources,
+                &mut touched_item,
+            );
+        }
+    }
 
     // 20. Tree conversions (can target attributes or stats)
     let touched_tree = apply_tree_conversions(
@@ -778,7 +839,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
                     normalize_skill_name(&s.name),
                     rank_bonus_for(
                         &s.name,
-                        s.damage_type.as_deref(),
+                        s.damage_types(),
                         &tags,
                         &stats,
                         &item_skill_bonuses,
@@ -800,7 +861,7 @@ pub fn compute_build_stats_core(input: &BuildStatsInput) -> ComputedStats {
     // 24. Defensive summary and per-skill costs, so views only format.
     let mut merged: HashMap<String, Ranged> = stats.clone();
     merged.extend(stats_combined.iter().map(|(k, v)| (k.clone(), *v)));
-    let ehp = defense::compute_ehp(&merged);
+    let ehp = defense::compute_ehp(&merged, attributes.get("armor").map_or(0.0, |v| v.1));
     let defense_insights = defense::derive_defense_insights(&merged);
     let skill_costs = skill_costs_for(
         input,
@@ -865,8 +926,9 @@ fn skill_costs_for(
                 } else {
                     std::borrow::Cow::Borrowed(merged)
                 };
+            let learned = crate::calc::subskill::learned_use_period(s, input.subskill_ranks);
             let mut cost = skill_cost::compute_skill_cost(&SkillCostInput {
-                skill: s,
+                skill: &learned,
                 eff_rank: (allocated + bonus.0, allocated + bonus.1),
                 stats: &per_skill,
                 tags: &tags,

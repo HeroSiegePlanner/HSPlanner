@@ -1,7 +1,6 @@
 use super::*;
 
 fn fireball(
-    scaling: DamageScaling,
     synergy: f64,
     stats: &[(&str, Ranged)],
     scoped: &[(&str, Ranged)],
@@ -14,15 +13,12 @@ fn fireball(
             base: 4.0,
             per_level: 18.0,
         }),
-        damage_scaling: scaling,
-        damage_per_rank: None,
         bonus_sources: vec![BonusSource::AttributePoint {
             source: "Intelligence".into(),
             stat: "fire_skill_damage".into(),
             value: synergy,
         }],
-        attack_kind: None,
-        attack_scaling: None,
+        ..Default::default()
     };
     let input = SkillInput {
         skill: &skill,
@@ -53,7 +49,6 @@ fn fireball(
 fn movement_transformation_retains_fraction_before_subtree_and_rounding() {
     for (retained, expected) in [(15.0, 4), (30.0, 9), (60.0, 19), (90.0, 29)] {
         let d = fireball(
-            DamageScaling::RankAndFlat,
             0.0,
             &[],
             &[
@@ -79,7 +74,6 @@ fn verified_elemental_base_is_added_after_rank_flat_synergy_and_generic_bonuses(
         (100.0, 100.0, 10.0, 100.0, 232),
     ] {
         let d = fireball(
-            DamageScaling::RankAndFlat,
             synergy,
             &[
                 ("fire_skill_damage", (generic, generic)),
@@ -95,27 +89,14 @@ fn verified_elemental_base_is_added_after_rank_flat_synergy_and_generic_bonuses(
 }
 
 #[test]
-fn legacy_formula_keeps_its_existing_scaling_until_verified() {
-    let d = fireball(
-        DamageScaling::Full,
-        100.0,
-        &[("fire_skill_damage", (100.0, 100.0))],
-        &[],
-    );
-    assert_eq!(d.hit_max, 88);
-}
-
-#[test]
 fn own_subtree_pool_is_additive_and_keeps_both_range_endpoints() {
     let d = fireball(
-        DamageScaling::RankAndFlat,
         0.0,
         &[("fire_skill_damage", (0.0, 100.0))],
         &[("subtree_damage", (0.0, 100.0))],
     );
     assert_eq!((d.hit_min, d.hit_max), (22, 80));
     let d = fireball(
-        DamageScaling::RankAndFlat,
         0.0,
         &[("fire_skill_damage", (100.0, 100.0))],
         &[("subtree_damage", (55.0, 55.0))],
@@ -128,7 +109,6 @@ fn independent_proc_bonuses_add_to_the_same_pool_only_in_expected_damage() {
     // Rank-one rolls: 3%*35 + 1%*50 + 20%*60 = 13.55%.
     // With S=55 and 100% generic, ordinary hit=62; E[hit]=67.42.
     let d = fireball(
-        DamageScaling::RankAndFlat,
         0.0,
         &[("fire_skill_damage", (100.0, 100.0))],
         &[
@@ -152,7 +132,6 @@ fn independent_proc_bonuses_add_to_the_same_pool_only_in_expected_damage() {
 #[test]
 fn proc_expectation_preserves_ranges_and_independent_double_damage() {
     let d = fireball(
-        DamageScaling::RankAndFlat,
         0.0,
         &[],
         &[
@@ -168,7 +147,6 @@ fn proc_expectation_preserves_ranges_and_independent_double_damage() {
 fn elemental_helper_rounds_up_before_the_own_subtree_multiplier() {
     // ceil(4 + 18*1.1) = 24; floor(24*1.15) = 27, not 26.
     let d = fireball(
-        DamageScaling::RankAndFlat,
         0.0,
         &[("fire_skill_damage", (10.0, 10.0))],
         &[("subtree_damage", (15.0, 15.0))],
@@ -187,7 +165,6 @@ fn elemental_helper_rounds_up_before_the_own_subtree_multiplier() {
 #[test]
 fn total_spell_damage_adds_to_generic_total_instead_of_multiplying_it() {
     let d = fireball(
-        DamageScaling::RankAndFlat,
         0.0,
         &[
             ("damage", (20.0, 20.0)),
@@ -210,7 +187,6 @@ fn total_spell_damage_adds_to_generic_total_instead_of_multiplying_it() {
 #[test]
 fn positive_spell_damage_multiplies_and_floors_the_complete_generic_value() {
     let d = fireball(
-        DamageScaling::RankAndFlat,
         0.0,
         &[("spell_damage", (10.0, 10.0))],
         &[("subtree_damage", (50.0, 50.0))],
@@ -218,47 +194,21 @@ fn positive_spell_damage_multiplies_and_floors_the_complete_generic_value() {
     // floor(22*1.1) * 1.5 = 36, not floor((4+18*1.1)*1.5)=35.
     assert_eq!(d.hit_max, 36);
     assert_eq!(d.skill_damage_max_pct, 0.0);
-    let negative = fireball(
-        DamageScaling::RankAndFlat,
-        0.0,
-        &[("spell_damage", (-50.0, 0.0))],
-        &[],
-    );
+    let negative = fireball(0.0, &[("spell_damage", (-50.0, 0.0))], &[]);
     assert_eq!((negative.hit_min, negative.hit_max), (22, 22));
 }
 
 #[test]
-fn damage_bounds_retain_the_spell_element_and_scale_the_named_bound_only() {
-    for scaling in [DamageScaling::Full, DamageScaling::RankAndFlat] {
-        let base = fireball(scaling, 0.0, &[], &[]);
-        let maximum = fireball(scaling, 0.0, &[("maximum_damage_flat", (8.0, 8.0))], &[]);
-        assert_eq!(maximum.hit_min, base.hit_min);
-        assert_eq!(maximum.hit_max, base.hit_max + 8);
-        assert_eq!(maximum.flat_min, 0.0);
-        assert_eq!(maximum.flat_max, 8.0);
-        let both = fireball(
-            scaling,
-            0.0,
-            &[
-                ("minimum_damage_flat", (8.0, 8.0)),
-                ("maximum_damage_flat", (32.0, 32.0)),
-                ("minimum_damage_pct", (50.0, 50.0)),
-                ("maximum_damage_pct", (100.0, 100.0)),
-            ],
-            &[],
-        );
-        assert_eq!(both.hit_min, 45); // (22 + 8) * 1.5
-        assert_eq!(both.hit_max, 108); // (22 + 32) * 2
-        let fire_bonus = fireball(
-            scaling,
-            0.0,
-            &[
-                ("maximum_damage_flat", (8.0, 8.0)),
-                ("fire_skill_damage", (100.0, 100.0)),
-            ],
-            &[],
-        );
-        let fire_base = fireball(scaling, 0.0, &[("fire_skill_damage", (100.0, 100.0))], &[]);
-        assert_eq!(fire_bonus.hit_max - fire_base.hit_max, 16);
-    }
+fn minimum_and_maximum_damage_leave_a_spell_alone() {
+    let bounds = [
+        ("minimum_damage_flat", (8.0, 8.0)),
+        ("maximum_damage_flat", (32.0, 32.0)),
+        ("minimum_damage_pct", (50.0, 50.0)),
+        ("maximum_damage_pct", (100.0, 100.0)),
+    ];
+    let (plain, raised) = (fireball(0.0, &[], &[]), fireball(0.0, &bounds, &[]));
+    assert_eq!(
+        (raised.hit_min, raised.hit_max),
+        (plain.hit_min, plain.hit_max)
+    );
 }

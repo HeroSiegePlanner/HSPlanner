@@ -13,7 +13,7 @@ use hsplanner_build::{loadout::LoadoutKind, session::Session};
 use hsplanner_ui::components::{ModalSize, PlannerDialogExt, name_form};
 use hsplanner_ui::{
     controls::{ButtonTone, planner_button},
-    i18n::{tr, trf},
+    i18n::{tr, tr_error, trf},
     theme::TooltipTheme,
     tooltip::CursorTooltipExt,
 };
@@ -188,7 +188,7 @@ impl LoadoutBar {
                     tr(title),
                     tr("loadouts.name"),
                     &input,
-                    error.map(Into::into),
+                    error.map(|error| tr_error(&error).into()),
                     tr(commit),
                     cx,
                 ))
@@ -282,7 +282,7 @@ impl Render for LoadoutBar {
                             .text_color(p.text)
                             .child(Icon::new(IconName::Ellipsis).size_4())
                             .accessibility_label(actions.clone())
-                            .cursor_tooltip(actions)
+                            .tooltip(actions)
                             .dropdown_menu(move |menu, _, _| {
                                 let duplicate = owner.clone();
                                 let rename = owner.clone();
@@ -326,7 +326,7 @@ impl Render for LoadoutBar {
                     .max_w_64()
                     .text_sm()
                     .text_color(p.negative)
-                    .child(error.clone())
+                    .child(tr_error(error))
             }))
     }
 }

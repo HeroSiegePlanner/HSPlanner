@@ -31,7 +31,11 @@
       ]
     },
     "sockets": 0,
-    "maxSockets": 2
+    "maxSockets": 2,
+    "rainbowSockets": [
+      1,
+      2
+    ]
   },
   {
     "id": "belt_angelic_majorie_s_belt",
@@ -76,10 +80,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 8,
     "defenseMax": 16,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belts_normal_leather_belt",
@@ -87,10 +92,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 8,
     "defenseMax": 16,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belts_normal_heavy_belt",
@@ -98,10 +104,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 8,
     "defenseMax": 16,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belts_normal_devilhide_sash",
@@ -109,10 +116,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 36,
     "defenseMax": 48,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belts_normal_viperskin_belt",
@@ -120,10 +128,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 36,
     "defenseMax": 48,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belts_normal_battle_belt",
@@ -131,10 +140,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 36,
     "defenseMax": 48,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belts_normal_wyrmhide_sash",
@@ -142,10 +152,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 52,
     "defenseMax": 68,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belts_normal_mithril_coil",
@@ -153,10 +164,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 52,
     "defenseMax": 68,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belts_normal_vampirefang_girdle",
@@ -164,10 +176,11 @@
     "baseType": "Belt",
     "slot": "belt",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 52,
     "defenseMax": 68,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "belt_heroic_belt_of_infinite_wealth",
@@ -396,7 +409,8 @@
       "increased_stasis_damage": [
         25,
         35
-      ]
+      ],
+      "extra_lightning_dmg_stasis": 20
     },
     "procs": [
       {
@@ -522,7 +536,7 @@
         15,
         20
       ],
-      "extra_damage_bleeding": [
+      "extra_physical_dmg_to_bleeding": [
         40,
         50
       ],
@@ -1417,13 +1431,14 @@
       "physical_damage_reduction": [
         2,
         4
+      ],
+      "damage_return_more": [
+        30,
+        45
       ]
     },
     "sockets": 0,
-    "maxSockets": 0,
-    "uniqueEffects": [
-      "+[30-45]% increased Damage Returned to the Attacker"
-    ]
+    "maxSockets": 0
   },
   {
     "id": "belt_satanic_lich_sash",

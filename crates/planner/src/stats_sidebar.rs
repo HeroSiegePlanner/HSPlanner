@@ -3,22 +3,25 @@ use crate::TreeView;
 use gpui_kit::{prelude::*, *};
 use hsplanner_build::{BuildSnapshot, session::Session};
 use hsplanner_engine::calc::{
+    build::BuildPerformance,
     data,
     defense::{EhpResult, effective_cap},
-    planner::PlannerPerformance,
+    planner::{self, PlannerPerformance},
     skills::Ranged,
+    speed_step::SpeedStep,
     types::SkillKind,
 };
 use hsplanner_ui::i18n::{tr, trf};
 use hsplanner_ui::scroll::PageScroll;
 use hsplanner_ui::tooltip::CursorTooltipExt;
 use hsplanner_ui::{
-    numbers::{compact, compact_range},
+    numbers::{adaptive, adaptive_range, compact, compact_range, signed_stat},
     theme::{self, TooltipTheme},
     tooltip_text::TooltipText,
 };
 use std::sync::Arc;
 
+pub const SIDEBAR_WIDTH_PX: f32 = 260.;
 const ATTRIBUTES: &[&str] = &[
     "strength",
     "dexterity",
@@ -46,6 +49,15 @@ const DEFENSE: &[&str] = &[
     "physical_damage_reduction",
     "magic_damage_reduction",
 ];
+
+/// A skill's own Combined DPS; Hit DPS alone leaves out crits and ailments.
+fn skill_dps(performance: &BuildPerformance) -> Option<Ranged> {
+    let p = performance;
+    p.combined_dps_min
+        .zip(p.combined_dps_max)
+        .or(p.hit_dps_min.zip(p.hit_dps_max))
+}
+
 fn units(value: f32) -> Rems {
     rems(value / 13.)
 }
@@ -128,33 +140,27 @@ fn row_with_note(
         )
 }
 
-// Decimals shrink as values grow so ranges fit the narrow value column.
-fn number(value: f64) -> String {
-    let decimals = match value.abs() {
-        v if v >= 100. => 0,
-        v if v >= 10. => 1,
-        _ => 2,
+/// Uses per second, with the speed still missing to the next whole animation frame.
+fn rate_row(label: &str, rate: String, step: Option<&SpeedStep>, p: &TooltipTheme) -> AnyElement {
+    let Some(step) = step else {
+        return row(label, rate, p.muted, p.text).into_any_element();
     };
-    let text = format!("{value:.decimals$}");
-    if decimals == 0 {
-        text
-    } else {
-        text.trim_end_matches('0').trim_end_matches('.').to_owned()
-    }
+    let missing = step.missing.to_string();
+    let note = trf("planner.sidebar.speed_step", &[("points", missing.clone())]);
+    let hint = trf(
+        "planner.sidebar.speed_step_hint",
+        &[
+            ("stat", crate::skill_details::stat_name(step.stat)),
+            ("missing", missing),
+            ("spare", step.spare.to_string()),
+        ],
+    );
+    row_with_note(label, rate, Some((note, p.faint)), p.muted, p.text)
+        .id("sidebar-speed-step")
+        .cursor_tooltip(hint)
+        .into_any_element()
 }
-fn precise(value: Ranged) -> String {
-    let (min, max) = (number(value.0), number(value.1));
-    if min == max {
-        min
-    } else {
-        format!("{min}–{max}")
-    }
-}
-fn signed_stat(value: Ranged, percent: bool) -> String {
-    let sign = if value.0 >= 0. { "+" } else { "" };
-    let suffix = if percent { "%" } else { "" };
-    format!("{sign}{}{suffix}", precise(value))
-}
+
 fn ehp_rows(ehp: &EhpResult) -> Vec<(String, Option<f64>)> {
     if ehp.entries.is_empty() {
         return vec![];
@@ -257,7 +263,17 @@ impl StatsSidebar {
                 cx,
             );
         }
-        if snapshot.active_skill_ids.is_empty() {
+        // A damaging aura in the aura slot deals damage beside the picked skills.
+        let aura = planner::damaging_aura(
+            snapshot.class_id.as_deref(),
+            snapshot.active_aura_id.as_deref(),
+            &snapshot.skill_ranks,
+        );
+        let mut ids = snapshot.active_skill_ids.clone();
+        if let Some(aura) = aura.filter(|aura| !ids.iter().any(|id| id == aura)) {
+            ids.push(aura.to_string());
+        }
+        if ids.is_empty() {
             return section(
                 "sidebar-active-skills",
                 tr("planner.common.active_skills"),
@@ -272,23 +288,19 @@ impl StatsSidebar {
             );
         }
         let mut buttons = div().flex().flex_col().gap_1().mb_2();
-        for id in &snapshot.active_skill_ids {
-            let name = active
+        for id in &ids {
+            let name = skills
                 .iter()
                 .find(|skill| &skill.id == id)
                 .map(|skill| skill.name.as_str())
                 .unwrap_or(id);
             let dps = result
                 .and_then(|result| result.per_skill.iter().find(|skill| &skill.skill_id == id))
-                .and_then(|skill| {
-                    skill
-                        .performance
-                        .hit_dps_min
-                        .zip(skill.performance.hit_dps_max)
-                })
+                .and_then(|skill| skill_dps(&skill.performance))
                 .map(|range| compact_range(range, scale))
                 .unwrap_or_else(|| "—".into());
             let remove = id.clone();
+            let is_aura = aura == Some(id.as_str());
             let label = trf(
                 "planner.sidebar.remove_active",
                 &[("name", name.to_string())],
@@ -331,7 +343,11 @@ impl StatsSidebar {
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.session.update(cx, |session, cx| {
                                 session.edit(|draft| {
-                                    draft.snapshot.active_skill_ids.retain(|id| id != &remove)
+                                    if is_aura {
+                                        draft.snapshot.active_aura_id = None;
+                                    } else {
+                                        draft.snapshot.active_skill_ids.retain(|id| id != &remove)
+                                    }
                                 });
                                 cx.notify();
                             });
@@ -340,10 +356,9 @@ impl StatsSidebar {
             );
         }
         content = content.child(buttons);
-        let primary = snapshot
-            .active_skill_ids
+        let primary = ids
             .first()
-            .and_then(|id| active.iter().find(|skill| &skill.id == id));
+            .and_then(|id| skills.iter().find(|skill| &skill.id == id));
         let Some(skill) = primary else {
             return section(
                 "sidebar-active-skills",
@@ -356,9 +371,8 @@ impl StatsSidebar {
         let performance = result.map(|result| &result.current);
         let cost = performance.and_then(|value| value.skill_costs.get(&skill.id));
         let rank_label = cost
-            .map(|cost| precise((cost.eff_rank_min, cost.eff_rank_max)))
-            .unwrap_or_else(|| rank.to_string())
-            .replace('–', "-");
+            .map(|cost| adaptive_range((cost.eff_rank_min, cost.eff_rank_max)))
+            .unwrap_or_else(|| rank.to_string());
         let bonus = performance
             .and_then(|value| value.rank_bonuses.get(&skill.name.trim().to_lowercase()))
             .copied()
@@ -387,7 +401,7 @@ impl StatsSidebar {
                 tr("planner.sidebar.mana_cast"),
                 cost.mana_min
                     .zip(cost.mana_max)
-                    .map(precise)
+                    .map(adaptive_range)
                     .unwrap_or_else(|| "—".into()),
                 p.muted,
                 theme::mana_color(),
@@ -399,7 +413,7 @@ impl StatsSidebar {
             {
                 content = content.child(row(
                     tr("planner.sidebar.life_cast"),
-                    precise(life),
+                    adaptive_range(life),
                     p.muted,
                     p.negative,
                 ));
@@ -407,7 +421,7 @@ impl StatsSidebar {
             if let Some(rate) = cost.entity_rate {
                 content = content.child(row(
                     tr("planner.common.attack_rate"),
-                    format!("{}/s", precise((rate.min, rate.max))),
+                    format!("{}/s", adaptive_range((rate.min, rate.max))),
                     p.muted,
                     p.text,
                 ));
@@ -419,21 +433,21 @@ impl StatsSidebar {
             } else {
                 tr("planner.common.cast_rate")
             };
+            let rate = cost
+                .cast_rate_min
+                .zip(cost.cast_rate_max)
+                .map(|value| format!("{}/s", adaptive_range(value)))
+                .unwrap_or_else(|| "—".into());
+            let step = result
+                .and_then(|result| result.speed_step.as_ref())
+                .filter(|step| step.skill_id == skill.id);
             content = content
-                .child(row(
-                    rate_label,
-                    cost.cast_rate_min
-                        .zip(cost.cast_rate_max)
-                        .map(|value| format!("{}/s", precise(value)))
-                        .unwrap_or_else(|| "—".into()),
-                    p.muted,
-                    p.text,
-                ))
+                .child(rate_row(rate_label, rate, step, p))
                 .child(row(
                     tr("planner.sidebar.mana_sec"),
                     cost.mana_per_sec_min
                         .zip(cost.mana_per_sec_max)
-                        .map(precise)
+                        .map(adaptive_range)
                         .unwrap_or_else(|| "—".into()),
                     p.muted,
                     if cost.sustainable {
@@ -446,14 +460,18 @@ impl StatsSidebar {
                 ))
                 .child(row(
                     tr("planner.sidebar.mana_regen"),
-                    precise((cost.mana_regen_min, cost.mana_regen_max)),
+                    adaptive_range((cost.mana_regen_min, cost.mana_regen_max)),
                     p.muted,
                     theme::mana_color(),
                 ));
             if let Some(net) = cost.net_min.zip(cost.net_max) {
                 content = content.child(row(
                     tr("planner.sidebar.net_mana"),
-                    format!("{}{}", if net.0 >= 0. { "+" } else { "" }, precise(net)),
+                    format!(
+                        "{}{}",
+                        if net.0 >= 0. { "+" } else { "" },
+                        adaptive_range(net)
+                    ),
                     p.muted,
                     if net.0 >= 0. {
                         p.positive
@@ -467,7 +485,7 @@ impl StatsSidebar {
             if let Some(uptime) = cost.uptime_min.zip(cost.uptime_max) {
                 content = content.child(row(
                     tr("planner.sidebar.uptime"),
-                    format!("{}%", precise((uptime.0.round(), uptime.1.round()))),
+                    format!("{}%", adaptive_range((uptime.0.round(), uptime.1.round()))),
                     p.muted,
                     if uptime.0 >= 100. {
                         p.positive
@@ -493,7 +511,7 @@ impl StatsSidebar {
             if let Some(count) = value.entity_count {
                 content = content.child(row(
                     tr("planner.sidebar.entity_count"),
-                    format!("×{}", precise(count)),
+                    format!("×{}", adaptive_range(count)),
                     p.muted,
                     p.text,
                 ));
@@ -767,7 +785,7 @@ impl Render for StatsSidebar {
             let shown = if zero {
                 "—".into()
             } else if let Some(cap) = cap.filter(|cap| value.0 == value.1 && value.0 > *cap) {
-                format!("{}% ({}%)", number(cap), number(value.0))
+                format!("{}% ({}%)", adaptive(cap), adaptive(value.0))
             } else {
                 signed_stat(value, true)
             };
@@ -839,14 +857,14 @@ impl Render for StatsSidebar {
 mod tests {
     use super::*;
     use hsplanner_engine::calc::defense::EhpEntry;
+
     #[::core::prelude::v1::test]
-    fn sidebar_numbers_drop_decimals_as_values_grow() {
-        assert_eq!(signed_stat((270.44, 350.36), true), "+270–350%");
-        assert_eq!(signed_stat((61.1, 85.07), false), "+61.1–85.1");
-        assert_eq!(signed_stat((3.53, 4.), false), "+3.53–4");
-        assert_eq!(signed_stat((66., 66.), true), "+66%");
-        assert_eq!(signed_stat((99.996, 100.), false), "+100");
-        assert_eq!(signed_stat((-12., -4.), true), "-12–-4%");
+    fn active_skill_rows_show_the_skills_combined_dps() {
+        let mut crits = BuildPerformance::default();
+        (crits.hit_dps_min, crits.hit_dps_max) = (Some(1.), Some(2.));
+        assert_eq!(skill_dps(&crits), Some((1., 2.)));
+        (crits.combined_dps_min, crits.combined_dps_max) = (Some(3.), Some(7.));
+        assert_eq!(skill_dps(&crits), Some((3., 7.)));
     }
 
     #[::core::prelude::v1::test]

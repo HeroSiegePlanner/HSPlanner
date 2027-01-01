@@ -1,15 +1,17 @@
 use crate::chrome::{self, BottomBar, SaveState, TopBar};
 use crate::loadouts::LoadoutBar;
-use gpui_kit::component::{Root, input::InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::{prelude::*, *};
 use hsplanner_build::{loadout::LoadoutKind, session::Session, storage::Writer};
 use hsplanner_library::LibraryView;
 use hsplanner_notes::NotesView;
-use hsplanner_planner::TreeView;
+use hsplanner_planner::{TreeView, stats_sidebar::SIDEBAR_WIDTH_PX};
 use hsplanner_ui::components::{ModalSize, PlannerDialogExt, name_form};
-use hsplanner_ui::i18n::{tr, trf};
+use hsplanner_ui::i18n::{tr, tr_error, trf};
 use hsplanner_ui::theme::TooltipTheme;
 use std::{rc::Rc, sync::Arc, time::Duration};
+
+const WINDOW_FIT_RATIO: f32 = 0.9;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Section {
@@ -69,6 +71,17 @@ impl Section {
         tr(self.key())
     }
 }
+// KeyBinding::new panics on "secondary-" since gpui-pre 0.3.10.
+macro_rules! secondary {
+    ($keys:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!("cmd-", $keys)
+        } else {
+            concat!("ctrl-", $keys)
+        }
+    };
+}
+
 gpui_kit::actions!(
     planner_app,
     [
@@ -78,7 +91,6 @@ gpui_kit::actions!(
         Quit,
         ToggleAutoSave,
         SaveAs,
-        ShareWithStash,
         ToggleDebugOverlay,
         OpenSettings
     ]
@@ -373,23 +385,6 @@ impl Shell {
             });
         }));
     }
-    fn copy_build_code(&mut self, include_stash: bool, cx: &mut Context<Self>) {
-        let draft = self.session.read(cx).draft();
-        let stash = if include_stash { &draft.stash[..] } else { &[] };
-        match hsplanner_build::codec::encode_loadouts_with_stash(
-            &draft.snapshot,
-            &draft.notes,
-            &draft.loadouts,
-            stash,
-        ) {
-            Ok(code) => {
-                cx.write_to_clipboard(ClipboardItem::new_string(code));
-                self.status = "shell.copied".into();
-            }
-            Err(error) => self.error = Some(error),
-        }
-        cx.notify();
-    }
     fn save_as_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.error = None;
         let build_id = self.session.read(cx).draft().build_id.clone();
@@ -420,7 +415,7 @@ impl Shell {
                     tr("loadouts.save_as_title"),
                     tr("shell.build_name"),
                     &input,
-                    error.map(Into::into),
+                    error.map(|error| tr_error(&error).into()),
                     tr("shell.save"),
                     cx,
                 ))
@@ -561,9 +556,6 @@ impl Render for Shell {
                 let _ = (this, cx);
             }))
             .on_action(cx.listener(|this, _: &SaveAs, window, cx| this.save_as_dialog(window, cx)))
-            .on_action(
-                cx.listener(|this, _: &ShareWithStash, _, cx| this.copy_build_code(true, cx)),
-            )
             .on_action(cx.listener(|this, _: &OpenSettings, window, cx| {
                 crate::settings::open(this.session.clone(), window, cx);
             }))
@@ -595,7 +587,9 @@ impl Render for Shell {
                             this.switch(Section::Library, window, cx)
                         }),
                     ),
-                    Box::new(cx.listener(|this, _, _, cx| this.copy_build_code(false, cx))),
+                    Box::new(cx.listener(|this, _, window, cx| {
+                        hsplanner_library::share::open(this.session.clone(), None, window, cx)
+                    })),
                 )
                 .document(title, auto_save)
                 .ui_zoom(self.session.read(cx).state().settings.ui_zoom)
@@ -606,7 +600,7 @@ impl Render for Shell {
                     .px_3()
                     .py_2()
                     .text_color(negative)
-                    .child(trf("shell.action_failed", &[("detail", error.clone())]))
+                    .child(trf("shell.action_failed", &[("detail", tr_error(error))]))
             }))
             .child(
                 div()
@@ -617,7 +611,7 @@ impl Render for Shell {
                     .when(self.section != Section::Library, |row| {
                         row.child(
                             div()
-                                .w_80()
+                                .w(rems(SIDEBAR_WIDTH_PX / 13.))
                                 .h_full()
                                 .flex_shrink_0()
                                 .child(self.sidebar.clone()),
@@ -660,18 +654,15 @@ pub fn run(
             hsplanner_ui::scroll::init(cx);
             hsplanner_ui::tooltip::init(cx);
             cx.set_http_client(std::sync::Arc::new(
-                reqwest_client::ReqwestClient::user_agent(crate::update::USER_AGENT)
-                    .expect("http client"),
+                crate::http::ReqwestClient::new(crate::update::USER_AGENT).expect("http client"),
             ));
-            cx.bind_keys([
-                KeyBinding::new("secondary-s", Save, Some("Planner")),
-                KeyBinding::new("secondary-shift-s", SaveAs, Some("Planner")),
-                KeyBinding::new("secondary-z", Undo, Some("Planner")),
-                KeyBinding::new("secondary-shift-z", Redo, Some("Planner")),
-                KeyBinding::new("secondary-q", Quit, None),
-                #[cfg(debug_assertions)]
-                KeyBinding::new("secondary-shift-d", ToggleDebugOverlay, None),
-            ]);
+            cx.bind_keys(shortcuts().map(|(_, binding)| binding));
+            #[cfg(debug_assertions)]
+            cx.bind_keys([KeyBinding::new(
+                secondary!("shift-d"),
+                ToggleDebugOverlay,
+                None,
+            )]);
             let review_size = cfg!(debug_assertions)
                 .then(|| std::env::var("HSPLANNER_REVIEW_SIZE").ok())
                 .flatten()
@@ -689,7 +680,7 @@ pub fn run(
             };
             let lock_review_size =
                 review_size.is_some() && std::env::var_os("HSPLANNER_REVIEW_LOCK_SIZE").is_some();
-            cx.open_window(
+            let opening = gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(if review_size.is_some() {
                         WindowBounds::Windowed(bounds)
@@ -708,7 +699,8 @@ pub fn run(
                     }),
                     ..Default::default()
                 },
-                |window, cx| {
+                cx,
+                move |window, cx| {
                     let shell =
                         cx.new(|cx| crate::startup::Startup::new(directory, loaded, window, cx));
                     let weak = shell.downgrade();
@@ -723,15 +715,20 @@ pub fn run(
                         let _ = weak.update(cx, |shell, cx| shell.request_close(cx));
                         false
                     });
-                    cx.new(|cx| Root::new(shell, window, cx))
+                    shell
                 },
-            )
-            .expect("open HSPlanner window");
-            cx.activate(true);
+            );
+            cx.spawn(async move |cx| {
+                opening.await.expect("open HSPlanner window");
+                cx.update(|cx| cx.activate(true));
+            })
+            .detach();
+            #[cfg(debug_assertions)]
+            if std::env::var_os("HSPLANNER_CRASH_TEST").is_some() {
+                cx.defer(|_| panic!("HSPLANNER_CRASH_TEST"));
+            }
         });
 }
-
-const WINDOW_FIT_RATIO: f32 = 0.9;
 
 fn fit_window(work_area: Bounds<Pixels>, desired: Size<Pixels>) -> Bounds<Pixels> {
     let limit = size(
@@ -739,6 +736,30 @@ fn fit_window(work_area: Bounds<Pixels>, desired: Size<Pixels>) -> Bounds<Pixels
         work_area.size.height * WINDOW_FIT_RATIO,
     );
     Bounds::centered_at(work_area.center(), desired.min(&limit))
+}
+
+/// The shortcuts of the whole app, each with the name the help gives it.
+pub(crate) fn shortcuts() -> [(&'static str, KeyBinding); 5] {
+    let planner = Some("Planner");
+    [
+        (
+            "shell.save",
+            KeyBinding::new(secondary!("s"), Save, planner),
+        ),
+        (
+            "loadouts.save_as",
+            KeyBinding::new(secondary!("shift-s"), SaveAs, planner),
+        ),
+        (
+            "chrome.shortcut_undo",
+            KeyBinding::new(secondary!("z"), Undo, planner),
+        ),
+        (
+            "chrome.shortcut_redo",
+            KeyBinding::new(secondary!("shift-z"), Redo, planner),
+        ),
+        ("shell.quit", KeyBinding::new(secondary!("q"), Quit, None)),
+    ]
 }
 
 #[cfg(test)]

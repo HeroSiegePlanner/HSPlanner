@@ -1,5 +1,102 @@
 use super::*;
 
+const ELEMS: [&str; 5] = [
+    "fire_resistance",
+    "cold_resistance",
+    "lightning_resistance",
+    "poison_resistance",
+    "arcane_resistance",
+];
+
+// (item display key, target key, label, target is an attribute → attr_sources)
+const MAP: [(&str, &str, &str, bool); 14] = [
+    (
+        "mana_based_on_level",
+        "mana",
+        "Mana (Based on Level)",
+        false,
+    ),
+    (
+        "life_based_on_level",
+        "life",
+        "Life (Based on Level)",
+        false,
+    ),
+    (
+        "damage_based_on_level",
+        "additive_physical_damage",
+        "Damage (Based on Level)",
+        false,
+    ),
+    (
+        "enhanced_damage_based_on_level",
+        "enhanced_damage",
+        "Enhanced Damage (Based on Level)",
+        false,
+    ),
+    (
+        "defense_based_on_level",
+        "defense",
+        "Defense (Based on Level)",
+        false,
+    ),
+    // That of an item raises the item; this is left for jewels in the tree.
+    (
+        "enhanced_defense_based_on_level",
+        "enhanced_defense",
+        "Enhanced Defense (Based on Level)",
+        false,
+    ),
+    (
+        "magic_find_based_on_level",
+        "magic_find",
+        "Magic Find (Based on Level)",
+        false,
+    ),
+    (
+        "attack_rating_based_on_level",
+        "attack_rating",
+        "Attack Rating (Based on Level)",
+        false,
+    ),
+    (
+        "strength_based_on_level",
+        "strength",
+        "Strength (Based on Level)",
+        true,
+    ),
+    (
+        "dexterity_based_on_level",
+        "dexterity",
+        "Dexterity (Based on Level)",
+        true,
+    ),
+    (
+        "vitality_based_on_level",
+        "vitality",
+        "Vitality (Based on Level)",
+        true,
+    ),
+    (
+        "energy_based_on_level",
+        "energy",
+        "Energy (Based on Level)",
+        true,
+    ),
+    (
+        "intelligence_based_on_level",
+        "intelligence",
+        "Intelligence (Based on Level)",
+        true,
+    ),
+    (
+        "armor_based_on_level",
+        "armor",
+        "Armor (Based on Level)",
+        true,
+    ),
+];
+
 // ---------- base attributes + class baseline + per-level ----------
 
 // Seeds attribute sources: default base + class base + allocated points.
@@ -346,10 +443,28 @@ pub(crate) fn skill_spec_to_subskill_owner(
     skill: &crate::calc::types::SkillSpec,
 ) -> crate::calc::subskill::SubskillOwner {
     use crate::calc::subskill::{
-        AmountSpec, AppliedStateSpec, SubskillEffect, SubskillNode, SubskillOwner, SubskillProc,
+        AppliedStateSpec, SubskillEffect, SubskillNode, SubskillOwner, SubskillProc,
     };
-    use crate::calc::types::AppliedStateValue;
+    use crate::calc::types::{AppliedStateValue, StatMap, SubskillEffectSpec, SubskillNodeSpec};
 
+    let element_damage = format!(
+        "{}_skill_damage",
+        skill.damage_type.as_deref().unwrap_or_default()
+    );
+    // A triggered buff carries its node's shared stats; the skill-scoped ones are the skill's own.
+    let effect = |sub: &SubskillNodeSpec, e: &SubskillEffectSpec| {
+        let kept = |map: &Option<StatMap>| -> StatMap {
+            (map.iter().flatten())
+                .filter(|(key, _)| !sub.owns_damage() || **key != element_damage)
+                .filter(|(key, _)| sub.triggered_buff.is_none() || is_skill_scoped(key))
+                .map(|(key, value)| (key.clone(), *value))
+                .collect()
+        };
+        SubskillEffect {
+            base: kept(&e.base),
+            per_rank: kept(&e.per_rank),
+        }
+    };
     let subskills = skill
         .subskills
         .as_ref()
@@ -357,22 +472,15 @@ pub(crate) fn skill_spec_to_subskill_owner(
             list.iter()
                 .map(|sub| SubskillNode {
                     id: sub.id.clone(),
-                    effects: sub
-                        .effects
-                        .as_ref()
-                        .filter(|_| sub.triggered_buff.is_none())
-                        .map(|e| SubskillEffect {
-                            base: e.base.clone().unwrap_or_default(),
-                            per_rank: e.per_rank.clone().unwrap_or_default(),
-                        }),
+                    effects: sub.effects.as_ref().map(|e| effect(sub, e)),
+                    local: sub.local,
                     proc: sub.proc.as_ref().map(|p| SubskillProc {
                         trigger: p.trigger.clone(),
                         chance_base: p.chance.base.unwrap_or(0.0),
                         chance_per_rank: p.chance.per_rank.unwrap_or(0.0),
-                        effects: p.effects.as_ref().map(|e| SubskillEffect {
-                            base: e.base.clone().unwrap_or_default(),
-                            per_rank: e.per_rank.clone().unwrap_or_default(),
-                        }),
+                        duration: p.duration,
+                        raises: p.raises.clone(),
+                        effects: p.effects.as_ref().map(|e| effect(sub, e)),
                         applies_states: p
                             .applies_states
                             .as_ref()
@@ -383,15 +491,16 @@ pub(crate) fn skill_spec_to_subskill_owner(
                                         AppliedStateValue::Name(n) => {
                                             AppliedStateSpec::Name(n.clone())
                                         }
-                                        AppliedStateValue::Full { state, amount } => {
-                                            AppliedStateSpec::Full {
-                                                state: state.clone(),
-                                                amount: amount.as_ref().map(|a| AmountSpec {
-                                                    base: a.base.unwrap_or(0.0),
-                                                    per_rank: a.per_rank.unwrap_or(0.0),
-                                                }),
-                                            }
-                                        }
+                                        AppliedStateValue::Full {
+                                            state,
+                                            amount,
+                                            multiplies,
+                                            ..
+                                        } => AppliedStateSpec::Full {
+                                            state: state.clone(),
+                                            amount: amount.clone(),
+                                            multiplies: *multiplies,
+                                        },
                                     })
                                     .collect()
                             })
@@ -434,29 +543,43 @@ pub fn apply_subskill_aggregation(
                 .subskills
                 .retain(|node| node_weapon_ok(&skill.id, &node.id, weapon_kind));
         }
-        let agg = crate::calc::subskill::aggregate_subskill_stats(
-            &owner,
-            subskill_ranks,
-            enemy_conditions,
-        );
+        let uses = main_skill_use_rate()
+            .filter(|_| Some(skill.id.as_str()) == main_skill_id)
+            .map(|rate| rate.1);
+        let owner = at_use_uptimes(owner, subskill_ranks, uses);
+        let (local, shared): (Vec<_>, Vec<_>) =
+            owner.subskills.into_iter().partition(|node| node.local);
         let mut entry = SubtreeAgg::default();
-        for (key, &value) in agg.stats.iter() {
-            // Blender's microblades have their own damage calculation and
-            // Blood Thirst grants temporary stacks, not permanent base stats.
-            let value = if skill.id == "blender" {
-                value - agg.proc_stats.get(key).copied().unwrap_or(0.0)
-            } else {
-                value
-            };
-            if value == 0.0 {
-                continue;
+        for (subskills, local) in [(shared, false), (local, true)] {
+            let agg = crate::calc::subskill::aggregate_subskill_stats(
+                &crate::calc::subskill::SubskillOwner {
+                    id: owner.id.clone(),
+                    subskills,
+                },
+                subskill_ranks,
+                enemy_conditions,
+            );
+            for (key, &value) in agg.stats.iter() {
+                // Blender's microblades have their own damage calculation and
+                // Blood Thirst grants temporary stacks, not permanent base stats.
+                let value = if skill.id == "blender" {
+                    value - agg.proc_stats.get(key).copied().unwrap_or(0.0)
+                } else {
+                    value
+                };
+                // A form's own values already hold what these nodes add.
+                let raises_form = (skill.form_raises().into_iter().flatten()).any(|r| r.1 == key);
+                if value == 0.0 || raises_form {
+                    continue;
+                }
+                let target = if local || is_skill_scoped(key) {
+                    &mut entry.scoped
+                } else {
+                    &mut entry.shared
+                };
+                let total = target.entry(key.clone()).or_insert((0.0, 0.0));
+                *total = (total.0 + value, total.1 + value);
             }
-            let target = if stat_def(key).is_some_and(|d| d.skill_scoped.unwrap_or(false)) {
-                &mut entry.scoped
-            } else {
-                &mut entry.shared
-            };
-            target.insert(key.clone(), (value, value));
         }
         if Some(skill.id.as_str()) == main_skill_id {
             let label = format!("{} subtree", skill.name);
@@ -475,6 +598,56 @@ pub fn apply_subskill_aggregation(
         out.insert(skill.id.clone(), entry);
     }
     out
+}
+
+pub(crate) fn is_skill_scoped(key: &str) -> bool {
+    stat_def(key).is_some_and(|d| d.skill_scoped.unwrap_or(false))
+}
+
+/// `owner` with the effects of each node whose use rolls a timed state held at that state's uptime
+/// over `uses_per_sec` main-skill uses a second: none before the rate is known.
+fn at_use_uptimes(
+    owner: crate::calc::subskill::SubskillOwner,
+    ranks: &HashMap<String, u32>,
+    uses_per_sec: Option<f64>,
+) -> crate::calc::subskill::SubskillOwner {
+    use crate::calc::subskill::{subskill_key, use_roll_uptime, SubskillEffect, SubskillNode};
+    let scaled = |map: HashMap<String, f64>, factor: f64| -> HashMap<String, f64> {
+        map.into_iter().map(|(k, v)| (k, v * factor)).collect()
+    };
+    let id = owner.id;
+    let subskills = owner
+        .subskills
+        .into_iter()
+        .map(|node| {
+            let rank = f64::from(
+                ranks
+                    .get(&subskill_key(&id, &node.id))
+                    .copied()
+                    .unwrap_or(0),
+            );
+            let roll = (node.proc.as_ref())
+                .filter(|proc| proc.rolls_once_a_use())
+                .and_then(|proc| {
+                    Some((
+                        proc.chance_base + proc.chance_per_rank * rank,
+                        proc.duration?,
+                    ))
+                });
+            let Some((chance, duration)) = roll else {
+                return node;
+            };
+            let uptime = uses_per_sec.map_or(0.0, |uses| use_roll_uptime(chance, duration, uses));
+            SubskillNode {
+                effects: node.effects.map(|e| SubskillEffect {
+                    base: scaled(e.base, uptime),
+                    per_rank: scaled(e.per_rank, uptime),
+                }),
+                ..node
+            }
+        })
+        .collect();
+    crate::calc::subskill::SubskillOwner { id, subskills }
 }
 
 // For every non-main skill, hand the UI only the keys where its view differs:
@@ -620,12 +793,46 @@ fn proc_buff_ranks(inventory: &Inventory) -> HashMap<String, Ranged> {
     out
 }
 
+// Roll the Dice: the granting item's rolled implicit values (stars and pinned rolls
+// included), summed per bound.
+fn granting_item_stat_sum(inventory: &Inventory, skill_name: &str) -> Ranged {
+    let key = normalize_skill_name(skill_name);
+    let mut best: Ranged = (0.0, 0.0);
+    for (slot, item, _) in data::inventory_entries(inventory) {
+        let Some(base) = data::get_item(&item.base_id) else {
+            continue;
+        };
+        let grants = base
+            .skill_bonuses
+            .as_ref()
+            .is_some_and(|b| b.keys().any(|name| normalize_skill_name(name) == key));
+        if !grants {
+            continue;
+        }
+        let stars = data::effective_stars(slot, base, item);
+        let sum = base
+            .implicit
+            .iter()
+            .flatten()
+            .fold((0.0, 0.0), |sum, (k, v)| {
+                let rolled = item.implicit_overrides.get(k).map_or_else(
+                    || apply_stars_to_ranged_value(v.as_ranged(), k, stars),
+                    |&pinned| (pinned, pinned),
+                );
+                (sum.0 + rolled.0, sum.1 + rolled.1)
+            });
+        best = (best.0.max(sum.0), best.1.max(sum.1));
+    }
+    best
+}
+
 pub fn apply_item_granted_passive_stats(
     inventory: &Inventory,
     extra_ranks: Option<&HashMap<String, Ranged>>,
     player_conditions: &HashMap<String, bool>,
     attr_sources: &mut SourceMap,
     stat_sources: &mut SourceMap,
+    reach: &mut PassiveReach,
 ) -> HashMap<String, Ranged> {
     let mut ranks = aggregate_item_skill_bonuses(inventory, &data::data().items);
     if let Some(extra) = extra_ranks {
@@ -636,6 +843,7 @@ pub fn apply_item_granted_passive_stats(
             entry.1 = entry.1.max(max);
         }
     }
+    ranks.retain(|name, _| !reach.learned.contains(name));
     let proc_ranks = proc_buff_ranks(inventory);
     for granted in data::item_granted_skills().iter() {
         let key = normalize_skill_name(&granted.name);
@@ -644,12 +852,21 @@ pub fn apply_item_granted_passive_stats(
             Some(proc) if granted.condition.is_some() => (own.0.max(proc.0), own.1.max(proc.1)),
             _ => own,
         };
-        if rank_max <= 0.0 {
+        if rank_max <= 0.0 || unmet_weapon(granted.weapon_requirement, inventory).is_some() {
             continue;
         }
         let Some(passive) = granted.passive_stats.as_ref() else {
             continue;
         };
+        let unlocked = granted
+            .stat_sum_threshold
+            .map_or((true, true), |threshold| {
+                let sum = granting_item_stat_sum(inventory, &granted.name);
+                (sum.0 > threshold, sum.1 > threshold)
+            });
+        if !unlocked.1 {
+            continue;
+        }
         // Conditional blessings only apply when their config toggle is on.
         if let Some(cond) = granted.condition.as_ref() {
             if !player_conditions
@@ -674,6 +891,9 @@ pub fn apply_item_granted_passive_stats(
                 out.insert(k.clone(), (min, max));
             }
         }
+        if !unlocked.0 {
+            out.values_mut().for_each(|v| v.0 = 0.0);
+        }
         if granted.aura {
             super::skills::apply_aura_effectiveness(&mut out, stat_sources);
         }
@@ -685,6 +905,20 @@ pub fn apply_item_granted_passive_stats(
         let label = format!("{} (rank {rank_label})", granted.name);
         for (k, v) in out.iter() {
             if is_zero(*v) {
+                continue;
+            }
+            if let Some(only) = passive.only.as_ref() {
+                for (skill_id, keys) in only {
+                    if let Some(read) = keys.get(k) {
+                        let source = SourceContribution {
+                            label: label.clone(),
+                            source_type: SourceType::Item,
+                            value: *v,
+                            forge: None,
+                        };
+                        reach.of_skills.push((skill_id, read, source));
+                    }
+                }
                 continue;
             }
             apply_contribution(
@@ -737,7 +971,8 @@ pub fn apply_class_scoped_all_skills(class_id: Option<&str>, stat_sources: &mut 
     }
 }
 
-// Every point of summed elemental resistance adds `damage_per_resist_point`% ED.
+// Every point of summed elemental resistance adds `damage_per_resist_point`% Total Damage; a sum
+// below zero takes nothing away.
 // Runs after fan-out so buckets already include the all_resistances spread.
 pub fn apply_damage_per_resist(stat_sources: &mut SourceMap) {
     // Raw (unfloored) sums: the per-point rate is fractional (e.g. 0.4).
@@ -748,13 +983,6 @@ pub fn apply_damage_per_resist(stat_sources: &mut SourceMap) {
     if rate.0 == 0.0 && rate.1 == 0.0 {
         return;
     }
-    const ELEMS: [&str; 5] = [
-        "fire_resistance",
-        "cold_resistance",
-        "lightning_resistance",
-        "poison_resistance",
-        "arcane_resistance",
-    ];
     let mut resist = (0.0, 0.0);
     for e in ELEMS.iter() {
         if let Some(list) = stat_sources.get(*e) {
@@ -763,13 +991,13 @@ pub fn apply_damage_per_resist(stat_sources: &mut SourceMap) {
             resist.1 += r.1;
         }
     }
-    let bonus = (resist.0 * rate.0, resist.1 * rate.1);
+    let bonus = (resist.0.max(0.0) * rate.0, resist.1.max(0.0) * rate.1);
     if bonus.0 == 0.0 && bonus.1 == 0.0 {
         return;
     }
     push_source(
         stat_sources,
-        "enhanced_damage",
+        "damage",
         SourceContribution {
             label: "Damage from Resistances".to_string(),
             source_type: SourceType::Item,
@@ -786,87 +1014,6 @@ pub fn apply_stats_based_on_level(
     attr_sources: &mut SourceMap,
     stat_sources: &mut SourceMap,
 ) {
-    // (item display key, target key, label, target is an attribute → attr_sources)
-    const MAP: [(&str, &str, &str, bool); 13] = [
-        (
-            "mana_based_on_level",
-            "mana",
-            "Mana (Based on Level)",
-            false,
-        ),
-        (
-            "life_based_on_level",
-            "life",
-            "Life (Based on Level)",
-            false,
-        ),
-        (
-            "damage_based_on_level",
-            "additive_physical_damage",
-            "Damage (Based on Level)",
-            false,
-        ),
-        (
-            "enhanced_damage_based_on_level",
-            "enhanced_damage",
-            "Enhanced Damage (Based on Level)",
-            false,
-        ),
-        (
-            "enhanced_defense_based_on_level",
-            "enhanced_defense",
-            "Enhanced Defense (Based on Level)",
-            false,
-        ),
-        (
-            "magic_find_based_on_level",
-            "magic_find",
-            "Magic Find (Based on Level)",
-            false,
-        ),
-        (
-            "attack_rating_based_on_level",
-            "attack_rating",
-            "Attack Rating (Based on Level)",
-            false,
-        ),
-        (
-            "strength_based_on_level",
-            "strength",
-            "Strength (Based on Level)",
-            true,
-        ),
-        (
-            "dexterity_based_on_level",
-            "dexterity",
-            "Dexterity (Based on Level)",
-            true,
-        ),
-        (
-            "vitality_based_on_level",
-            "vitality",
-            "Vitality (Based on Level)",
-            true,
-        ),
-        (
-            "energy_based_on_level",
-            "energy",
-            "Energy (Based on Level)",
-            true,
-        ),
-        (
-            "intelligence_based_on_level",
-            "intelligence",
-            "Intelligence (Based on Level)",
-            true,
-        ),
-        (
-            "armor_based_on_level",
-            "armor",
-            "Armor (Based on Level)",
-            true,
-        ),
-    ];
     let f = level as f64 / 100.0;
     for (source, target, label, is_attr) in MAP.iter() {
         let per100 = match stat_sources.get(*source) {

@@ -82,17 +82,23 @@ impl Graph {
             .map(|node| {
                 let stat = &value["stats"][node["key"].as_str().unwrap()];
                 let label = stat["label"].as_str().expect("Ether stat label");
-                let line = format!(
-                    "{} {}",
-                    stat["value"].as_str().unwrap(),
-                    stat["desc"].as_str().unwrap()
-                );
+                let lines = std::iter::once(stat)
+                    .chain(stat["more"].as_array().into_iter().flatten())
+                    .map(|line| {
+                        let desc = line["desc"].as_str().unwrap();
+                        match line["value"].as_str().unwrap() {
+                            "" => desc.to_owned(),
+                            value if value.starts_with('-') => format!("{value} {desc}"),
+                            value => format!("+{value} {desc}"),
+                        }
+                    })
+                    .collect();
                 (
                     node["id"].as_u64().unwrap() as usize,
                     Info {
                         t: label.into(),
                         n: node["t"].as_str().unwrap().into(),
-                        l: vec![line],
+                        l: lines,
                         note: None,
                         g: vec![],
                     },
@@ -241,6 +247,32 @@ impl Graph {
             selected.extend(self.path_to(selected, target));
             return;
         }
+        let reachable = self.reachable(selected);
+        selected.retain(|id| reachable.contains(id));
+    }
+
+    /// Every selected node, each followed by the nodes that only it connects to a root.
+    pub fn branches(&self, selected: &HashSet<usize>) -> Vec<Vec<usize>> {
+        let mut nodes: Vec<_> = selected.iter().copied().collect();
+        nodes.sort_unstable();
+        let branch = |node: usize| {
+            let mut cut_off = self.cut_off(selected, &HashSet::from([node]));
+            cut_off.sort_unstable();
+            std::iter::once(node).chain(cut_off).collect()
+        };
+        nodes.into_iter().map(branch).collect()
+    }
+
+    /// The other nodes that lose their way to a root when all of `nodes` go.
+    pub fn cut_off(&self, selected: &HashSet<usize>, nodes: &HashSet<usize>) -> Vec<usize> {
+        let rest = self.reachable(&selected.difference(nodes).copied().collect());
+        let connected = self.reachable(selected).into_iter();
+        connected
+            .filter(|node| !rest.contains(node) && !nodes.contains(node))
+            .collect()
+    }
+
+    fn reachable(&self, selected: &HashSet<usize>) -> HashSet<usize> {
         let mut reachable = HashSet::new();
         let mut queue: VecDeque<_> = self
             .roots
@@ -258,7 +290,7 @@ impl Graph {
                 }
             }
         }
-        selected.retain(|id| reachable.contains(id));
+        reachable
     }
 
     pub fn search(&self, query: &str) -> Vec<usize> {
@@ -369,7 +401,7 @@ mod tests {
     #[test]
     fn ether_paths_keep_allocation_order_and_remove_orphaned_branches() {
         let graph = Graph::load_ether();
-        assert_eq!(graph.nodes.len(), 572);
+        assert_eq!(graph.nodes.len(), 579);
         assert_eq!(graph.roots.len(), 4);
         for target in 0..graph.nodes.len() {
             let path = graph.ordered_toggle(&[], target);
@@ -393,6 +425,21 @@ mod tests {
     }
 
     #[test]
+    fn ether_nodes_show_every_game_line() {
+        let graph = Graph::load_ether();
+        assert_eq!(
+            graph.info[&564].l,
+            [
+                "-85% Dimensional Shard drop rates",
+                "+35% Chance to drop Dimensional Shards as Codex Pages."
+            ]
+        );
+        let prophet = graph.nodes.iter().position(|n| n.id == 578).unwrap();
+        let path = graph.ordered_toggle(&[], prophet);
+        assert_eq!(path[path.len() - 2..], [173, 578]);
+    }
+
+    #[test]
     fn equally_short_paths_follow_the_existing_allocation_order() {
         let raw = RawGraph {
             view_box: "-1 -1 6 2".into(),
@@ -411,6 +458,36 @@ mod tests {
         let graph = Graph::from_raw(TreeKind::Incarnation, raw, HashMap::new());
         assert_eq!(graph.ordered_toggle(&[0, 2, 3], 4), [0, 2, 3, 4]);
         assert_eq!(graph.path_from([3, 2, 0], 4), [3, 4]);
+    }
+
+    #[test]
+    fn a_branch_is_a_node_with_what_only_it_connects() {
+        let node = |id: usize| Node {
+            id,
+            x: id as f32,
+            y: 0.,
+            r: 1.,
+            t: if id == 0 { "root" } else { "small" }.into(),
+            icon: String::new(),
+        };
+        let raw = RawGraph {
+            view_box: "-1 -1 8 2".into(),
+            nodes: (0..8).map(node).collect(),
+            // 1 and 2 both lead to 3, only 3 leads to 4 and 5, nothing leads to 7.
+            edges: vec![[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [4, 5], [5, 6]],
+        };
+        let graph = Graph::from_raw(TreeKind::Incarnation, raw, HashMap::new());
+        let branches = graph.branches(&HashSet::from([0, 1, 2, 3, 4, 5, 7]));
+        let expected: [&[usize]; 7] = [
+            &[0, 1, 2, 3, 4, 5],
+            &[1],
+            &[2],
+            &[3, 4, 5],
+            &[4, 5],
+            &[5],
+            &[7],
+        ];
+        assert_eq!(branches, expected);
     }
 
     #[test]

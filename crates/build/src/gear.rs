@@ -11,10 +11,17 @@ use hsplanner_engine::calc::{
 
 #[path = "gear_affixes.rs"]
 mod affix_pools;
+#[path = "gear_affix_versions.rs"]
+mod affix_versions;
 pub use affix_pools::{
     affix_allowed, affix_element_fits, affix_pool_type, affix_roll_bounds, affix_tiers,
-    is_unholy_group, jewel_affix_allowed, set_affix_value, set_forge_value,
+    is_unholy_group, jewel_affix_allowed, jewel_affix_offered, set_affix_chance, set_affix_skill,
+    set_affix_value, set_forge_value,
 };
+pub(crate) use affix_versions::settle_affixes;
+
+pub const RELIC_MAX_TIER: u32 = 10;
+pub const ADD_SOCKET_CRYSTAL: &str = "crystal_add_socket";
 
 pub fn make_item(base_id: &str) -> Result<EquippedItem, String> {
     let base = data::get_item(base_id).ok_or("Unknown item.")?;
@@ -27,6 +34,12 @@ pub fn make_item(base_id: &str) -> Result<EquippedItem, String> {
     Ok(item)
 }
 
+fn has_crystal_socket(item: &EquippedItem) -> bool {
+    item.forged_mods
+        .iter()
+        .any(|m| m.affix_id == ADD_SOCKET_CRYSTAL)
+}
+
 pub fn max_sockets(item: &EquippedItem) -> u32 {
     let Some(base) = data::get_item(&item.base_id) else {
         return 0;
@@ -34,19 +47,33 @@ pub fn max_sockets(item: &EquippedItem) -> u32 {
     if base.rarity != "common" && base.max_sockets == Some(0) {
         return 0;
     }
-    let bonus = u32::from(
-        item.forged_mods
-            .iter()
-            .any(|m| m.affix_id == "crystal_add_socket"),
-    );
+    let bonus = u32::from(has_crystal_socket(item));
     (base.max_sockets.or(base.sockets).unwrap_or(0) + bonus).min(6)
 }
 
+// Pinned runeword rolls belong to one runeword; a different one starts unpinned.
+pub(crate) fn runeword_id(item: &EquippedItem) -> Option<&'static str> {
+    let base = data::get_item(&item.base_id)?;
+    let sockets: Vec<_> = item.socketed.iter().map(|id| id.as_deref()).collect();
+    data::detect_runeword(base, &sockets).map(|rw| rw.id.as_str())
+}
+
+fn keep_runeword_rolls_for(item: &mut EquippedItem, before: Option<&str>) {
+    if runeword_id(item) != before {
+        item.runeword_overrides.clear();
+        item.affixes.retain(|eq| {
+            data::get_affix(&eq.affix_id).is_none_or(|affix| !is_unholy_group(&affix.group_id))
+        });
+    }
+}
+
 pub fn set_socket_count(item: &mut EquippedItem, count: u32) {
+    let before = runeword_id(item);
     item.socket_count = count.min(max_sockets(item));
     item.socketed.resize(item.socket_count as usize, None);
     item.socket_types
         .resize(item.socket_count as usize, SocketType::Normal);
+    keep_runeword_rolls_for(item, before);
 }
 
 pub fn set_socket(item: &mut EquippedItem, index: usize, id: Option<&str>) -> Result<(), String> {
@@ -56,29 +83,44 @@ pub fn set_socket(item: &mut EquippedItem, index: usize, id: Option<&str>) -> Re
     if id.is_some_and(|id| data::get_gem(id).is_none() && data::get_rune(id).is_none()) {
         return Err("Unknown gem or rune.".into());
     }
+    let before = runeword_id(item);
     item.socketed.resize(item.socket_count as usize, None);
     item.socketed[index] = id.map(str::to_owned);
+    keep_runeword_rolls_for(item, before);
     Ok(())
 }
 
+/// The game rolls the crystal's socket only on Satanic-or-better gear, never on charms (#244).
+pub fn crystal_rolls_socket(base: &ItemBase) -> bool {
+    base.rarity != "common"
+        && data::is_gear_slot(&base.slot)
+        && data::accepts_crystal(&base.slot, &base.rarity)
+}
+
 pub fn set_forge(item: &mut EquippedItem, id: Option<&str>) -> Result<(), String> {
+    let had_crystal_socket = has_crystal_socket(item);
     item.forged_mods = match id {
         None => vec![],
         Some(id) => {
             let crystal = data::data().crystals.get(id).ok_or("Unknown crystal.")?;
+            if id == ADD_SOCKET_CRYSTAL
+                && !data::get_item(&item.base_id).is_some_and(crystal_rolls_socket)
+            {
+                return Err("Only Satanic or better gear can get a socket from a crystal.".into());
+            }
             vec![EquippedAffix {
                 affix_id: id.into(),
                 tier: crystal.tier,
                 roll: 1.,
-                custom_value: None,
+                ..Default::default()
             }]
         }
     };
-    set_socket_count(item, item.socket_count);
+    if had_crystal_socket {
+        set_socket_count(item, item.socket_count);
+    }
     Ok(())
 }
-
-pub const RELIC_MAX_TIER: u32 = 10;
 
 pub fn is_relic(base: &ItemBase) -> bool {
     base.rarity == "relic"
@@ -103,7 +145,7 @@ fn relic_ranges(base: &ItemBase) -> Vec<(bool, String, (f64, f64))> {
         .collect()
 }
 
-// ponytail: tier interpolates linearly between the data range ends; swap for per-tier tables if the game exposes them.
+// Tier interpolates linearly between the data range ends; swap for per-tier tables if the game exposes them.
 fn relic_tier_value((lo, hi): (f64, f64), tier: u32) -> f64 {
     let step = (tier.clamp(1, RELIC_MAX_TIER) - 1) as f64 / (RELIC_MAX_TIER - 1) as f64;
     lo + (hi - lo) * step
@@ -163,6 +205,23 @@ pub fn accepts_affixes(base: &ItemBase) -> bool {
     base.rarity == "common" || base.random_affix_group_id.is_some()
 }
 
+/// The random group whose slot the runeword in the sockets still has free, like Fog's Unholy stat.
+pub fn runeword_affix_group(item: &EquippedItem) -> Option<&'static str> {
+    let base = data::get_item(&item.base_id)?;
+    let sockets: Vec<_> = item.socketed.iter().map(|id| id.as_deref()).collect();
+    let runeword = data::detect_runeword(base, &sockets)?;
+    let group = runeword.random_affix_group_id.as_deref()?;
+    let rolled = item
+        .affixes
+        .iter()
+        .filter(|eq| data::get_affix(&eq.affix_id).is_some_and(|affix| affix.group_id == group))
+        .count();
+    runeword
+        .max_affixes
+        .is_none_or(|max| rolled < max as usize)
+        .then_some(group)
+}
+
 pub fn add_affix(item: &mut EquippedItem, id: &str) -> Result<(), String> {
     add_affix_with_pool_override(item, id, false)
 }
@@ -182,7 +241,9 @@ pub fn add_affix_with_pool_override(
         return Err("This item has no free affix slots.".into());
     }
     let affix = data::get_affix(id).ok_or("Unknown affix.")?;
-    if !affix_allowed(base, affix, allow_outside_pool) {
+    if !affix_allowed(base, affix, allow_outside_pool)
+        && runeword_affix_group(item) != Some(affix.group_id.as_str())
+    {
         return Err("This affix is not available for the selected item.".into());
     }
     if !allow_outside_pool && !affix_element_fits(item, affix) {
@@ -192,7 +253,7 @@ pub fn add_affix_with_pool_override(
         affix_id: id.into(),
         tier: affix.tier,
         roll: 1.,
-        custom_value: None,
+        ..Default::default()
     });
     Ok(())
 }
@@ -215,9 +276,11 @@ pub fn apply_runeword(item: &mut EquippedItem, id: &str) -> Result<(), String> {
     {
         return Err("This runeword does not fit the selected base.".into());
     }
+    let before = runeword_id(item);
     item.socket_count = rw.runes.len() as u32;
     item.socketed = rw.runes.iter().cloned().map(Some).collect();
     item.socket_types.resize(rw.runes.len(), SocketType::Normal);
+    keep_runeword_rolls_for(item, before);
     Ok(())
 }
 
@@ -325,6 +388,7 @@ pub fn commit(
             let count = item.socket_count;
             set_socket_count(&mut item, count);
         }
+        settle_affixes(&mut item);
         if mercenary && slot == "weapon" && base.two_handed.unwrap_or(false) {
             inventory.remove("offhand");
         }
@@ -339,6 +403,9 @@ pub fn commit(
 
 /// A relic's proc buff starts enabled in Config when the relic is equipped.
 fn enable_proc_buffs(snapshot: &mut BuildSnapshot, base: &ItemBase) {
+    if !is_relic(base) {
+        return;
+    }
     for grant in data::proc_skill_grants(base) {
         if let Some(condition) = data::get_item_granted_skill_by_name(&grant.name)
             .and_then(|skill| skill.condition.clone())
@@ -348,16 +415,16 @@ fn enable_proc_buffs(snapshot: &mut BuildSnapshot, base: &ItemBase) {
     }
 }
 
-pub fn stash(draft: &mut Draft, item: &EquippedItem) {
-    if data::get_item(&item.base_id).is_none_or(is_relic) {
-        return;
-    }
+/// Whether the stash holds this very item: same base, rolls, sockets and the rest.
+pub fn is_stashed(draft: &Draft, item: &EquippedItem) -> bool {
     let value = serde_json::to_value(item).unwrap();
-    if draft
-        .stash
-        .iter()
-        .any(|entry| serde_json::to_value(&entry.item).unwrap() == value)
-    {
+    draft.stash.iter().any(|entry| {
+        entry.item.base_id == item.base_id && serde_json::to_value(&entry.item).unwrap() == value
+    })
+}
+
+pub fn stash(draft: &mut Draft, item: &EquippedItem) {
+    if data::get_item(&item.base_id).is_none_or(is_relic) || is_stashed(draft, item) {
         return;
     }
     draft.stash.insert(
@@ -574,6 +641,14 @@ mod layout_tests {
             snapshot.player_conditions.get("live_by_the_sword_buff"),
             Some(&false)
         );
+    }
+
+    #[test]
+    fn equipping_gear_with_a_buff_proc_leaves_its_blessing_off() {
+        let mut snapshot = BuildSnapshot::default();
+        let emblem = make_item("ring_heroic_emblem_of_the_daemon").unwrap();
+        commit(&mut snapshot, "ring_1", Some(emblem), false, false).unwrap();
+        assert_eq!(snapshot.player_conditions.get("demon_form_buff"), None);
     }
 
     #[test]

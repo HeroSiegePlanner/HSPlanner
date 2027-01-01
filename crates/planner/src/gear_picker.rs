@@ -1,15 +1,35 @@
 //! Item picker (Change item): search, sort, rarity groups, tooltips.
+//! The highlight, its keys and the way back are shared by every picker of the dialog.
 use super::*;
-use crate::gear_sections::{chip, ghost_button, icon_button, units};
+use crate::choice_list::{
+    ICON_SIZE, list_page, no_rows, row_frame, row_icon, row_name, row_text, search_field,
+};
+use crate::gear_sections::{chip, ghost_button, group_header, icon_button, units};
 use crate::item_tooltip;
-use crate::skill_details::stat_name;
+use crate::skill_details::{is_percent, stat_name};
 use gpui_kit::component::select::{Select, SelectEvent, SelectState};
-use gpui_kit::component::{Icon, IconName, IndexPath, Sizable};
+use gpui_kit::component::{IndexPath, Sizable};
 use hsplanner_engine::calc::commands::{RankSlotItemsInput, rank_slot_items};
+use hsplanner_engine::calc::planner::dps_skill_ids;
+use hsplanner_engine::calc::stats;
 use hsplanner_engine::calc::types::{ItemBase, RangedValue};
 use hsplanner_ui::controls::segment;
+use hsplanner_ui::numbers::{compact, number};
 use hsplanner_ui::tooltip::CursorTooltipExt;
 use hsplanner_ui::tooltip_text::TooltipText;
+
+const RARITY_ORDER: [&str; 10] = [
+    "unholy",
+    "angelic",
+    "heroic",
+    "satanic_set",
+    "satanic",
+    "common",
+    "relic",
+    "mythic",
+    "rare",
+    "uncommon",
+];
 
 pub(super) type SortSelect = SelectState<Vec<SharedString>>;
 
@@ -47,7 +67,7 @@ fn item_bases(
 
 #[derive(Clone)]
 pub(super) struct ItemRow {
-    id: String,
+    pub(super) id: String,
     base_id: String,
     name: String,
     rarity: String,
@@ -57,18 +77,37 @@ pub(super) struct ItemRow {
     item: Option<EquippedItem>,
 }
 
-const RARITY_ORDER: [&str; 10] = [
-    "unholy",
-    "angelic",
-    "heroic",
-    "satanic_set",
-    "satanic",
-    "common",
-    "relic",
-    "mythic",
-    "rare",
-    "uncommon",
-];
+impl ItemRow {
+    fn new(id: &str, base: &ItemBase, item: Option<&EquippedItem>) -> Self {
+        Self {
+            id: id.to_owned(),
+            base_id: base.id.clone(),
+            name: base.name.clone(),
+            rarity: base.rarity.clone(),
+            meta: String::new(),
+            search: String::new(),
+            sort_values: sort_values(base, item),
+            item: item.cloned(),
+        }
+    }
+}
+
+/// Fills in the texts that follow the interface language.
+fn describe(rows: &mut [ItemRow]) {
+    let mut types: Vec<_> = rows
+        .iter()
+        .filter_map(|row| data::get_item(&row.base_id))
+        .map(|base| &base.base_type)
+        .collect();
+    types.dedup();
+    let with_type = types.len() > 1;
+    for row in rows {
+        if let Some(base) = data::get_item(&row.base_id) {
+            row.meta = item_meta(base, row.item.as_ref(), with_type);
+            row.search = base_search(base);
+        }
+    }
+}
 
 fn rarity_rank(rarity: &str) -> usize {
     RARITY_ORDER.iter().position(|r| *r == rarity).unwrap_or(99)
@@ -79,7 +118,7 @@ fn mid(value: RangedValue) -> f64 {
     (a + b) / 2.
 }
 
-fn sort_values(base: &ItemBase) -> HashMap<String, f64> {
+fn sort_values(base: &ItemBase, item: Option<&EquippedItem>) -> HashMap<String, f64> {
     let mut out: HashMap<String, f64> = base
         .implicit
         .iter()
@@ -87,13 +126,13 @@ fn sort_values(base: &ItemBase) -> HashMap<String, f64> {
         .map(|(k, v)| (k.clone(), mid(*v)))
         .filter(|(_, v)| *v != 0.)
         .collect();
-    if let Some(defense) = base.defense_max {
+    if let Some((_, defense)) = stats::item_defense(&base.slot, base, item) {
         out.insert("defense".into(), defense);
     }
     if let (Some(min), Some(max)) = (base.damage_min, base.damage_max) {
         out.insert("weapon_damage".into(), (min + max) / 2.);
     }
-    if let Some(block) = base.block_chance {
+    if let Some((_, block)) = stats::item_block(&base.slot, base, item) {
         out.insert("block_chance".into(), block);
     }
     if let Some(sockets) = base.max_sockets.or(base.sockets).filter(|s| *s > 0) {
@@ -102,10 +141,23 @@ fn sort_values(base: &ItemBase) -> HashMap<String, f64> {
     out
 }
 
-fn base_meta(base: &ItemBase) -> String {
-    let mut parts = vec![item_tooltip::base_type_label(&base.base_type).to_owned()];
+/// What a row says beside the name; a stashed item has stars and sockets of its own.
+fn item_meta(base: &ItemBase, item: Option<&EquippedItem>, with_type: bool) -> String {
+    let mut parts = vec![];
+    if with_type {
+        parts.push(item_tooltip::base_type_label(&base.base_type).to_owned());
+    }
+    if base.base_type == "Potion" {
+        parts.extend(
+            base.skill_bonuses
+                .iter()
+                .flatten()
+                .map(|(name, _)| name.clone())
+                .filter(|skill| *skill != base.name),
+        );
+    }
     if let Some(grade) = &base.grade {
-        parts.push(trf("gear.grade", &[("grade", (grade).to_string())]));
+        parts.push(trf("gear.grade", &[("grade", grade.clone())]));
     }
     if base.base_type == "Charm" {
         parts.push(format!(
@@ -114,34 +166,42 @@ fn base_meta(base: &ItemBase) -> String {
             base.height.unwrap_or(1)
         ));
     }
-    if let (Some(min), Some(max)) = (base.defense_min, base.defense_max) {
+    if let Some(defense) = stats::item_defense(&base.slot, base, item) {
         parts.push(trf(
             "gear.defense_range",
-            &[("min", (min).to_string()), ("max", (max).to_string())],
+            &[("range", item_tooltip::span(defense, ""))],
         ));
     }
-    if let (Some(min), Some(max)) = (base.damage_min, base.damage_max) {
+    if let Some((min, max)) = base.damage_min.zip(base.damage_max) {
         parts.push(trf(
             "gear.damage_range",
-            &[("min", (min).to_string()), ("max", (max).to_string())],
+            &[("range", item_tooltip::span((min, max), ""))],
         ));
     }
-    if let Some(block) = base.block_chance {
-        parts.push(trf("gear.block_percent", &[("block", (block).to_string())]));
+    let block = stats::item_block(&base.slot, base, item);
+    if let Some(block) = block.filter(|_| base.block_chance.is_some()) {
+        parts.push(trf(
+            "gear.block_percent",
+            &[("block", item_tooltip::span(block, ""))],
+        ));
     }
-    if let Some(sockets) = base.sockets {
-        let max = base.max_sockets.unwrap_or(sockets);
-        parts.push(if max > sockets {
-            trf(
-                "gear.sockets_capacity",
-                &[
-                    ("sockets", (sockets).to_string()),
-                    ("max", (max).to_string()),
-                ],
-            )
-        } else {
-            trf("gear.sockets_count", &[("sockets", (sockets).to_string())])
-        });
+    if let Some(stars) = item.and_then(|item| item.stars).filter(|stars| *stars > 0) {
+        parts.push(trf("gear.star_count", &[("n", stars.to_string())]));
+    }
+    let sockets = item.map_or(base.sockets.unwrap_or(0), |item| item.socket_count);
+    let max = base
+        .max_sockets
+        .filter(|max| item.is_none() && *max > sockets);
+    if let Some(max) = max {
+        parts.push(trf(
+            "gear.sockets_capacity",
+            &[("sockets", sockets.to_string()), ("max", max.to_string())],
+        ));
+    } else if sockets > 0 {
+        parts.push(trf(
+            "gear.sockets_count",
+            &[("sockets", sockets.to_string())],
+        ));
     }
     parts.join(" · ")
 }
@@ -186,19 +246,12 @@ fn sort_label(key: &str) -> String {
 }
 
 fn fmt_sort_value(value: f64, key: &str) -> String {
-    let percent = data::game_config()
-        .stats
-        .iter()
-        .any(|s| s.key == key && s.format.as_deref() == Some("percent"));
-    let suffix = if percent { "%" } else { "" };
-    let (scaled, unit) = match value.abs() {
-        v if v >= 1e9 => (value / 1e9, "B"),
-        v if v >= 1e6 => (value / 1e6, "M"),
-        v if v >= 1e3 => (value / 1e3, "k"),
-        _ => return format!("{}{suffix}", (value * 10.).round() / 10.),
+    let text = if value.abs() < 1e4 {
+        number(value, 1)
+    } else {
+        compact(value, "billions")
     };
-    let digits = if scaled.abs() >= 10. { 0 } else { 1 };
-    format!("{scaled:.digits$}{unit}{suffix}")
+    format!("{text}{}", if is_percent(key) { "%" } else { "" })
 }
 
 /// Keep the catalog in place. Sorting and filtering only rearrange its indices.
@@ -234,13 +287,75 @@ fn item_indices(
 }
 
 impl GearView {
+    pub(super) fn reset_picker_list(&mut self, count: usize, cx: &App) {
+        let is_searching = !self.search.read(cx).value().is_empty();
+        self.choices.reset(count, is_searching);
+    }
+
+    pub(super) fn focus_search(&self, window: &mut Window, cx: &mut App) {
+        let hint = if self.picker.is_short() {
+            "component.List.search_placeholder"
+        } else {
+            "gear.search"
+        };
+        self.search
+            .update(cx, |input, cx| input.set_placeholder(tr(hint), window, cx));
+        window.focus(&self.search.read(cx).focus_handle(cx), cx);
+    }
+
+    pub(super) fn move_highlight(&mut self, rows: isize, cx: &mut Context<Self>) {
+        self.choices.move_highlight(rows);
+        cx.notify();
+    }
+
+    pub(super) fn pick_highlighted(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let id = if matches!(self.picker, Picker::Items | Picker::Stash) {
+            let item = self
+                .choices
+                .cursor
+                .and_then(|row| self.visible_items.get(row));
+            item.map(|&index| self.item_rows[index].id.clone())
+        } else {
+            self.choices.current().map(|row| row.id.clone())
+        };
+        if let Some(id) = id {
+            self.pick(&id, window, cx);
+        }
+    }
+
+    pub(super) fn search_row(&self, cx: &Context<Self>) -> Div {
+        div()
+            .flex()
+            .items_center()
+            .gap_2()
+            .child(search_field(&self.search, cx))
+            .when(self.can_leave_picker(cx), |row| {
+                row.child(
+                    ghost_button("back-to-configure", tr("gear.back"), cx)
+                        .on_click(cx.listener(|this, _, window, cx| this.leave_picker(window, cx))),
+                )
+            })
+    }
+
+    /// Also true over a removed item, as its removal still waits for Apply.
+    pub(super) fn can_leave_picker(&self, cx: &App) -> bool {
+        self.choosing && (self.candidate.is_some() || self.editor_dirty(cx))
+    }
+
+    /// Focus goes back to the socket's button; for other pickers the dialog keeps it.
+    pub(super) fn leave_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.choosing = false;
+        window.focus(&self.socket_focus, cx);
+        cx.notify();
+    }
+
     pub(super) fn invalidate_item_picker(&mut self) {
         self.ranking_revision += 1;
         self.picker_context = None;
         self.item_rows.clear();
         self.visible_items.clear();
         if matches!(self.picker, Picker::Items | Picker::Stash) {
-            self.picker_list.reset(0);
+            self.choices.list.reset(0);
         }
         self.sort_subscription = None;
         self.sort_select = None;
@@ -264,16 +379,7 @@ impl GearView {
         let mut rows: Vec<ItemRow> = match self.picker {
             Picker::Items => item_bases(snapshot, &self.slot, self.mercenary)
                 .into_iter()
-                .map(|base| ItemRow {
-                    id: base.id.clone(),
-                    base_id: base.id.clone(),
-                    name: base.name.clone(),
-                    rarity: base.rarity.clone(),
-                    meta: base_meta(base),
-                    search: base_search(base),
-                    sort_values: sort_values(base),
-                    item: None,
-                })
+                .map(|base| ItemRow::new(&base.id, base, None))
                 .collect(),
             Picker::Stash => session
                 .draft()
@@ -281,30 +387,13 @@ impl GearView {
                 .iter()
                 .filter_map(|entry| {
                     let base = data::get_item(&entry.item.base_id)?;
-                    gear::accepts(snapshot, &self.slot, base, self.mercenary).then(|| ItemRow {
-                        id: entry.id.clone(),
-                        base_id: base.id.clone(),
-                        name: base.name.clone(),
-                        rarity: base.rarity.clone(),
-                        meta: trf(
-                            "gear.stash_metadata",
-                            &[
-                                (
-                                    "arg0",
-                                    item_tooltip::base_type_label(&base.base_type).to_owned(),
-                                ),
-                                ("arg1", (entry.item.stars.unwrap_or(0)).to_string()),
-                                ("arg2", (entry.item.socket_count).to_string()),
-                            ],
-                        ),
-                        search: base_search(base),
-                        sort_values: sort_values(base),
-                        item: Some(entry.item.clone()),
-                    })
+                    gear::accepts(snapshot, &self.slot, base, self.mercenary)
+                        .then(|| ItemRow::new(&entry.id, base, Some(&entry.item)))
                 })
                 .collect(),
             _ => return,
         };
+        describe(&mut rows);
         if self.picker == Picker::Items {
             rows.sort_by(|a, b| {
                 rarity_rank(&a.rarity)
@@ -320,30 +409,11 @@ impl GearView {
     }
 
     pub(super) fn refresh_item_language(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        for row in &mut self.item_rows {
-            let Some(base) = data::get_item(&row.base_id) else {
-                continue;
-            };
-            row.meta = match &row.item {
-                Some(item) => trf(
-                    "gear.stash_metadata",
-                    &[
-                        (
-                            "arg0",
-                            item_tooltip::base_type_label(&base.base_type).to_owned(),
-                        ),
-                        ("arg1", item.stars.unwrap_or(0).to_string()),
-                        ("arg2", item.socket_count.to_string()),
-                    ],
-                ),
-                None => base_meta(base),
-            };
-            row.search = base_search(base);
-        }
+        describe(&mut self.item_rows);
         if self.sort_select.is_some() {
             self.build_sort_select(window, cx);
         }
-        self.picker_list.reset(self.visible_items.len());
+        self.reset_picker_list(self.visible_items.len(), cx);
         self.refresh_item_results(cx);
     }
 
@@ -393,7 +463,7 @@ impl GearView {
                     return;
                 };
                 this.sort_key = key.clone();
-                this.picker_list.reset(this.visible_items.len());
+                this.reset_picker_list(this.visible_items.len(), cx);
                 if this.sort_key == "dps" && this.dps_values.is_none() {
                     this.rank_dps(cx);
                 }
@@ -416,6 +486,7 @@ impl GearView {
         };
         self.dps_pending = true;
         let planner = self.session.read(cx).snapshot().planner_input();
+        let active_skill_ids = dps_skill_ids(&planner);
         let input = RankSlotItemsInput {
             perf: planner.build,
             slot: self.slot.clone(),
@@ -424,7 +495,7 @@ impl GearView {
                 .iter()
                 .map(|row| row.base_id.clone())
                 .collect(),
-            active_skill_ids: planner.active_skill_ids,
+            active_skill_ids,
         };
         let task = cx.background_spawn(async move { rank_slot_items(input) });
         cx.spawn(async move |this, cx| {
@@ -465,120 +536,83 @@ impl GearView {
             self.dps_values.as_ref(),
         );
         if rows != self.visible_items {
-            self.picker_list.reset(rows.len());
+            self.reset_picker_list(rows.len(), cx);
             self.visible_items = rows;
         }
     }
 
+    /// Why the item picker has nothing to list.
+    pub(super) fn no_items_text(&self, cx: &App) -> &'static str {
+        if self.picker == Picker::Stash && self.session.read(cx).draft().stash.is_empty() {
+            tr("gear.stash_empty")
+        } else if self.picker == Picker::Stash && self.item_rows.is_empty() {
+            tr("gear.stash_no_fit")
+        } else {
+            tr("gear.no_items_match")
+        }
+    }
+
     pub(super) fn item_picker(&self, cx: &Context<Self>) -> Div {
-        let p = cx.global::<TooltipTheme>();
-        let (faint, muted, border) = (p.faint, p.muted, p.border);
-        let choices = div()
-            .id("gear-choices")
-            .flex_1()
-            .min_h_0()
-            .when(self.visible_items.is_empty(), |view| {
-                view.child(
-                    div()
-                        .p_10()
-                        .text_center()
-                        .text_size(units(13.))
-                        .text_color(muted)
-                        .child(tr("gear.no_items_match")),
-                )
-            })
-            .when(!self.visible_items.is_empty(), |view| {
-                view.child(
-                    list(
-                        self.picker_list.clone(),
-                        cx.processor(Self::render_item_choice),
-                    )
-                    .size_full(),
-                )
-            });
+        let tabs = (!self.is_relic_slot()).then(|| {
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(self.picker_tab("items", tr("gear.items"), Picker::Items, cx))
+                .child(self.picker_tab("stash", tr("gear.stash"), Picker::Stash, cx))
+        });
+        let rows = if self.visible_items.is_empty() {
+            no_rows(self.no_items_text(cx), cx).into_any_element()
+        } else {
+            let row = cx.processor(Self::render_item_choice);
+            list(self.choices.list.clone(), row)
+                .size_full()
+                .into_any_element()
+        };
+        let sort = (self.picker == Picker::Items).then(|| self.sort_control(cx));
+        list_page(
+            tabs.into_iter()
+                .chain([self.search_row(cx)])
+                .chain(sort)
+                .map(IntoElement::into_any_element),
+            rows,
+            cx,
+        )
+    }
+
+    fn sort_control(&self, cx: &App) -> Div {
+        let faint = cx.global::<TooltipTheme>().faint;
+        let label = |id: &'static str, text: &str, spacing: f32| {
+            div()
+                .font_family(theme::MONO_FONT_FAMILY)
+                .text_size(units(9.))
+                .text_color(faint)
+                .child(TooltipText::new(id, text, spacing))
+        };
         div()
-            .size_full()
             .flex()
-            .flex_col()
-            .child(
+            .items_center()
+            .gap_2()
+            .child(label("sort-label", tr("gear.sort"), 0.18))
+            .children(self.sort_select.as_ref().map(|state| {
                 div()
-                    .flex_none()
-                    .flex()
-                    .flex_col()
-                    .gap_2()
-                    .px_4()
-                    .py_3()
-                    .border_b_1()
-                    .border_color(border)
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_2()
-                            .child(self.picker_tab("items", tr("gear.items"), Picker::Items, cx))
-                            .when(!self.is_relic_slot(), |v| {
-                                v.child(self.picker_tab(
-                                    "stash",
-                                    tr("gear.stash"),
-                                    Picker::Stash,
-                                    cx,
-                                ))
-                            })
-                            .child(div().flex_1())
-                            .when(self.candidate.is_some(), |v| {
-                                v.child(
-                                    ghost_button("back-to-configure", tr("gear.back"), cx)
-                                        .on_click(cx.listener(|this, _, _, cx| {
-                                            this.choosing = false;
-                                            cx.notify();
-                                        })),
-                                )
-                            }),
-                    )
-                    .child(
-                        Input::new(&self.search)
-                            .planner_style(cx)
-                            .prefix(Icon::new(IconName::Search).size_3p5().text_color(faint)),
-                    )
-                    .when(self.picker == Picker::Items, |v| {
-                        v.child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_2()
-                                .child(
-                                    div()
-                                        .font_family(theme::MONO_FONT_FAMILY)
-                                        .text_size(units(9.))
-                                        .text_color(faint)
-                                        .child(TooltipText::new(
-                                            "sort-label",
-                                            tr("gear.sort"),
-                                            0.18,
-                                        )),
-                                )
-                                .children(self.sort_select.as_ref().map(|state| {
-                                    div()
-                                        .w(units(200.))
-                                        .child(Select::new(state).xsmall().menu_width(units(220.)))
-                                }))
-                                .when(self.sort_key == "dps" && self.dps_pending, |v| {
-                                    v.child(
-                                        div()
-                                            .font_family(theme::MONO_FONT_FAMILY)
-                                            .text_size(units(9.))
-                                            .text_color(faint)
-                                            .child(TooltipText::new(
-                                                "sort-computing",
-                                                tr("gear.computing"),
-                                                0.14,
-                                            )),
-                                    )
-                                }),
-                        )
-                    }),
-            )
-            .child(choices)
+                    .w(units(200.))
+                    .child(Select::new(state).small().menu_width(units(260.)))
+            }))
+            .when(self.sort_key == "dps" && self.dps_pending, |row| {
+                row.child(label("sort-computing", tr("gear.computing"), 0.14))
+            })
+    }
+
+    /// The rarity that starts at row `index`; relics share one, so theirs says nothing.
+    pub(super) fn rarity_header(&self, index: usize) -> Option<String> {
+        let rarity = |index: usize| Some(&self.item_rows[*self.visible_items.get(index)?].rarity);
+        let is_grouped =
+            self.picker == Picker::Items && self.sort_key == "default" && !self.is_relic_slot();
+        let starts = index == 0 || rarity(index - 1) != rarity(index);
+        rarity(index)
+            .filter(|_| is_grouped && starts)
+            .map(|rarity| editor::rarity_label(rarity))
     }
 
     fn render_item_choice(
@@ -591,36 +625,22 @@ impl GearView {
             return div().into_any_element();
         };
         let row = &self.item_rows[item_index];
-        let grouped = self.picker == Picker::Items && self.sort_key == "default";
-        let header = grouped
-            && (index == 0 || self.item_rows[self.visible_items[index - 1]].rarity != row.rarity);
+        let header = self.rarity_header(index);
         let selected = self
             .candidate
             .as_ref()
             .is_some_and(|item| item.base_id == row.base_id);
         let equipped_ids = item_tooltip::equipped_ids(&self.session.read(cx).snapshot().inventory);
-        let p = cx.global::<TooltipTheme>();
         div()
             .w_full()
-            .when(header, |view| {
-                view.child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .px_4()
-                        .py_1p5()
-                        .border_b_1()
-                        .border_color(p.border)
-                        .bg(p.panel_secondary)
-                        .text_size(units(11.))
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_color(p.muted)
-                        .child(div().size_1().rounded_full().bg(p.accent))
-                        .child(editor::rarity_label(&row.rarity)),
-                )
-            })
-            .child(self.item_row(row, selected, &equipped_ids, cx))
+            .children(header.map(|rarity| group_header(rarity, cx)))
+            .child(self.item_row(
+                row,
+                selected,
+                self.choices.cursor == Some(index),
+                &equipped_ids,
+                cx,
+            ))
             .into_any_element()
     }
 
@@ -640,71 +660,30 @@ impl GearView {
         &self,
         row: &ItemRow,
         selected: bool,
+        highlighted: bool,
         equipped_ids: &[String],
         cx: &Context<Self>,
     ) -> Stateful<Div> {
         let p = cx.global::<TooltipTheme>();
-        let color = theme::rarity_color(&row.rarity, cx);
-        let icon = presentation::item_icon(&row.base_id);
         let id = row.id.clone();
-        let badge = self.sort_badge(row);
-        let is_stash = row.item.is_some();
-        let remove = row.id.clone();
-        let inner = div()
-            .id(SharedString::from(format!("choice-{}", row.id)))
-            .relative()
-            .w_full()
-            .flex()
-            .items_center()
-            .gap_3()
-            .px_4()
-            .py_2p5()
-            .border_b_1()
-            .border_color(p.border)
-            .cursor_pointer()
-            .when(selected, |v| v.bg(p.accent_hot.opacity(0.05)))
-            .hover(|v| v.bg(p.accent_hot.opacity(0.05)))
-            .on_click(cx.listener(move |this, _, _, cx| this.pick(&id, cx)))
-            .child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .top_0()
-                    .bottom_0()
-                    .w_0p5()
-                    .bg(p.accent)
-                    .when(!selected, |v| v.invisible()),
-            )
-            .child(
-                div()
-                    .size(units(36.))
-                    .flex_none()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .map(|v| match icon {
-                        Some(icon) => v.child(img(icon).size_full().object_fit(ObjectFit::Contain)),
-                        None => v.child(
-                            div()
-                                .size(units(20.))
-                                .rounded_sm()
-                                .border_1()
-                                .border_color(color.opacity(0.6))
-                                .bg(color.opacity(0.35)),
-                        ),
-                    }),
-            )
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .text_size(units(12.))
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(color)
-                    .child(row.name.clone()),
-            )
-            .children(badge.map(|badge| {
+        let frame = row_frame(&row.id, &row.name, selected, highlighted, cx)
+            .on_click(cx.listener(move |this, _, window, cx| this.pick(&id, window, cx)));
+        let frame = match (&row.item, data::get_item(&row.base_id)) {
+            (Some(item), _) => frame.cursor_tooltip_view(item_tooltip::item_tooltip(
+                item.clone(),
+                equipped_ids.to_vec(),
+            )),
+            (None, Some(base)) => {
+                frame.cursor_tooltip_view(item_tooltip::base_tooltip(base, equipped_ids.to_vec()))
+            }
+            (None, None) => frame,
+        };
+        let icon = presentation::item_icon(&row.base_id).map(ImageSource::from);
+        let color = theme::rarity_color(&row.rarity, cx);
+        frame
+            .child(row_icon(icon, ICON_SIZE))
+            .child(row_name(row.name.clone(), color).flex_1())
+            .children(self.sort_badge(row).map(|badge| {
                 chip(badge, p.accent_hot, p.accent_deep.opacity(0.4))
                     .flex_none()
                     .px_1p5()
@@ -714,43 +693,31 @@ impl GearView {
                     .bg(p.accent_deep.opacity(0.1))
             }))
             .child(
-                div()
+                row_text(row.meta.clone(), p.muted)
                     .flex_none()
-                    .max_w(units(180.))
-                    .truncate()
-                    .font_family(theme::MONO_FONT_FAMILY)
-                    .text_size(units(9.))
-                    .text_color(p.muted.opacity(0.8))
-                    .child(row.meta.clone()),
+                    .max_w(relative(0.6)),
             )
-            .when(is_stash, |v| {
-                v.child(
-                    icon_button(
-                        SharedString::from(format!("stash-remove-{}", row.id)),
-                        "×",
-                        cx,
-                    )
-                    .cursor_tooltip(tr("gear.remove_from_stash"))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.session.update(cx, |session, cx| {
-                            session.edit(|draft| draft.stash.retain(|entry| entry.id != remove));
-                            cx.notify();
-                        });
-                        this.prepare_item_picker(window, cx);
-                        cx.notify();
-                    })),
-                )
+            .when(row.item.is_some(), |frame| {
+                frame.child(self.unstash_button(&row.id, cx))
+            })
+    }
+
+    fn unstash_button(&self, id: &str, cx: &Context<Self>) -> Button {
+        let entry_id = id.to_owned();
+        icon_button(
+            SharedString::from(format!("stash-remove-{id}")),
+            "×",
+            tr("gear.remove_from_stash"),
+            cx,
+        )
+        .on_click(cx.listener(move |this, _, window, cx| {
+            this.session.update(cx, |session, cx| {
+                session.edit(|draft| draft.stash.retain(|entry| entry.id != entry_id));
+                cx.notify();
             });
-        let tip_id = SharedString::from(format!("choice-tip-{}", row.id));
-        match (&row.item, data::get_item(&row.base_id)) {
-            (Some(item), _) => {
-                item_tooltip::with_item_tooltip(tip_id, item, equipped_ids.to_vec(), inner)
-            }
-            (None, Some(base)) => {
-                item_tooltip::with_base_tooltip(tip_id, base, equipped_ids.to_vec(), inner)
-            }
-            (None, None) => div().id(tip_id).child(inner),
-        }
+            this.prepare_item_picker(window, cx);
+            cx.notify();
+        }))
     }
 }
 
@@ -779,19 +746,11 @@ mod tests {
     fn benchmark_picker_redraw_model() {
         use std::{hint::black_box, time::Instant};
         let snapshot = BuildSnapshot::default();
-        let rows: Vec<_> = item_bases(&snapshot, "weapon", false)
+        let mut rows: Vec<_> = item_bases(&snapshot, "weapon", false)
             .into_iter()
-            .map(|base| ItemRow {
-                id: base.id.clone(),
-                base_id: base.id.clone(),
-                name: base.name.clone(),
-                rarity: base.rarity.clone(),
-                meta: base_meta(base),
-                search: base_search(base),
-                sort_values: sort_values(base),
-                item: None,
-            })
+            .map(|base| ItemRow::new(&base.id, base, None))
             .collect();
+        describe(&mut rows);
         let indices = item_indices(&rows, "", "default", None);
         assert_eq!(indices, (0..rows.len()).collect::<Vec<_>>());
         let frames = 1000;
@@ -817,6 +776,82 @@ mod tests {
             "{} weapon rows, {frames} redraws: old model {eager:?}, retained model {cached:?}; excludes row rendering",
             rows.len()
         );
+    }
+
+    #[::core::prelude::v1::test]
+    fn an_item_row_says_only_what_tells_the_items_apart() {
+        let meta = |id: &str, with_type| item_meta(data::get_item(id).unwrap(), None, with_type);
+        assert_eq!(
+            meta("sword_unholy_stormflix_cooking_cleaver", true),
+            "Sword · Grade SS · Dmg 68–76 · 4 sockets"
+        );
+        // Every potion is a potion without sockets; the skill it grants is the difference.
+        assert_eq!(
+            meta("potion_satanic_blood_of_spartan", false),
+            "Spartan Defense · Grade S · Def 37"
+        );
+        assert_eq!(meta("potion_unholy_amun_ras_demise", false), "Grade SS");
+    }
+
+    #[::core::prelude::v1::test]
+    fn a_stashed_item_says_its_own_stars_and_sockets() {
+        let base = data::get_item("base_flask_acid_flask").unwrap();
+        let item = |stars, socket_count| EquippedItem {
+            stars,
+            socket_count,
+            ..gear::make_item(&base.id).unwrap()
+        };
+        let meta = |item: &EquippedItem| item_meta(base, Some(item), false);
+        assert!(meta(&item(Some(3), 2)).ends_with(" · 3 of 5 stars · 2 sockets"));
+        assert!(!meta(&item(None, 0)).contains("sockets"));
+
+        let mut armor = gear::make_item("armors_normal_steel_armor").unwrap();
+        armor.stars = Some(5);
+        let base = data::get_item(&armor.base_id).unwrap();
+        assert!(item_meta(base, Some(&armor), false).contains("Def 29–64"));
+        let row = ItemRow::new("stashed", base, Some(&armor));
+        assert_eq!(row.sort_values["defense"], 64.);
+    }
+
+    #[::core::prelude::v1::test]
+    fn items_are_listed_with_the_defense_and_block_they_give() {
+        let mut shield = gear::make_item("shields_normal_kite_shield").unwrap();
+        gear::add_affix(
+            &mut shield,
+            "5_10_increased_chance_of_blocking_t5_shieldwall",
+        )
+        .unwrap();
+        for (id, item, said, key, value) in [
+            // 115-155% and 50% per level of its own.
+            (
+                "helmet_satanic_helm_of_dominator",
+                None,
+                "Def 69–116",
+                "defense",
+                116.,
+            ),
+            (
+                "shields_normal_kite_shield",
+                Some(&shield),
+                "Block 83%",
+                "block_chance",
+                83.,
+            ),
+            // 40% and 30-50% more of it.
+            (
+                "shield_satanic_bob_s_piece_of_plywood",
+                None,
+                "",
+                "block_chance",
+                60.,
+            ),
+        ] {
+            let base = data::get_item(id).unwrap();
+            let meta = item_meta(base, item, false);
+            assert!(meta.contains(said), "{id}: {meta}");
+            let row = ItemRow::new("row", base, item);
+            assert_eq!(row.sort_values[key], value, "{id}");
+        }
     }
 
     #[::core::prelude::v1::test]

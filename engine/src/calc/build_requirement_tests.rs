@@ -68,6 +68,11 @@ fn all_75_extracted_requirements_are_enforced_and_wargod_unlocks_them() {
         for skill in skills {
             let (index, good_weapon, bad_weapon, shield) = match skill.weapon_requirement {
                 SkillWeaponRequirement::None => continue,
+                // Of passives: they gate a bonus, not a cast.
+                SkillWeaponRequirement::NoShield
+                | SkillWeaponRequirement::Chainsaw
+                | SkillWeaponRequirement::Mace
+                | SkillWeaponRequirement::Sword => continue,
                 SkillWeaponRequirement::Melee => (0, "Sword", "Bow", false),
                 SkillWeaponRequirement::Ranged => (1, "Bow", "Sword", false),
                 SkillWeaponRequirement::Shield => (2, "Sword", "Sword", true),

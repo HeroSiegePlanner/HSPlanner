@@ -1,13 +1,38 @@
 //! Skill hitboxes (data/skill-hitboxes.json) and how the game's size stats grow them.
 use hsplanner_build::BuildSnapshot;
 use hsplanner_engine::calc::{
-    data,
+    affix_tags, data,
     stats::{ComputedStats, SourceType},
     subskill::effective_skill_tags,
 };
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::LazyLock;
+
+static HITBOXES: LazyLock<Hitboxes> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../data/skill-hitboxes.json"))
+        .expect("embedded skill hitboxes must be valid")
+});
+
+/// Stats that can change a skill's size, in display order.
+const SIZE_KEYS: [&str; 12] = [
+    "area_of_effect",
+    "spell_aoe_radius",
+    "attack_radius",
+    "explosion_aoe",
+    "orbital_skill_size",
+    "projectile_size_increase",
+    "spell_projectile_size",
+    "melee_projectile_size",
+    "shield_skill_radius",
+    "melee_range",
+    "orbiting_relic_size",
+    "skill_relic_projectile_size",
+];
+/// Total Chaos raises both the AoE and the explosion radius.
+const TOTAL_AREA: &str = "area_of_effect_more";
+/// Skill-scoped subtree size, which only ever belongs to its own skill.
+const SUBTREE_SIZE: &str = "projectile_size";
 
 #[derive(Deserialize)]
 struct Hitboxes {
@@ -80,6 +105,9 @@ pub(crate) struct HitObject {
     /// A passive's object: the skills whose cast modifiers it carries.
     #[serde(default)]
     pub from: Vec<String>,
+    /// Created only by this subskill, such as a proc's flare; the hit area diagram leaves it out.
+    #[serde(default)]
+    pub subskill: Option<String>,
 }
 
 /// What the object's own Step does with the size bonus.
@@ -103,11 +131,6 @@ fn one() -> f64 {
     1.
 }
 
-static HITBOXES: LazyLock<Hitboxes> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../data/skill-hitboxes.json"))
-        .expect("embedded skill hitboxes must be valid")
-});
-
 pub(crate) fn skill(id: &str) -> Option<&'static SkillHitbox> {
     HITBOXES.skills.get(id)
 }
@@ -128,33 +151,13 @@ pub(crate) struct SizeTerm {
     pub scale: f64,
 }
 
-/// Stats that can change a skill's size, in display order.
-const SIZE_KEYS: [&str; 12] = [
-    "area_of_effect",
-    "spell_aoe_radius",
-    "attack_radius",
-    "explosion_aoe",
-    "orbital_skill_size",
-    "projectile_size_increase",
-    "spell_projectile_size",
-    "melee_projectile_size",
-    "shield_skill_radius",
-    "melee_range",
-    "orbiting_relic_size",
-    "skill_relic_projectile_size",
-];
-/// Total Chaos raises both the AoE and the explosion radius.
-const TOTAL_AREA: &str = "area_of_effect_more";
-/// Skill-scoped subtree size, which only ever belongs to its own skill.
-const SUBTREE_SIZE: &str = "projectile_size";
-
 pub(crate) fn is_size_stat(key: &str) -> bool {
     SIZE_KEYS.contains(&key) || key == TOTAL_AREA || key == SUBTREE_SIZE
 }
 
 /// (key, weight) the tags take; melee range counts half and ignores abilityAOEScale.
 fn counted_keys(tags: &[String]) -> Vec<(&'static str, f64)> {
-    let has = |tag: &str| tags.iter().any(|t| t == tag);
+    let has = |tag: &str| affix_tags::has_tag(tags, tag);
     let (melee, ranged, spell, projectile) =
         (has("Melee"), has("Ranged"), has("Spell"), has("Projectile"));
     let mut keys = Vec::new();
@@ -199,12 +202,17 @@ fn counted_keys(tags: &[String]) -> Vec<(&'static str, f64)> {
     keys
 }
 
+/// A radius stat raised by Total Area of Effect, which multiplies it.
+fn raised_area(value: &impl Fn(&str) -> f64, key: &str) -> f64 {
+    value(key) * (1. + value(TOTAL_AREA) / 100.)
+}
+
 /// A size stat's total after Spacial Conversion / Concentrated Damage take their share (0–100)
 /// of the AoE and explosion radius.
 fn kept(value: &impl Fn(&str) -> f64, key: &str, converted: [f64; 2]) -> f64 {
     let (total, share) = match key {
-        "area_of_effect" => (value(key) + value(TOTAL_AREA), converted[0]),
-        "explosion_aoe" => (value(key) + value(TOTAL_AREA), converted[1]),
+        "area_of_effect" => (raised_area(value, key), converted[0]),
+        "explosion_aoe" => (raised_area(value, key), converted[1]),
         _ => (value(key), 0.),
     };
     total * (1. - share.clamp(0., 100.) / 100.)
@@ -218,7 +226,7 @@ pub(crate) fn size_terms(
     converted: [f64; 2],
 ) -> (Vec<SizeTerm>, Vec<SizeTerm>) {
     let total = |key: &str| match key {
-        "area_of_effect" | "explosion_aoe" => value(key) + value(TOTAL_AREA),
+        "area_of_effect" | "explosion_aoe" => raised_area(&value, key),
         _ => value(key),
     };
     let kept = |key: &str| kept(&value, key, converted);
@@ -433,7 +441,7 @@ pub(crate) fn preview(
     let (terms, mut ignored) = size_terms(
         &tags,
         hitbox.map_or(1., |h| h.aoe_scale),
-        &shared_of,
+        shared_of,
         converted,
     );
     let own = SIZE_KEYS
@@ -448,7 +456,7 @@ pub(crate) fn preview(
     };
     // Allocated passives whose objects this skill creates carry its modifiers (InheritModifiers).
     let mut objects: Vec<&'static HitObject> = hitbox
-        .map(|h| h.objects.iter().collect())
+        .map(|h| h.objects.iter().filter(|o| o.subskill.is_none()).collect())
         .unwrap_or_default();
     let mut companions = Vec::new();
     for passive in data::get_skills_by_class(class) {
@@ -566,7 +574,7 @@ mod tests {
         let spell_aoe = tags(&["Spell", "Area of Effect"]);
         let (terms, _) = size_terms(&spell_aoe, 0.4, &value, [0., 0.]);
         let total: f64 = terms.iter().map(|t| t.scale).sum();
-        assert!((total - 0.58 * 0.4).abs() < 1e-9);
+        assert!((total - (0.4 * 1.08 + 0.1) * 0.4).abs() < 1e-9);
         let (converted, ignored) = size_terms(&spell_aoe, 1., &value, [100., 0.]);
         assert_eq!(
             converted.iter().map(|t| t.key).collect::<Vec<_>>(),
@@ -620,7 +628,8 @@ mod tests {
         assert_eq!(preview.ignored[0].percent, 30.);
         let blade = preview.headline().expect("blender hitbox");
         let [scale, _] = preview.scale(blade);
-        assert!((scale - (0.66 * 2.05 + 0.075)).abs() < 1e-9);
+        // Season 11: the blades take 40 % of the size bonus.
+        assert!((scale - (0.66 * 2.05 + 0.4 * 0.075)).abs() < 1e-9);
     }
 
     // Explosions take Explosion AoE from their parent even when the skill lacks the tag.
@@ -682,6 +691,7 @@ mod tests {
             spins: false,
             explosion: false,
             from: Vec::new(),
+            subskill: None,
         };
         let add = object(Growth::Add, 1., None, None);
         assert_eq!(object_scale(&add, 0., 0.5, 0.), [1.5, 1.5]);

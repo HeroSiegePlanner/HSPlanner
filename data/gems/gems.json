@@ -57,7 +57,9 @@
     "id": "gem_chipped_skull",
     "name": "Chipped Skull",
     "tier": 1,
-    "stats": {},
+    "stats": {
+      "life_steal": 2
+    },
     "color": "white",
     "description": "Tier D"
   },
@@ -130,7 +132,9 @@
     "id": "gem_flawed_skull",
     "name": "Flawed Skull",
     "tier": 1,
-    "stats": {},
+    "stats": {
+      "life_steal": 4
+    },
     "color": "white",
     "description": "Tier D"
   },
@@ -257,7 +261,9 @@
     "id": "gem_skull",
     "name": "Skull",
     "tier": 2,
-    "stats": {},
+    "stats": {
+      "life_steal": 6
+    },
     "color": "white",
     "description": "Tier C"
   },
@@ -296,7 +302,7 @@
     "name": "Agathetheum Jewel",
     "tier": 3,
     "stats": {
-      "damage_return": 75
+      "damage_return_more": 10
     },
     "description": "Tier B"
   },
@@ -358,7 +364,10 @@
     "id": "gem_flawless_skull",
     "name": "Flawless Skull",
     "tier": 3,
-    "stats": {},
+    "stats": {
+      "life_steal": 8,
+      "life_replenish_pct": 4
+    },
     "color": "white",
     "description": "Tier B"
   },
@@ -449,7 +458,10 @@
     "id": "gem_perfect_skull",
     "name": "Perfect Skull",
     "tier": 4,
-    "stats": {},
+    "stats": {
+      "life_steal": 10,
+      "life_replenish_pct": 8
+    },
     "color": "white",
     "description": "Tier A"
   },
@@ -469,7 +481,8 @@
     "name": "Tramal Jewel",
     "tier": 4,
     "stats": {
-      "all_resistances": 2
+      "all_resistances": 2,
+      "damage_mitigation": 2
     },
     "description": "Tier A"
   },
@@ -497,7 +510,7 @@
     "name": "Clean Cut Jewel",
     "tier": 5,
     "stats": {
-      "defense_ignored": 4
+      "defense_ignored": 8
     },
     "description": "Tier S"
   },
@@ -527,6 +540,15 @@
     "tier": 5,
     "stats": {
       "faster_cast_rate": 8
+    },
+    "description": "Tier S"
+  },
+  {
+    "id": "gem_pearlescento_jewel",
+    "name": "Pearlescento Jewel",
+    "tier": 5,
+    "stats": {
+      "defense": 40
     },
     "description": "Tier S"
   },
@@ -588,7 +610,10 @@
     "id": "gem_pristine_skull",
     "name": "Pristine Skull",
     "tier": 5,
-    "stats": {},
+    "stats": {
+      "life_steal": 12,
+      "life_replenish_pct": 12
+    },
     "color": "white",
     "description": "Tier S"
   },
@@ -642,8 +667,8 @@
     "tier": 6,
     "stats": {
       "to_vitality": 10,
-      "life_regeneration": 20,
-      "damage_return": 50
+      "life_replenish_pct": 20,
+      "damage_return": 40
     },
     "description": "Soulgem"
   },
@@ -694,7 +719,11 @@
   {
     "id": "s10_cthulhus_soul_gem",
     "name": "Cthulhu's Soul Gem",
-    "tier": 0,
-    "stats": {}
+    "tier": 6,
+    "stats": {
+      "all_resistances": 8,
+      "ignore_all_res": 5
+    },
+    "description": "Soulgem"
   }
 ]

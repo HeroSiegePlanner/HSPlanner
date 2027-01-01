@@ -16,6 +16,7 @@
     "tags": [
       "Passive"
     ],
+    "triggeredBuff": { "trigger": "when_struck", "chance": 100, "duration": 4 },
     "passiveStats": {
       "base": {
         "life_replenish": 3.5,
@@ -39,14 +40,14 @@
     "usesExtraSpellProjectiles": true,
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 3.0, "baseProjectiles": 1, "perExtraProjectile": 3.0, "confidence": "C", "note": "Per cast, aimed THROUGH the dummy centre (rule 38, directional skill; Po R4 (a), Resztki B): player to the side of the dummy, cursor on (x, y), so the aim line passes the centre. FIRST bolt (i = 0): White_Mage_Shadow_Bolt_obj starts 20 px from the player (x + lengthdir(20, dir), y WITHOUT +6; asm 0x1465c71c2 / 0x1465c721e), 4 px/frame, mask 59x35 x 0.75 rotated with the aim (oriented rectangle vs the precise r 12 dummy, rule 26a), tick_frequency 15 frames (clears at a + 15, +16, ...; rule 20), 2 s life; on first contact it brakes 0.1 px/frame^2 to 2 px/frame. Hits at frames 31, 34, 49 (Resztki B sb2.py; Po R4 card 31, 34, 52 - same count) = 3 hits of damage[1] = D = the main hit = 3.0 (Resztki B: confirmed C from Create_0 0x14b341f50, Alarm_0 0x14b3431d0, Step_0 0x14b3441d0, Step_1 0x14b344aa0; a sideways shift of 0-8 px changes none of the p6/p10 numbers; +-1 frame I). Variant cursor (x, y-24) (aim 8.53 deg, line passes 23.7 px from the centre): 2 hits per bolt (frames 32, 35 / 41, 44) - the old value, note only. baseProjectiles = 1 (n = ExtraSpellProj(ceil(1 + RSS394 %))); perExtraProjectile = 3.0: extra bolts (i >= 1, alarm[0] = 1 + 9 i) fly the same line and also hit 3 times (frames 40, 43, 58 for i = 1; was the midpoint 2.5). p6 (scale: 3, 3, 3, 3, 4, 4 hits for r = 0..5; Resztki B r4 = 4, not 3|4), p10 (speed: 3, 2, 2, 2, 1, 1), p11 (nova: 2 hits of D per bolt), p12 beams (+0.5r D on every hit), p13 wave (~1.6 hits), p14 cascade (3.00 / 3.20 / 3.53 / 4.01 / 4.76 / 6.17 hits per cast bolt, I), p1 shadow burn are subskill effects."},
+    "dummyHits": {"base": 3.0, "baseProjectiles": 1, "perExtraProjectile": 3.0, "confidence": "C", "note": "Per cast, aimed THROUGH the dummy centre (rule 38, directional skill; Po R4 (a), Resztki B): player to the side of the dummy, cursor on (x, y), so the aim line passes the centre. FIRST bolt (i = 0): White_Mage_Shadow_Bolt_obj starts 20 px from the player (x + lengthdir(20, dir), y WITHOUT +6; asm 0x1465c71c2 / 0x1465c721e), 4 px/frame, mask 59x35 x 0.75 rotated with the aim (oriented rectangle vs the precise r 12 dummy, rule 26a), tick_frequency 15 frames (clears at a + 15, +16, ...; rule 20), 2 s life (the hits all land while the bolt crosses the dummy, so hitModel carries no lifetime and Skill Duration adds no hit); on first contact it brakes 0.1 px/frame^2 to 2 px/frame. Hits at frames 31, 34, 49 (Resztki B sb2.py; Po R4 card 31, 34, 52 - same count) = 3 hits of damage[1] = D = the main hit = 3.0 (Resztki B: confirmed C from Create_0 0x14b341f50, Alarm_0 0x14b3431d0, Step_0 0x14b3441d0, Step_1 0x14b344aa0; a sideways shift of 0-8 px changes none of the p6/p10 numbers; +-1 frame I). Variant cursor (x, y-24) (aim 8.53 deg, line passes 23.7 px from the centre): 2 hits per bolt (frames 32, 35 / 41, 44) - the old value, note only. baseProjectiles = 1 (n = ExtraSpellProj(ceil(1 + RSS394 %))); perExtraProjectile = 3.0: extra bolts (i >= 1, alarm[0] = 1 + 9 i) fly the same line and also hit 3 times (frames 40, 43, 58 for i = 1; was the midpoint 2.5). p6 (scale: 3, 3, 3, 3, 4, 4 hits for r = 0..5; Resztki B r4 = 4, not 3|4), p10 (speed: 3, 2, 2, 2, 1, 1), p11 (nova: 2 hits of D per bolt), p12 beams (+0.5r D on every hit), p13 wave (~1.6 hits), p14 cascade (3.00 / 3.20 / 3.53 / 4.01 / 4.76 / 6.17 hits per cast bolt, I), p1 shadow burn are subskill effects."},
     "classId": "white_mage",
     "name": "Shadow Bolt",
     "kind": "active",
     "description": "Gather your inner darkness and unleash a powerful piercing shadow bolt that deals arcane damage to monsters on its path. The shadow bolt slows down after hitting a target.",
     "maxRank": 20,
     "requiresLevel": 1,
-    "hitModel": { "object": "White_Mage_Shadow_Bolt_Create", "tickFrequency": 0.25, "lifetime": 2 },
+    "hitModel": { "object": "White_Mage_Shadow_Bolt_Create", "tickFrequency": 0.25 },
     "ranks": [
       {
         "rank": 1,
@@ -113,10 +114,6 @@
         "name": "Consuming Flames",
         "description": "Chance to inflict shadow burn on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_shadow_burning_damage": 0},
-          "perRank": {"increased_shadow_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -236,7 +233,7 @@
       {
         "id": "warlocks_might",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1, -1, -1, -2, -2], "per": "use", "note": "hits per bolt r0..5 = 3, 2, 2, 2, 1, 1 vs base 3 (Po R4 (a), confirmed Resztki B; faster bolt = shorter contact); delta per bolt, extra bolts get the same delta; cursor (x, y-24) variant: 2, 2, 2, 1, 1, 1"}], "confidence": "C", "note": "Po R4 (a) + Resztki B (sb2.py), rule 38; hits relative to base 3.0 per bolt; delta is per bolt - the engine should scale it with the bolt count", "plannerFix": "planner projectile_speed 15 %/r without hit change; card: faster bolt gives fewer dummy hits (3 -> 2 -> 1)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [-1, -1, -1, -2, -2], "per": "use", "requires": "!shadow_flame&!shadows_grasp", "note": "hits per bolt r0..5 = 3, 2, 2, 2, 1, 1 vs base 3 (Po R4 (a), confirmed Resztki B; faster bolt = shorter contact); delta per bolt, extra bolts get the same delta; cursor (x, y-24) variant: 2, 2, 2, 1, 1, 1. Not with Shadow Flame's nova or Shadows Grasp's hands, which replace the bolt's hits whatever its speed (sim: 2 and 1 at every rank)"}], "confidence": "C", "note": "Po R4 (a) + Resztki B (sb2.py), rule 38; hits relative to base 3.0 per bolt; delta is per bolt - the engine should scale it with the bolt count", "plannerFix": "planner projectile_speed 15 %/r without hit change; card: faster bolt gives fewer dummy hits (3 -> 2 -> 1)"},
         "name": "Warlocks Might",
         "description": "Increases the projectile speed of shadow bolt.",
         "maxRank": 5,
@@ -260,7 +257,7 @@
       {
         "id": "shadow_beams",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1, 1.5], "per": "hit", "note": "beam on every bolt hit: floor(D*0.5r) per hit; value = 0.5r hits per base hit"}], "confidence": "I", "note": "card table p12 ([704] 50 %/r per hit; beam ends on dummy; not with p11)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1, 1.5, 2, 2.5, 3], "per": "hit", "note": "beam on every bolt hit: floor(D*0.5r) per hit; value = 0.5r hits per base hit"}], "confidence": "I", "note": "card table p12 ([704] 50 %/r per hit; beam ends on dummy; not with p11)"},
         "name": "Shadow Beams",
         "description": "Unleash beams of shadows towards monsters on hit.",
         "maxRank": 3,
@@ -291,7 +288,7 @@
       {
         "id": "shadow_cascade",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.2, 0.53, 1.01], "per": "use", "note": "mean hits per cast bolt incl. the cascade r0..3 = 3.00 / 3.20 / 3.53 / 4.01 (card R4 239#2 + PoR4, aim through the centre, rule 38) vs base 3.0 -> +0.20 / +0.53 / +1.01 (r1..3); chance 5r % per hit, 3 children at -12 / 0 / +12 deg, unbounded cascade; r4/r5 would be 4.76 / 6.17 (planner maxRank 3). Resztki B own simulation gives 3.34 / 3.79 / 4.40 (within 10 %, kept the card values); delta per bolt; (x, y-24) variant 2.00 / 2.25 / 2.54 / 2.97; not additive with p6/p10 and absent with p11"}], "confidence": "I", "note": "card R4 239#2 (MC 2 x 2500, asm 0x14522bed0 block 706) + PoR4 + Resztki B (independent simulation, stays I); replaces the old closed-form F estimate", "plannerFix": "planner has on_hit chance 5r with no effect; cascade is a branching process (3 children from the parent position + 12 px), not modelled"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.2, 0.53, 1.01, 1.76, 3.17], "per": "use", "note": "mean hits per cast bolt incl. the cascade r0..3 = 3.00 / 3.20 / 3.53 / 4.01 (card R4 239#2 + PoR4, aim through the centre, rule 38) vs base 3.0 -> +0.20 / +0.53 / +1.01 (r1..3); chance 5r % per hit, 3 children at -12 / 0 / +12 deg, unbounded cascade; r4/r5 would be 4.76 / 6.17 (planner maxRank 3). Resztki B own simulation gives 3.34 / 3.79 / 4.40 (within 10 %, kept the card values); delta per bolt; (x, y-24) variant 2.00 / 2.25 / 2.54 / 2.97; not additive with p6/p10 and absent with p11"}], "confidence": "I", "note": "card R4 239#2 (MC 2 x 2500, asm 0x14522bed0 block 706) + PoR4 + Resztki B (independent simulation, stays I); replaces the old closed-form F estimate", "plannerFix": "planner has on_hit chance 5r with no effect; cascade is a branching process (3 children from the parent position + 12 px), not modelled"},
         "name": "Shadow Cascade",
         "description": "Shadow bolt has a chance to burst into smaller shadow bolts on hit. This effect can occur infinitely.",
         "maxRank": 3,
@@ -316,6 +313,7 @@
     "tags": [
       "Passive"
     ],
+    "triggeredBuff": { "trigger": "on_kill", "chance": 100, "duration": 6 },
     "passiveStats": {
       "base": {
         "movement_speed": 1,
@@ -416,7 +414,7 @@
       {
         "id": "last_mortal_act",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.1, 0.2, 0.3], "per": "use", "note": "the soul (Soul_Spurn_Damaging_obj, floor(D*0.1r), full modifiers via InheritModifiers) is created at the hit enemy (x, y), stands ~20 frames growing and hits the dummy exactly once before flying to the player: +0.1r D per AoE hit (r3: +30 %); with p12 one soul per 1.25 s tick"}], "confidence": "C", "note": "R4 240#0 (asm 0x14511e8f2/0x14511e941, 0x14b3536dd; mechanism C, frame order +-1 I); was a 0-1 hit midpoint 0.5"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6], "per": "use", "note": "the soul (Soul_Spurn_Damaging_obj, floor(D*0.1r), full modifiers via InheritModifiers) is created at the hit enemy (x, y), stands ~20 frames growing and hits the dummy exactly once before flying to the player: +0.1r D per AoE hit (r3: +30 %); with p12 one soul per 1.25 s tick"}], "confidence": "C", "note": "R4 240#0 (asm 0x14511e8f2/0x14511e941, 0x14b3536dd; mechanism C, frame order +-1 I); was a 0-1 hit midpoint 0.5"},
         "name": "Last Mortal Act",
         "description": "Ripped souls deal a portion of the damage.",
         "maxRank": 3,
@@ -448,15 +446,15 @@
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "arcane_skill_damage": 0 },
-            "perRank": { "arcane_skill_damage": 30 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 30 }
           }
         }
       },
       {
         "id": "consume",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15], "per": "use", "note": "second AoE with chance 3r % per cast, one hit of D each"}], "confidence": "I", "note": "card table p4 (+1 loop pass, alarm 0.15 s)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "per": "use", "note": "second AoE with chance 3r % per cast, one hit of D each"}], "confidence": "I", "note": "card table p4 (+1 loop pass, alarm 0.15 s)"},
         "name": "Consume",
         "description": "Chance on cast to unleash an additional soul spurn.",
         "maxRank": 5,
@@ -625,7 +623,7 @@
     "movementDuringUse": 85,
     "range": 320,
     "baseCastRate": 1.75,
-    "damageFormula": { "base": 0, "perLevel": 11 },
+    "damageFormula": { "base": 0, "perLevel": 14 },
     "manaCostFormula": {
       "base": 5,
       "perLevel": 1
@@ -652,7 +650,7 @@
       {
         "source": "Intelligence",
         "stat": "arcane_skill_damage",
-        "value": 6.25,
+        "value": 7.25,
         "per": "attribute_point"
       }
     ],
@@ -688,10 +686,6 @@
         "name": "Shadowflame Affliction",
         "description": "Chance to inflict shadow burn on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_shadow_burning_damage": 0},
-          "perRank": {"increased_shadow_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -772,26 +766,26 @@
         "description": "Increases the damage dealt by restless spirits over time.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 3}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 3}
         }
       },
       {
         "id": "shattering_spirits",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "other", "byRank": [30, 60, 90, 120, 150], "note": "arcane break % applied with chance 3r % per CAST (value = break %)"}], "confidence": "C", "note": "card table p9 ([979])", "plannerFix": "planner rolls 3r % on_hit; card rolls once per cast"},
+        "dummy": {"effects": [{"kind": "other", "byRank": [37.5, 75, 112.5, 150], "note": "arcane break % applied with chance 3r % per CAST (value = break %)"}], "confidence": "C", "note": "card table p9 ([979])", "plannerFix": "planner rolls 3r % on_hit; card rolls once per cast"},
         "name": "Shattering Spirits",
         "description": "Chance to inflict arcane break on hit.",
-        "maxRank": 5,
+        "maxRank": 4,
         "effects": {
           "base": {"arcane_break": 0},
-          "perRank": {"arcane_break": 30}
+          "perRank": {"arcane_break": 37.5}
         },
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 3 },
+          "chance": { "base": 0, "perRank": 5 },
           "appliesStates": [
-            { "state": "arcane_break", "amount": { "base": 0, "perRank": 30 } }
+            { "state": "arcane_break", "amount": { "base": 0, "perRank": 37.5 } }
           ]
         }
       },
@@ -822,7 +816,7 @@
       {
         "id": "master_of_spirits",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [23.4, 62.4, 117.0], "per": "use", "note": "transformation: spirits skipped; masters (3r) shoot Shadow Bolts every 1.35 s during lifetime 2.5 s (1+50 %/r): per use m*N_b*2.6, m=3r, N_b=1+floor((T-0.1)/1.35), T=2.5(1+0.5r) -> N_b 3/4/5"}, {"kind": "cooldown_s", "byRank": [8, 8, 8], "note": "cooldown +8 s (GetTalentCooldown#237 A=8)"}], "confidence": "I", "note": "card table p12 (C/I; h_SB = 2.6 per bolt)", "plannerFix": "planner models masters as summon count only; card: shadow bolts from masters, cooldown +8 s"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [23.4, 62.4, 117.0, 187.2, 273.0, 374.4], "per": "use", "note": "transformation: spirits skipped; masters (3r) shoot Shadow Bolts every 1.35 s during lifetime 2.5 s (1+50 %/r): per use m*N_b*2.6, m=3r, N_b=1+floor((T-0.1)/1.35), T=2.5(1+0.5r) -> N_b 3/4/5"}, {"kind": "cooldown_s", "byRank": [8, 8, 8], "note": "cooldown +8 s (GetTalentCooldown#237 A=8)"}], "confidence": "I", "note": "card table p12 (C/I; h_SB = 2.6 per bolt)", "plannerFix": "planner models masters as summon count only; card: shadow bolts from masters, cooldown +8 s"},
         "name": "Master of Spirits",
         "description": "Summon multiple spirit servants following you and unleashing shadow bolts towards nearby monsters. Restless Spirits now has a cooldown.",
         "maxRank": 3,
@@ -834,7 +828,7 @@
       {
         "id": "soul_termination",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.75, 1.5, 2.25], "per": "hit", "note": "first spirit hit makes an Explosion_Item with floor(D*0.75r) and destroys the spirit: +0.75r hits per spirit hit"}], "confidence": "C", "note": "card table p13 ([709])"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.75, 1.5, 2.25, 3.0, 3.75, 4.5], "per": "hit", "note": "first spirit hit makes an Explosion_Item with floor(D*0.75r) and destroys the spirit: +0.75r hits per spirit hit"}], "confidence": "C", "note": "card table p13 ([709])"},
         "name": "Soul Termination",
         "description": "Restless spirits explode on hit dealing a portion of their damage as area of effect damage.",
         "maxRank": 3,
@@ -872,12 +866,13 @@
       }
     ],
     "tags": [
-      "Aura"
+      "Aura",
+      "Spell"
     ],
     "damageType": "arcane",
     "damageFormula": {
-      "base": 1,
-      "perLevel": 13
+      "base": 0,
+      "perLevel": 16.5
     },
     "bonusSources": [
       {
@@ -901,7 +896,7 @@
       {
         "source": "Intelligence",
         "stat": "arcane_skill_damage",
-        "value": 7.75,
+        "value": 8.75,
         "per": "attribute_point"
       }
     ],
@@ -999,8 +994,8 @@
         "description": "Chance to critically hit with increased critical strike damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_chance": 0, "crit_damage": 0},
-          "perRank": {"crit_chance": 3, "crit_damage": 20}
+          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
+          "perRank": {"spell_crit_chance": 3, "spell_crit_damage": 20}
         }
       },
       {
@@ -1026,13 +1021,13 @@
         "maxRank": 5,
         "effects": {
           "base": {"arcane_break": 0},
-          "perRank": {"arcane_break": 15}
+          "perRank": {"arcane_break": 25}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "appliesStates": [
-            { "state": "arcane_break", "amount": { "base": 0, "perRank": 15 } }
+            { "state": "arcane_break", "amount": { "base": 0, "perRank": 25 } }
           ]
         }
       },
@@ -1091,10 +1086,6 @@
         "name": "Burning Darkness",
         "description": "Inflicts shadow burn and slow on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_shadow_burning_damage": 0},
-          "perRank": {"increased_shadow_burning_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1203,7 +1194,7 @@
       {
         "id": "mark_of_the_beast",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0, 0, 0, 0, 0], "per": "use", "note": "already modelled by planner summon_max_amount; crows (3r) orbit the cast point at 96 px; dummy is ~24 px from centre -> no contact (~72 px gap). If the dummy sat on the ring: ~4 hits per crow x 0.25r D x chance 4r %"}], "confidence": "I", "note": "card table p3 (geometry I)", "plannerFix": "planner gives crows 25 %/r of total per proc (chance 4r %); card's orbit radius 96 px never touches a centred dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "byRank": [0, 0, 0, 0, 0], "per": "use", "note": "already modelled by planner summon_max_amount; crows (3r) orbit the cast point at 96 px; dummy is ~24 px from centre -> no contact (~72 px gap). If the dummy sat on the ring: ~4 hits per crow x 0.25r D x chance 4r %"}], "confidence": "I", "note": "card table p3 (geometry I)", "plannerFix": "planner gives crows 25 %/r of total per proc (chance 4r %); card's orbit radius 96 px never touches a centred dummy"},
         "name": "Mark of the Beast",
         "description": "Chance on cast to spawn crows circling around the target location for a short duration dealing additional damage.",
         "maxRank": 5,
@@ -1298,10 +1289,6 @@
         "name": "False Prophecy",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1356,7 +1343,7 @@
       {
         "id": "soul_combustion",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1.63, 1.81, 2.0], "per": "use", "note": "transformation: no mark; Stun_obj hit D + Soul_Combustion explosion floor(D*(1+0.4r)) x f_det. Uses the card's example f_det=0.45 (upper bound f_det=1: 2.4 / 2.8 / 3.2)"}], "confidence": "I", "note": "card table p14 (R3 class 'brak' for explosion)", "plannerFix": "planner has 0 hits and arcane 40 %/r (LSSD); card: 1 + f_det*(1+0.4r) hits per cast"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "set_hits", "byRank": [1.63, 1.81, 2.0, 2.18, 2.37, 2.55], "per": "use", "note": "transformation: no mark; Stun_obj hit D + Soul_Combustion explosion floor(D*(1+0.4r)) x f_det. Uses the card's example f_det=0.45 (upper bound f_det=1: 2.4 / 2.8 / 3.2)"}], "confidence": "I", "note": "card table p14 (R3 class 'brak' for explosion)", "plannerFix": "planner has 0 hits and arcane 40 %/r (LSSD); card: 1 + f_det*(1+0.4r) hits per cast"},
         "name": "Soul Combustion",
         "description": "Satan´s mark causes target souls to explode after a short delay dealing increased damage.",
         "maxRank": 3,
@@ -1389,7 +1376,7 @@
     "damageType": "arcane",
     "damageFormula": {
       "base": 0,
-      "perLevel": 28
+      "perLevel": 25
     },
     "bonusSources": [
       {
@@ -1428,14 +1415,14 @@
     "usesExtraSpellProjectiles": true,
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 15.0, "baseProjectiles": 10, "perExtraProjectile": 1.5, "confidence": "I", "note": "Per cast (cooldown 14 s*(1 - 0.08 r3), engine side; abilityInstantCast - no rule-37 animation lock), placed at the cursor (x, y-24), player to the side (Resztki E: the controller spawns at T = player + lengthdir(tupm[6], tupm[7]) = 6 px above the cursor, asm 0x1465d6107; march direction from (x, y+6) to the cursor): White_Mage_Black_Mass_Controller_obj spawns skillAmount = ExtraSpellProj(10 + 3 r1) = 10 waves, one every 0.25 s; each wave is a row of floor(400/48) = 8 White_Mage_Black_Mass_Cultist_obj walking along the aim (1.5 px/frame, tick_frequency 21 frames, 5 s life; per-cultist offset 200 - 48 i + s with s = 0, +24, 0, -24 cycling). R4 CORRECTION of R3: the base skillSize is 1*(1 + p7), NOT 2 (the doubling sits inside the rank(p14) > 0 branch, asm 0x1465d1a7f / 0x1465d2dde), so the sprite Left mask is x -20..+12, y -38..+12 and covers the dummy (23.7 px across, 3.6 px along the march) for only 1-2 cultists per wave, each with 1 hit (contact shorter than the 21-frame tick): waves give 1 / 2 / 1 / 2 hits = 1.5 hits per wave (cursor (x, y): 2 / 1 / 2 / 1, also 1.5) x 10 waves = 15 hits of damage[1] = D = the main hit = 15.0 (was 50 with the wrong scale 2; the unmirrored mask at positive xscale and the player-to-the-side layout are I; Resztki E re-simulated bm3.py and left the base unchanged). baseProjectiles = 10 (waves; the planner has no baseProjectiles, unit = waves); perExtraProjectile = 1.5 = hits per extra wave (p1 Dark Gathering +3 waves per rank, gear extra projectiles). p2 (speed: 1.5 per wave for all r), p7 (scale: 1.5, 1.5, 2, 2, 2, 2.5 per wave for r = 0..5, Resztki E; cursor (x, y): 1.5, 1.5, 2, 2, 3, 4), p13 (static grid: 4 cultists cover the dummy at r1 = r7 = 0, 14 hits each = 56), p14 (one bishop, 0.5 s cooldown, 3 hits), p12 (convergence circle, not recomputed for scale 1), p5 and p8/p10 are subskill effects."},
+    "dummyHits": {"base": 15.0, "baseProjectiles": 10, "perExtraProjectile": 1.5, "confidence": "I", "note": "Per cast (cooldown 14 s*(1 - 0.08 r3), engine side; abilityInstantCast - no rule-37 animation lock), placed at the cursor (x, y-24), player to the side (Resztki E: the controller spawns at T = player + lengthdir(tupm[6], tupm[7]) = 6 px above the cursor, asm 0x1465d6107; march direction from (x, y+6) to the cursor): White_Mage_Black_Mass_Controller_obj spawns skillAmount = ExtraSpellProj(10 + 3 r1) = 10 waves, one every 0.25 s; each wave is a row of floor(400/48) = 8 White_Mage_Black_Mass_Cultist_obj walking along the aim (1.5 px/frame, tick_frequency 21 frames, 5 s life; per-cultist offset 200 - 48 i + s with s = 0, +24, 0, -24 cycling). R4 CORRECTION of R3: the base skillSize is 1*(1 + p7), NOT 2 (the doubling sits inside the rank(p14) > 0 branch, asm 0x1465d1a7f / 0x1465d2dde), so the sprite Left mask is x -20..+12, y -38..+12 and covers the dummy (23.7 px across, 3.6 px along the march) for only 1-2 cultists per wave, each with 1 hit (contact shorter than the 21-frame tick; the cultists march past, so hitModel carries no lifetime and Skill Duration adds no hit): waves give 1 / 2 / 1 / 2 hits = 1.5 hits per wave (cursor (x, y): 2 / 1 / 2 / 1, also 1.5) x 10 waves = 15 hits of damage[1] = D = the main hit = 15.0 (was 50 with the wrong scale 2; the unmirrored mask at positive xscale and the player-to-the-side layout are I; Resztki E re-simulated bm3.py and left the base unchanged). baseProjectiles = 10 (waves; the planner has no baseProjectiles, unit = waves); perExtraProjectile = 1.5 = hits per extra wave (p1 Dark Gathering +3 waves per rank, gear extra projectiles). p2 (speed: 1.5 per wave for all r), p7 (scale: 1.5, 1.5, 2, 2, 2, 2.5 per wave for r = 0..5, Resztki E; cursor (x, y): 1.5, 1.5, 2, 2, 3, 4), p13 (static grid: 4 cultists cover the dummy at r1 = r7 = 0, 14 hits each = 56), p14 (one bishop, 0.5 s cooldown, 3 hits), p12 (convergence circle, not recomputed for scale 1), p5 and p8/p10 are subskill effects."},
     "classId": "white_mage",
     "name": "Black Mass",
     "kind": "active",
     "description": "Summon all the coven's cultists to march in the name of satan inflicting arcane damage to monsters on their path.",
     "maxRank": 20,
     "requiresLevel": 30,
-    "hitModel": { "object": "White_Mage_Black_Mass_Cultist_Create", "tickFrequency": 0.35, "lifetime": 5 },
+    "hitModel": { "object": "White_Mage_Black_Mass_Cultist_Create", "tickFrequency": 0.35 },
     "ranks": [
       {
         "rank": 1,
@@ -1499,13 +1486,13 @@
       {
         "id": "dark_gathering",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15], "note": "extra waves: ExtraSpellProj(10+3r); perExtraProjectile 5 hits per wave"}], "confidence": "C", "note": "card table p1 (planner label summon_max_amount +3r = same count)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [3, 6, 9, 12, 15, 18, 21, 24], "per": "use", "requires": "!cult_bishops|loyal_followers_13|protective_circle", "note": "plain waves only: Cult Bishops, Loyal Followers' grid and Protective Circle keep their own set_hits; skillAmount ReturnExtraSpellProjectiles(10 + summon_max_amount 2 r) waves, each 1.5 hits on the dummy (preview sim 15 + 3 r); the node adds no projectile_count, so a projectiles row never reached the engine"}], "confidence": "C", "note": "card table p1; rows from the preview sim (2026-12-11)"},
         "name": "Dark Gathering",
         "description": "Increases the amount of cultists.",
         "maxRank": 5,
         "effects": {
           "base": {"summon_max_amount": 0},
-          "perRank": {"summon_max_amount": 3}
+          "perRank": {"summon_max_amount": 2}
         }
       },
       {
@@ -1517,7 +1504,7 @@
         "maxRank": 5,
         "effects": {
           "base": {"movement_speed": 0},
-          "perRank": {"movement_speed": 15}
+          "perRank": {"movement_speed": 10}
         }
       },
       {
@@ -1547,7 +1534,7 @@
       {
         "id": "the_devil_within",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125], "per": "hit", "note": "Blood Ripple: chance 3r % per cultist hit, floor(D*0.15r): expected 0.0045 r^2 D per hit"}], "confidence": "C", "note": "card table p5 ([683])"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125, 0.162, 0.2205, 0.288], "per": "hit", "note": "Blood Ripple: chance 3r % per cultist hit, floor(D*0.15r): expected 0.0045 r^2 D per hit"}], "confidence": "C", "note": "card table p5 ([683])"},
         "name": "The Devil Within",
         "description": "Chance to unleash a ripple of blood on hit dealing additional damage.",
         "maxRank": 5,
@@ -1600,7 +1587,7 @@
       {
         "id": "eternal_corruption",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.3, 0.6, 0.9, 1.2, 1.5], "per": "use", "note": "second loop set (+1 to the wave loop) with chance 2r % per cast: x(1 + 0.02r) on the 15 base hits per cast = 0.3r extra hits per use"}], "confidence": "I", "note": "card table p9 re-based on the R4 base 15 hits per cast (planner of_total 100 with chance 2r % = same expectation)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4], "per": "use", "note": "second loop set (+1 to the wave loop) with chance 2r % per cast: x(1 + 0.02r) on the 15 base hits per cast = 0.3r extra hits per use"}], "confidence": "I", "note": "card table p9 re-based on the R4 base 15 hits per cast (planner of_total 100 with chance 2r % = same expectation)"},
         "name": "Eternal Corruption",
         "description": "Chance on cast to summon an additional black mass.",
         "maxRank": 5,
@@ -1646,7 +1633,7 @@
         "maxRank": 3,
         "effects": {
           "base": {"of_total_damage": 0},
-          "perRank": {"of_total_damage": 40}
+          "perRank": {"of_total_damage": 25}
         }
       },
       {
@@ -1669,8 +1656,8 @@
         "description": "Send forward a cult bishop inflicting burning, dealing increased damage according to your energy and stunning monsters on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "conversion_energy": 0, "cooldown_added": -13.5},
-          "perRank": {"increased_burning_damage": 50, "conversion_energy": 25, "cooldown_added": 0}
+          "base": {"conversion_energy": 0, "cooldown_added": -13.5},
+          "perRank": {"conversion_energy": 25, "cooldown_added": 0}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1756,7 +1743,7 @@
       {
         "id": "lamb_of_god",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Lamb of God: chance 3r % per hit, buff 72 (flames spread while the target moves); 0 on a stationary dummy"}], "confidence": "I", "note": "card table p1", "plannerFix": "planner adds +10 %/r of total per proc; card: buff 72 only matters for a moving target (0 on stationary dummy)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "Lamb of God: chance 3r % per hit, buff 72 (flames spread while the target moves); 0 on a stationary dummy"}], "confidence": "I", "note": "card table p1", "plannerFix": "planner adds +10 %/r of total per proc; card: buff 72 only matters for a moving target (0 on stationary dummy)"},
         "name": "Lamb of God",
         "description": "Chance on hit to set monsters on fire causing them to spread flames while moving.",
         "maxRank": 5,
@@ -1772,7 +1759,7 @@
       {
         "id": "flame_of_the_heavens",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 1, 2, 2, 4], "per": "use", "requires": "word_of_god", "note": "tick x(1 - 8 %/r): hits r0..5 = 7, 7, 8, 9, 9, 11 (R3 tick model) vs 7 -- valid only when the mask reaches the dummy, i.e. with p10 r >= 2 (Resztki E); with p10 r < 2 the flame never touches the dummy and all values are 0"}], "confidence": "C", "note": "card table p2 (R3 245#0) + Resztki E (table valid only at r10 >= 2); hits relative to the 7 hits that exist only with p10 r >= 2 (the engine base is 0)", "plannerFix": "planner models 8 %/r as faster_cast_rate; card: shorter tick adds hits (7 -> 11), only with p10 r >= 2"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 1, 2, 2, 4, 4, 6, 9], "per": "use", "requires": "!word_of_god=0|word_of_god=1", "note": "tick x(1 - 8 %/r): hits r0..5 = 7, 7, 8, 9, 9, 11 (R3 tick model; the preview sim gives 10 at r5, pinned) and r6..8 = 11, 13, 16 (preview sim 2026-12-11) vs 7 -- valid only when the mask reaches the dummy, i.e. with p10 r >= 2 (Resztki E); with p10 r < 2 the flame never touches the dummy and all values are 0"}], "confidence": "C", "note": "card table p2 (R3 245#0) + Resztki E (table valid only at r10 >= 2); hits relative to the 7 hits that exist only with p10 r >= 2 (the engine base is 0)", "plannerFix": "planner models 8 %/r as faster_cast_rate; card: shorter tick adds hits (7 -> 11), only with p10 r >= 2"},
         "name": "Flame of the Heavens",
         "description": "Increases the tick frequency of heavenly fire.",
         "maxRank": 5,
@@ -1800,10 +1787,6 @@
         "name": "Scorched Retribution",
         "description": "Inflicts burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
@@ -1910,7 +1893,7 @@
       {
         "id": "chain_of_fire",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0625, 0.15, 0.2625], "per": "hit", "note": "chain (N0, 1 hit of D*(1 + 0.25r)) with chance 5r % on EVERY flame hit: 0.05 r (1 + 0.25 r) per flame hit; was 0.35 r (1 + 0.25 r) per use assuming 7 flame hits, now per hit because the base is 0 (appears only with p10 r >= 2)"}], "confidence": "I", "note": "card table p12 (druga runda: chain N0 1 hit, chance 5r % per hit) re-based per flame hit since the dummy base is now 0 (Resztki E)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.0625, 0.15, 0.2625, 0.4, 0.5625, 0.75], "per": "hit", "note": "chain (N0, 1 hit of D*(1 + 0.25r)) with chance 5r % on EVERY flame hit: 0.05 r (1 + 0.25 r) per flame hit; was 0.35 r (1 + 0.25 r) per use assuming 7 flame hits, now per hit because the base is 0 (appears only with p10 r >= 2)"}], "confidence": "I", "note": "card table p12 (druga runda: chain N0 1 hit, chance 5r % per hit) re-based per flame hit since the dummy base is now 0 (Resztki E)"},
         "name": "Chain of Fire",
         "description": "Chance to unleash a chain of fire on hit dealing increased damage.",
         "maxRank": 3,
@@ -2070,7 +2053,7 @@
       {
         "id": "manabinded_cast",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15], "per": "use", "note": "Manabinded Cast: chance 3r % per hit gives Smite of D*(1+energy*0.15r): +2 x 0.03 r hits per use (energy factor taken as 1)"}], "confidence": "C", "note": "card table p1 ([688])", "plannerFix": "planner gives conversion_energy 15 %/r on on_hit chance 3r; card: Smite object (extra hit) per hit"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "per": "use", "note": "Manabinded Cast: chance 3r % per hit gives Smite of D*(1+energy*0.15r): +2 x 0.03 r hits per use (energy factor taken as 1)"}], "confidence": "C", "note": "card table p1 ([688])", "plannerFix": "planner gives conversion_energy 15 %/r on on_hit chance 3r; card: Smite object (extra hit) per hit"},
         "name": "Manabinded Cast",
         "description": "Chance to smite monsters with a pillar of searing light on hit dealing additional damage according to your energy.",
         "maxRank": 5,
@@ -2091,8 +2074,8 @@
         "description": "Increases damage dealt by burst of light and a chance to inflict burning on hit.",
         "maxRank": 5,
         "effects": {
-          "base": {"increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_burning_damage": 20, "subtree_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         },
         "proc": {
           "trigger": "on_hit",
@@ -2140,7 +2123,7 @@
       {
         "id": "total_illumination",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [0.03, 0.12, 0.27, 0.48, 0.75], "note": "expected extra beams: chance 3r % per cast x r extra beams (0.03 r^2); beams fall beside the dummy, perExtraProjectile 0 gives no hits"}, {"kind": "extra_hits", "byRank": [0.06, 0.12, 0.18, 0.24, 0.3], "per": "use", "replacesProjectileHits": true, "note": "chance 3r % per cast of n = 1 + r beams every 12 deg around the aim: for the dummy 160 px to the side and the aim through the centre (Resztki D, horizontal) n = 2..6 hit with 2 beams (was 1 for odd n): +2 hits for r = 1..5 -> 0.03r x 2 = 0.06r; vertical azimuth: +2 only for r = 1, 3, 5; beam margin 0.6 px (27.4 vs 28) I; p12 widens the strip (more beams hit)"}], "confidence": "I", "note": "Resztki D (bl2.py, 2 rays for n >= 2 horizontally) + PoR4 (a); beams hit 2 times each, hits relative to base 2.0; replaces the projectile conversion (perExtraProjectile 0)"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [0.03, 0.12, 0.27, 0.48, 0.75, 1.08, 1.47, 1.92], "note": "expected extra beams: chance 3r % per cast x r extra beams (0.03 r^2); beams fall beside the dummy, perExtraProjectile 0 gives no hits"}, {"kind": "extra_hits", "byRank": [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48], "per": "use", "replacesProjectileHits": true, "note": "chance 3r % per cast of n = 1 + r beams every 12 deg around the aim: for the dummy 160 px to the side and the aim through the centre (Resztki D, horizontal) n = 2..6 hit with 2 beams (was 1 for odd n): +2 hits for r = 1..5 -> 0.03r x 2 = 0.06r; vertical azimuth: +2 only for r = 1, 3, 5; beam margin 0.6 px (27.4 vs 28) I; p12 widens the strip (more beams hit)"}], "confidence": "I", "note": "Resztki D (bl2.py, 2 rays for n >= 2 horizontally) + PoR4 (a); beams hit 2 times each, hits relative to base 2.0; replaces the projectile conversion (perExtraProjectile 0)"},
         "name": "Total Illumination",
         "description": "Chance on cast to unleash additional bursts in an arc.",
         "maxRank": 5,
@@ -2156,7 +2139,7 @@
       {
         "id": "forking_glare",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.12, 0.23, 0.34, 0.45, 0.56], "per": "use", "note": "Forking Glare: one new beam once per cast if any of the 2 hits rolls chance 3r %; beam hits the dummy ~2 times"}], "confidence": "I", "note": "card table p6 ([689])", "plannerFix": "planner counts +100 % of total per hit proc (~1 hit); card: once per cast, beam of ~2 hits"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.12, 0.23, 0.34, 0.45, 0.56, 0.66, 0.75, 0.84], "per": "use", "note": "Forking Glare: one new beam once per cast if any of the 2 hits rolls chance 3r %; beam hits the dummy ~2 times"}], "confidence": "I", "note": "card table p6 ([689])", "plannerFix": "planner counts +100 % of total per hit proc (~1 hit); card: once per cast, beam of ~2 hits"},
         "name": "Forking Glare",
         "description": "Chance to unleash an additional burst of light from a nearby monster on hit.",
         "maxRank": 5,
@@ -2184,7 +2167,7 @@
       {
         "id": "light_orb",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15], "per": "use", "note": "extra Burst_Of_Light_Orb with chance 3r % per cast: ~1 hit of D"}], "confidence": "I", "note": "card table p8", "plannerFix": "planner has on_cast chance 3r with no effect; card: +1 hit of D"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "per": "use", "note": "extra Burst_Of_Light_Orb with chance 3r % per cast: ~1 hit of D"}], "confidence": "I", "note": "card table p8", "plannerFix": "planner has on_cast chance 3r with no effect; card: +1 hit of D"},
         "name": "Light Orb",
         "description": "Chance on cast to unleash an orb of light briefly bursting into a burst of light.",
         "maxRank": 5,
@@ -2205,7 +2188,7 @@
       {
         "id": "blinding_light",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.016, 0.064, 0.144, 0.256, 0.4], "per": "hit", "note": "Blinding Light: chance 4r % per hit -> Universal Damage Return floor(D*0.4r) + stun 3 s: 0.04r*0.4r D per hit"}], "confidence": "C", "note": "card table p10 ([690])", "plannerFix": "planner adds +40 %/r arcane damage (LSSD) on the proc; card: separate return object of 0.4r*D with chance 4r %"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.016, 0.064, 0.144, 0.256, 0.4, 0.576, 0.784, 1.024], "per": "hit", "note": "Blinding Light: chance 4r % per hit -> Universal Damage Return floor(D*0.4r) + stun 3 s: 0.04r*0.4r D per hit"}], "confidence": "C", "note": "card table p10 ([690])", "plannerFix": "planner adds +40 %/r arcane damage (LSSD) on the proc; card: separate return object of 0.4r*D with chance 4r %"},
         "name": "Blinding Light",
         "description": "Chance to inflict stun and deal increased damage on hit.",
         "maxRank": 5,
@@ -2222,7 +2205,7 @@
       {
         "id": "holy_beam",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9], "note": "extra beams in the arc (3r)"}, {"kind": "extra_hits", "byRank": [2, 2, 2], "per": "use", "replacesProjectileHits": true, "note": "n = 1 + 3r beams (4, 7, 10) every 12 deg around the aim: 2 beams cross the dummy (Resztki D horizontal: 2 for every r; vertical azimuth 2, 1, 2 for r = 1..3) x 2 hits each, minus the base beam: +2 hits per cast; planner maxRank 3 (card table lists r4-5 too); margin 0.6 px I"}], "confidence": "I", "note": "R4 246#0 + PoR4 (a) + Resztki D (bl2.py, rule 38 aim through the centre); hits relative to base 2.0; replaces the projectile conversion"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18], "note": "extra beams in the arc (3r)"}, {"kind": "extra_hits", "byRank": [2, 2, 2], "per": "use", "replacesProjectileHits": true, "note": "n = 1 + 3r beams (4, 7, 10) every 12 deg around the aim: 2 beams cross the dummy (Resztki D horizontal: 2 for every r; vertical azimuth 2, 1, 2 for r = 1..3) x 2 hits each, minus the base beam: +2 hits per cast; planner maxRank 3 (card table lists r4-5 too); margin 0.6 px I"}], "confidence": "I", "note": "R4 246#0 + PoR4 (a) + Resztki D (bl2.py, rule 38 aim through the centre); hits relative to base 2.0; replaces the projectile conversion"},
         "name": "Holy Beam",
         "description": "Unleash multiple bursts of light in an arc on hit.",
         "maxRank": 3,
@@ -2234,7 +2217,7 @@
       {
         "id": "burning_smite",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [100, 200, 300], "note": "LSSD += 100 %/r and beam width x(1+100 %/r)"}, {"kind": "extra_hits", "byRank": [1.4, 2.8, 4.2], "per": "use", "note": "Burning Smite: chance 10r % per beam hit makes a Heavenly Fire (7 hits of D): 0.1r * 2 hits * 7 = 1.4r hits per use"}], "confidence": "C", "note": "card table p12 ([691])", "plannerFix": "planner has on_hit chance 10r with arcane 100 %/r and burning/slow states but no 7-hit flame"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [100, 200, 300], "note": "LSSD += 100 %/r and beam width x(1+100 %/r)"}, {"kind": "extra_hits", "byRank": [1.4, 2.8, 4.2, 5.6, 7.0, 8.4], "per": "use", "note": "Burning Smite: chance 10r % per beam hit makes a Heavenly Fire (7 hits of D): 0.1r * 2 hits * 7 = 1.4r hits per use"}], "confidence": "C", "note": "card table p12 ([691])", "plannerFix": "planner has on_hit chance 10r with arcane 100 %/r and burning/slow states but no 7-hit flame"},
         "effects": {
           "base": {"subtree_damage": 0},
           "perRank": {"subtree_damage": 100}
@@ -2246,8 +2229,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
           "effects": {
-            "base": { "arcane_skill_damage": 0, "projectile_size": 0 },
-            "perRank": { "arcane_skill_damage": 100, "projectile_size": 100 }
+            "base": { "projectile_size": 0 },
+            "perRank": { "projectile_size": 100 }
           },
           "appliesStates": ["burning", "slow"]
         }
@@ -2407,7 +2390,7 @@
       {
         "id": "holy_discharge",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.015, 0.06, 0.135], "per": "hit", "note": "Holy Discharge: chance 5r % per chain hit makes Smite of D*0.3r: 0.05r * 0.3r D per hit"}], "confidence": "C", "note": "card table p3 ([693])"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.015, 0.06, 0.135, 0.24, 0.375, 0.54], "per": "hit", "note": "Holy Discharge: chance 5r % per chain hit makes Smite of D*0.3r: 0.05r * 0.3r D per hit"}], "confidence": "C", "note": "card table p3 ([693])"},
         "name": "Holy Discharge",
         "description": "Chance to smite monsters with holy lightning on hit dealing additional damage.",
         "maxRank": 3,
@@ -2423,7 +2406,7 @@
       {
         "id": "divine_divergence",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0075, 0.03, 0.0675, 0.12, 0.1875], "per": "use", "note": "Divine Divergence: chance 3r % per chain hit makes a new chain (N0, 1 hit of D*0.25r): 0.0075 r^2 hits per use"}], "confidence": "C", "note": "card table p4 ([694]; druga runda N0)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0075, 0.03, 0.0675, 0.12, 0.1875, 0.27, 0.3675, 0.48], "per": "use", "note": "Divine Divergence: chance 3r % per chain hit makes a new chain (N0, 1 hit of D*0.25r): 0.0075 r^2 hits per use"}], "confidence": "C", "note": "card table p4 ([694]; druga runda N0)"},
         "name": "Divine Divergence",
         "description": "Chance to unleash an additional chain of holy light on hit.",
         "maxRank": 5,
@@ -2439,7 +2422,7 @@
       {
         "id": "amplifying_prayer",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Amplifying Prayer: +3 %/r damage per bounce; a single dummy gets no bounce hit"}], "confidence": "C", "note": "card table p5", "plannerFix": "planner adds 3 %/r arcane damage to all hits; card: applies per bounce (0 on a lone dummy)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "Amplifying Prayer: +3 %/r damage per bounce; a single dummy gets no bounce hit"}], "confidence": "C", "note": "card table p5", "plannerFix": "planner adds 3 %/r arcane damage to all hits; card: applies per bounce (0 on a lone dummy)"},
         "name": "Amplifying Prayer",
         "description": "Increases the damage dealt by chain of holy light with each bounce.",
         "maxRank": 5,
@@ -2518,7 +2501,7 @@
       {
         "id": "gods_altar",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [3, 5, 9], "per": "use", "note": "God Altar lives 150 frames (Altar_Create_0 L11), fires every P + 1 frames with P = fps*shootFrequency, shootFrequency = max(max(1 - 0.25 r, 0.1) - 0.4 sentryAS, 0.2) (floor 0.2 s from Sentry_Alarm_8) = 0.75 / 0.5 / 0.25 s for r1..3, first shot after 15 frames: 3 / 5 / 9 shots (11 / 11 at r4-5); one N0 chain = 1 hit of D each; was 2.5 / shootFrequency = 3.33 / 5 / 10"}, {"kind": "cooldown_s", "byRank": [1, 1, 1], "note": "cooldown +1 s (GetTalentCooldown#250 A=1)"}], "confidence": "C", "note": "R4 250#1 (Shaman_Totem_Parent_Step_0 0x149e27690, Sentry_Alarm_8 0x149315a70): mechanism C, +-1 frame of the first shot I (margin >= 3 frames at the 150 frame boundary); sentry attack speed 0 in the scenario", "plannerFix": "planner models 25 %/r as faster_cast_rate; card: altar shots every max(1-0.25r, 0.2) s (floor 0.2 s), 3 / 5 / 9 shots, cooldown +1 s"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [3, 5, 9, 11, 11, 11], "per": "use", "note": "God Altar lives 150 frames (Altar_Create_0 L11), fires every P + 1 frames with P = fps*shootFrequency, shootFrequency = max(max(1 - 0.25 r, 0.1) - 0.4 sentryAS, 0.2) (floor 0.2 s from Sentry_Alarm_8) = 0.75 / 0.5 / 0.25 s for r1..3, first shot after 15 frames: 3 / 5 / 9 shots (11 / 11 at r4-5); one N0 chain = 1 hit of D each; was 2.5 / shootFrequency = 3.33 / 5 / 10"}, {"kind": "cooldown_s", "byRank": [1, 1, 1], "note": "cooldown +1 s (GetTalentCooldown#250 A=1)"}], "confidence": "C", "note": "R4 250#1 (Shaman_Totem_Parent_Step_0 0x149e27690, Sentry_Alarm_8 0x149315a70): mechanism C, +-1 frame of the first shot I (margin >= 3 frames at the 150 frame boundary); sentry attack speed 0 in the scenario", "plannerFix": "planner models 25 %/r as faster_cast_rate; card: altar shots every max(1-0.25r, 0.2) s (floor 0.2 s), 3 / 5 / 9 shots, cooldown +1 s"},
         "name": "God´s Altar",
         "description": "Summon an altar of light unleashing chain of holy light on nearby monsters. Chain of holy light now has a cooldown.",
         "maxRank": 3,
@@ -2530,7 +2513,7 @@
       {
         "id": "recursive_light",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.6, 6.2, 9.8], "per": "use", "note": "Recursive Light: chain hit is 0.6r*D, then Smite pulses (6+3*r7 hits of 0.6r*D in total at r7=0); value = (6)*0.6r - 1 base hit, at celestial_light rank 0; each celestial rank adds 3*0.6r hits-equiv"}], "confidence": "C", "note": "card table p12 (Runda 2c, N0 + Smite, C)", "plannerFix": "planner gives of_total_damage 60 %/r (x(1+0.6r)); card: 6 hits of 0.6r D (Smite pulses) at r7=0"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.6, 6.2, 9.8, 13.4, 17.0, 20.6], "per": "use", "note": "Recursive Light: chain hit is 0.6r*D, then Smite pulses (6+3*r7 hits of 0.6r*D in total at r7=0); value = (6)*0.6r - 1 base hit, at celestial_light rank 0; each celestial rank adds 3*0.6r hits-equiv"}], "confidence": "C", "note": "card table p12 (Runda 2c, N0 + Smite, C)", "plannerFix": "planner gives of_total_damage 60 %/r (x(1+0.6r)); card: 6 hits of 0.6r D (Smite pulses) at r7=0"},
         "name": "Recursive Light",
         "description": "Chain of holy light strikes the same target multiple times if there are no monsters nearby dealing a portion of its damage.",
         "maxRank": 3,
@@ -2542,7 +2525,7 @@
       {
         "id": "echo_of_heavens",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1, 1.5], "per": "hit", "note": "Echo of Heavens: each chain hit spawns a bolt of floor(D*0.5r) (bolt hit on dummy assumed, I)"}], "confidence": "C", "note": "PoR4 (d) + R4 250#0: Chain_of_Holy_Light_Bolt_obj is created at the PLAYER (argument[1], asm 0x1452320a8/0x145232225) for every chain hit, flies 8 px/frame at the dummy centre (~20 frames, singleHit, full modifiers) and hits exactly once for floor(D*0.5r); C, not I as before"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1, 1.5, 2, 2.5, 3], "per": "hit", "note": "Echo of Heavens: each chain hit spawns a bolt of floor(D*0.5r) (bolt hit on dummy assumed, I)"}], "confidence": "C", "note": "PoR4 (d) + R4 250#0: Chain_of_Holy_Light_Bolt_obj is created at the PLAYER (argument[1], asm 0x1452320a8/0x145232225) for every chain hit, flies 8 px/frame at the dummy centre (~20 frames, singleHit, full modifiers) and hits exactly once for floor(D*0.5r); C, not I as before"},
         "name": "Echo of Heavens",
         "description": "Unleash holy bolts towards targets on hit with a chance to proc heavenly fire on hit.",
         "maxRank": 3,
@@ -2554,7 +2537,7 @@
       {
         "id": "gods_grasp",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.9, 2.8, 3.7], "per": "use", "note": "God's Grasp: one-shot grasp with explosion floor(D*(1+0.9r)) per cast; value = 1+0.9r hits"}], "confidence": "C", "note": "R4 250#0 (Grasp_obj_Destroy_0 0x14b2dd610: Explosion_Item_obj idx 1492 at the dummy, scale 1.25, full modifiers, 1 hit, no dice, ~2 s after the cast; asm 0x145232d1c); C, explosion object now read", "plannerFix": "planner applies arcane 90 %/r (LSSD) to the chain; card: separate Explosion_Item_obj hit D*(1+0.9r) once per cast (Grasp -> explosion)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.9, 2.8, 3.7, 4.6, 5.5, 6.4], "per": "use", "note": "God's Grasp: one-shot grasp with explosion floor(D*(1+0.9r)) per cast; value = 1+0.9r hits"}], "confidence": "C", "note": "R4 250#0 (Grasp_obj_Destroy_0 0x14b2dd610: Explosion_Item_obj idx 1492 at the dummy, scale 1.25, full modifiers, 1 hit, no dice, ~2 s after the cast; asm 0x145232d1c); C, explosion object now read", "plannerFix": "planner applies arcane 90 %/r (LSSD) to the chain; card: separate Explosion_Item_obj hit D*(1+0.9r) once per cast (Grasp -> explosion)"},
         "name": "God's Grasp",
         "description": "Pull monsters towards the first target on hit unleashing a divine explosion dealing increased damage with increased area of effect radius.",
         "maxRank": 3,
@@ -2597,7 +2580,7 @@
         "immortality_duration": 1.5
       },
       "perRank": {
-        "immortality_duration": 0.2
+        "immortality_duration": 0.1
       }
     },
     "tree": "Divine Being",
@@ -2626,7 +2609,7 @@
     "damageType": "arcane",
     "damageFormula": {
       "base": 0,
-      "perLevel": 24
+      "perLevel": 12
     },
     "passiveStats": {
       "base": {
@@ -2640,25 +2623,25 @@
       {
         "source": "Flash Heal",
         "stat": "arcane_skill_damage",
-        "value": 13.26,
+        "value": 12.5,
         "per": "skill_level"
       },
       {
         "source": "Healing Zone",
         "stat": "arcane_skill_damage",
-        "value": 11.75,
+        "value": 10,
         "per": "skill_level"
       },
       {
         "source": "Burst of Light",
         "stat": "arcane_skill_damage",
-        "value": 15.26,
+        "value": 15,
         "per": "skill_level"
       },
       {
         "source": "Intelligence",
         "stat": "arcane_skill_damage",
-        "value": 10,
+        "value": 8.5,
         "per": "attribute_point"
       }
     ],
@@ -2817,20 +2800,20 @@
       },
       {
         "id": "burst_of_energy",
-        "positionIndex": 3,
+        "positionIndex": 6,
         "dummy": {"effects": [{"kind": "crit", "byRank": [3, 6, 9, 12, 15], "note": "spell crit chance %; crit damage = RSS20 energy * 10 %/r (energy dependent, not fixed)"}], "confidence": "C", "note": "card table p3 ([1004], [1003])", "plannerFix": "planner gives crit damage as conversion_energy 10r; card: crit damage from energy*10r"},
         "name": "Burst of Energy",
         "description": "Chance to critically hit dealing increased critical strike damage according to your energy.",
         "maxRank": 5,
         "effects": {
-          "base": {"spell_crit_chance": 0, "conversion_energy": 0},
-          "perRank": {"spell_crit_chance": 3, "conversion_energy": 10}
+          "base": {"spell_crit_chance": 0, "skill_crit_damage_per_100_energy": 0},
+          "perRank": {"spell_crit_chance": 3, "skill_crit_damage_per_100_energy": 10}
         }
       },
       {
         "id": "energy_charges",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 2, 2, 3, 4], "per": "use", "note": "T x(1+15 %/r): pulses N = 1+floor((5(1+0.15r)-0.5)/pf): r1..5 = 6,7,7,8,9 vs 5"}], "confidence": "C", "note": "card table p4", "plannerFix": "planner models 15 %/r as skill_duration but keeps 5 pulses; card: N = 6/7/7/8/9"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 1, 2, 3, 4, 4, 5, 6], "per": "use", "note": "T x(1+15 %/r), a pulse on Steps 31 + 61k below T (the orb Step_0 0x14b311b80 resets pulseTimer or counts it down, if/else, so a 1 s period takes 61 Steps): r1..8 = 6,6,7,8,9,9,10,11 vs 5 (preview sim; the card had 1+floor((T-0.5 s)/pf) = 6,7,7,8,9)"}], "confidence": "C", "note": "card table p4; rows from the preview sim (2026-12-11)", "plannerFix": "planner models 15 %/r as skill_duration but keeps 5 pulses; sim: N = 6/6/7/8/9"},
         "name": "Energy Charges",
         "description": "Increases the duration of mana orb.",
         "maxRank": 5,
@@ -2860,7 +2843,7 @@
       },
       {
         "id": "meditation",
-        "positionIndex": 6,
+        "positionIndex": 3,
         "dummy": {"effects": [{"kind": "cooldown_pct", "byRank": [-8, -16, -24, -32, -40], "note": "cooldown -8 %/r (B = p6.s9)"}], "confidence": "C", "note": "card table p6"},
         "name": "Meditation",
         "description": "Reduces the cooldown of mana orb.",
@@ -2872,7 +2855,7 @@
       },
       {
         "id": "mages_might",
-        "positionIndex": 7,
+        "positionIndex": 10,
         "dummy": {"effects": [{"kind": "utility", "note": "orb and pulse scale +15 %/r; hit count unchanged"}], "confidence": "C", "note": "card table p7"},
         "name": "Mage's Might",
         "description": "Increases the area of effect radius of mana orb.",
@@ -2885,19 +2868,19 @@
       {
         "id": "amplified_magic",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1, 1, 2, 3, 5], "per": "use", "note": "pulse period pf = 1 s x(1-10 %/r): N = 6/6/7/8/10 vs 5 (r5: 0.5 s -> 10 pulses)"}], "confidence": "C", "note": "card table p8", "plannerFix": "planner models 10 %/r as faster_cast_rate; card: pulse period 1 s x(1-0.1r) gives more pulses"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 1, 2, 3, 4, 6, 10, 16], "per": "use", "note": "pulseFrequency pf = 1 s x(1-10 %/r), a pulse every pf + 1 Steps (if/else timer of the orb Step_0 0x14b311b80) from Step 31 while the 300-Step orb lives: N = 5,6,7,8,9,11,15,21 vs 5 (preview sim; the card had 6/6/7/8/10 for a period of pf, and r5 counted a tenth pulse at the orb's last Step)"}], "confidence": "C", "note": "card table p8; rows from the preview sim (2026-12-11)"},
         "name": "Amplified Magic",
         "description": "Increases the tick frequency of mana orb.",
         "maxRank": 5,
         "effects": {
-          "base": {"faster_cast_rate": 0},
-          "perRank": {"faster_cast_rate": 10}
+          "base": {"aura_pulse_speed": 0},
+          "perRank": {"aura_pulse_speed": 10}
         }
       },
       {
         "id": "heavens_aid",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1, 1.5, 2, 2.5], "per": "use", "note": "Heaven's Aid: chance 2r % per pulse spawns a new orb with its own ~5 pulses: 5 pulses x 5 x 0.02r = 0.5 r hits per use"}], "confidence": "I", "note": "card table p9 ([698])", "plannerFix": "planner gives +100 % of total per impulse proc (0.1 r hits per use); card: new orb with ~5 pulses each"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4], "per": "use", "note": "Heaven's Aid: chance 2r % per pulse spawns a new orb with its own ~5 pulses: 5 pulses x 5 x 0.02r = 0.5 r hits per use"}], "confidence": "I", "note": "card table p9 ([698])", "plannerFix": "planner gives +100 % of total per impulse proc (0.1 r hits per use); card: new orb with ~5 pulses each"},
         "name": "Heaven's Aid",
         "description": "Chance to summon an additional mana orb at target location on hit.",
         "maxRank": 5,
@@ -2912,7 +2895,7 @@
       },
       {
         "id": "energy_fountain",
-        "positionIndex": 10,
+        "positionIndex": 7,
         "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Energy Fountain: +10 %/r vs stunned; the mana orb sets no stun, so 0"}], "confidence": "C", "note": "card table p10 ([179])"},
         "name": "Energy Fountain",
         "description": "Increases damage dealt to stunned targets.",
@@ -2925,13 +2908,13 @@
       {
         "id": "energy_orbit",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 3, 5], "note": "ExtraSpellProj(1+2r) orbs on player orbit (r 102 px); orb count = 1+2r"}, {"kind": "extra_hits", "byRank": [3, 5, 7], "per": "use", "replacesProjectileHits": true, "note": "extra orb pulses reach the dummy ~20 % of the time: (1+2r) orbs x 5 pulses x 0.2 hits per use"}, {"kind": "damage_pct", "byRank": [50, 100, 150], "note": "LSSD += 50 %/r x RSS20 energy (energy dependent; shown at energy 100 %)"}], "confidence": "I", "note": "card table p11 (C/I)", "plannerFix": "planner projectile_count 2r with perExtraProjectile 0 (no hits); card: extra orbs hit ~20 % of pulses"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [0, 1, 2], "note": "ExtraSpellProj(1+2r) orbs on player orbit (r 102 px); orb count = 1+2r"}, {"kind": "extra_hits", "byRank": [2, 3, 4], "per": "use", "replacesProjectileHits": true, "note": "extra orb pulses reach the dummy ~20 % of the time: (1+2r) orbs x 5 pulses x 0.2 hits per use"}, {"kind": "damage_pct", "byRank": [35, 70, 105], "note": "LSSD += 50 %/r x RSS20 energy (energy dependent; shown at energy 100 %)"}], "confidence": "I", "note": "card table p11 (C/I) S11: orb count 1 + r, LSSD 35 %/r x energy.", "plannerFix": "planner projectile_count 2r with perExtraProjectile 0 (no hits); card: extra orbs hit ~20 % of pulses"},
         "name": "Energy Orbit",
         "description": "Summon multiple mana orbs orbitting you and dealing damage based on your energy. Consumes all of your mana on cast.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_energy": 0, "projectile_count": 0, "subtree_damage": 0},
-          "perRank": {"conversion_energy": 50, "projectile_count": 2, "subtree_damage": 50}
+          "base": {"conversion_energy": 0, "projectile_count": 0},
+          "perRank": {"conversion_energy": 35, "projectile_count": 1}
         }
       },
       {
@@ -2961,7 +2944,7 @@
       {
         "id": "compacting_power",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.9, 5.64, 12.55], "per": "use", "note": "Compacting Power: T x(1+30 %/r), pulses N = 7/8/10 at r1..3, damage x(1+0.04r)^k per pulse, sum over pulses = 7.9 / 10.6 / 17.6 hits; delta from 5"}], "confidence": "I", "note": "card table p14 (C)", "plannerFix": "planner gives skill_duration and projectile_size but keeps 5 pulses at fixed damage"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [2.9, 5.64, 12.55, 20.73, 43.5, 75.5], "per": "use", "note": "Compacting Power: T x(1+30 %/r), pulses N = 7/8/10 at r1..3, damage x(1+0.04r)^k per pulse, sum over pulses = 7.9 / 10.6 / 17.6 hits; delta from 5"}], "confidence": "I", "note": "card table p14 (C)", "plannerFix": "planner gives skill_duration and projectile_size but keeps 5 pulses at fixed damage"},
         "name": "Compacting Power",
         "description": "Summon a mana orb with increased duration and size. Each mana pulse now increases its damage but shrinks it in size.",
         "maxRank": 3,

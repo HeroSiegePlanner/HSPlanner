@@ -60,7 +60,7 @@
       {
         "id": "bigger_outlet",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9], "note": "n = 3+3r bolts"}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "Resztki po R4 D (dummy horizontal from the player): H(n,160px) = 1 for n = 6, 9, 12 (even n: the nearer neighbour bolt passes at 20.5 px < 12 + 9.2 = 21.2 px, margin 0.7 px, I); deltas vs base 1 = 0. Vertical dummy: n = 6 -> 0, 12 -> 0, i.e. byRank [-1, 0, -1] (the previous values)"}], "confidence": "I", "note": "card table p1 + Resztki po R4 D (parity result for a horizontal dummy; geometry I, margin 0.7 px)"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18], "note": "n = 3+3r bolts"}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "Resztki po R4 D (dummy horizontal from the player): H(n,160px) = 1 for n = 6, 9, 12 (even n: the nearer neighbour bolt passes at 20.5 px < 12 + 9.2 = 21.2 px, margin 0.7 px, I); deltas vs base 1 = 0. Vertical dummy: n = 6 -> 0, 12 -> 0, i.e. byRank [-1, 0, -1] (the previous values)"}], "confidence": "I", "note": "card table p1 + Resztki po R4 D (parity result for a horizontal dummy; geometry I, margin 0.7 px)"},
         "name": "Bigger Outlet",
         "description": "Increases the amount of charged bolts.",
         "maxRank": 3,
@@ -96,7 +96,7 @@
       {
         "id": "halting_storm",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125], "per": "use", "note": "proc chance 3r% per hit x damage floor(d4*0.15r) (Universal_Damage_Return); value = c*m; slow 3 s; per card '+0,03r*0,15r*D na rzut'"}], "confidence": "C", "note": "card table p4"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125, 0.162, 0.2205, 0.288], "per": "use", "note": "proc chance 3r% per hit x damage floor(d4*0.15r) (Universal_Damage_Return); value = c*m; slow 3 s; per card '+0,03r*0,15r*D na rzut'"}], "confidence": "C", "note": "card table p4"},
         "name": "Halting Storm",
         "description": "Chance to deal increased damage slowing targets on hit.",
         "maxRank": 5,
@@ -171,7 +171,7 @@
       {
         "id": "additive_voltage",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15], "note": "on cast, chance 5r%, adds 3r bolts (card '/r' read as x r, matching p1 n=3+3r)"}, {"kind": "extra_hits", "byRank": [0, 0, 0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "expected change = chance 5r% x (H(3+3r) - H(3)); with the dummy horizontal H = 1 for every n (even n 6, 12, 18 hit through the nearer neighbour bolt, Resztki po R4 D, I) -> 0. Vertical dummy: [-0.05, 0, -0.15, 0, -0.25] (H(6) = H(12) = H(18) = 0, the previous values)"}], "confidence": "I", "note": "card table p9 (shared pack, parity) + Resztki po R4 D (horizontal dummy: no parity loss)"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18, 21, 24], "note": "on cast, chance 5r%, adds 3r bolts (card '/r' read as x r, matching p1 n=3+3r)"}, {"kind": "extra_hits", "byRank": [0, 0, 0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "expected change = chance 5r% x (H(3+3r) - H(3)); with the dummy horizontal H = 1 for every n (even n 6, 12, 18 hit through the nearer neighbour bolt, Resztki po R4 D, I) -> 0. Vertical dummy: [-0.05, 0, -0.15, 0, -0.25] (H(6) = H(12) = H(18) = 0, the previous values)"}], "confidence": "I", "note": "card table p9 (shared pack, parity) + Resztki po R4 D (horizontal dummy: no parity loss)"},
         "name": "Additive Voltage",
         "description": "Chance on cast to increase the amount of charged bolts.",
         "maxRank": 5,
@@ -191,10 +191,6 @@
         "name": "Electrocharged Therapy",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -206,7 +202,7 @@
       {
         "id": "electric_field",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [15, 30, 45], "note": "LSSD +15%/r"}, {"kind": "projectiles", "byRank": [4, 8, 12], "note": "n += 4r, ring around player; aim-line bolt hits once in flight"}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "continuous casting (P=43 < 60 frames): return hit blocked by pack rule 36 -> 1 hit; the extra return hit exists only for the first cast of a series or P>=60 frames (not modelled)"}], "confidence": "I", "note": "card table p11 (C/I, +-3 frames)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [15, 30, 45], "note": "LSSD +15%/r"}, {"kind": "projectiles", "byRank": [4, 8, 12, 16, 20, 24], "note": "n += 4r, ring around player; aim-line bolt hits once in flight"}, {"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "replacesProjectileHits": true, "note": "continuous casting (P=43 < 60 frames): return hit blocked by pack rule 36 -> 1 hit; the extra return hit exists only for the first cast of a series or P>=60 frames (not modelled)"}], "confidence": "I", "note": "card table p11 (C/I, +-3 frames)"},
         "name": "Electric Field",
         "description": "Unleash charged bolts in a circle around you causing them to return after a short duration.",
         "maxRank": 3,
@@ -218,19 +214,19 @@
       {
         "id": "world_ender",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [1, 1, 1], "note": "transformation: one big bolt per cast; 1 hit at 160 px"}, {"kind": "damage_mult", "byRank": [1.5, 3.0, 4.5], "note": "D_WE = floor(LTD*n_WE*0.5r*(1+LSSD)) -> ratio n_WE*0.5r; assumes n_WE=3 (p1,p9,p11 at 0); with p1/p9/p11 the ratio grows"}], "confidence": "I", "note": "card table p12 + rule 24 (C/I); shard only at S~340 px", "plannerFix": "of_total_damage is applied as 50%/r of a single bolt times n_WE (card: n_WE*50%/r of one bolt), not as of_total_damage over n bolts; at 160 px the shard is absent (shard appears only when the dummy stands near the break point ~340 px)"},
+        "dummy": {"count": {"base": 3, "nodes": ["bigger_outlet", "additive_voltage", "electric_field"]}, "effects": [{"kind": "set_hits", "byRank": [1, 1, 1], "note": "transformation: one big bolt per cast; 1 hit at 160 px"}, {"kind": "damage_mult", "byRank": [1.5, 3.0, 4.5], "note": "D_WE = floor(LTD*n_WE*0.5r*(1+LSSD)) -> ratio n_WE*0.5r; assumes n_WE=3 (p1,p9,p11 at 0); with p1/p9/p11 the ratio grows"}], "confidence": "I", "note": "card table p12 + rule 24 (C/I); shard only at S~340 px", "plannerFix": "of_total_damage is applied as 50%/r of a single bolt times n_WE (card: n_WE*50%/r of one bolt), not as of_total_damage over n bolts; at 160 px the shard is absent (shard appears only when the dummy stands near the break point ~340 px)"},
         "name": "World Ender",
         "description": "Conjure a single large charged bolt scaling from projectile amount and unleashing charged bolts into all directions after exploding.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "projectile_size": 0},
-          "perRank": {"of_total_damage": 50, "projectile_size": 20}
+          "base": {"retained_damage_percent": 0, "projectile_size": 0},
+          "perRank": {"retained_damage_percent": 50, "projectile_size": 20}
         }
       },
       {
         "id": "loaded_thunder",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.12, 0.48, 1.08], "per": "use", "note": "proc chance 8r% per hit; Symphony_Storm at target (0.75r*D) + Thunder_Shockwave with same damage (2 objects): value = 0.08r*2*0.75r = 0.12r^2 per use"}], "confidence": "C", "note": "card table p13 + 380#2 (wave hits dummy, C)", "plannerFix": "proc models one object; the game spawns a Symphony storm and a shockwave of equal damage 0.75r*D (2 hits per proc)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.12, 0.48, 1.08, 1.92, 3.0, 4.32], "per": "use", "note": "proc chance 8r% per hit; Symphony_Storm at target (0.75r*D) + Thunder_Shockwave with same damage (2 objects): value = 0.08r*2*0.75r = 0.12r^2 per use"}], "confidence": "C", "note": "card table p13 + 380#2 (wave hits dummy, C)", "plannerFix": "proc models one object; the game spawns a Symphony storm and a shockwave of equal damage 0.75r*D (2 hits per proc)"},
         "name": "Loaded Thunder",
         "description": "Chance to unleash a large pulsating thunder bolt on hit dealing increased damage.",
         "maxRank": 3,
@@ -278,7 +274,7 @@
     "usesExtraSpellProjectiles": true,
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.5, "confidence": "I", "note": "Per cast (period P = (ceil(72/S) + 1)/60 s with S = 1.75 + FCR/100 + 0.08 r_p7, engine side), dummy on the aim line at 160 px: one Stormweaver_Lightning_Surge_obj ray (Player_Damage_Parent, singleHit, no tick, no map clear) spawned 8 px from the player grows to image_xscale 1.0325 by frame 22 (front 324 px ahead of its origin, reach ~490 px from the player, width 30-35 px; R4 383#1 after the coordinator's correction) and hits the dummy once, in frame 10 for d = 160 px (hits for d <= 494 px) = 1 hit of damage[4] = D = the main hit. baseProjectiles = 1; perExtraProjectile = 0.5 (I; Resztki po R4 D, dummy horizontal from the player, the aim origin is 6 px below the launch point): extra rays in a 12 deg fan (angles -6n + 12i + 6, gear extras, yScaling 0.145) hit the dummy at 160 px as H(1..3) = 1, 2, 2 (n = 2 -> 2 hits up to 260 px unchanged; n = 3 -> 2 instead of 1 at 160 px; the old \"1 from 150 px\" border is +-10 px, I), slope (H(3) - H(1)) / 2 = 0.5 over the first two extras. Beyond n = 3 without p12 the card has no table; the p12 Supercharged table with the narrower ray gives 2 / 2 / 2 for n = 4 / 5 / 6 horizontally (2 / 1 / 2 vertically; the old values were 2 / 1 / 2), so the slope is taken from n <= 3 (I). A vertical dummy keeps the old table (n = 5 -> 1). The passive Chain Lightning (385: +0.18 hits of d4*(1 + 4L %) per ray hit, N0 chain) is not included. p10 (+0.04r*r hits of 0.35r D), p11 (return ray: 0 at 160 px, it only reaches d <= 145 px), p13 Tether (tick 0.4 s, summed damage), p14 tornado (1 hit, disables p11/p13), p12 fan with 0.5r damage are subskill effects."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.5, "confidence": "I", "note": "Per cast (period P = (ceil(72/S) + 1)/60 s with S = 1.75 + FCR/100 + 0.08 r_p7, engine side), dummy on the aim line at 160 px: one Stormweaver_Lightning_Surge_obj ray (Player_Damage_Parent, singleHit, no tick, no map clear) spawned 8 px from the player keeps image_xscale 0.2 (its growth block never runs, image_yscale 1.55 >= maxScale), stands still in frame 1, then moves 4.5 px/frame and thins by 0.1 yscale per frame until it is destroyed in frame 16; it can hit in frames 2-16 with its rotated bbox front at 8 + 4.5*(f - 2) + 62.8 px, at most 133.8 px, so it reaches a dummy centre at most 145.8 px away (hsextract 2026-10-29; the old growing-ray reading of ~490 px is superseded). IN-ZONE per rule 24 (the player stands within that range): 1 hit of damage[4] = D = the main hit; at the strict 160 px it misses (0). baseProjectiles = 1; perExtraProjectile = 0.5 (I; Resztki po R4 D, dummy horizontal from the player, the aim origin is 6 px below the launch point): extra rays in a 12 deg fan (angles -6n + 12i + 6, gear extras, yScaling 0.145) hit the dummy at 160 px as H(1..3) = 1, 2, 2 (n = 2 -> 2 hits up to 260 px unchanged; n = 3 -> 2 instead of 1 at 160 px; the old \"1 from 150 px\" border is +-10 px, I), slope (H(3) - H(1)) / 2 = 0.5 over the first two extras. This fan table (and the p12 one) was computed with the old growing ray at 160 px; with the short ray it can only hold in-zone and is unverified (I). Beyond n = 3 without p12 the card has no table; the p12 Supercharged table with the narrower ray gives 2 / 2 / 2 for n = 4 / 5 / 6 horizontally (2 / 1 / 2 vertically; the old values were 2 / 1 / 2), so the slope is taken from n <= 3 (I). A vertical dummy keeps the old table (n = 5 -> 1). The passive Chain Lightning (385: +0.18 hits of d4*(1 + 4L %) per ray hit, N0 chain) is not included. p10 (+0.04r*r hits of 0.35r D), p11 (return ray: 0 at 160 px, it only reaches d <= 145 px), p13 Tether (tick 0.4 s, summed damage), p14 tornado (1 hit, disables p11/p13), p12 fan with 0.5r damage are subskill effects."},
     "damageFormula": { "base": 0, "perLevel": 9.25 },
     "classId": "stormweaver",
     "name": "Lightning Surge",
@@ -293,7 +289,7 @@
     "tree": "Storm Conjurer",
     "position": { "row": 1, "col": 2 },
     "icon": "https://herosiege.wiki.gg/images/Stormweaver_Lightning_Surge.png?a7fb06",
-    "hitModel": { "object": "Stormweaver_Lightning_Surge_Tether_Create", "tickFrequency": 0.4, "lifetime": 2 },
+    "hitModel": { "object": "Stormweaver_Lightning_Surge_Tether_Create", "lifetime": 2 },
     "ranks": [
       { "rank": 1 }
     ],
@@ -337,13 +333,13 @@
       {
         "id": "amplified_storm",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [9, 18, 27, 36, 45, 54, 63], "note": "LSSD +9%/r"}], "confidence": "C", "note": "card table p1"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [12, 24, 36, 48, 60], "note": "LSSD +12%/r (Season 11)"}], "confidence": "C", "note": "card table p1; Season 11 notes: 9 -> 12 %/pt, max 7 -> 5"},
         "name": "Amplified Storm",
         "description": "Increases the damage dealt by lightning surge.",
-        "maxRank": 7,
+        "maxRank": 5,
         "effects": {
           "base": {"subtree_damage": 0},
-          "perRank": {"subtree_damage": 9}
+          "perRank": {"subtree_damage": 12}
         }
       },
       {
@@ -384,10 +380,6 @@
         "name": "Heated Lightning",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -420,7 +412,7 @@
       },
       {
         "id": "restoring_surge",
-        "positionIndex": 6,
+        "positionIndex": 7,
         "dummy": {"effects": [{"kind": "utility", "note": "mana restore 1%/r of max mana on hit, chance 3r% per cast"}], "confidence": "C", "note": "card table p6"},
         "name": "Restoring Surge",
         "description": "Chance to restore portion of your maximum mana on hit.",
@@ -436,7 +428,7 @@
       },
       {
         "id": "voltaic_pressure",
-        "positionIndex": 7,
+        "positionIndex": 6,
         "dummy": {"effects": [{"kind": "cast_speed_pct", "byRank": [8, 16, 24], "note": "castRate +8%/r for skill 383 only; S=1.75+FCR/100+0.08r, P=(ceil(72/S)+1)/60 s"}], "confidence": "C", "note": "card table p7; period 43/41/39/38 frames"},
         "name": "Voltaic Pressure",
         "description": "Increases cast rate when using lightning surge.",
@@ -449,7 +441,7 @@
       {
         "id": "storm_summoner",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "other", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125], "per": "use", "note": "already modelled by planner proc target Storm Cloud; chance r% per ray x ~3 hits of small Storm Cloud (tick 0.5 s, 1 s life) x damage floor(D*0.15r): value = 0.01r*3*0.15r"}], "confidence": "I", "note": "card table p8 (C/I; cloud tick count ~3 is I)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "byRank": [0.0045, 0.018, 0.0405, 0.072, 0.1125], "per": "use", "note": "already modelled by planner proc target Storm Cloud; chance r% per ray x ~3 hits of small Storm Cloud (tick 0.5 s, 1 s life) x damage floor(D*0.15r): value = 0.01r*3*0.15r"}], "confidence": "I", "note": "card table p8 (C/I; cloud tick count ~3 is I)"},
         "name": "Storm Summoner",
         "description": "Chance to summon a small storm cloud on hit.",
         "maxRank": 5,
@@ -479,7 +471,7 @@
       {
         "id": "grounding_surge",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5], "note": "on first ray hit, chance 4r%, N=r child rays"}, {"kind": "extra_hits", "byRank": [0.014, 0.112, 0.378, 0.896, 1.75], "per": "use", "replacesProjectileHits": true, "note": "expected = chance 0.04r x N=r children x damage 0.35r*D = 0.014r^3 per hit; children hit dummy once at ~frame 2; r4/r5 extrapolated from the same formula"}], "confidence": "C", "note": "card table p10 (R4 383#0, asm 0x1452955f1)", "plannerFix": "projectile_count of the proc adds no dummy hits in the engine (perExtraProjectile 0); card: 0.014*r^3*D extra per use"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5, 6, 7, 8], "note": "on first ray hit, chance 4r%, N=r child rays"}, {"kind": "extra_hits", "byRank": [0.014, 0.112, 0.378, 0.896, 1.75, 3.024, 4.802, 7.168], "per": "use", "replacesProjectileHits": true, "note": "expected = chance 0.04r x N=r children x damage 0.35r*D = 0.014r^3 per hit; children hit dummy once at ~frame 2; r4/r5 extrapolated from the same formula"}], "confidence": "C", "note": "card table p10 (R4 383#0, asm 0x1452955f1)", "plannerFix": "projectile_count of the proc adds no dummy hits in the engine (perExtraProjectile 0); card: 0.014*r^3*D extra per use"},
         "name": "Grounding Surge",
         "description": "Chance for lightning surge to explode into multiple smaller surges on hit.",
         "maxRank": 5,
@@ -495,7 +487,7 @@
       {
         "id": "surging_comeback",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "note": "return ray hit D*(1+0.5r) only when dummy is nearer than ~145 px; at 160 px 0 extra hits (card says previous model +1 is wrong). If d<=145 px: +(1+0.5r) per use"}], "confidence": "I", "note": "card table p11 (C/I), R4 correction", "plannerFix": "planner models +50%/r as LSSD; game gives an extra return hit of D*(1+0.5r) only at distance <= ~145 px, 0 at 160 px"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "note": "return ray hit D*(1+0.5r) only when dummy is nearer than ~145 px; at 160 px 0 extra hits (card says previous model +1 is wrong). If d<=145 px: +(1+0.5r) per use"}], "confidence": "I", "note": "card table p11 (C/I), R4 correction", "plannerFix": "planner models +50%/r as LSSD; game gives an extra return hit of D*(1+0.5r) only at distance <= ~145 px, 0 at 160 px"},
         "name": "Surging Comeback",
         "description": "Lightning surge returns after a short duration dealing increased damage.",
         "maxRank": 3,
@@ -507,7 +499,7 @@
       {
         "id": "supercharged",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 4, 5], "note": "rays n=3+r (base 1 + 2+r)"}, {"kind": "extra_hits", "byRank": [0, 1.0, 2.0], "per": "use", "replacesProjectileHits": true, "note": "total = H(n,160px)*0.5r*D with H(4/5/6) = 2/2/2 for the horizontal dummy (Resztki po R4 D; ls2.py, margin 0.6 px at n = 5, I) -> 1.0/2.0/3.0 D; minus base 1 hit -> 0/+1.0/+2.0; ranks 4,5 not in card (maxRank 3). Ray damage 0.5r*D each. Vertical dummy: H = 2/1/2 -> [0, 0, 2.0] (the previous values)"}], "confidence": "I", "note": "card table p12 (C/I) + R4 H(n,d) table + Resztki po R4 D (horizontal dummy: n = 5 -> 2 hits)", "plannerFix": "planner counts rays as projectile hits (perExtraProjectile gives n*0.5r); at 160 px a horizontal dummy takes H = 2/2/2 rays with 0.5r*D each (1.0/2.0/3.0 D per use), not n*0.5r"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 4, 5, 6, 7, 8], "note": "rays n=3+r (base 1 + 2+r)"}, {"kind": "extra_hits", "byRank": [0, 0, 2.0, 1.0, 4.0, 2.0], "per": "use", "replacesProjectileHits": true, "note": "total = H(n)*0.5r*D: the preview sim (skill_mods/stormweaver/lightning_surge.rs, Sep 16 exe Step_0 growth) hits the dummy 160 px out with the rays 6 deg off the aim or on it, H(4..9) = 2/1/2/1/2/1 -> 1.0/1.0/3.0/2.0/5.0/3.0 D; minus the base hit -> 0/0/+2.0/+1.0/+4.0/+2.0; ranks 4-6 are granted ranks. Ray damage 0.5r*D each."}], "confidence": "I", "note": "rays and damage from TalentsStormWeaver#383 L0xe2-L0xe5; hits from the preview sim", "plannerFix": "planner counts rays as projectile hits (perExtraProjectile gives n*0.5r); at 160 px only the rays 6 deg off the aim or on it reach the dummy"},
         "name": "Supercharged",
         "description": "Unleash multiple narrower surges in an arc dealing a portion of the damage.",
         "maxRank": 3,
@@ -519,7 +511,7 @@
       {
         "id": "concurrent_current",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [0.3, 0.6, 0.9], "note": "tether only from p13 (not base): per tick floor(D*0.3r), tick 0.4 s, 2 s life (6 ticks), repeated casts add damage to same tether (stacking); targets count 2r irrelevant on one dummy; cycle approx T*ceil(2 s/T)"}], "confidence": "I", "note": "card table p13 (C/I)", "plannerFix": "planner treats tether (0.4 s, 2 s) as base hit model; in game tether exists only with p13, it is a DoT-like tick with stacking, not a base hit"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "dot", "byRank": [0.3, 0.6, 0.9], "note": "tether only from p13 (not base): per tick floor(D*0.3r), tick 0.4 s, 2 s life (6 ticks), repeated casts add damage to same tether (stacking); targets count 2r irrelevant on one dummy; cycle approx T*ceil(2 s/T)"}], "confidence": "I", "note": "card table p13 (C/I)", "plannerFix": "planner treats tether (0.4 s, 2 s) as base hit model; in game tether exists only with p13, it is a DoT-like tick with stacking, not a base hit"},
         "name": "Concurrent Current",
         "description": "Lightning surge attaches a tether to multiple targets dealing damage over time.",
         "maxRank": 3,
@@ -570,7 +562,7 @@
     "classId": "stormweaver",
     "name": "Gateway",
     "kind": "active",
-    "description": "Instantly teleport to target spot. Each rank increases teleport range by +2%.",
+    "description": "Instantly teleport to target spot. Each rank increases teleport range by +4%.",
     "tags": ["Cast", "Active", "Movement", "Blink"],
     "movementDuringUse": 0,
     "baseCastRate": 1.75,
@@ -598,6 +590,7 @@
     "range": 320,
     "baseCastRate": 1.75,
     "baseCooldown": 3,
+    "dotTickSeconds": 1,
     "effectDuration": 5,
     "maxRank": 20,
     "tree": "Storm Conjurer",
@@ -665,19 +658,15 @@
       {
         "id": "initial_zap",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.1, 1.2, 1.3, 1.4, 1.5], "per": "use", "note": "one zap hit per cast with damage floor(D_ss*(1+0.1r)); base has 0 hits, so the unit here is D_ss (the DoT damage), not a main hit. Engine must read value in D_ss units"}], "confidence": "C", "note": "card table p4 (zap damage R4 386#0)", "plannerFix": "planner models initial zap as lightning_skill_damage (LSSD); game gives one extra zap hit with damage D_ss*(1+0.1r) per cast"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8], "per": "use", "note": "one zap hit per cast with damage floor(D_ss*(1+0.1r)); base has 0 hits, so the unit here is D_ss (the DoT damage), not a main hit. Engine must read value in D_ss units"}], "confidence": "C", "note": "card table p4 (zap damage R4 386#0)", "plannerFix": "planner models initial zap as lightning_skill_damage (LSSD); game gives one extra zap hit with damage D_ss*(1+0.1r) per cast"},
         "name": "Initial Zap",
         "description": "Static shock shocks monsters with an initial hit dealing increased damage.",
-        "maxRank": 5,
-        "effects": {
-          "base": {"lightning_skill_damage": 0},
-          "perRank": {"lightning_skill_damage": 10}
-        }
+        "maxRank": 5
       },
       {
         "id": "multishock",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15], "per": "use", "note": "chance 3r% per cast for a second set; the DoT buff only refreshes (no stacking); extra value is only the zap hit 0.03r, which exists only with p4 ranks (zap damage 0 without p4); unit D_ss"}], "confidence": "C", "note": "card table p5", "plannerFix": "planner adds a full extra static shock (of_total_damage 100); in game the DoT buff does not stack (refresh only), only the zap hit adds 0.03r with p4"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24], "per": "use", "requires": "initial_zap", "note": "chance 3r% per cast for a second set; the DoT buff only refreshes (no stacking); extra value is only the zap hit 0.03r, which exists only with p4 ranks (zap damage 0 without p4); unit D_ss"}], "confidence": "C", "note": "card table p5", "plannerFix": "planner adds a full extra static shock (of_total_damage 100); in game the DoT buff does not stack (refresh only), only the zap hit adds 0.03r with p4"},
         "name": "Multishock",
         "description": "Chance on cast to unleash an additional static shock.",
         "maxRank": 5,
@@ -710,8 +699,8 @@
         "description": "Increases the tick frequency of static shock.",
         "maxRank": 5,
         "effects": {
-          "base": {"faster_cast_rate": 0},
-          "perRank": {"faster_cast_rate": 8}
+          "base": {"aura_pulse_speed": 0},
+          "perRank": {"aura_pulse_speed": 8}
         }
       },
       {
@@ -737,8 +726,8 @@
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "lightning_skill_damage": 0 },
-            "perRank": { "lightning_skill_damage": 15 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 15 }
           }
         }
       },
@@ -787,9 +776,9 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
           "effects": {
-            "base": { "lightning_skill_damage": 0, "mana_replenish_pct": 0 },
+            "base": { "of_total_damage": 0, "mana_replenish_pct": 0 },
             "perRank": {
-              "lightning_skill_damage": 35,
+              "of_total_damage": 35,
               "mana_replenish_pct": 2.5
             }
           },
@@ -804,8 +793,8 @@
         "description": "Increases the area of effect radius inflicting stasis on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"area_of_effect": 0, "increased_stasis_damage": 0},
-          "perRank": {"area_of_effect": 25, "increased_stasis_damage": 55}
+          "base": {"area_of_effect": 0},
+          "perRank": {"area_of_effect": 25}
         },
         "proc": {
           "trigger": "on_hit",
@@ -818,7 +807,7 @@
       {
         "id": "ultimate_static_current",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [0.04, 0.16, 0.36], "note": "per tick: chance 10r% x lightning surge object at player position with damage 0.4r*tick (no modifiers, class 'brak'); value = 0.1r*0.4r = 0.04r^2 of tick damage; reaches dummy at 160 px in ~frame 10"}], "confidence": "C", "note": "card table p14 (R4 386#1, class brak)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "dot", "byRank": [0.04, 0.16, 0.36], "note": "per tick: chance 10r% x lightning surge object at player position with damage 0.4r*tick (no modifiers, class 'brak'); value = 0.1r*0.4r = 0.04r^2 of tick damage; reaches dummy at 160 px in ~frame 10"}], "confidence": "C", "note": "card table p14 (R4 386#1, class brak)"},
         "name": "Ultimate Static Current",
         "description": "Chance on tick to unleash a lightning surge towards the target.",
         "maxRank": 3,
@@ -837,7 +826,7 @@
     "id": "storm_cloud",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 16.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast (cooldown 3 s, cloud lasts 8 s, so clouds of consecutive casts overlap on the dummy without a limit and each has its own hit map; engine side), placed at T = (x, y-30) (Resztki po R4 E: P + lengthdir(tupm[6], tupm[7]) from the player y, i.e. 6 px above the cursor (x, y-24)), 30 px from the dummy centre, cloud radius ~128 px (covers the dummy with margin; hits unchanged) (scale 2 on Aura_Hitbox_spr 128x128; the 160 px convention is the same): Stormweaver_Storm_Cloud_obj (Player_Damage_Parent, tick_frequency 30 frames, destroyTimer 8 s = 480 frames + up to 20 fade frames) - tools/tick_hits.py (rule 20): tick_hits(498 active frames, T = 30) = 16 hits of damage[4] = D = the main hit = 16.0 per cast (the old 1 + floor(498/30) = 17 is superseded). baseProjectiles = 1; perExtraProjectile = 0: no projectile count for gear (p9 is a 3 %/r chance of a second cloud, p11 Orbiting Tempest makes 1 + r clouds orbiting at 140 px, each ~31 % of the time over the dummy = ~5 hits per cloud - a different model, not 16 per cloud). p1 (tick 24/18/12 frames -> 20 / 27 / 39 hits), p7 (duration -> 20 / 24 / 28), p13 Aftershock (a second weaker cloud: +20 hits of 0.3r D), p4/p5/p8/p12/p14 procs are subskill effects."},
+    "dummyHits": {"base": 17.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast (cooldown 3 s, cloud lasts 8 s, so clouds of consecutive casts overlap on the dummy without a limit and each has its own hit map; engine side), placed at T = (x, y-30) (Resztki po R4 E: P + lengthdir(tupm[6], tupm[7]) from the player y, i.e. 6 px above the cursor (x, y-24)), 30 px from the dummy centre, cloud radius 64 px (its own Aura_Hitbox_spr 128x128 at scale 1, set by TalentsStormWeaver: x2 with p12 Storm Front = 128 px, +15 %/r with p6 Maelstorm, then + the build's size bonus in Player_Damage_Parent_obj Alarm_11; covers the dummy either way, hits unchanged; the 160 px convention is the same); Skill Duration stretches destroyTimer in the same Alarm_11 (x (1 + %), + flat s), so hitModel carries the 8 s lifetime: Stormweaver_Storm_Cloud_obj (Player_Damage_Parent, tick_frequency 30 frames, destroyTimer 8 s = 480 frames + up to 20 fade frames) - tools/tick_hits.py (rule 20): the destroyTimer runs out on frame 480, alarm[10] = 1 on 481 and Alarm_10 starts the 20-frame fade on 482 (hsextract 2026-10-30), so tick_hits(500 active frames, T = 30) = 17 hits of damage[4] = D = the main hit, on frames 2, 35, 65, 95, 128, ..., 500 = 17.0 per cast. baseProjectiles = 1; perExtraProjectile = 0: no projectile count for gear (p9 is a 3 %/r chance of a second cloud, p11 Orbiting Tempest makes 1 + r clouds orbiting at 140 px, each ~31 % of the time over the dummy = ~5 hits per cloud - a different model, not 17 per cloud). p1 (tick 24/18/12 frames -> 20 / 27 / 39 hits), p7 (duration -> 20 / 24 / 28), p13 Aftershock (a second weaker cloud: +20 hits of 0.3r D), p4/p5/p8/p12/p14 procs are subskill effects."},
     "classId": "stormweaver",
     "name": "Storm Cloud",
     "kind": "active",
@@ -853,7 +842,7 @@
     "tree": "Storm Conjurer",
     "position": { "row": 3, "col": 1 },
     "icon": "https://herosiege.wiki.gg/images/Stormweaver_Storm_Cloud.png?544344",
-    "hitModel": { "object": "Stormweaver_Storm_Cloud_Create", "tickFrequency": 0.5 },
+    "hitModel": { "object": "Stormweaver_Storm_Cloud_Create", "tickFrequency": 0.5, "lifetime": 8, "fadeFrames": 20 },
     "ranks": [
       { "rank": 1 }
     ],
@@ -880,7 +869,7 @@
       {
         "id": "rapid_and_intense_glaciation",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [4, 11, 23], "per": "use", "note": "tick 30*(1-0.2r) frames (min 6): hits per cloud 20/27/39 (tick 24/18/12) vs base 16 at tick 30; tick_hits.py"}], "confidence": "C", "note": "card table p1 (reguła 20)", "plannerFix": "planner models p1 as faster_cast_rate 20r; in game it is the tick frequency of the cloud (30*(1-0.2r) frames): 20/27/39 hits per cloud"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [3, 10, 22, 55, 55, 55], "per": "use", "note": "tick 30*(1-0.2r) frames (min 6, in doubles): hits per cloud 20/27/39/72/72/72 (tick 24/18/12/6/6/6) vs base 17 at tick 30; tick_hits.py and the preview sim; ranks 4-6 are granted ranks"}], "confidence": "C", "note": "card table p1 (reguła 20)", "plannerFix": "planner models p1 as faster_cast_rate 20r; in game it is the tick frequency of the cloud (30*(1-0.2r) frames): 20/27/39 hits per cloud"},
         "name": "Rapid and Intense Glaciation",
         "description": "Increases the tick frequency of storm cloud.",
         "maxRank": 3,
@@ -916,14 +905,10 @@
       {
         "id": "shocking_thunder",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [0.15, 0.3, 0.45, 0.6, 0.75], "note": "Stasis floor(D*0.15r) (buff 61) per proc; chance 3r% per cloud tick hit (16 per cloud); value = damage ratio per proc; DoT per reports DoT case 26"}], "confidence": "C", "note": "card table p4"},
+        "dummy": {"effects": [{"kind": "dot", "byRank": [0.15, 0.3, 0.45, 0.6, 0.75], "note": "Stasis floor(D*0.15r) (buff 61) per proc; chance 3r% per cloud tick hit (17 per cloud); value = damage ratio per proc; DoT per reports DoT case 26"}], "confidence": "C", "note": "card table p4"},
         "name": "Shocking Thunder",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -935,7 +920,7 @@
       {
         "id": "destructive_cloudburst",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5], "note": "chance 3r% per cloud tick hit: r Charged_Bolts_obj spawned at dummy position (no pack)"}, {"kind": "extra_hits", "byRank": [0.48, 1.92, 4.32, 7.68, 12.0], "per": "use", "replacesProjectileHits": true, "note": "expected per cloud = 16 ticks x 0.03r chance x r bolts x D = 0.48r^2 D per use; bolt hit count per bolt = 1 (I)"}], "confidence": "I", "note": "card table p5 (C mechanics, hit count I)", "plannerFix": "projectile_count on proc adds no dummy hits (perExtraProjectile 0); game: 16*0.03r*r extra bolt hits per cloud at the dummy"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5, 6, 7, 8], "note": "chance 3r% per cloud tick hit: r Charged_Bolts_obj spawned at dummy position (no pack)"}, {"kind": "extra_hits", "byRank": [0.51, 2.04, 4.59, 8.16, 12.75, 18.36, 24.99, 32.64], "per": "use", "replacesProjectileHits": true, "note": "expected per cloud = 17 ticks x 0.03r chance x r bolts x D = 0.51r^2 D per use; bolt hit count per bolt = 1 (I)"}], "confidence": "I", "note": "card table p5 (C mechanics, hit count I)", "plannerFix": "projectile_count on proc adds no dummy hits (perExtraProjectile 0); game: 16*0.03r*r extra bolt hits per cloud at the dummy"},
         "name": "Destructive Cloudburst",
         "description": "Chance to unleash multiple charged bolts on hit.",
         "maxRank": 5,
@@ -951,7 +936,7 @@
       {
         "id": "maelstorm",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "utility", "note": "cloud scale +15%/r radius; all 16 ticks already on a centred dummy, no hit change"}], "confidence": "C", "note": "card table p6"},
+        "dummy": {"effects": [{"kind": "utility", "note": "cloud scale +15%/r radius; all 17 ticks already on a centred dummy, no hit change"}], "confidence": "C", "note": "card table p6"},
         "name": "Maelstorm",
         "description": "Increases the area of effect radius of storm cloud.",
         "maxRank": 5,
@@ -963,7 +948,7 @@
       {
         "id": "supercell_storm",
         "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [4, 8, 12], "per": "use", "note": "duration 8 s*(1+0.25r): active frames 480*(1+0.25r)+18 at tick 30 -> 20/24/28 hits per cloud"}], "confidence": "C", "note": "card table p7 (reguła 20)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [3, 7, 11, 15, 19, 23], "per": "use", "note": "duration 8 s*(1+0.25r): active frames 480*(1+0.25r)+20 at tick 30 -> 20/24/28 hits per cloud vs base 17"}], "confidence": "C", "note": "card table p7 (reguła 20)"},
         "name": "Supercell Storm",
         "description": "Increases the duration of storm cloud.",
         "maxRank": 3,
@@ -975,7 +960,7 @@
       {
         "id": "heatcharged_lightning",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [0.25, 0.5, 0.75, 1.0, 1.25], "note": "flames (Storm_Cloud_Flames 3 s, tick 0.5 s, ~6 ticks) floor(D*0.25r) per proc; chance 3r% per cloud tick hit (16 per cloud)"}], "confidence": "I", "note": "card table p8 (C/I, ~6 flame ticks)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "dot", "byRank": [0.25, 0.5, 0.75, 1.0, 1.25], "note": "flames (Storm_Cloud_Flames 3 s, tick 0.5 s, ~6 ticks) floor(D*0.25r) per proc; chance 3r% per cloud tick hit (17 per cloud)"}], "confidence": "I", "note": "card table p8 (C/I, ~6 flame ticks)"},
         "name": "Heatcharged Lightning",
         "description": "Chance to leave the ground on flames on hit dealing damage over time.",
         "maxRank": 5,
@@ -991,7 +976,7 @@
       {
         "id": "thunders_roar",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.48, 0.96, 1.44, 1.92, 2.4], "per": "use", "note": "chance 3r% per cast -> second cloud (16 hits): x(1+0.03r) on 16 hits = +0.48r hits per use"}], "confidence": "C", "note": "card table p9"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.51, 1.02, 1.53, 2.04, 2.55, 3.06, 3.57, 4.08], "per": "use", "note": "chance 3r% per cast -> second cloud (17 hits): x(1+0.03r) on 17 hits = +0.51r hits per use"}], "confidence": "C", "note": "card table p9"},
         "name": "Thunder´s Roar",
         "description": "Chance on cast to unleash an additional storm cloud.",
         "maxRank": 5,
@@ -1019,7 +1004,7 @@
       {
         "id": "orbiting_tempest",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [10, 15, 20], "note": "transformation: 1+r clouds orbit player (card '1+1/r' read as 1+r, planner projectile_count 1r); dummy under cloud ~31% of time -> ~5 hits per cloud; total per use (1+r)*5; replaces the static 16"}], "confidence": "I", "note": "card table p11 (C/I, angular geometry I)", "plannerFix": "projectile_count of orbit clouds adds no hits (perExtraProjectile 0); game: orbiting clouds replace the static cloud, about (1+r)*5 hits per cast on the dummy"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [10, 15, 20, 25, 30, 35], "note": "transformation: 1+r clouds orbit player (card '1+1/r' read as 1+r, planner projectile_count 1r); dummy under cloud ~31% of time -> ~5 hits per cloud; total per use (1+r)*5; replaces the static 17"}], "confidence": "I", "note": "card table p11 (C/I, angular geometry I)", "plannerFix": "projectile_count of orbit clouds adds no hits (perExtraProjectile 0); game: orbiting clouds replace the static cloud, about (1+r)*5 hits per cast on the dummy"},
         "name": "Orbiting Tempest",
         "description": "Conjure multiple storm clouds orbitting around you.",
         "maxRank": 3,
@@ -1031,7 +1016,7 @@
       {
         "id": "storm_front",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [4.992, 14.848, 29.568], "per": "use", "note": "chance 8r% per cloud tick hit (16/cloud) x 2 hits of Apocalyptic_Thunder object with damage floor(D*(1+0.95r)): 16*0.08r*2*(1+0.95r)"}], "confidence": "I", "note": "card table p12 (C/I, 2 hits I)", "plannerFix": "planner adds 95r% to LSSD on all hits; game spawns a separate Apocalyptic Thunder with damage D*(1+0.95r), 2 hits per proc, chance 8r% per tick"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [5.304, 15.776, 31.416, 52.224, 78.2, 109.344], "per": "use", "note": "chance 8r% per cloud tick hit (17/cloud) x 2 hits of Apocalyptic_Thunder object with damage floor(D*(1+0.95r)): 17*0.08r*2*(1+0.95r)"}], "confidence": "I", "note": "card table p12 (C/I, 2 hits I)", "plannerFix": "planner adds 95r% to LSSD on all hits; game spawns a separate Apocalyptic Thunder with damage D*(1+0.95r), 2 hits per proc, chance 8r% per tick"},
         "name": "Storm Front",
         "description": "Unleash a large storm cloud with a chance of striking monsters with lightning bolts dealing heavy damage.",
         "maxRank": 3,
@@ -1047,7 +1032,7 @@
       {
         "id": "aftershock",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [6, 12, 18], "per": "use", "note": "second cloud (Storm_Cloud_obj, 20 ticks at 30 frames) each floor(D*0.3r): 20*0.3r = 6r hits per use; radius x(1+0.4r), slow 3 s"}], "confidence": "C", "note": "card table p13 (tick_hits 596/30 = 20)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [6, 12, 18, 24, 30, 36], "per": "use", "note": "second cloud (Storm_Cloud_obj, 20 ticks at 30 frames) each floor(D*0.3r): 20*0.3r = 6r hits per use; radius x(1+0.4r), slow 3 s"}], "confidence": "C", "note": "card table p13 (tick_hits 596/30 = 20)"},
         "name": "Aftershock",
         "description": "Increases the area of effect radius of storm cloud leaving the ground below charged with electricity dealing damage over time and slowing monsters on hit.",
         "maxRank": 3,
@@ -1059,7 +1044,7 @@
       {
         "id": "apocalyptic_event",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.6, 3.2, 4.8], "per": "use", "note": "chance 5r% per cloud tick hit (16/cloud) -> Apocalyptic_Thunder with damage ~D (add, not multiply) and 2 hits: 16*0.05r*2 = 1.6r per use; execute 2.5r% no hit change; enemyType<2 satisfied (dummy enemyType 0)"}], "confidence": "C", "note": "card table p14 (R4 387#1)", "plannerFix": "planner models LSSD +75r% with chance 5r%; game adds an Apocalyptic Thunder of ~D (2 hits per proc) per tick proc; no 0.75r multiplier"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.7, 3.4, 5.1, 6.8, 8.5, 10.2], "per": "use", "note": "chance 5r% per cloud tick hit (17/cloud) -> Apocalyptic_Thunder with damage ~D (add, not multiply) and 2 hits: 17*0.05r*2 = 1.7r per use; execute 2.5r% no hit change; enemyType<2 satisfied (dummy enemyType 0)"}], "confidence": "C", "note": "card table p14 (R4 387#1)", "plannerFix": "planner models LSSD +75r% with chance 5r%; game adds an Apocalyptic Thunder of ~D (2 hits per proc) per tick proc; no 0.75r multiplier"},
         "name": "Apocalyptic Event",
         "description": "Chance to unleash apocalyptic thunder on hit dealing additional damage executing targets with life below a threshold.",
         "maxRank": 3,
@@ -1205,6 +1190,7 @@
     "ranks": [
       { "rank": 1 }
     ],
+    "triggeredBuff": { "trigger": "on_cast", "chance": 7, "duration": 3 },
     "passiveStats": {
       "base": { "faster_cast_rate": 5 },
       "perRank": { "faster_cast_rate": 1 }
@@ -1282,8 +1268,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
           "effects": {
-            "base": { "lightning_skill_damage": 0 },
-            "perRank": { "lightning_skill_damage": 20 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 20 }
           },
           "appliesStates": ["stun"]
         }
@@ -1303,7 +1289,7 @@
       {
         "id": "spontanious_rupture",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.016, 0.064, 0.144, 0.256, 0.4], "per": "use", "note": "chance 4r% per thunder hit (2 per cast) -> new Apocalyptic_Thunder on dummy with floor(D*0.1r), 2 hits each: 2*0.04r*2*0.1r = 0.016r^2 per use"}], "confidence": "I", "note": "card table p5 (C/I)", "plannerFix": "planner models the extra thunder with one hit; the copy has 2 hits (tick 0.25 s) and the trigger happens on each of the 2 thunder hits"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.016, 0.064, 0.144, 0.256, 0.4, 0.576, 0.784, 1.024], "per": "use", "note": "chance 4r% per thunder hit (2 per cast) -> new Apocalyptic_Thunder on dummy with floor(D*0.1r), 2 hits each: 2*0.04r*2*0.1r = 0.016r^2 per use"}], "confidence": "I", "note": "card table p5 (C/I)", "plannerFix": "planner models the extra thunder with one hit; the copy has 2 hits (tick 0.25 s) and the trigger happens on each of the 2 thunder hits"},
         "name": "Spontanious Rupture",
         "description": "Chance to unleash an additional apocalyptic thunder on hit.",
         "maxRank": 5,
@@ -1369,10 +1355,6 @@
         "name": "30000 Degrees",
         "description": "Chance to inflict burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 35}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1396,7 +1378,7 @@
       {
         "id": "lightning_rod",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [9, 36, 81], "note": "expected LSSD for proc casts: chance 15r% x 60r% = 9r^2 %"}, {"kind": "extra_hits", "byRank": [0.0624, 0.1248, 0.1872], "per": "use", "note": "chance 15r% per cast -> waves 3+r; wave 1 hits dummy only for aim 45-135 deg (26% of directions), 2 hits of 0.8*D: 0.15r*2*0.8*0.26 = 0.0624r per use"}], "confidence": "I", "note": "card table p11 (C/I, bitmap sim, aim assumption)", "plannerFix": "planner converts the 3+r waves into projectile hits; on a lone dummy only wave 1 hits and only for aim 45-135 deg (~26%), 2 hits of 0.8*D each"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [9, 36, 81], "note": "expected LSSD for proc casts: chance 15r% x 60r% = 9r^2 %"}, {"kind": "extra_hits", "byRank": [0.0624, 0.1248, 0.1872, 0.2496, 0.312, 0.3744], "per": "use", "note": "chance 15r% per cast -> waves 3+r; wave 1 hits dummy only for aim 45-135 deg (26% of directions), 2 hits of 0.8*D: 0.15r*2*0.8*0.26 = 0.0624r per use"}], "confidence": "I", "note": "card table p11 (C/I, bitmap sim, aim assumption)", "plannerFix": "planner converts the 3+r waves into projectile hits; on a lone dummy only wave 1 hits and only for aim 45-135 deg (~26%), 2 hits of 0.8*D each"},
         "name": "Lightning Rod",
         "description": "Chance on cast to unleash a chain of shrinking apocalyptic thunders on hit.",
         "maxRank": 3,
@@ -1404,15 +1386,15 @@
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 15 },
           "effects": {
-            "base": { "projectile_count": 3, "lightning_skill_damage": 0 },
-            "perRank": { "projectile_count": 1, "lightning_skill_damage": 60 }
+            "base": { "projectile_count": 3, "subtree_damage_on_proc": 0 },
+            "perRank": { "projectile_count": 1, "subtree_damage_on_proc": 60 }
           }
         }
       },
       {
         "id": "symphony_of_the_storm",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [60, 120, 180], "note": "LSSD +60%/r"}, {"kind": "extra_hits", "byRank": [3.79, 5.73, 6.72], "per": "use", "note": "echoes E=3r, one spawned every 9 frames at (xSpawn,ySpawn)+-32 px, each echo 2 hits of floor(parent*0.8) with scale copied (no 0.8 scale): 2*P_echo*sum_{k=1..E} 0.8^k D with P_echo = 0.97 (Resztki po R4 E: thunder at T = (x, y-30), mask bitmap sim at.py; was 1.00) = 3.79/5.73/6.72 D per use (E = 3/6/9; the card states 3.79 for E = 3, the other two follow from the same formula); with a p11 Lightning Rod proc (scale 0.7) P_echo = 0.73 (was 0.82): 2.85/4.31/5.06 D, not encoded; cursor on (x, y): 1.00 unchanged"}, {"kind": "cooldown_s", "byRank": [2, 2, 2], "note": "cooldown +2 s (period becomes 2 s)"}], "confidence": "I", "note": "card table p12 (C/I, R4 396#2) + Resztki po R4 E (P_echo 0.97 / 0.73)", "plannerFix": "planner counts echoes as projectile_count x D; game: echoes are 2 hits each with damage 0.8^k*D (geometric), and the cooldown +2 s is missing"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [60, 120, 180], "note": "LSSD +60%/r"}, {"kind": "extra_hits", "byRank": [3.79, 5.73, 6.72, 7.23, 7.49, 7.62], "per": "use", "note": "echoes E=3r, one spawned every 9 frames at (xSpawn,ySpawn)+-32 px, each echo 2 hits of floor(parent*0.8) with scale copied (no 0.8 scale): 2*P_echo*sum_{k=1..E} 0.8^k D with P_echo = 0.97 (Resztki po R4 E: thunder at T = (x, y-30), mask bitmap sim at.py; was 1.00) = 3.79/5.73/6.72 D per use (E = 3/6/9; the card states 3.79 for E = 3, the other two follow from the same formula); with a p11 Lightning Rod proc (scale 0.7) P_echo = 0.73 (was 0.82): 2.85/4.31/5.06 D, not encoded; cursor on (x, y): 1.00 unchanged"}, {"kind": "cooldown_s", "byRank": [2, 2, 2], "note": "cooldown +2 s (period becomes 2 s)"}], "confidence": "I", "note": "card table p12 (C/I, R4 396#2) + Resztki po R4 E (P_echo 0.97 / 0.73)", "plannerFix": "planner counts echoes as projectile_count x D; game: echoes are 2 hits each with damage 0.8^k*D (geometric), and the cooldown +2 s is missing"},
         "name": "Symphony of the Storm",
         "description": "Apocalyptic thunder strikes multiple times dealing less damage with every strike. Apocalyptic thunder now has a cooldown.",
         "maxRank": 3,
@@ -1429,8 +1411,8 @@
         "description": "Inflicts stasis and lightning break on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"lightning_break": 0, "increased_stasis_damage": 0},
-          "perRank": {"lightning_break": 60, "increased_stasis_damage": 75}
+          "base": {"lightning_break": 0},
+          "perRank": {"lightning_break": 60}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1447,7 +1429,7 @@
       {
         "id": "superstorm",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.85, 2.7, 3.55], "per": "use", "note": "one Thunder_Shockwave_New per cast at thunder (x,y), damage D*(1+0.85r), dummy 24 px from centre covered from frame 2: +1 hit (knockback 0 on dummy)"}], "confidence": "C", "note": "card table p14 (R4 396#1)", "plannerFix": "planner adds 85r% to LSSD for every hit; game adds one shockwave hit D*(1+0.85r) per cast"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [1.85, 2.7, 3.55, 4.4, 5.25, 6.1], "per": "use", "note": "one Thunder_Shockwave_New per cast at thunder (x,y), damage D*(1+0.85r), dummy 24 px from centre covered from frame 2: +1 hit (knockback 0 on dummy)"}], "confidence": "C", "note": "card table p14 (R4 396#1)", "plannerFix": "planner adds 85r% to LSSD for every hit; game adds one shockwave hit D*(1+0.85r) per cast"},
         "name": "Superstorm",
         "description": "Unleash a nova of lightning knocking enemies back with increased damage.",
         "maxRank": 3,
@@ -1475,7 +1457,8 @@
     ],
     "passiveStats": {
       "base": { "lightning_skill_damage": 5 },
-      "perRank": { "lightning_skill_damage": 5 }
+      "perRank": { "lightning_skill_damage": 5 },
+      "only": {}
     },
     "proc": {
       "chance": 30,
@@ -1508,7 +1491,7 @@
     "usesExtraSpellProjectiles": true,
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 2.0, "baseProjectiles": 1, "perExtraProjectile": 0.25, "confidence": "I", "note": "Per cast (period P = (ceil(72/c) + 1)/60 s, engine side), dummy on the aim line at 160 px: one Stormweaver_Storm_Bolt_obj (projType 1, 8 px/frame, mask 54x37 x 0.75) hits the dummy by mask contact = hit 1 of damage[4] = D = the main hit; when its origin enters the dummy's mask (rule 33, StepDamageParentCheckCollisions) it snaps to the dummy and 3 frames later Destroy_0 creates an Explosion_Item_obj (r 24 px, active after 4 frames, damage[4] = the bolt's damage[4], full modifiers) = hit 2 -> 2.0 per bolt (R3 390#0 C). The passive Loaded Pulse (392: a 3rd hit D*(1 + 0.03L) when the bolt vanishes early) is not included. baseProjectiles = 1; perExtraProjectile = 0.25 (I, derived from the card's geometry; Resztki po R4 D, dummy horizontal from the player, the aim origin is 6 px below the launch point): n = ExtraSpellProj(1 [+ p5]) bolts are fired in series 0.1 s apart; for n <= 2 all fly on the axis (2 hits each), for n > 2 they fan out 0, +8, +16, -16, -8 deg: the 0 deg bolt gives 2 hits; the +-8 deg bolts pass the dummy centre at 16.3 / 28.2 px (was 22.3 px on both sides), both miss the origin-in-mask test (rule 33) and keep flying, but the bitmap mask 54x37 x 0.75 (lateral reach <= 25.9 px) touches only the nearer one = 1 hit for the pair instead of 2 (I: bitmap shape); a +-16 deg bolt 0 -> H(n) = 2, 4, 2.5, 2.5, 3 for n = 1..5 (n = 3, 4 contain only the +8 bolt and the card does not say which side is the nearer one, so the midpoint of 2 / 3 is taken; the old H was 2, 4, 3, 3, 4), slope 0.25 per extra bolt over the first 2-4 extras (was 0.5); the 0 deg bolt of n = 6 repeats (H(6) = 5, I). p11 Pulsating Bolt (pierces: 1 hit + pulses), p12 Bouncing Charge (pierces: 1 hit, no explosion), p13 Storm Claw (+0.48r^2 D per bolt), p14 Magnetize (+2 hits of D*(1 + 0.4r)), p8/p9 procs are subskill effects."},
+    "dummyHits": {"base": 2.0, "baseProjectiles": 1, "perExtraProjectile": 0.25, "confidence": "I", "note": "Per cast (period P = (ceil(72/c) + 1)/60 s, engine side), dummy on the aim line at 160 px: one Stormweaver_Storm_Bolt_obj (projType 1, 8 px/frame, mask 54x37 x 0.75) hits the dummy by mask contact = hit 1 of damage[4] = D = the main hit; when its origin enters the dummy's mask (rule 33, StepDamageParentCheckCollisions) it snaps to the dummy and 3 frames later Destroy_0 creates an Explosion_Item_obj 32 px ahead of the bolt along its direction (Destroy_0 L0x6, hsextract 2026-10-29), still within 48 + 12 px of the dummy centre (scale 1.5 = image_yscale 0.75 + 0.75, r 48 px, life 21 frames, active after 4 frames, damage[4] = the bolt's damage[4], full modifiers) = hit 2 -> 2.0 per bolt (R3 390#0 C). The passive Loaded Pulse (392: a 3rd hit D*(1 + 0.03L) when the bolt vanishes early) is not included. baseProjectiles = 1; perExtraProjectile = 0.25 (I, derived from the card's geometry; Resztki po R4 D, dummy horizontal from the player, the aim origin is 6 px below the launch point): n = ExtraSpellProj(1 [+ p5]) bolts are fired in series 0.1 s apart; for n <= 2 all fly on the axis (2 hits each), for n > 2 they fan out 0, +8, +16, -16, -8 deg: the 0 deg bolt gives 2 hits; the +-8 deg bolts pass the dummy centre at 16.3 / 28.2 px (was 22.3 px on both sides), both miss the origin-in-mask test (rule 33) and keep flying, but the bitmap mask 54x37 x 0.75 (lateral reach <= 25.9 px) touches only the nearer one = 1 hit for the pair instead of 2 (I: bitmap shape); a +-16 deg bolt 0 -> H(n) = 2, 4, 2.5, 2.5, 3 for n = 1..5 (n = 3, 4 contain only the +8 bolt and the card does not say which side is the nearer one, so the midpoint of 2 / 3 is taken; the old H was 2, 4, 3, 3, 4), slope 0.25 per extra bolt over the first 2-4 extras (was 0.5); the 0 deg bolt of n = 6 repeats (H(6) = 5, I). p11 Pulsating Bolt (pierces: 1 hit + pulses), p12 Bouncing Charge (pierces: 1 hit, no explosion), p13 Storm Claw (+0.48r^2 D per bolt), p14 Magnetize (+2 hits of D*(1 + 0.4r)), p8/p9 procs are subskill effects."},
     "classId": "stormweaver",
     "name": "Storm Bolt",
     "kind": "active",
@@ -1525,7 +1508,6 @@
     "ranks": [
       { "rank": 1 }
     ],
-    "damageScaling": "rankAndFlat",
     "damageFormula": { "base": 8, "perLevel": 12 },
     "manaCostFormula": { "base": 4, "perLevel": 1 },
     "bonusSources": [
@@ -1637,7 +1619,7 @@
       {
         "id": "unleash_discharge",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.06, 0.12, 0.18, 0.24, 0.3], "per": "use", "note": "chance 3r% once per bolt -> Apocalyptic_Thunder with damage floor(D+0.3r) ~ D (added, not multiplied), 2 hits: 0.03r*2*D"}, {"kind": "damage_mult", "byRank": [1.0479, 1.1753, 1.3616, 1.5901, 1.8478], "note": "lightning break 25r% for 5 s, applied with chance 3r% per bolt; expected multiplier on later storm bolt hits 1+0.25r*u, u=1-(1-0.03r)^(5 s/P), P=0.717 s"}], "confidence": "I", "note": "card table p8 (C/I)", "plannerFix": "planner multiplies discharge damage by 1+0.3r; game adds 0.3r (about D, 2 hits per proc)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48], "per": "use", "note": "chance 3r% once per bolt -> Apocalyptic_Thunder with damage floor(D+0.3r) ~ D (added, not multiplied), 2 hits: 0.03r*2*D"}, {"kind": "damage_mult", "byRank": [1.0479, 1.1753, 1.3616, 1.5901, 1.8478], "note": "lightning break 25r% for 5 s, applied with chance 3r% per bolt; expected multiplier on later storm bolt hits 1+0.25r*u, u=1-(1-0.03r)^(5 s/P), P=0.717 s"}], "confidence": "I", "note": "card table p8 (C/I)", "plannerFix": "planner multiplies discharge damage by 1+0.3r; game adds 0.3r (about D, 2 hits per proc)"},
         "name": "Unleash Discharge",
         "description": "Chance to pull nearby monsters towards the target on hit dealing increased damage inflicting the target with lightning break.",
         "maxRank": 5,
@@ -1671,8 +1653,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "secondary_damage_percent": 0 },
-            "perRank": { "secondary_damage_percent": 40 }
+            "base": { "of_total_damage": 0 },
+            "perRank": { "of_total_damage": 120 }
           }
         }
       },
@@ -1708,14 +1690,14 @@
         "description": "Unleash a piercing storm bolt bouncing between nearby monsters on hit increasing the damage dealt with each bounce.",
         "maxRank": 3,
         "effects": {
-          "base": {"bounce_damage_increased": 0, "projectile_bounces": 0},
-          "perRank": {"bounce_damage_increased": 25, "projectile_bounces": 2}
+          "base": {"projectile_bounces": 0, "retained_damage_percent": 100},
+          "perRank": {"projectile_bounces": 2, "retained_damage_percent": 25}
         }
       },
       {
         "id": "storm_claw",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9], "note": "3r surges per trigger"}, {"kind": "extra_hits", "byRank": [0.48, 1.92, 4.32], "per": "use", "replacesProjectileHits": true, "note": "chance 8r% on EACH hit of bolt and explosion ([737] not zeroed) x 3r surges x D each: 2*0.08r*3r = 0.48r^2 D per use; surge damage is full D ([737][0]=60r% unused)"}], "confidence": "C", "note": "card table p13 (R4 390#2)", "plannerFix": "planner uses surge_damage 60r% per surge; game surges hit with full D (the 60r% value is not read), chance applies to both hits of the bolt"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18], "note": "3r surges per trigger"}, {"kind": "extra_hits", "byRank": [0.48, 1.92, 4.32, 7.68, 12.0, 17.28], "per": "use", "replacesProjectileHits": true, "note": "chance 8r% on EACH hit of bolt and explosion ([737] not zeroed) x 3r surges x D each: 2*0.08r*3r = 0.48r^2 D per use; surge damage is full D ([737][0]=60r% unused)"}], "confidence": "C", "note": "card table p13 (R4 390#2)", "plannerFix": "planner uses surge_damage 60r% per surge; game surges hit with full D (the 60r% value is not read), chance applies to both hits of the bolt"},
         "name": "Storm Claw",
         "description": "Chance to unleash multiple surges of lightning in an arc towards target on hit.",
         "maxRank": 3,
@@ -1731,7 +1713,7 @@
       {
         "id": "magnetize",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.8, 3.6, 4.4], "per": "use", "note": "no chance: each bolt -> Magnetize (1 hit at dummy centre, frame 1) + explosion after 120 frames, both floor(D*(1+0.4r)): 2*(1+0.4r) per use"}], "confidence": "I", "note": "card table p14 (R4 390#3, explosion scale I)", "plannerFix": "planner models +40r% secondary damage as a single modifier; game adds two objects of floor(D*(1+0.4r)) per bolt (Magnetize + explosion)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [2.8, 3.6, 4.4, 5.2, 6.0, 6.8], "per": "use", "note": "no chance: each bolt -> Magnetize (1 hit at dummy centre, frame 1) + explosion after 120 frames, both floor(D*(1+0.4r)): 2*(1+0.4r) per use"}], "confidence": "I", "note": "card table p14 (R4 390#3, explosion scale I)", "plannerFix": "planner models +40r% secondary damage as a single modifier; game adds two objects of floor(D*(1+0.4r)) per bolt (Magnetize + explosion)"},
         "name": "Magnetize",
         "description": "Pull all nearby monsters towards the target on hit causing a large electromagnetic explosion slowing and dealing increased damage.",
         "maxRank": 3,

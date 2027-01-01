@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::LazyLock;
 
@@ -9,9 +10,14 @@ use super::{
     data,
     rank::{item_skill_bonus_override, item_skill_rank_range},
     skills::Ranged,
+    speed_step::SpeedStep,
     stats::{ComputedStats, SourceContribution, SourceType},
     types::Inventory,
 };
+
+static ETHER: LazyLock<EtherData> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../data/ether-tree.json")).expect("valid Ether data")
+});
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -33,6 +39,9 @@ pub struct PlannerPerformance {
     pub computed: ComputedStats,
     pub mercenary: ComputedStats,
     pub ether: Vec<EtherSummary>,
+    /// Set by the build session for the shown build; `evaluate` leaves it empty.
+    #[serde(skip)]
+    pub speed_step: Option<SpeedStep>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -68,8 +77,8 @@ pub fn prepare_input(input: &PlannerInput) -> BuildPerformanceInput {
             continue;
         };
         for (name, _) in data::skill_bonus_entries(base, item) {
-            if let Some(condition) = data::get_item_granted_skill_by_name(name)
-                .and_then(|skill| skill.condition.clone())
+            if let Some(condition) =
+                data::get_item_granted_skill_by_name(name).and_then(|skill| skill.condition.clone())
             {
                 build.player_conditions.insert(condition, true);
             }
@@ -108,7 +117,8 @@ pub fn prepare_input(input: &PlannerInput) -> BuildPerformanceInput {
         let Some(base) = data::get_item(&item.base_id) else {
             continue;
         };
-        for (name, rank) in data::skill_bonus_entries(base, item) {
+        let stars = data::effective_stars(slot, base, item);
+        for (name, rank, stars) in data::starred_skill_bonuses(base, item, stars) {
             let Some(_) = data::get_item_granted_skill_by_name(name).filter(|skill| skill.aura)
             else {
                 continue;
@@ -121,11 +131,6 @@ pub fn prepare_input(input: &PlannerInput) -> BuildPerformanceInput {
             {
                 continue;
             }
-            let stars = if data::can_star_forge(slot, &base.rarity) {
-                item.stars
-            } else {
-                None
-            };
             let rank = item_skill_rank_range(
                 name,
                 rank.as_ranged(),
@@ -165,8 +170,56 @@ pub fn dps_summary(input: &PlannerInput) -> DpsSummary {
     }
 }
 
+/// The skills whose damage counts: the selected ones, plus a pulsing aura (Scorching
+/// Aura) in the aura slot, which deals its own damage beside them or on its own.
+pub fn dps_skill_ids(input: &PlannerInput) -> Vec<String> {
+    let build = &input.build;
+    let mut ids = input.active_skill_ids.clone();
+    let aura = damaging_aura(
+        build.class_id.as_deref(),
+        build.active_aura_id.as_deref(),
+        &build.skill_ranks,
+    );
+    if let Some(aura) = aura.filter(|aura| !ids.iter().any(|id| id == aura)) {
+        if ids.is_empty() {
+            ids.extend(build.main_skill_id.clone());
+        }
+        ids.push(aura.to_string());
+    }
+    ids
+}
+
+/// The aura slot's skill when it is a ranked pulsing aura that deals damage.
+pub fn damaging_aura<'a>(
+    class_id: Option<&str>,
+    active_aura_id: Option<&'a str>,
+    skill_ranks: &HashMap<String, u32>,
+) -> Option<&'a str> {
+    let aura = active_aura_id?;
+    let pulses = class_id.is_some_and(|class| {
+        data::get_skills_by_class(class)
+            .iter()
+            .any(|s| s.id == aura && s.pulse_frames.is_some())
+    });
+    (pulses && skill_ranks.get(aura).copied().unwrap_or(0) > 0).then_some(aura)
+}
+
+fn with_damaging_aura(input: &PlannerInput) -> Cow<'_, PlannerInput> {
+    let ids = dps_skill_ids(input);
+    if ids == input.active_skill_ids {
+        return Cow::Borrowed(input);
+    }
+    let mut out = input.clone();
+    if out.build.main_skill_id.is_none() {
+        out.build.main_skill_id = ids.first().cloned();
+    }
+    out.active_skill_ids = ids;
+    Cow::Owned(out)
+}
+
 /// The combined DPS midpoint `evaluate` reports, without the stat breakdowns; for searches.
 pub fn combined_dps(input: &PlannerInput) -> f64 {
+    let input = &*with_damaging_aura(input);
     let prepared = prepare_input(input);
     super::commands::combined_dps_mid(&input.active_skill_ids, |main| {
         super::build::compute_build_performance(&super::commands::perf_deps(
@@ -192,6 +245,7 @@ pub fn hit_dps(input: &PlannerInput) -> f64 {
 }
 
 pub fn evaluate(input: &PlannerInput) -> PlannerPerformance {
+    let input = &*with_damaging_aura(input);
     let prepared = prepare_input(input);
     let mut computed = calc_build_stats(prepared.clone());
     let primary = super::build::performance_from_stats(
@@ -296,6 +350,7 @@ pub fn evaluate(input: &PlannerInput) -> PlannerPerformance {
         computed,
         mercenary,
         ether,
+        speed_step: None,
     }
 }
 
@@ -354,12 +409,20 @@ struct EtherNode {
 #[derive(Deserialize)]
 struct EtherStat {
     label: String,
-    desc: String,
-    value: String,
+    #[serde(flatten)]
+    first: EtherLine,
+    #[serde(default)]
+    more: Vec<EtherLine>,
 }
-static ETHER: LazyLock<EtherData> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../data/ether-tree.json")).expect("valid Ether data")
-});
+#[derive(Deserialize)]
+struct EtherLine {
+    value: String,
+    desc: String,
+}
+
+fn ether_number(value: &str) -> Option<f64> {
+    value.trim().trim_end_matches('%').parse().ok()
+}
 
 pub fn summarize_ether(ids: &[u32]) -> Vec<EtherSummary> {
     let mut counts: BTreeMap<&str, u32> = BTreeMap::new();
@@ -371,23 +434,26 @@ pub fn summarize_ether(ids: &[u32]) -> Vec<EtherSummary> {
     }
     let mut out: Vec<_> = counts
         .into_iter()
-        .filter_map(|(key, count)| {
-            let stat = ETHER.stats.get(key)?;
-            let number = stat
-                .value
-                .trim()
-                .trim_end_matches('%')
-                .parse::<f64>()
-                .unwrap_or(0.);
-            Some(EtherSummary {
-                key: key.into(),
-                label: stat.label.clone(),
-                description: stat.desc.clone(),
-                count,
-                value_per: number,
-                total: (number * f64::from(count) * 100.).round() / 100.,
-                is_percent: stat.value.ends_with('%'),
-            })
+        .filter_map(|(key, count)| Some((key, count, ETHER.stats.get(key)?)))
+        .flat_map(|(key, count, stat)| {
+            std::iter::once(&stat.first)
+                .chain(&stat.more)
+                .enumerate()
+                .map(move |(i, line)| {
+                    let number = ether_number(&line.value).unwrap_or(0.);
+                    EtherSummary {
+                        key: match i {
+                            0 => key.into(),
+                            _ => format!("{key}_{:02}", i + 1),
+                        },
+                        label: stat.label.clone(),
+                        description: line.desc.clone(),
+                        count,
+                        value_per: number,
+                        total: (number * f64::from(count) * 100.).round() / 100.,
+                        is_percent: line.value.ends_with('%'),
+                    }
+                })
         })
         .collect();
     out.sort_by(|a, b| b.count.cmp(&a.count).then(a.label.cmp(&b.label)));
@@ -439,6 +505,24 @@ mod tests {
         assert!(!prepare_input(&input)
             .granted_skill_ranks
             .contains_key("Holy Aura"));
+    }
+
+    #[test]
+    fn stars_do_not_raise_an_aura_from_a_mercenarys_runeword() {
+        let mut input = PlannerInput::default();
+        input.merc_inventory.insert(
+            "armor".into(),
+            super::super::types::EquippedItem {
+                base_id: "armors_normal_steel_armor".into(),
+                stars: Some(5),
+                socketed: vec![Some("rune_io".into()), Some("rune_pul".into())],
+                ..Default::default()
+            },
+        );
+        assert_eq!(
+            prepare_input(&input).granted_skill_ranks["Angel\u{2019}s Vibrance Aura"],
+            (2., 6.)
+        );
     }
 
     #[test]
@@ -558,10 +642,63 @@ mod tests {
             .player_conditions
             .insert("hyper_activity_buff".into(), false);
         let prepared = prepare_input(&input);
-        assert_eq!(prepared.player_conditions.get("hyper_activity_buff"), Some(&true));
-        assert_ne!(
-            prepared.player_conditions.get("conjured_replenishment_buff"),
+        assert_eq!(
+            prepared.player_conditions.get("hyper_activity_buff"),
             Some(&true)
+        );
+        assert_ne!(
+            prepared
+                .player_conditions
+                .get("conjured_replenishment_buff"),
+            Some(&true)
+        );
+    }
+
+    #[test]
+    fn every_ether_line_parses_and_matches_the_game() {
+        let keys: std::collections::BTreeSet<_> =
+            ETHER.nodes.iter().map(|node| &node.key).collect();
+        for key in &keys {
+            let stat = &ETHER.stats[*key];
+            for line in std::iter::once(&stat.first).chain(&stat.more) {
+                assert!(
+                    line.value.is_empty() || ether_number(&line.value).is_some(),
+                    "{key}: {:?}",
+                    line.value
+                );
+            }
+        }
+        let all: Vec<_> = ETHER.nodes.iter().map(|node| node.id).collect();
+        let rows = summarize_ether(&all);
+        let lines: usize = keys
+            .iter()
+            .map(|key| 1 + ETHER.stats[*key].more.len())
+            .sum();
+        assert_eq!(rows.len(), lines);
+        let row = |key: &str| rows.iter().find(|row| row.key == key).expect(key);
+        for (key, value) in [
+            ("etherOwBig04", 30.),
+            ("etherSRBig07", -85.),
+            ("etherSRBig07_02", 35.),
+            ("etherMinBig07_02", 1.),
+            ("etherOwBig06_02", 40.),
+            ("etherCSBig01", 25.),
+            ("etherDngBig06", 200.),
+            ("etherRgSmall06", 0.15),
+            ("etherCpBig09", 0.5),
+        ] {
+            assert_eq!((row(key).value_per, row(key).is_percent), (value, true));
+        }
+        let mf = row("etherUnSmall01");
+        assert_eq!((mf.count, mf.total), (60, 120.));
+
+        let input = PlannerInput {
+            allocated_ether_nodes: all,
+            ..Default::default()
+        };
+        assert_eq!(
+            evaluate(&input).computed.stats["magic_find_more"],
+            (120., 120.)
         );
     }
 }

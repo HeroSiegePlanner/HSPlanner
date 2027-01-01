@@ -1,8 +1,12 @@
 //! Budgeted path and beam-search optimizer for the Incarnation tree.
 use super::*;
+use gpui_kit::base::TestSupportExt;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::{Div, Entity, FontWeight, SharedString, Window, relative, rems, uniform_list};
+use hsplanner_build::tree_refund::{TreeRefunds, without_nodes as take_back};
+use hsplanner_engine::calc::planner::{dps_skill_ids, prepare_input};
 use hsplanner_engine::suggest_engine::{
+    algo::INVALID_DPS,
     command::run_suggest_controlled,
     types::{SuggestInput, SuggestResult, SuggestStep, TreeGraph},
 };
@@ -30,6 +34,11 @@ pub(super) struct SuggestPanel {
     pub phase: Phase,
     pub result: Option<SuggestResult>,
     pub added: HashSet<usize>,
+    /// Finds weak points a better place instead of adding new ones.
+    pub moves: bool,
+    pub refunds: Option<TreeRefunds>,
+    /// Weak nodes picked to be taken back.
+    pub picked: HashSet<u32>,
     run_id: u64,
     progress: Arc<(AtomicU32, AtomicU32)>,
     cancellation: Option<Cancellation>,
@@ -45,6 +54,13 @@ impl SuggestPanel {
     }
 
     pub(super) fn clear(&mut self) {
+        self.stop();
+        self.refunds = None;
+        self.picked.clear();
+    }
+
+    /// Drops the running search and its answer, but not the weak nodes it started from.
+    pub(super) fn stop(&mut self) {
         if let Some(cancellation) = self.cancellation.take() {
             cancellation.cancel();
         }
@@ -164,6 +180,11 @@ pub(crate) fn gain_percent(base: f64, final_dps: f64) -> String {
     format!("{}{percent:.1}%", if percent > 0. { "+" } else { "" })
 }
 
+pub(super) fn signed_dps(value: f64, scale: &str) -> String {
+    let sign = if value > 0. { "+" } else { "" };
+    format!("{sign}{}", hsplanner_ui::numbers::compact(value, scale))
+}
+
 impl TreeView {
     pub(super) fn observe_suggest_budget(
         &mut self,
@@ -210,21 +231,25 @@ impl TreeView {
         cx.notify();
     }
 
-    fn run_suggest(&mut self, cx: &mut Context<Self>) {
-        self.suggest.clear();
-        let run_id = self.suggest.run_id;
-        let cancellation = Cancellation::default();
-        let progress = Arc::new((AtomicU32::new(0), AtomicU32::new(self.suggest.budget)));
-        self.suggest.cancellation = Some(cancellation.clone());
-        self.suggest.progress = progress.clone();
-        self.suggest.phase = Phase::Computing;
-        let planner = self.build_input.planner_input();
-        let mut perf = planner.build;
-        perf.allocated_tree_nodes = self
-            .selected
-            .iter()
-            .map(|&ix| self.scene.graph.nodes[ix].id as u32)
-            .collect();
+    /// The goal's next search: the weak nodes come before a place for the picked ones.
+    fn run_goal(&mut self, cx: &mut Context<Self>) {
+        let suggest = &self.suggest;
+        if suggest.moves && (suggest.refunds.is_none() || suggest.lists_weak_nodes()) {
+            self.find_weak_nodes(cx);
+        } else {
+            self.run_suggest(cx);
+        }
+    }
+
+    pub(super) fn run_suggest(&mut self, cx: &mut Context<Self>) {
+        let taken_back: Vec<u32> = self.taken_back().into_iter().collect();
+        let budget = if self.suggest.moves {
+            taken_back.len() as u32
+        } else {
+            self.suggest.budget
+        };
+        let planner = take_back(&self.build_input, &taken_back).planner_input();
+        let perf = prepare_input(&planner);
         let excluded: HashSet<u32> = self
             .build_input
             .suggest_excluded_nodes
@@ -234,12 +259,48 @@ impl TreeView {
             .collect();
         let input = SuggestInput {
             perf,
-            active_skill_ids: planner.active_skill_ids,
+            active_skill_ids: dps_skill_ids(&planner),
             graph: without_nodes(tree_graph(&self.scene.graph), &excluded),
-            budget: self.suggest.budget,
+            budget,
         };
+        self.start_search(
+            budget,
+            move |cancellation, progress| run_suggest_controlled(&input, cancellation, progress),
+            |this, mut result| {
+                // A move is worth what it adds to the build as it is, not to the one without the points.
+                if let Some(refunds) = &this.suggest.refunds {
+                    result.base_dps = refunds.base_dps;
+                }
+                let nodes = this.scene.graph.nodes.iter().enumerate();
+                this.suggest.added = nodes
+                    .filter(|(_, node)| result.added_nodes.contains(&(node.id as u32)))
+                    .map(|(ix, _)| ix)
+                    .collect();
+                this.suggest.result = Some(result);
+            },
+            cx,
+        );
+    }
+
+    /// Runs a search in the background; cancelling it or starting another drops its answer.
+    pub(super) fn start_search<T: Send + 'static>(
+        &mut self,
+        total: u32,
+        search: impl FnOnce(&Cancellation, &(dyn Fn(u32, u32) + Sync)) -> Result<T, String>
+        + Send
+        + 'static,
+        show: impl FnOnce(&mut Self, T) + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        self.suggest.stop();
+        let run_id = self.suggest.run_id;
+        let cancellation = Cancellation::default();
+        let progress = Arc::new((AtomicU32::new(0), AtomicU32::new(total)));
+        self.suggest.cancellation = Some(cancellation.clone());
+        self.suggest.progress = progress.clone();
+        self.suggest.phase = Phase::Computing;
         let task = cx.background_spawn(async move {
-            run_suggest_controlled(&input, &cancellation, |current, total| {
+            search(&cancellation, &|current, total| {
                 progress.0.store(current, Ordering::Relaxed);
                 progress.1.store(total, Ordering::Relaxed);
             })
@@ -253,17 +314,7 @@ impl TreeView {
                 this.suggest.cancellation = None;
                 match result {
                     Ok(result) => {
-                        let ids: HashSet<u32> = result.added_nodes.iter().copied().collect();
-                        this.suggest.added = this
-                            .scene
-                            .graph
-                            .nodes
-                            .iter()
-                            .enumerate()
-                            .filter(|(_, node)| ids.contains(&(node.id as u32)))
-                            .map(|(ix, _)| ix)
-                            .collect();
-                        this.suggest.result = Some(result);
+                        show(this, result);
                         this.suggest.phase = Phase::Done;
                     }
                     Err(error) => this.suggest.phase = Phase::Failed(error),
@@ -297,20 +348,19 @@ impl TreeView {
     }
 
     fn apply_suggest(&mut self, cx: &mut Context<Self>) {
-        let Some(result) = self
-            .suggest
-            .result
-            .as_ref()
-            .filter(|result| !result.added_nodes.is_empty())
-        else {
+        let can_apply = self.suggest.can_apply();
+        let Some(result) = self.suggest.result.as_ref().filter(|_| can_apply) else {
             return;
         };
-        let nodes = apply_order(
-            self.scene.graph.kind.nodes(&self.build_input),
-            &result.sequence,
-        );
+        let taken_back = self.taken_back();
         self.session.update(cx, |session, cx| {
-            session.edit(|draft| self.scene.graph.kind.apply(&mut draft.snapshot, &nodes));
+            session.edit(|draft| {
+                // Points that come back later in the sequence count as new, so the order stays legal.
+                let current = &mut draft.snapshot.allocated_tree_nodes;
+                current.retain(|id| !taken_back.contains(id));
+                let nodes = apply_order(current, &result.sequence);
+                draft.snapshot.set_tree_nodes(&nodes);
+            });
             cx.notify();
         });
         self.sync_document(cx);
@@ -318,7 +368,7 @@ impl TreeView {
         cx.notify();
     }
 
-    pub(super) fn suggest_panel(&self, window: &Window, cx: &Context<Self>) -> Div {
+    pub(super) fn suggest_panel(&self, window: &Window, cx: &Context<Self>) -> impl IntoElement {
         let p = cx.global::<theme::TooltipTheme>();
         let accent = self.tree_theme().accent();
         let computing = self.suggest.phase == Phase::Computing;
@@ -331,7 +381,7 @@ impl TreeView {
                 .child(tooltip_text::TooltipText::new(id, text, 0.14))
         };
         let status = match &self.suggest.phase {
-            Phase::Idle => tr("tree.optimizer.idle").to_string(),
+            Phase::Idle => String::new(),
             Phase::Computing => trf(
                 "tree.optimizer.progress",
                 &[
@@ -350,12 +400,13 @@ impl TreeView {
             }),
             Phase::Failed(_) => tr("tree.optimizer.failed").to_string(),
         };
-        let can_apply = self
-            .suggest
-            .result
-            .as_ref()
-            .is_some_and(|r| !r.added_nodes.is_empty());
+        let can_apply = self.suggest.can_apply();
+        let lists_weak_nodes = self.suggest.lists_weak_nodes();
+        let can_go_back = matches!(self.suggest.phase, Phase::Done | Phase::Failed(_));
         let mut panel = div()
+            .id("suggest-panel")
+            .test_support()
+            .occlude()
             .w(rems(26.))
             .max_h_full()
             .flex()
@@ -378,46 +429,49 @@ impl TreeView {
                         tr("tree.optimizer.eyebrow").into(),
                         p.faint,
                     ))
-                    .child(
-                        div()
-                            .text_lg()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(p.accent_hot)
-                            .child(tr("tree.optimizer.title")),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .justify_between()
-                            .child(mono(
-                                "suggest-budget-label",
-                                tr("tree.optimizer.budget").into(),
-                                p.faint,
-                            ))
-                            .child(
-                                div()
-                                    .font_family(theme::MONO_FONT_FAMILY)
-                                    .text_color(p.accent_hot)
-                                    .child(self.suggest.budget.to_string()),
-                            ),
-                    )
-                    .child(
-                        hsplanner_ui::controls::planner_slider(&self.suggest_slider, window, cx)
-                            .w_full(),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .justify_between()
-                            .gap_3()
-                            .child(mono("suggest-status", status.to_uppercase(), p.faint))
+                    .child(self.suggest_goals(cx))
+                    .when(!self.suggest.moves, |section| {
+                        section
                             .child(
                                 div()
                                     .flex()
+                                    .items_center()
+                                    .justify_between()
+                                    .child(mono(
+                                        "suggest-budget-label",
+                                        tr("tree.optimizer.budget").into(),
+                                        p.faint,
+                                    ))
+                                    .child(
+                                        div()
+                                            .font_family(theme::MONO_FONT_FAMILY)
+                                            .text_color(p.accent_hot)
+                                            .child(self.suggest.budget.to_string()),
+                                    ),
+                            )
+                            .child(
+                                hsplanner_ui::controls::planner_slider(
+                                    &self.suggest_slider,
+                                    window,
+                                    cx,
+                                )
+                                .w_full(),
+                            )
+                    })
+                    .child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .items_center()
+                            .gap_x_3()
+                            .gap_y_2()
+                            .child(mono("suggest-status", status.to_uppercase(), p.faint))
+                            .child(
+                                div()
+                                    .ml_auto()
+                                    .flex()
                                     .gap_2()
-                                    .when(self.suggest.phase == Phase::Done, |row| {
+                                    .when(can_go_back, |row| {
                                         row.child(
                                             hsplanner_ui::controls::planner_button(
                                                 "suggest-reset",
@@ -425,10 +479,14 @@ impl TreeView {
                                                 cx,
                                             )
                                             .small()
-                                            .label(tr("tree.reset"))
+                                            .label(tr(if self.suggest.returns_to_picks() {
+                                                "tree.optimizer.back"
+                                            } else {
+                                                "tree.reset"
+                                            }))
                                             .on_click(
                                                 cx.listener(|this, _, _, cx| {
-                                                    this.suggest.clear();
+                                                    this.suggest.back();
                                                     cx.notify();
                                                 }),
                                             ),
@@ -437,10 +495,14 @@ impl TreeView {
                                     .child(
                                         hsplanner_ui::controls::planner_button(
                                             "suggest-run",
-                                            if computing {
-                                                hsplanner_ui::controls::ButtonTone::Danger
-                                            } else {
-                                                hsplanner_ui::controls::ButtonTone::Primary
+                                            match self.suggest.phase {
+                                                Phase::Computing => {
+                                                    hsplanner_ui::controls::ButtonTone::Danger
+                                                }
+                                                Phase::Done => {
+                                                    hsplanner_ui::controls::ButtonTone::Neutral
+                                                }
+                                                _ => hsplanner_ui::controls::ButtonTone::Primary,
                                             },
                                             cx,
                                         )
@@ -453,10 +515,10 @@ impl TreeView {
                                         .on_click(
                                             cx.listener(move |this, _, _, cx| {
                                                 if computing {
-                                                    this.suggest.clear();
+                                                    this.suggest.back();
                                                     cx.notify();
                                                 } else {
-                                                    this.run_suggest(cx);
+                                                    this.run_goal(cx);
                                                 }
                                             }),
                                         ),
@@ -487,27 +549,44 @@ impl TreeView {
             panel = panel.child(div().px_4().py_3().text_sm().text_color(p.negative).child(
                 match error.as_str() {
                     "Operation cancelled." => tr("tree.optimizer.cancelled").to_owned(),
-                    "Cannot suggest nodes: calculated DPS is not finite." => {
-                        tr("tree.optimizer.invalid_dps").to_owned()
-                    }
+                    INVALID_DPS => tr("tree.optimizer.invalid_dps").to_owned(),
                     _ => trf("tree.optimizer.failure", &[("detail", error.clone())]),
                 },
             ));
         }
+        let has_damage = |refunds: &&TreeRefunds| refunds.base_dps > 0.;
+        let has_nodes = !self.selected.is_empty();
+        let refunds = self.suggest.refunds.as_ref();
+        let weak_nodes = refunds
+            .filter(|_| lists_weak_nodes && has_nodes)
+            .filter(has_damage);
         panel = match (&self.suggest.phase, &self.suggest.result) {
             (Phase::Done, Some(result)) => panel.child(self.suggest_results(result, cx)),
+            _ if weak_nodes.is_some() => {
+                panel.children(weak_nodes.map(|refunds| self.weak_nodes(refunds, cx)))
+            }
             _ => panel.child(
                 div()
+                    .id("suggest-help")
+                    .test_support()
+                    .min_h_0()
+                    .overflow_y_scroll()
                     .px_4()
                     .py_5()
                     .text_sm()
                     .text_color(p.muted)
-                    .child(tr("tree.optimizer.help")),
+                    .child(tr(match self.suggest.moves {
+                        true if !has_nodes => "tree.optimizer.no_nodes",
+                        true if lists_weak_nodes => "tree.optimizer.no_damage",
+                        true => "tree.optimizer.move_help",
+                        false => "tree.optimizer.help",
+                    })),
             ),
         };
         panel.child(
             div()
-                .p_3()
+                .px_4()
+                .py_3()
                 .border_t_1()
                 .border_color(p.border)
                 .flex()
@@ -516,13 +595,17 @@ impl TreeView {
                 .child(mono(
                     "suggest-footer",
                     match &self.suggest.phase {
+                        Phase::Done if lists_weak_nodes => trf(
+                            "tree.optimizer.picked",
+                            &[("count", self.taken_back().len().to_string())],
+                        ),
                         Phase::Done => trf(
                             "tree.optimizer.ready",
-                            &[("count", self.suggest.added.len().to_string())],
+                            &[("count", self.suggest.ready().to_string())],
                         ),
                         Phase::Computing => tr("tree.optimizer.optimizing").into(),
                         Phase::Failed(_) => tr("tree.optimizer.error").into(),
-                        Phase::Idle => tr("tree.optimizer.configure").into(),
+                        Phase::Idle => String::new(),
                     },
                     match &self.suggest.phase {
                         Phase::Done => p.accent_hot,
@@ -530,17 +613,24 @@ impl TreeView {
                         _ => p.faint,
                     },
                 ))
-                .child(
+                .child(if lists_weak_nodes {
+                    self.find_place_button(cx).into_any_element()
+                } else {
                     hsplanner_ui::controls::planner_button(
                         "suggest-apply",
-                        hsplanner_ui::controls::ButtonTone::Primary,
+                        if can_apply {
+                            hsplanner_ui::controls::ButtonTone::Primary
+                        } else {
+                            hsplanner_ui::controls::ButtonTone::Neutral
+                        },
                         cx,
                     )
                     .small()
                     .label(tr("tree.optimizer.apply"))
                     .disabled(!can_apply)
-                    .on_click(cx.listener(|this, _, _, cx| this.apply_suggest(cx))),
-                ),
+                    .on_click(cx.listener(|this, _, _, cx| this.apply_suggest(cx)))
+                    .into_any_element()
+                }),
         )
     }
 
@@ -592,44 +682,61 @@ impl TreeView {
                 ))
                 .child(stat(
                     tr("tree.optimizer.gain"),
-                    format!("{}{}", if gain > 0. { "+" } else { "" }, dps(gain)),
+                    signed_dps(gain, &scale),
                     Some(gain_percent(result.base_dps, result.final_dps)),
                     if gain > 0. { p.positive } else { p.muted },
                 )),
         );
-        section = section.child(
-            div()
-                .min_h_0()
-                .when(result.sequence.is_empty(), |view| {
-                    view.child(
-                        div()
-                            .p_6()
-                            .text_center()
-                            .text_sm()
-                            .text_color(p.muted)
-                            .child(tr("tree.optimizer.no_improvement")),
-                    )
-                })
-                .when(!result.sequence.is_empty(), |view| {
-                    view.child(
-                        uniform_list(
-                            ("suggest-sequence", self.suggest.run_id),
-                            result.sequence.len(),
-                            cx.processor(|this, range: std::ops::Range<usize>, _, cx| {
-                                range
-                                    .filter_map(|index| {
-                                        let step =
-                                            this.suggest.result.as_ref()?.sequence.get(index)?;
-                                        Some(this.suggest_row(index, step, cx))
-                                    })
-                                    .collect::<Vec<_>>()
-                            }),
+        let found_nothing = !self.suggest.can_apply();
+        section = section
+            .when(self.suggest.moves && !found_nothing, |section| {
+                section.child(self.leaving_note(cx))
+            })
+            .child(
+                div()
+                    .min_h_0()
+                    .flex()
+                    .flex_col()
+                    .when(found_nothing, |view| {
+                        view.child(
+                            div()
+                                .p_6()
+                                .text_center()
+                                .text_sm()
+                                .text_color(p.muted)
+                                .child(tr(if self.suggest.moves {
+                                    "tree.optimizer.no_better_place"
+                                } else {
+                                    "tree.optimizer.no_improvement"
+                                })),
                         )
-                        .w_full()
-                        .h(rems((result.sequence.len() as f32 * 2.6).min(20.))),
-                    )
-                }),
-        );
+                    })
+                    .when(!found_nothing && !result.sequence.is_empty(), |view| {
+                        view.child(
+                            uniform_list(
+                                ("suggest-sequence", self.suggest.run_id),
+                                result.sequence.len(),
+                                cx.processor(|this, range: std::ops::Range<usize>, _, cx| {
+                                    let taken_back = this.taken_back();
+                                    range
+                                        .filter_map(|index| {
+                                            let step = this
+                                                .suggest
+                                                .result
+                                                .as_ref()?
+                                                .sequence
+                                                .get(index)?;
+                                            let is_kept = taken_back.contains(&step.node_id);
+                                            Some(this.suggest_row(index, step, is_kept, cx))
+                                        })
+                                        .collect::<Vec<_>>()
+                                }),
+                            )
+                            .w_full()
+                            .h(rems((result.sequence.len() as f32 * 2.6).min(20.))),
+                        )
+                    }),
+            );
         if !result.unsupported_lines.is_empty() {
             let mut lines: Vec<&String> = result.unsupported_lines.iter().collect();
             lines.dedup();
@@ -639,6 +746,9 @@ impl TreeView {
                 section.child(
                     div()
                         .id("suggest-unsupported")
+                        .flex_none()
+                        .max_h(rems(9.))
+                        .overflow_y_scroll()
                         .px_4()
                         .py_2()
                         .border_t_1()
@@ -670,17 +780,28 @@ impl TreeView {
         section
     }
 
-    fn suggest_row(&self, index: usize, step: &SuggestStep, cx: &Context<Self>) -> Div {
-        let p = cx.global::<theme::TooltipTheme>();
-        let info = self.scene.graph.info.get(&(step.node_id as usize));
-        let name = info
-            .map(|info| info.t.trim())
+    pub(super) fn node_name(&self, id: u32) -> String {
+        let info = self.scene.graph.info.get(&(id as usize));
+        info.map(|info| info.t.trim())
             .filter(|name| !name.is_empty())
             .map_or_else(
-                || trf("tree.node_name", &[("id", step.node_id.to_string())]),
+                || trf("tree.node_name", &[("id", id.to_string())]),
                 str::to_string,
-            );
+            )
+    }
+
+    fn suggest_row(
+        &self,
+        index: usize,
+        step: &SuggestStep,
+        is_kept: bool,
+        cx: &Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let p = cx.global::<theme::TooltipTheme>();
+        let info = self.scene.graph.info.get(&(step.node_id as usize));
+        let name = self.node_name(step.node_id);
         let (badge, badge_color) = match info.map(|info| info.n.as_str()) {
+            _ if is_kept => (tr("tree.optimizer.kept"), p.faint),
             Some("jewelry") => (tr("tree.optimizer.socket"), p.stat_blue),
             Some("big") => (tr("tree.optimizer.notable"), p.accent_hot),
             Some(_) => (tr("tree.optimizer.minor"), p.muted),
@@ -693,12 +814,14 @@ impl TreeView {
             (
                 trf(
                     "tree.optimizer.dps_gain",
-                    &[("dps", hsplanner_ui::numbers::compact(step.gain, &scale))],
+                    &[("dps", signed_dps(step.gain, &scale))],
                 ),
                 if step.gain > 0. { p.positive } else { p.muted },
             )
         };
         div()
+            .id(("suggest-step", index))
+            .test_support()
             .w_full()
             .h(rems(2.6))
             .flex()

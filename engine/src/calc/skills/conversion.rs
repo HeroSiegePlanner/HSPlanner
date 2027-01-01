@@ -1,212 +1,252 @@
-use super::calculation::{number, scalar, CalculationStep};
-use super::{r_max, rg, AttrMap, StatMap};
+//! What a node adds to its skill for every 100 points of a stat (`stat × 0.01 × field %` in the
+//! talent code), and the multiplier the subtree's own damage percents may carry.
+use super::calculation::{number, range, scalar, CalculationStep};
+use super::{r_max, r_min, rg, total_stat, AttrMap, Ranged, StatMap};
+
+/// The percent of its own damage a node leaves to the rest of the subtree.
+const MORE: &str = "subtree_damage_more";
+const SUBTREE: &str = "subtree_damage";
+/// The percents `MORE` scales.
+const SUBTREES: [&str; 3] = [SUBTREE, "weapon_subtree_damage", "elemental_subtree_damage"];
+
+/// Every key that reads a stat, resolved in this order: the compounding ones multiply what the
+/// others leave.
+pub const CONVERSIONS: &[(&str, Source, Mode)] = &[
+    (
+        "conversion_max_life",
+        Source::Stat("life"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "subtree_damage_per_100_max_life",
+        Source::Stat("life"),
+        Mode::Adds(SUBTREE),
+    ),
+    // The grizzly node (`spirit_of_the_ent:12`) reads life in 500-point steps, as flat damage.
+    (
+        "conversion_max_life_per500",
+        Source::Stat("life"),
+        Mode::FlatPer500,
+    ),
+    (
+        "conversion_energy",
+        Source::Attribute("energy"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "skill_crit_damage_per_100_energy",
+        Source::Attribute("energy"),
+        Mode::Adds("skill_crit_damage"),
+    ),
+    (
+        "conversion_strength",
+        Source::Attribute("strength"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "weapon_subtree_damage_per_100_strength",
+        Source::Attribute("strength"),
+        Mode::Adds("weapon_subtree_damage"),
+    ),
+    (
+        "conversion_vitality",
+        Source::Attribute("vitality"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "conversion_dexterity",
+        Source::Attribute("dexterity"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "subtree_damage_per_100_dexterity",
+        Source::Attribute("dexterity"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "conversion_intelligence",
+        Source::Attribute("intelligence"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "skill_crit_damage_per_100_intelligence",
+        Source::Attribute("intelligence"),
+        Mode::Adds("skill_crit_damage"),
+    ),
+    (
+        "conversion_armor",
+        Source::Attribute("armor"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "conversion_block_rating",
+        Source::Stat("block_chance"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "conversion_explosion_aoe",
+        Source::Stat("explosion_aoe"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "conversion_movement_speed",
+        Source::Stat("movement_speed"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "subtree_damage_per_movement_speed",
+        Source::Stat("movement_speed"),
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "conversion_summon_life",
+        Source::Unresolved,
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "conversion_skill_damage",
+        Source::OwnDamage,
+        Mode::Adds(SUBTREE),
+    ),
+    (
+        "conversion_max_mana",
+        Source::Stat("mana"),
+        Mode::Compounds(SUBTREE),
+    ),
+    (
+        "conversion_damage_return",
+        Source::Total("damage_return"),
+        Mode::Compounds("elemental_subtree_damage"),
+    ),
+];
 
 /// Where a `conversion_*` subtree note takes its value from.
 pub enum Source {
     Attribute(&'static str),
     Stat(&'static str),
-    /// `attacks_per_second` after increased-attack-speed, the same product the
-    /// attack path uses.
-    EffectiveAttackSpeed,
+    /// A stat after its "Total" bonus.
+    Total(&'static str),
     /// "A portion of the skill's own damage" — no external source.
     OwnDamage,
-    /// How many entities *this* skill fields: sentries for a Sentry skill,
-    /// summons for a Summon one. Never the other kind's count.
-    EntityCount,
-    /// Keys the build model cannot read (block rating, summon life); kept in the
-    /// table so they are accounted for rather than resolving to something else.
+    /// Keys the build model cannot read (summon life); kept in the table so they are accounted
+    /// for rather than resolving to something else.
     Unresolved,
 }
 
 pub enum Mode {
-    /// `pct%` of the source becomes flat skill damage.
-    Flat,
-    /// `pct%` per full 500 points of the source becomes additive skill damage.
-    Per500,
-    /// `pct%` per unit of the source becomes additive skill damage.
-    PctPerUnit,
+    /// Raises this skill-scoped percent.
+    Adds(&'static str),
+    /// Multiplies the part of the hit this skill-scoped percent scales, on top of the subtree.
+    Compounds(&'static str),
+    /// Flat damage per full 500 points of the source.
+    FlatPer500,
 }
 
-/// Resolved once from `mapping.json` -> `conversionSources`. A key carries one
-/// mode here; the two `per500` outliers are listed in the E3 report.
-pub const CONVERSIONS: &[(&str, Source, Mode)] = &[
-    ("conversion_max_life", Source::Stat("life"), Mode::Flat),
-    // The grizzly node (`spirit_of_the_ent:12`) reads life in 500-point steps;
-    // a key carries exactly one mode, so it cannot share `conversion_max_life`.
-    (
-        "conversion_max_life_per500",
-        Source::Stat("life"),
-        Mode::Per500,
-    ),
-    ("conversion_max_mana", Source::Stat("mana"), Mode::Flat),
-    ("conversion_energy", Source::Attribute("energy"), Mode::Flat),
-    (
-        "conversion_strength",
-        Source::Attribute("strength"),
-        Mode::Flat,
-    ),
-    (
-        "conversion_vitality",
-        Source::Attribute("vitality"),
-        Mode::Flat,
-    ),
-    (
-        "conversion_dexterity",
-        Source::Attribute("dexterity"),
-        Mode::Flat,
-    ),
-    (
-        "conversion_intelligence",
-        Source::Attribute("intelligence"),
-        Mode::Flat,
-    ),
-    ("conversion_armor", Source::Attribute("armor"), Mode::Flat),
-    ("conversion_block_rating", Source::Unresolved, Mode::Flat),
-    (
-        "conversion_explosion_aoe",
-        Source::Stat("explosion_aoe"),
-        Mode::Flat,
-    ),
-    (
-        "conversion_movement_speed",
-        Source::Stat("movement_speed"),
-        Mode::Flat,
-    ),
-    (
-        "conversion_attack_speed",
-        Source::EffectiveAttackSpeed,
-        Mode::Flat,
-    ),
-    (
-        "conversion_damage_return",
-        Source::Stat("damage_return"),
-        Mode::Flat,
-    ),
-    // "One massive hydra scaling with the maximum amount": +pct% per entity the
-    // build could field; build.rs pins such a skill to a single entity.
-    (
-        "conversion_summon_count",
-        Source::EntityCount,
-        Mode::PctPerUnit,
-    ),
-    ("conversion_summon_life", Source::Unresolved, Mode::Flat),
-    ("conversion_skill_damage", Source::OwnDamage, Mode::Flat),
-];
-
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Conversions {
     /// Added to the same slot as `flat_skill_damage`.
     pub flat: f64,
     /// Added to the same slot as `<element>_skill_damage`.
     pub skill_damage_pct: f64,
+    /// Added to the skill-scoped percents.
+    pub scoped: StatMap,
 }
 
-fn source_value(
-    source: &Source,
-    attributes: &AttrMap,
-    stats: &StatMap,
-    tags: &[String],
-) -> Option<f64> {
-    match source {
-        Source::Attribute(key) => Some(r_max(rg(attributes, key))),
-        Source::Stat(key) => Some(r_max(rg(stats, key))),
-        Source::EntityCount => {
-            crate::calc::affix_tags::entity_tag_for(tags)?;
-            Some(
-                1.0 + crate::calc::affix_tags::sum_for(
-                    crate::calc::types::AffixEffect::MaxAmount,
-                    tags,
-                    stats,
-                )
-                .1
-                .max(0.0),
-            )
+impl Conversions {
+    /// The scoped stats a hit is calculated from.
+    pub(crate) fn settle(&self, scoped: &StatMap) -> StatMap {
+        let mut out = scoped.clone();
+        for (key, gain) in &self.scoped {
+            add(&mut out, key, *gain);
         }
-        Source::EffectiveAttackSpeed => Some(r_max(super::attacks_per_second(stats))),
-        Source::OwnDamage | Source::Unresolved => None,
+        let more = rg(scoped, MORE);
+        for key in SUBTREES.into_iter().filter(|_| more != (0.0, 0.0)) {
+            let held = rg(&out, key);
+            let scale = |held: f64, more: f64| held * (1.0 + more / 100.0).max(0.0);
+            out.insert(key.into(), (scale(held.0, more.0), scale(held.1, more.1)));
+        }
+        out
     }
 }
 
-/// Turns the owning skill's `conversion_*` subtree values into their two damage
-/// slots. Every such key is skill-scoped, so `scoped` is the only source.
+fn add(stats: &mut StatMap, key: &str, gain: Ranged) {
+    let held = rg(stats, key);
+    stats.insert(key.into(), (held.0 + gain.0, held.1 + gain.1));
+}
+
+/// Turns the owning skill's `conversion_*` subtree values into its damage slots. Every such key is
+/// skill-scoped, so `scoped` is the only source.
 pub(crate) fn resolve_with_calculation(
     scoped: &StatMap,
     attributes: &AttrMap,
     stats: &StatMap,
-    tags: &[String],
 ) -> (Conversions, Vec<CalculationStep>) {
     let mut trace = Vec::new();
     let mut out = Conversions::default();
     for (key, source, mode) in CONVERSIONS {
-        let pct = r_max(rg(scoped, key));
-        if pct == 0.0 {
+        let pct = rg(scoped, key);
+        if r_max(pct) == 0.0 {
             continue;
         }
-        if matches!(source, Source::OwnDamage) {
-            trace.push(CalculationStep::new(
-                *key,
-                "Own damage conversion → increased skill damage %",
-                scalar(pct),
-            ));
-            out.skill_damage_pct += pct;
-            continue;
-        }
-        let Some(value) = source_value(source, attributes, stats, tags) else {
-            trace.push(CalculationStep::new(
-                *key,
-                "Source unavailable in the calculation model; contributes 0",
-                scalar(0.0),
-            ));
-            continue;
+        let (label, value) = match source {
+            Source::Attribute(label) => (*label, rg(attributes, label)),
+            Source::Stat(label) => (*label, rg(stats, label)),
+            Source::Total(label) => (*label, total_stat(stats, label)),
+            Source::OwnDamage => {
+                trace.push(CalculationStep::new(
+                    *key,
+                    "Own damage conversion → increased skill damage %",
+                    pct,
+                ));
+                out.skill_damage_pct += r_max(pct);
+                continue;
+            }
+            Source::Unresolved => {
+                trace.push(CalculationStep::new(
+                    *key,
+                    "Source unavailable in the calculation model; contributes 0",
+                    scalar(0.0),
+                ));
+                continue;
+            }
         };
-        let source_label = match source {
-            Source::Attribute(key) | Source::Stat(key) => *key,
-            Source::EffectiveAttackSpeed => "effective attacks per second",
-            Source::EntityCount => "entity count",
-            _ => "source",
-        };
+        let gain = (
+            r_min(pct) * r_min(value).max(0.0) / 100.0,
+            r_max(pct) * r_max(value).max(0.0) / 100.0,
+        );
+        let product = format!("{}% × {} {label} / 100", range(pct), range(value));
         let (expression, contribution) = match mode {
-            Mode::Flat => {
-                let contribution = pct / 100.0 * value;
-                out.flat += contribution;
-                (
-                    format!(
-                        "{}% / 100 × {} {} → flat damage",
-                        number(pct),
-                        number(value),
-                        source_label
-                    ),
-                    contribution,
-                )
+            Mode::Adds(target) => {
+                add(&mut out.scoped, target, gain);
+                (format!("{product} → {target}"), gain)
             }
-            Mode::Per500 => {
-                let contribution = pct * (value / 500.0).floor();
-                out.skill_damage_pct += contribution;
-                (
-                    format!(
-                        "{}% × floor({} {} / 500) → increased damage %",
-                        number(pct),
-                        number(value),
-                        source_label
-                    ),
-                    contribution,
-                )
+            Mode::Compounds(target) => {
+                let parts = [SUBTREE, target];
+                let parts = &parts[..if *target == SUBTREE { 1 } else { 2 }];
+                let held = parts.iter().fold((0.0, 0.0), |held: Ranged, key| {
+                    let (own, gained) = (rg(scoped, key), rg(&out.scoped, key));
+                    (held.0 + own.0 + gained.0, held.1 + own.1 + gained.1)
+                });
+                let gain = (
+                    gain.0 * (1.0 + held.0 / 100.0),
+                    gain.1 * (1.0 + held.1 / 100.0),
+                );
+                add(&mut out.scoped, target, gain);
+                let on_top = format!("{product} × (1 + {}% / 100) → {target}", range(held));
+                (on_top, gain)
             }
-            Mode::PctPerUnit => {
-                let contribution = pct * value;
-                out.skill_damage_pct += contribution;
-                (
-                    format!(
-                        "{}% × {} {} → increased damage %",
-                        number(pct),
-                        number(value),
-                        source_label
-                    ),
-                    contribution,
-                )
+            Mode::FlatPer500 => {
+                let flat = r_max(pct) * (r_max(value) / 500.0).floor();
+                out.flat += flat;
+                let steps = format!(
+                    "{} × floor({} {label} / 500) → flat damage",
+                    number(r_max(pct)),
+                    number(r_max(value))
+                );
+                (steps, scalar(flat))
             }
         };
-        trace.push(CalculationStep::new(*key, expression, scalar(contribution)));
+        trace.push(CalculationStep::new(*key, expression, contribution));
     }
     (out, trace)
 }
@@ -215,9 +255,8 @@ pub(crate) fn resolve_with_calculation(
 mod tests {
     use super::*;
 
-    // Every case below is a tagless skill; the entity-count case passes its own.
     fn resolve(scoped: &StatMap, attributes: &AttrMap, stats: &StatMap) -> Conversions {
-        super::resolve_with_calculation(scoped, attributes, stats, &[]).0
+        super::resolve_with_calculation(scoped, attributes, stats).0
     }
 
     fn map(pairs: &[(&str, f64)]) -> StatMap {
@@ -228,25 +267,14 @@ mod tests {
     }
 
     #[test]
-    fn flat_conversion_from_max_life() {
-        // 10% of 1000 life = +100 flat damage.
+    fn a_stat_raises_the_subtree_damage_for_every_hundred_points() {
         let out = resolve(
             &map(&[("conversion_max_life", 10.0)]),
             &AttrMap::new(),
             &map(&[("life", 1000.0)]),
         );
-        assert_eq!(out.flat, 100.0);
-        assert_eq!(out.skill_damage_pct, 0.0);
-    }
-
-    #[test]
-    fn flat_conversion_from_an_attribute() {
-        let out = resolve(
-            &map(&[("conversion_vitality", 50.0)]),
-            &map(&[("vitality", 400.0)]),
-            &StatMap::new(),
-        );
-        assert_eq!(out.flat, 200.0);
+        assert_eq!(out.scoped, map(&[("subtree_damage", 100.0)]));
+        assert_eq!((out.flat, out.skill_damage_pct), (0.0, 0.0));
     }
 
     #[test]
@@ -256,33 +284,26 @@ mod tests {
             &map(&[("armor", 2000.0)]),
             &map(&[("armor", 999_999.0)]),
         );
-        assert_eq!(out.flat, 200.0);
+        assert_eq!(out.scoped["subtree_damage"], (200.0, 200.0));
     }
 
     #[test]
-    fn per500_conversion_floors_the_source() {
-        // 1400 life = 2 full 500-point steps, so 6% per step = 12% added.
+    fn a_range_of_the_stat_stays_a_range() {
+        let stats = StatMap::from([("movement_speed".to_string(), (50.0, 100.0))]);
+        let scoped = map(&[("subtree_damage_per_movement_speed", 10.0)]);
+        let out = resolve(&scoped, &AttrMap::new(), &stats);
+        assert_eq!(out.scoped["subtree_damage"], (5.0, 10.0));
+    }
+
+    #[test]
+    fn life_in_steps_of_500_is_flat_damage() {
         let out = resolve(
-            &map(&[("conversion_max_life_per500", 6.0)]),
+            &map(&[("conversion_max_life_per500", 3.0)]),
             &AttrMap::new(),
             &map(&[("life", 1400.0)]),
         );
-        assert_eq!(out.skill_damage_pct, 12.0);
-        assert_eq!(out.flat, 0.0);
-    }
-
-    #[test]
-    fn per500_and_flat_life_conversions_do_not_share_a_key() {
-        let out = resolve(
-            &map(&[
-                ("conversion_max_life", 10.0),
-                ("conversion_max_life_per500", 6.0),
-            ]),
-            &AttrMap::new(),
-            &map(&[("life", 1000.0)]),
-        );
-        assert_eq!(out.flat, 100.0);
-        assert_eq!(out.skill_damage_pct, 12.0);
+        assert_eq!(out.flat, 6.0);
+        assert_eq!(out.scoped, StatMap::new());
     }
 
     #[test]
@@ -298,12 +319,9 @@ mod tests {
     #[test]
     fn unresolved_sources_contribute_nothing() {
         let out = resolve(
-            &map(&[
-                ("conversion_block_rating", 50.0),
-                ("conversion_summon_life", 50.0),
-            ]),
+            &map(&[("conversion_summon_life", 50.0)]),
             &AttrMap::new(),
-            &map(&[("block_chance", 75.0), ("summon_life", 900.0)]),
+            &map(&[("summon_life", 900.0)]),
         );
         assert_eq!(out, Conversions::default());
     }
@@ -311,35 +329,41 @@ mod tests {
     #[test]
     fn conversions_accumulate() {
         let out = resolve(
-            &map(&[("conversion_max_life", 10.0), ("conversion_max_mana", 20.0)]),
-            &AttrMap::new(),
-            &map(&[("life", 1000.0), ("mana", 500.0)]),
+            &map(&[("conversion_max_life", 10.0), ("conversion_energy", 20.0)]),
+            &map(&[("energy", 500.0)]),
+            &map(&[("life", 1000.0)]),
         );
-        assert_eq!(out.flat, 200.0);
+        assert_eq!(out.scoped["subtree_damage"], (200.0, 200.0));
     }
 
     #[test]
-    fn missing_source_value_contributes_nothing() {
-        let out = resolve(
-            &map(&[("conversion_explosion_aoe", 25.0)]),
-            &AttrMap::new(),
-            &StatMap::new(),
+    fn mana_multiplies_what_the_rest_of_the_subtree_leaves() {
+        let scoped = map(&[
+            ("subtree_damage", 50.0),
+            ("conversion_energy", 10.0),
+            ("conversion_max_mana", 1.0),
+        ]);
+        let conversions = resolve(
+            &scoped,
+            &map(&[("energy", 500.0)]),
+            &map(&[("mana", 2000.0)]),
         );
-        assert_eq!(out, Conversions::default());
+        // (1 + 50 % + 50 %) × (1 + 20 %).
+        assert_eq!(conversions.settle(&scoped)["subtree_damage"].1, 140.0);
     }
 
     #[test]
-    fn effective_attack_speed_includes_increased_attack_speed() {
-        let out = resolve(
-            &map(&[("conversion_attack_speed", 100.0)]),
-            &AttrMap::new(),
-            &map(&[
-                ("attacks_per_second", 2.0),
-                ("increased_attack_speed", 50.0),
-            ]),
-        );
-        // 2 APS + min(2, 0.75) × 50% IAS.
-        assert_eq!(out.flat, 2.375);
+    fn the_subtrees_multiplier_scales_its_percents_and_its_conversions() {
+        let scoped = map(&[
+            ("subtree_damage", 40.0),
+            ("weapon_subtree_damage", 20.0),
+            ("conversion_vitality", 10.0),
+            ("subtree_damage_more", -25.0),
+        ]);
+        let conversions = resolve(&scoped, &map(&[("vitality", 400.0)]), &StatMap::new());
+        let settled = conversions.settle(&scoped);
+        assert_eq!(settled["subtree_damage"].1, 60.0);
+        assert_eq!(settled["weapon_subtree_damage"].1, 15.0);
     }
 
     #[test]
@@ -356,24 +380,5 @@ mod tests {
                 "conversion table is missing {key}"
             );
         }
-    }
-
-    #[test]
-    fn summon_count_conversion_reads_the_skill_s_own_entity() {
-        let scoped = map(&[("conversion_summon_count", 10.0)]);
-        let stats = map(&[("sentry_max_amount", 16.0), ("summon_max_amount", 4.0)]);
-        // +10% per entity the build could field, the base one included.
-        let sentry =
-            super::resolve_with_calculation(&scoped, &AttrMap::new(), &stats, &["Sentry".into()]).0;
-        assert_eq!(
-            sentry.skill_damage_pct, 170.0,
-            "a Sentry skill counts sentries, not summons"
-        );
-        assert_eq!(sentry.flat, 0.0);
-        let summon =
-            super::resolve_with_calculation(&scoped, &AttrMap::new(), &stats, &["Summon".into()]).0;
-        assert_eq!(summon.skill_damage_pct, 50.0);
-        let neither = super::resolve_with_calculation(&scoped, &AttrMap::new(), &stats, &[]).0;
-        assert_eq!(neither, Conversions::default());
     }
 }

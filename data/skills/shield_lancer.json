@@ -20,11 +20,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75 },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 177.5, "perLevel": 25 },
-      "flatPhysicalMin": { "base": 4, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 11, "perLevel": 1 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -83,10 +82,6 @@
         "name": "Piercing Thrust",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -170,7 +165,7 @@
       {
         "id": "punisher",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [2.75, 11, 24.75], "note": "Expected LSSD: roll 5r% per use x LSSD 55r% = 0.0275*r^2 (in %), V1 part. Conditional values would be 55r."}, {"kind": "extra_hits", "byRank": [0.4, 0.8, 1.2], "per": "use", "note": "Expected extra hits per use = 5r% x 8 Impale ticks of d0 (Impale tick 0.4 s, ~194 frames active => 8 hits; lifetime is I)."}], "confidence": "I", "note": "Card p11; lifetime of Impale (tick_hits 194/24) is I. Stun 3 s on dummy has no DPS effect.", "plannerFix": "Planner has the 55r LSSD proc but omits the Impale object (8 hits of d0 at 5r% per use)."},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [2.75, 11, 24.75], "note": "Expected LSSD: roll 5r% per use x LSSD 55r% = 0.0275*r^2 (in %), V1 part. Conditional values would be 55r."}, {"kind": "extra_hits", "byRank": [0.4, 0.8, 1.2, 1.6, 2.0, 2.4], "per": "use", "note": "Expected extra hits per use = 5r% x 8 Impale ticks of d0 (Impale tick 0.4 s, ~194 frames active => 8 hits; lifetime is I)."}], "confidence": "I", "note": "Card p11; lifetime of Impale (tick_hits 194/24) is I. Stun 3 s on dummy has no DPS effect.", "plannerFix": "Planner has the 55r LSSD proc but omits the Impale object (8 hits of d0 at 5r% per use)."},
         "name": "Punisher",
         "description": "Chance on attack to gain increased area of effect radius. Impale targets on hit dealing damage over time.",
         "maxRank": 3,
@@ -178,15 +173,15 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
           "effects": {
-            "base": { "physical_skill_damage": 0, "area_of_effect": 0 },
-            "perRank": { "physical_skill_damage": 55, "area_of_effect": 33 }
+            "base": { "subtree_damage_on_proc": 0, "area_of_effect": 0 },
+            "perRank": { "subtree_damage_on_proc": 55, "area_of_effect": 33 }
           }
         }
       },
       {
         "id": "unstoppable_piker",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "note": "0 extra hits at 160 px. p12 sets pe[130] += 200 (RV_addInt, asm 0x14669bb87; hit area +200 %, tip floor(W*xs) >= 300 px Spear / >= 384 px Lance, R = floor(16*ys) >= 48); the extra hit d0 + 1.25r (flat add, not x) lands only when the dummy origin is within R of the tip, i.e. a dummy ~252-348 px (Spear) / 336-432 px (Lance) away at p1 = 0. The directional strike aims through the dummy centre (rule 38) and [122] has no reader."}], "confidence": "I", "note": "PoR4 (a),(d) + R4 290#1 [PoR4: replaced]: the 24 px-below-aim geometry no longer applies; 0 extra hits at 160 px (C arithmetic, I sprite and W of the weapon). Was kind other 'best reading 0, not counted'.", "plannerFix": "Planner applies physical +125%/r on every strike; card: p12 adds +200% hit area and one flat extra hit d0 + 1.25r only when the dummy is at the spear tip (>= 252 px), 0 at 160 px."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0, 0, 0], "per": "use", "note": "0 extra hits at 160 px. p12 sets pe[130] += 200 (RV_addInt, asm 0x14669bb87; hit area +200 %, tip floor(W*xs) >= 300 px Spear / >= 384 px Lance, R = floor(16*ys) >= 48); the extra hit d0 + 1.25r (flat add, not x) lands only when the dummy origin is within R of the tip, i.e. a dummy ~252-348 px (Spear) / 336-432 px (Lance) away at p1 = 0. The directional strike aims through the dummy centre (rule 38) and [122] has no reader."}], "confidence": "I", "note": "PoR4 (a),(d) + R4 290#1 [PoR4: replaced]: the 24 px-below-aim geometry no longer applies; 0 extra hits at 160 px (C arithmetic, I sprite and W of the weapon). Was kind other 'best reading 0, not counted'.", "plannerFix": "Planner applies physical +125%/r on every strike; card: p12 adds +200% hit area and one flat extra hit d0 + 1.25r only when the dummy is at the spear tip (>= 252 px), 0 at 160 px."},
         "name": "Unstoppable Piker",
         "description": "Strike with a long narrow hitbox pushing monsters towards the tip on hit. Monsters hit by the tip take increased damage.",
         "maxRank": 3,
@@ -198,14 +193,10 @@
       {
         "id": "javelin_harbinger",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "dot", "byRank": [12, 24, 36], "note": "Value = bleed chance % on javelin hit (12r per use). Bleed 0.65r*d0 (card floor(d0*0.65r))."}, {"kind": "extra_hits", "byRank": [0.12, 0.24, 0.36], "per": "use", "note": "Javelin hit of d0 with chance 12r% per strike hit (one hit per use on dummy); pierces, direction is I."}], "confidence": "I", "note": "Card p13; javelin direction I.", "plannerFix": "Planner has the bleed proc but no javelin hit (+0.12r*d0 per use)."},
+        "dummy": {"effects": [{"kind": "dot", "byRank": [12, 24, 36], "note": "Value = bleed chance % on javelin hit (12r per use). Bleed 0.65r*d0 (card floor(d0*0.65r))."}, {"kind": "extra_hits", "byRank": [0.12, 0.24, 0.36, 0.48, 0.6, 0.72], "per": "use", "note": "Javelin hit of d0 with chance 12r% per strike hit (one hit per use on dummy); pierces, direction is I."}], "confidence": "I", "note": "Card p13; javelin direction I.", "plannerFix": "Planner has the bleed proc but no javelin hit (+0.12r*d0 per use)."},
         "name": "Javelin Harbinger",
         "description": "Increases the range of glorious strike significantly. Chance on attack to throw a piercing javelin inflicting bleeding on hit.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 65}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 12 },
@@ -217,7 +208,7 @@
       {
         "id": "valiant_combo",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [5, 5, 5], "note": "4 strikes ([117]=3, loop i<=3) + 1 slashing wave = 5 hits per use; wave is manual pe (modifiers lossy, rule 32), its exact factor needs player stats. 60%/r value not used by the code."}], "confidence": "C", "note": "Card p14, rule 32 for the wave.", "plannerFix": "Planner adds physical 60%/r; card: value unused, the skill is 4 strikes + wave = 5 hits per use."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "hits_mult", "byRank": [5, 5, 5], "note": "4 strikes ([117]=3, loop i<=3) + 1 slashing wave = 5 hits per use; wave is manual pe (modifiers lossy, rule 32), its exact factor needs player stats. 60%/r value not used by the code."}], "confidence": "C", "note": "Card p14, rule 32 for the wave.", "plannerFix": "Planner adds physical 60%/r; card: value unused, the skill is 4 strikes + wave = 5 hits per use."},
         "name": "Valiant Combo",
         "description": "Glorious strike performs a burst of three attacks. The last strike sends a slashing wave knocking monsters back dealing increased damage.",
         "maxRank": 3,
@@ -302,7 +293,7 @@
       {
         "id": "rampaging_assault",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25], "per": "use", "note": "Extra hit ~ d1 (card: floor(d0+d1+1+0.3r), flat add) with chance 5r% per hit."}], "confidence": "C", "note": "Card p4; rule 22 knock-up.", "plannerFix": "Planner applies arcane +30%/r on proc; card: extra hit is approximately one more d1 (chance 5r%)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "use", "note": "Extra hit ~ d1 (card: floor(d0+d1+1+0.3r), flat add) with chance 5r% per hit."}], "confidence": "C", "note": "Card p4; rule 22 knock-up.", "plannerFix": "Planner applies arcane +30%/r on proc; card: extra hit is approximately one more d1 (chance 5r%)."},
         "name": "Rampaging Assault",
         "description": "Chance to knock monsters up dealing increased damage on hit.",
         "maxRank": 5,
@@ -355,7 +346,7 @@
       {
         "id": "spear_dasher",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "other", "note": "Steady state: 0 (travel < 48 px per spawn). First charge from 160 px: 2 spawns x r lances, hit depends on direction (I). Best steady reading: 0."}], "confidence": "I", "note": "Card p8.", "plannerFix": "Planner counts lance projectiles (1r per 48 px) and 40r% damage as steady DPS; card: 0 steady hits."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "Steady state: 0 (travel < 48 px per spawn). First charge from 160 px: 2 spawns x r lances, hit depends on direction (I). Best steady reading: 0."}], "confidence": "I", "note": "Card p8.", "plannerFix": "Planner counts lance projectiles (1r per 48 px) and 40r% damage as steady DPS; card: 0 steady hits."},
         "name": "Spear Dasher",
         "description": "Throw lances around you as you charge.",
         "maxRank": 5,
@@ -403,7 +394,7 @@
       {
         "id": "hyper_assault",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [3, 3, 3], "note": "Cooldown +3 s (GetTalentCooldown), counted down with skill haste: >= 3 s/(1 + 0.005*h_eff) (>= 90 frames at h_eff 200). It binds the period: the sequence (4 charges ~2 + 3 x 12 frames + jump ~30 frames + t_wyw 13) is ~80 frames (I); the landing zeroes [142] before CheckTalentUse (Resztki)."}, {"kind": "extra_hits", "byRank": [8.25, 9.5, 10.75], "per": "use", "note": "Per use: 7 ring hits d1 (1 + 3 re-charges x 2 rings; 4 ring hits with p6 r2 when the trail ring falls >= 52 px) plus one landing hit d1*(1 + 1.25r) = 8 + 1.25r hits; minus the base 1 gives 7 + 1.25r (r = 1..3: 8.25 / 9.5 / 10.75). Was 4 + 1.25r (4 rings)."}], "confidence": "C", "note": "PoR4 (a) + Resztki B (bc2.py, bc3.py, C for p12): 4 charges (3 re-charges teleported 180 px at +90 deg), each re-charge starts 180 px from the target and gives exactly 2 rings (trail ring at ~99/49 px + end ring), independent of the angle; target = cursor - 6 px; the ring count depends on p6 (4 at p6 r2). Landing d1*(1 + 1.25r) is damage[1] = [767] (C). Card 'Pewnosc' line still lists the ring counts as I.", "plannerFix": "Planner gives +125%/r only; card: 7 ring hits d1 (1 + 3 x 2) plus one landing hit d1*(1 + 1.25r) per use with +3 s cooldown."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "cooldown_s", "byRank": [3, 3, 3], "note": "Cooldown +3 s (GetTalentCooldown), counted down with skill haste: >= 3 s/(1 + 0.005*h_eff) (>= 90 frames at h_eff 200). It binds the period: the sequence (4 charges ~2 + 3 x 12 frames + jump ~30 frames + t_wyw 13) is ~80 frames (I); the landing zeroes [142] before CheckTalentUse (Resztki)."}, {"kind": "extra_hits", "byRank": [8.25, 9.5, 10.75, 12.0, 13.25, 14.5], "per": "use", "note": "Per use: 7 ring hits d1 (1 + 3 re-charges x 2 rings; 4 ring hits with p6 r2 when the trail ring falls >= 52 px) plus one landing hit d1*(1 + 1.25r) = 8 + 1.25r hits; minus the base 1 gives 7 + 1.25r (r = 1..3: 8.25 / 9.5 / 10.75). Was 4 + 1.25r (4 rings)."}], "confidence": "C", "note": "PoR4 (a) + Resztki B (bc2.py, bc3.py, C for p12): 4 charges (3 re-charges teleported 180 px at +90 deg), each re-charge starts 180 px from the target and gives exactly 2 rings (trail ring at ~99/49 px + end ring), independent of the angle; target = cursor - 6 px; the ring count depends on p6 (4 at p6 r2). Landing d1*(1 + 1.25r) is damage[1] = [767] (C). Card 'Pewnosc' line still lists the ring counts as I.", "plannerFix": "Planner gives +125%/r only; card: 7 ring hits d1 (1 + 3 x 2) plus one landing hit d1*(1 + 1.25r) per use with +3 s cooldown."},
         "name": "Hyper Assault",
         "description": "Charge multiple times in high speed at the target area, dealing area of effect damage damage before falling from the sky smashing the ground, knocking monsters up with increased damage.",
         "maxRank": 3,
@@ -415,7 +406,7 @@
       {
         "id": "ground_slammer",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "note": "Spawns only every 48 px of travel: steady 0; first charge 0-3 hits depending on last spawn (<= 57 px from dummy). Best steady reading 0."}], "confidence": "I", "note": "Card p13.", "plannerFix": "Planner of_total_damage 90r and elemental break counted as steady DPS; card: 0 steady."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "Spawns only every 48 px of travel: steady 0; first charge 0-3 hits depending on last spawn (<= 57 px from dummy). Best steady reading 0."}], "confidence": "I", "note": "Card p13.", "plannerFix": "Planner of_total_damage 90r and elemental break counted as steady DPS; card: 0 steady."},
         "name": "Ground Slammer",
         "description": "As you charge through monsters, leave the ground quaking for a small duration inflicting elemental break.",
         "maxRank": 3,
@@ -437,7 +428,7 @@
       {
         "id": "call_of_the_fallen_heroes",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "other", "note": "Summons 4r heroes with d1*(1+0.8r) only near the player; steady state 0 (charge ~1 frame); first charge depends on lateral offset (I). Best steady reading 0."}], "confidence": "I", "note": "Card p14.", "plannerFix": "Planner counts summon damage (80r arcane) as steady DPS; card: 0 steady."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "Summons 4r heroes with d1*(1+0.8r) only near the player; steady state 0 (charge ~1 frame); first charge depends on lateral offset (I). Best steady reading 0."}], "confidence": "I", "note": "Card p14.", "plannerFix": "Planner counts summon damage (80r arcane) as steady DPS; card: 0 steady."},
         "name": "Call of the Fallen Heroes",
         "description": "Call upon fallen heroes to charge by your side, dealing increased damage on a larger radius.",
         "maxRank": 3,
@@ -482,15 +473,15 @@
     "position": { "row": 1, "col": 1 },
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
-      "base": { "parry_chance": 1 },
-      "perRank": { "parry_chance": 1 }
+      "base": { "parry_chance": 1.5 },
+      "perRank": { "parry_chance": 1.5 }
     }
   },
   {
     "id": "crushing_lance",
     "activationKind": "attack",
     "speedPath": "attack",
-    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack (period T_att = 0.75/(APS_eff*(1 + 0.06 r_p7)), abilityAttackSpeed = true; no cooldown in the base, p12 +4 s): the script creates a Shield_Lancer_Crushing_Lance_obj (Player_Ability_Parent: hits nothing; falls ~31 frames) at the cursor point (x, y-24), 24 px from the dummy; on landing it creates one Shield_Lancer_Crushing_Lance_AOE_obj (Player_Damage_Parent, singleHit, scale 1.25 on a 224x224 precise mask = circle r ~140 px, 14 frames at 24 fps, pulses = 0, [51] = 2 s stun) that covers the dummy (rule 24; 160 px identical) = 1 hit of damage[0] = the main hit = 1.0. baseProjectiles = 1; perExtraProjectile = 0: the planner's projectile_count from p11 Annihilating Salvo (+4/r lances every 96 px) is NOT linear on the dummy - only the second lance (96 px away, inside r 140) also hits, i.e. +1 hit in total for any rank (card, I), p13 Seismic Perforation adds 0-3r hits (geometry I). p5 applies constantly (the 2 s stun outlasts the period), p10 (4r % pulse echo + burn), p12 Magnetized Glaive (5 pulses + 1 = 6 hits, +4 s cooldown), p14 Javelinstrike (+0.75r d0 object per hit) are subskill effects."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per attack (period T_att = 0.75/(APS_eff*(1 + 0.06 r_p7)), abilityAttackSpeed = true; no cooldown in the base, p12 +4 s): the script creates a Shield_Lancer_Crushing_Lance_obj (Player_Ability_Parent: hits nothing; falls ~31 frames) at the cursor point (x, y-24), 24 px from the dummy; on landing it creates one Shield_Lancer_Crushing_Lance_AOE_obj (Player_Damage_Parent, singleHit, scale 0.75 taken from the lance (hsextract 2026-10-29; the AOE Create's 1.25 is overwritten) on a 224x224 precise mask = circle r ~84 px, still over the dummy 24-30 px away, 14 frames at 24 fps, pulses = 0, [51] = 2 s stun) that covers the dummy (rule 24; 160 px identical) = 1 hit of damage[0] = the main hit = 1.0. baseProjectiles = 1; perExtraProjectile = 0: the planner's projectile_count from p11 Annihilating Salvo (+4/r lances every 96 px) is NOT linear on the dummy - only the second lance (96 px away, inside r 140) also hits, i.e. +1 hit in total for any rank (card, I), p13 Seismic Perforation adds 0-3r hits (geometry I). p5 applies constantly (the 2 s stun outlasts the period), p10 (4r % pulse echo + burn), p12 Magnetized Glaive (5 pulses + 1 = 6 hits, +4 s cooldown), p14 Javelinstrike (+0.75r d0 object per hit) are subskill effects."},
     "classId": "shield_lancer",
     "name": "Crushing Lance",
     "kind": "active",
@@ -509,15 +500,13 @@
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
-      "weaponDamagePct": { "base": 160, "perLevel": 24 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 10, "perLevel": 1 },
+      "weaponDamagePct": { "base": 160, "perLevel": 28 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
       { "source": "Lance Thrust", "stat": "attack_damage", "value": 8, "per": "skill_level" },
       { "source": "Lance Throw", "stat": "attack_damage", "value": 6, "per": "skill_level" },
-      { "source": "Parry", "stat": "attack_damage", "value": 4, "per": "skill_level" }
+      { "source": "Parry", "stat": "attack_damage", "value": 8, "per": "skill_level" }
     ],
     "subskills": [
       {
@@ -530,13 +519,13 @@
       {
         "id": "sharp_point",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [10, 20, 30, 40, 50], "note": "LSSD +10%/r on the whole hit."}], "confidence": "C", "note": "Card p1."},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [20, 40], "note": "LSSD +10%/r on the whole hit."}], "confidence": "C", "note": "Card p1."},
         "name": "Sharp Point",
         "description": "Increases the damage dealt by crushing lance.",
-        "maxRank": 5,
+        "maxRank": 2,
         "effects": {
           "base": {"subtree_damage": 0},
-          "perRank": {"subtree_damage": 10}
+          "perRank": {"subtree_damage": 20}
         }
       },
       {
@@ -577,7 +566,7 @@
       },
       {
         "id": "finishing_stagger",
-        "positionIndex": 5,
+        "positionIndex": 7,
         "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.2, 1.4, 1.6, 1.8, 2.0], "note": "Vs stunned: the dummy is stunned constantly (base 2 s, rule 27), so the multiplier applies on every hit."}], "confidence": "C", "note": "Card p5."},
         "name": "Finishing Stagger",
         "description": "Increases damage dealt to stunned targets.",
@@ -590,7 +579,7 @@
       {
         "id": "two_for_one",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.04, 0.08, 0.12, 0.16, 0.2], "per": "use", "note": "Per landing: chance 4r% (irandom(99) < 4r) for a second Crushing_Lance_obj at instance_nth_nearest(2) = the dummy origin (n clamps to the single instance), 24-30 px from the first lance, falls 31 frames (~0.5 s delay); its AOE (r ~140 px) hits the dummy: 0.04r*(1 + pulses) hits of d0; pulses = 0 in the base, so 0.04r. The copy carries pulses, damage[0], [51], [1022], [179], [1019], [969], [769], [770], [18] but not [761]/shockWave (no recursion/chain). With p10 echo (pulses = 1 on a rolled use) the second lance repeats its AOE too (card formula 0.04r*(1 + pulses)); the [769] copy (p12) is not quantified by the card."}], "confidence": "I", "note": "R4 296#1 (C object type and position; nth_nearest clamp read from the decompilation, I). Same base number as before (0.04r), but the object type is resolved and the (1 + pulses) factor is new.", "plannerFix": "Planner proc has no second-lance effect; card: second Crushing_Lance_obj at the dummy with chance 4r% per landing, 0.04r*(1 + pulses) hits of d0."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32], "per": "use", "note": "Per landing: chance 4r% (irandom(99) < 4r) for a second Crushing_Lance_obj at instance_nth_nearest(2) = the dummy origin (n clamps to the single instance), 24-30 px from the first lance, falls 31 frames (~0.5 s delay); its AOE (r ~140 px) hits the dummy: 0.04r*(1 + pulses) hits of d0; pulses = 0 in the base, so 0.04r. The copy carries pulses, damage[0], [51], [1022], [179], [1019], [969], [769], [770], [18] but not [761]/shockWave (no recursion/chain). With p10 echo (pulses = 1 on a rolled use) the second lance repeats its AOE too (card formula 0.04r*(1 + pulses)); the [769] copy (p12) is not quantified by the card."}], "confidence": "I", "note": "R4 296#1 (C object type and position; nth_nearest clamp read from the decompilation, I). Same base number as before (0.04r), but the object type is resolved and the (1 + pulses) factor is new.", "plannerFix": "Planner proc has no second-lance effect; card: second Crushing_Lance_obj at the dummy with chance 4r% per landing, 0.04r*(1 + pulses) hits of d0."},
         "name": "Two for One",
         "description": "Chance to unleash an additional crushing lance from the target to a nearby monster on hit.",
         "maxRank": 5,
@@ -598,14 +587,14 @@
       },
       {
         "id": "rapidcast_artillery",
-        "positionIndex": 7,
-        "dummy": {"effects": [{"kind": "cast_speed_pct", "byRank": [6, 12, 18, 24, 30], "note": "Attack speed: acc = 0.06r in TalentUseSetSpeed case 296."}], "confidence": "C", "note": "Card p7."},
+        "positionIndex": 5,
+        "dummy": {"effects": [{"kind": "cast_speed_pct", "byRank": [10, 20, 30], "note": "Attack speed: acc = 0.06r in TalentUseSetSpeed case 296."}], "confidence": "C", "note": "Card p7."},
         "name": "Rapidcast Artillery",
         "description": "Increases attack speed when using crushing lance.",
-        "maxRank": 5,
+        "maxRank": 3,
         "effects": {
           "base": {"skill_attack_speed_more": 0},
-          "perRank": {"skill_attack_speed_more": 6}
+          "perRank": {"skill_attack_speed_more": 10}
         }
       },
       {
@@ -622,7 +611,7 @@
       },
       {
         "id": "pulverizing_shock",
-        "positionIndex": 9,
+        "positionIndex": 10,
         "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.25, 1.5, 1.75, 2.0, 2.25], "note": "Armour break 25r% (+RSS234, not traced, taken as 0) while active (5 s). Conditional multiplier; engine gates by break uptime from 4r% per use."}], "confidence": "C", "note": "Card p9, [969] = [25/r + RSS234, 5 s]."},
         "name": "Pulverizing Shock",
         "description": "Chance to inflict armor break on hit.",
@@ -641,15 +630,11 @@
       },
       {
         "id": "scorching_quake",
-        "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.04, 0.08, 0.12, 0.16, 0.2], "per": "use", "note": "Echo: chance 4r% on cast to repeat the AOE once (pulses=1): +1 hit d0 per roll."}, {"kind": "dot", "byRank": [4, 8, 12, 16, 20], "note": "Value = burning chance % per use; burn amount 0.3r*d0 (card floor(d0*30%/r))."}], "confidence": "C", "note": "Card p10, asm L501/L540.", "plannerFix": "Planner has only the burning proc; the echo second AOE hit (+1 d0 at 4r%) is missing."},
+        "positionIndex": 9,
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32], "per": "use", "note": "Echo: chance 4r% on cast to repeat the AOE once (pulses=1): +1 hit d0 per roll."}, {"kind": "dot", "byRank": [4, 8, 12, 16, 20], "note": "Value = burning chance % per use; burn amount 0.3r*d0 (card floor(d0*30%/r))."}], "confidence": "C", "note": "Card p10, asm L501/L540.", "plannerFix": "Planner has only the burning proc; the echo second AOE hit (+1 d0 at 4r%) is missing."},
         "name": "Scorching Quake",
         "description": "Chance on cast to empower crushing lance causing it to echo an additional time inflicting burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 30}
-        },
         "proc": {
           "trigger": "on_cast",
           "chance": { "base": 0, "perRank": 4 },
@@ -661,7 +646,7 @@
       {
         "id": "annihilating_salvo",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [4, 8, 12], "note": "Chain of 4r lances 96 px apart (shockWave = 4r)."}, {"kind": "extra_hits", "byRank": [1, 1, 1], "per": "use", "replacesProjectileHits": true, "note": "Only the second lance reaches the dummy (within r~140 px of the first AOE): +1 hit, rest too far."}], "confidence": "I", "note": "Card p11, AOE radius I.", "plannerFix": "Planner counts projectile_count 4r as hits; card: only +1 hit on a single dummy."},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [4, 8, 12, 16, 20, 24], "note": "Chain of 4r lances 96 px apart (shockWave = 4r)."}, {"kind": "extra_hits", "byRank": [1, 1, 1], "per": "use", "replacesProjectileHits": true, "note": "Only the second lance reaches the dummy (within r~140 px of the first AOE): +1 hit, rest too far."}], "confidence": "I", "note": "Card p11, AOE radius I.", "plannerFix": "Planner counts projectile_count 4r as hits; card: only +1 hit on a single dummy."},
         "name": "Annihilating Salvo",
         "description": "Unleash a shockwave of crushing lances towards target location.",
         "maxRank": 3,
@@ -685,7 +670,7 @@
       {
         "id": "seismic_perforation",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9], "note": "3r Seismic chains (N = seismicPerforation[0] = 3r, first node 44 px from the lance at angle 360/N*i, then every floor(48*1.25) = 60 px); their hits are given by the extra_hits below."}, {"kind": "extra_hits", "byRank": [1, 2, 4], "per": "use", "replacesProjectileHits": true, "note": "Only the FIRST node of each chain reaches the dummy (node mask r ~39.4 + dummy 12 = 51.4 px; later nodes >= 80 px). Lance at T = (x, y-30), 30 px from the dummy origin (Resztki E): 1 / 2 / 4 hits of d0 for r = 1..3 (card lists r = 1..5: 1 / 2 / 4 / 5 / 7; margin +-1, nodes at 0 and 180 deg sit ~50 px away). Cursor exactly on (x, y): all 3r nodes hit = 3 / 6 / 9 (r = 1..3)."}], "confidence": "I", "note": "R4 296#2 + Resztki E (asm 0x1466b1d59: Crushing Lance at T = (x, y-30)): 1 / 2 / 4 / 5 / 7 (old R4 2 / 4 / 5 / 7 / 8 was for 24 px). Was kind other 'not counted'. Geometry C, +-1 margin I.", "plannerFix": "Planner counts trail/projectile 3r as hits; card: only the first node of each chain reaches a lone dummy, 1 / 2 / 4 hits (r = 1..3) with the lance 30 px from the dummy."},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18], "note": "3r Seismic chains (N = seismicPerforation[0] = 3r, first node 44 px from the lance at angle 360/N*i, then every floor(48*1.25) = 60 px); their hits are given by the extra_hits below."}, {"kind": "extra_hits", "byRank": [1, 2, 4, 5, 7], "per": "use", "replacesProjectileHits": true, "note": "Only the FIRST node of each chain reaches the dummy (node mask r ~39.4 + dummy 12 = 51.4 px; later nodes >= 80 px). Lance at T = (x, y-30), 30 px from the dummy origin (Resztki E): 1 / 2 / 4 hits of d0 for r = 1..3 (card lists r = 1..5: 1 / 2 / 4 / 5 / 7; margin +-1, nodes at 0 and 180 deg sit ~50 px away). Cursor exactly on (x, y): all 3r nodes hit = 3 / 6 / 9 (r = 1..3)."}], "confidence": "I", "note": "R4 296#2 + Resztki E (asm 0x1466b1d59: Crushing Lance at T = (x, y-30)): 1 / 2 / 4 / 5 / 7 (old R4 2 / 4 / 5 / 7 / 8 was for 24 px). Was kind other 'not counted'. Geometry C, +-1 margin I.", "plannerFix": "Planner counts trail/projectile 3r as hits; card: only the first node of each chain reaches a lone dummy, 1 / 2 / 4 hits (r = 1..3) with the lance 30 px from the dummy."},
         "name": "Seismic Perforation",
         "description": "Crushing lance hits the ground with force unleashing shockwaves into all directions.",
         "maxRank": 3,
@@ -697,7 +682,7 @@
       {
         "id": "marked_for_javelinstrike",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.75, 1.5, 2.25], "per": "use", "note": "One javelin per lance hit with damage 0.75r*d0: +0.75r hits per use."}], "confidence": "I", "note": "Card p14 (javelin path I); planner of_total_damage 75r matches."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.75, 1.5, 2.25, 3.0, 3.75, 4.5], "per": "use", "note": "One javelin per lance hit with damage 0.75r*d0: +0.75r hits per use."}], "confidence": "I", "note": "Card p14 (javelin path I); planner of_total_damage 75r matches."},
         "name": "Marked for Javelinstrike",
         "description": "Throw piercing javelins at monsters hit by crushing lance for a portion of the damage.",
         "maxRank": 3,
@@ -733,14 +718,12 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 145, "perLevel": 25 },
-      "flatPhysicalMin": { "base": 2, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 8, "perLevel": 2 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
       { "source": "Glorious Strike", "stat": "attack_damage", "value": 5, "per": "skill_level" },
       { "source": "Commending Banner", "stat": "attack_damage", "value": 7, "per": "skill_level" },
-      { "source": "Armor Crush", "stat": "attack_damage", "value": 3, "per": "skill_level" }
+      { "source": "Armor Crush", "stat": "attack_damage", "value": 9, "per": "skill_level" }
     ],
     "subskills": [
       {
@@ -753,13 +736,13 @@
       {
         "id": "battle_experienced",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [12, 24, 36, 48, 60], "note": "LSSD +12%/r multiplies the whole hit (rule 9 variant 2)."}], "confidence": "C", "note": "Card p1."},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [15, 30, 45, 60, 75], "note": "LSSD +12%/r multiplies the whole hit (rule 9 variant 2)."}], "confidence": "C", "note": "Card p1."},
         "name": "Battle Experienced",
         "description": "Increases the damage dealt by lance thrust.",
         "maxRank": 5,
         "effects": {
           "base": {"subtree_damage": 0},
-          "perRank": {"subtree_damage": 12}
+          "perRank": {"subtree_damage": 15}
         }
       },
       {
@@ -777,7 +760,7 @@
       {
         "id": "heroic_arrival",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "other", "note": "Banner rotation only: AOE on landing d0*(1+0.12r) and stun 2 s*(1+0.2r). Base dummy hit 0 added; best rotation reading: +1 hit d0*(1+0.12r) per jump."}], "confidence": "C", "note": "Card p3, banner jump mechanics.", "plannerFix": "Planner applies physical 12r and stun 20r always; card: only on contact with a Commending Banner (jump rotation)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "Banner rotation only: AOE on landing d0*(1+0.12r) and stun 2 s*(1+0.2r). Base dummy hit 0 added; best rotation reading: +1 hit d0*(1+0.12r) per jump."}], "confidence": "C", "note": "Card p3, banner jump mechanics.", "plannerFix": "Planner applies physical 12r and stun 20r always; card: only on contact with a Commending Banner (jump rotation)."},
         "name": "Heroic Arrival",
         "description": "Increases stun duration and damage when colliding with commending banner.",
         "maxRank": 5,
@@ -793,10 +776,6 @@
         "name": "Punctured Organs",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -823,12 +802,12 @@
         "dummy": {"effects": [{"kind": "other", "note": "Per use chance 2r% of 1r AS and 2r AR stack (buff 109, 3 s, max 15). Average AS bonus ~ r * 0.02r * min(15, 3 s / T_att): depends on T_att, not a constant. Expected hit-count effect 0."}], "confidence": "I", "note": "Card p6 (C/I, stacks average); planner chance 2r and AS 1r, AR 2r match."},
         "name": "Swift Striking",
         "description": "Chance to gain a stack of swift strikes on hit increasing your attack speed and attack rating.",
-        "maxRank": 5,
+        "maxRank": 3,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 2 },
+          "chance": { "base": 5, "perRank": 5 },
           "effects": {
-            "base": { "increased_attack_speed": 0, "attack_rating_pct": 0 },
+            "base": { "increased_attack_speed": 4, "attack_rating_pct": 8 },
             "perRank": { "increased_attack_speed": 1, "attack_rating_pct": 2 }
           }
         }
@@ -842,7 +821,7 @@
         "maxRank": 5,
         "effects": {
           "base": {"crit_damage": 0},
-          "perRank": {"crit_damage": 27.5}
+          "perRank": {"crit_damage": 35}
         }
       },
       {
@@ -872,7 +851,7 @@
       {
         "id": "volatile_irontip",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "other", "note": "Explosion only when the thrust hits the Commending Banner (banner rotation): d0*(1+0.1r), area 1.5*(1+0.06r). Base 0 without banner."}], "confidence": "I", "note": "Card p10; explosion position I.", "plannerFix": "Planner counts physical 10r and area 6r always; card: banner contact only."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "Explosion only when the thrust hits the Commending Banner (banner rotation): d0*(1+0.1r), area 1.5*(1+0.06r). Base 0 without banner."}], "confidence": "I", "note": "Card p10; explosion position I.", "plannerFix": "Planner counts physical 10r and area 6r always; card: banner contact only."},
         "name": "Volatile Irontip",
         "description": "Collision with commending banner causes it to explode dealing area of effect damage.",
         "maxRank": 5,
@@ -896,19 +875,19 @@
       {
         "id": "legion_exterminator",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [25, 50, 75], "note": "LSSD +25%/r; whirl transformation still gives 1 hit (no map clear at 360 deg), no banner synergy."}], "confidence": "C", "note": "Card p12."},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [35, 70, 105], "note": "LSSD +25%/r; whirl transformation still gives 1 hit (no map clear at 360 deg), no banner synergy."}], "confidence": "C", "note": "Card p12."},
         "name": "Legion Exterminator",
         "description": "Unleash a whirl attack with increased area of effect radius. Lance thrust no longer collides with commending banner.",
         "maxRank": 3,
         "effects": {
           "base": {"area_of_effect": 0, "subtree_damage": 0},
-          "perRank": {"area_of_effect": 20, "subtree_damage": 25}
+          "perRank": {"area_of_effect": 20, "subtree_damage": 35}
         }
       },
       {
         "id": "trust_in_the_thrust",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.5, 6, 13.5], "per": "use", "replacesProjectileHits": true, "note": "3r extra thrusts x floor(0.5r*d0) each per use (deterministic on the first hit, each aimed at the dummy origin: image_angle = angle - 180, ignoreHost, own hit pack) = 1.5r^2 hits (r = 1..3: 1.5 / 6 / 13.5)."}, {"kind": "projectiles", "byRank": [3, 6, 9], "note": "3r extra thrust objects (projectile_count); their hits are given by the extra_hits above."}], "confidence": "C", "note": "R4 293#1 (C, asm 0x145254ed9-0x1452555d1, 0x145255066, 0x145255542): every new thrust is aimed at the dummy origin and reaches it ~3 frames + 2 activation frames after the first hit; the card's number is confirmed (was I, 'thrust directions I')."},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.5, 6, 13.5, 24, 37.5, 54], "per": "use", "replacesProjectileHits": true, "note": "3r extra thrusts x floor(0.5r*d0) each per use (deterministic on the first hit, each aimed at the dummy origin: image_angle = angle - 180, ignoreHost, own hit pack) = 1.5r^2 hits (r = 1..3: 1.5 / 6 / 13.5)."}, {"kind": "projectiles", "byRank": [3, 6, 9, 12, 15, 18], "note": "3r extra thrust objects (projectile_count); their hits are given by the extra_hits above."}], "confidence": "C", "note": "R4 293#1 (C, asm 0x145254ed9-0x1452555d1, 0x145255066, 0x145255542): every new thrust is aimed at the dummy origin and reaches it ~3 frames + 2 activation frames after the first hit; the card's number is confirmed (was I, 'thrust directions I')."},
         "name": "Trust in the Thrust",
         "description": "Unleash a circle of lances thrusting the first target on hit from all directions.",
         "maxRank": 3,
@@ -949,8 +928,6 @@
     "attackKind": "attack",
     "attackScaling": {
       "weaponDamagePct": { "base": 0, "perLevel": 25 },
-      "flatPhysicalMin": { "base": 1, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 5, "perLevel": 2 },
       "attackRatingPct": { "base": 0, "perLevel": 5 }
     },
     "bonusSources": [
@@ -1023,11 +1000,10 @@
     "attackKind": "attack",
     "manaCostFormula": { "base": 3.5, "perLevel": 0.75, "rankIndexing": "fullRank" },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 260, "perLevel": 40 },
-      "flatPhysicalMin": { "base": 6, "perLevel": 0 },
-      "flatPhysicalMax": { "base": 16, "perLevel": 2 },
       "attackRatingPct": { "base": 0, "perLevel": 4 }
     },
     "bonusSources": [
@@ -1127,8 +1103,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "effects": {
-            "base": { "physical_skill_damage": 0, "area_of_effect": 0 },
-            "perRank": { "physical_skill_damage": 10, "area_of_effect": 10 }
+            "base": { "subtree_damage_on_proc": 0, "area_of_effect": 0 },
+            "perRank": { "subtree_damage_on_proc": 10, "area_of_effect": 10 }
           }
         }
       },
@@ -1163,7 +1139,7 @@
       {
         "id": "rogue_shield",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "other", "note": "Orbit shield (radius 64 px, 2 s, 4 turns) hits the dummy only when the dummy is 36-92 px from the player. At 160 px: 0. Formula when in range: 0.03r*4*0.3r*d0."}], "confidence": "C", "note": "Card p10.", "plannerFix": "Planner counts the 3r% orbit proc as dummy hits; card: orbit does not reach a dummy at 160 px."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "Orbit shield (radius 64 px, 2 s, 4 turns) hits the dummy only when the dummy is 36-92 px from the player. At 160 px: 0. Formula when in range: 0.03r*4*0.3r*d0."}], "confidence": "C", "note": "Card p10.", "plannerFix": "Planner counts the 3r% orbit proc as dummy hits; card: orbit does not reach a dummy at 160 px."},
         "name": "Rogue Shield",
         "description": "Chance to summon an orbiting shield on hit for a short duration.",
         "maxRank": 5,
@@ -1179,12 +1155,12 @@
       {
         "id": "groundquake_bulwark",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [6, 6, 6], "note": "Cooldown +6 s (scaled by haste: 6 s/(1 + 0.005*h_eff)); binds the period."}, {"kind": "extra_hits", "byRank": [6, 6, 6], "per": "use", "note": "Groundquake: lives ~141 frames (fissureTimer reset to tick_frequency = 24 frames, fissures at steps 16, 41, 66, 91, 116, 141, destroyed at 142), tick 0.4 s -> tick_hits(~140; 24) = 6 hits per use (was 4). Rule 24 in-zone value: the object sits 27.3 px in front of the player (r ~58 px), so the dummy is hit only when <= ~97 px from the player; at the strict 160 px: 0 (6 for <= 97 px). Damage per tick taken as d0 (the card gives [777] = 6%/r, ratio unresolved)."}, {"kind": "other", "note": "LSSD += armour * 0.01 * 6%/r (armour conversion); engine evaluates."}], "confidence": "I", "note": "R4 299#1 + Shield Slam body p11 + Planer (2): life 141 frames and 6 hits are C; the geometry (<= 97 px) and the per-tick damage ratio are I. Cooldown 6 s (haste) does not overlap the 2.35 s life.", "plannerFix": "Planner has no 6 s cooldown and no Groundquake hits; card: 6 hits per use in zone (<= 97 px, 0 at 160 px), period 6 s/(1 + 0.005*h_eff)."},
+        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [3, 3, 3], "note": "Cooldown +3 s (scaled by haste: 3 s/(1 + 0.005*h_eff)); binds the period."}, {"kind": "extra_hits", "byRank": [6, 6, 6], "per": "use", "note": "Groundquake: lives ~141 frames (fissureTimer reset to tick_frequency = 24 frames, fissures at steps 16, 41, 66, 91, 116, 141, destroyed at 142), tick 0.4 s -> tick_hits(~140; 24) = 6 hits per use (was 4). Rule 24 in-zone value: the object sits 27.3 px in front of the player (r ~58 px), so the dummy is hit only when <= ~97 px from the player; at the strict 160 px: 0 (6 for <= 97 px). Damage per tick taken as d0 (the card gives [777] = 6%/r, ratio unresolved)."}, {"kind": "other", "note": "LSSD += armour * 0.01 * 6%/r (armour conversion); engine evaluates."}], "confidence": "I", "note": "R4 299#1 + Shield Slam body p11 + Planer (2): life 141 frames and 6 hits are C; the geometry (<= 97 px) and the per-tick damage ratio are I. Cooldown 3 s (haste) does not overlap the 2.35 s life.", "plannerFix": "Planner has no 3 s cooldown and no Groundquake hits; card: 6 hits per use in zone (<= 97 px, 0 at 160 px), period 3 s/(1 + 0.005*h_eff)."},
         "name": "Groundquake Bulwark",
         "description": "Smash your shield into the ground unleashing an earthquake pulling monsters towards you on hit. Earthquake damage and area of effect radius are increased based on your armor. Shield slam now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_armor": 0, "cooldown_added": 6},
+          "base": {"conversion_armor": 0, "cooldown_added": 3},
           "perRank": {"conversion_armor": 6, "cooldown_added": 0}
         }
       },
@@ -1203,7 +1179,7 @@
       {
         "id": "thorned_aegis",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Thorned Aegis buff (4 s, max 5r stacks) is defensive; 0 on dummy."}], "confidence": "I", "note": "Card p13 (C/I).", "plannerFix": "Planner proc adds physical damage stacks; card: defensive buff, 0 on dummy."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "Thorned Aegis buff (4 s, max 5r stacks) is defensive; 0 on dummy."}], "confidence": "I", "note": "Card p13 (C/I).", "plannerFix": "Planner proc adds physical damage stacks; card: defensive buff, 0 on dummy."},
         "name": "Thorned Aegis",
         "description": "Chance to gain a stack of thorned aegis on hit. Throw shields at monsters when taking damage while thorned aegis is active.",
         "maxRank": 3,
@@ -1270,13 +1246,13 @@
     "tree": "Knight",
     "position": { "row": 1, "col": 0 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": 0.25, "perLevel": 4.5 },
+    "damageFormula": { "base": 0, "perLevel": 3.25 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
       { "source": "Shield Slam", "stat": "arcane_skill_damage", "value": 12.5, "per": "skill_level" },
       { "source": "Shield Wall", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Counter", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
-      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 7.25, "per": "attribute_point" },
+      { "source": "Intelligence", "stat": "arcane_skill_damage", "value": 6, "per": "attribute_point" },
       { "source": "Armor", "stat": "arcane_skill_damage", "value": 4, "per": "attribute_point" }
     ],
     "subskills": [
@@ -1295,8 +1271,8 @@
         "description": "Increases the damage dealt by honed defenses.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         }
       },
       {
@@ -1397,7 +1373,7 @@
       {
         "id": "oppresive_countermeasure",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Ground slam on the attacker when struck; no attacker."}], "confidence": "C", "note": "Card p9."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "Ground slam on the attacker when struck; no attacker."}], "confidence": "C", "note": "Card p9."},
         "name": "Oppresive Countermeasure",
         "description": "Chance to unleash a ground slam on the attacker when struck dealing damage based on honed defenses stacks.",
         "maxRank": 5,
@@ -1425,7 +1401,7 @@
       {
         "id": "sky_bulwark",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "Sky Bulwark on pulse hit; no pulse on lone dummy."}], "confidence": "I", "note": "Card p11 (C/I)."},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "Sky Bulwark on pulse hit; no pulse on lone dummy."}], "confidence": "I", "note": "Card p11 (C/I)."},
         "name": "Sky Bulwark",
         "description": "Giant bulwarks fall down from the sky on hit dealing increased area of effect damage inflicting elemental break.",
         "maxRank": 3,
@@ -1435,10 +1411,10 @@
         },
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 12 },
+          "chance": { "base": 18, "perRank": 8 },
           "effects": {
             "base": { "of_total_damage": 0 },
-            "perRank": { "of_total_damage": 35 }
+            "perRank": { "of_total_damage": 40 }
           },
           "appliesStates": [
             {
@@ -1456,8 +1432,8 @@
         "description": "Pull monsters towards you dealing increased damage and stunning them when reaching maximum stacks of honed defenses.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 18}
+          "base": {"of_total_damage": 0},
+          "perRank": {"of_total_damage": 42}
         }
       },
       {
@@ -1513,7 +1489,8 @@
     "kind": "buff",
     "description": "Cast a wall of shields around you blocking monster projectiles dealing arcane and physical damage on hit. Hitting an enemy with Shield Wall generates a Honed Defenses stack.",
     "damageType": "arcane",
-    "tags": ["Cast", "Active", "Spell", "Shield", "Orbital"],
+    "otherDamageTypes": ["physical"],
+    "tags": ["Cast", "Active", "Spell", "Shield", "Orbital", "Hybrid"],
     "movementDuringUse": 65,
     "baseCastRate": 1.75,
     "effectDuration": 25,
@@ -1522,13 +1499,13 @@
     "tree": "Knight",
     "position": { "row": 2, "col": 0 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": 0, "perLevel": 18 },
+    "damageFormula": { "base": 0, "perLevel": 12.5 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "attackKind": "attack",
     "attackScaling": {
-      "weaponDamagePct": { "base": 15, "perLevel": 18 },
-      "flatPhysicalMin": { "base": 1, "perLevel": 1 },
-      "flatPhysicalMax": { "base": 5, "perLevel": 2 }
+      "weaponBonusScaling": true,
+      "weaponSubtreeScalesFullHit": true,
+      "weaponDamagePct": { "base": 100, "perLevel": 5 }
     },
     "passiveStats": {
       "base": { "life": 10 },
@@ -1556,8 +1533,8 @@
         "description": "Increases the damage dealt by shield wall.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         }
       },
       {
@@ -1629,10 +1606,6 @@
         "name": "Noxious Shields",
         "description": "Chance to inflict poisoned on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_poisoned_damage": 0},
-          "perRank": {"increased_poisoned_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1677,8 +1650,8 @@
         "description": "Shield wall orbits in an orbit around you with increased projectile speed and increased amount of shields.",
         "maxRank": 3,
         "effects": {
-          "base": {"orbital_skill_speed": 0, "projectile_count": 0, "arcane_skill_damage": 0},
-          "perRank": {"orbital_skill_speed": 25, "projectile_count": 1, "arcane_skill_damage": 20}
+          "base": {"orbital_skill_speed": 0, "projectile_count": 0, "subtree_damage": 0},
+          "perRank": {"orbital_skill_speed": 25, "projectile_count": 1, "subtree_damage": 20}
         }
       },
       {
@@ -1688,8 +1661,8 @@
         "description": "Chance to inflict bleeding on hit with increased bleeding frequency.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_bleeding_damage": 0, "increased_bleeding_frequency": 0},
-          "perRank": {"increased_bleeding_damage": 80, "increased_bleeding_frequency": 25}
+          "base": {"increased_bleeding_frequency": 0},
+          "perRank": {"increased_bleeding_frequency": 25}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1706,8 +1679,8 @@
         "description": "Unleash a tornado of shields towards target location pulling nearby monsters towards it.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0, "projectile_count": 0},
-          "perRank": {"arcane_skill_damage": 25, "projectile_count": 1}
+          "base": {"subtree_damage": 0, "projectile_count": 0},
+          "perRank": {"subtree_damage": 25, "projectile_count": 1}
         }
       },
       {
@@ -1722,7 +1695,7 @@
         }
       }
     ],
-    "cooldown": 5
+    "baseCooldown": 5
   },
   {
     "id": "damage_reflect",
@@ -1738,8 +1711,8 @@
     "position": { "row": 2, "col": 1 },
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
-      "base": { "damage_return": 15, "total_damage_return": 5 },
-      "perRank": { "damage_return": 15, "total_damage_return": 5 }
+      "base": { "damage_return": 7, "damage_return_more": 3 },
+      "perRank": { "damage_return": 7, "damage_return_more": 3 }
     }
   },
   {
@@ -1764,7 +1737,7 @@
     "id": "counter",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 0.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "0 hits on the dummy in every configuration. Counter is a reactive 6 s buff (cooldown 15 s, buff 104): all its damage is triggered by the PLAYER taking damage or blocking (PlayerTakeDamage L148-L172: reflected spells [785], accumulated damage [789] -> [790] lances when the buff ends, [792] Counter_World objects with floor(damage taken*(1 + [792][0]))). The dummy has disableAttack = 1 and never hits the player, so no object is ever created. baseProjectiles = 1, perExtraProjectile = 0. All subskills (p1/p13 LSSD, p2 crit, p3-p14 reflect/accumulate/world objects) depend on damage taken and are 0 on the dummy."},
+    "dummyHits": {"base": 0.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "0 hits on the dummy in every configuration. Counter is a reactive 6 s buff (cooldown 12 s, buff 104): all its damage is triggered by the PLAYER taking damage or blocking (PlayerTakeDamage L148-L172: reflected spells [785], accumulated damage [789] -> [790] lances when the buff ends, [792] Counter_World objects with floor(damage taken*(1 + [792][0]))). The dummy has disableAttack = 1 and never hits the player, so no object is ever created. baseProjectiles = 1, perExtraProjectile = 0. All subskills (p1/p13 LSSD, p2 crit, p3-p14 reflect/accumulate/world objects) depend on damage taken and are 0 on the dummy."},
     "weaponRequirement": "shield",
     "classId": "shield_lancer",
     "name": "Counter",
@@ -1775,14 +1748,14 @@
     "movementDuringUse": 100,
     "range": 320,
     "baseCastRate": 1.75,
-    "baseCooldown": 15,
+    "baseCooldown": 12,
     "effectDuration": 6,
     "maxRank": 20,
     "requiresLevel": 24,
     "tree": "Knight",
     "position": { "row": 3, "col": 2 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": 0.5, "perLevel": 24.5 },
+    "damageFormula": { "base": 0, "perLevel": 15 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
       { "source": "Taunt", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
@@ -1807,8 +1780,8 @@
         "description": "Increases the damage dealt by counter.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         }
       },
       {
@@ -1846,15 +1819,11 @@
         "name": "Rupturing Lance",
         "description": "Chance to inflict bleeding on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 15}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 15 } }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 15 }, "offTarget": true }
           ]
         }
       },
@@ -1978,8 +1947,8 @@
         "description": "Counter no longer has a duration but instead frequently drains your life and mana. Counter can be activated and deactivated and no longer has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0, "increased_life": 0, "increased_mana": 0},
-          "perRank": {"arcane_skill_damage": 45, "increased_life": -2.5, "increased_mana": -2.5}
+          "base": {"subtree_damage": 0, "increased_life": 0, "increased_mana": 0, "cooldown_added": -11.5},
+          "perRank": {"subtree_damage": 45, "increased_life": -2.5, "increased_mana": -2.5, "cooldown_added": 0}
         }
       },
       {

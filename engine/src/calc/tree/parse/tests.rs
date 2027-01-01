@@ -390,7 +390,11 @@ fn rule_weapon_conditional_lines_use_dedicated_keys() {
     );
     assert_mod("+8 to Maximum Damage", "maximum_damage_flat", 8.0);
     assert_mod("+8 to Minimum Damage", "minimum_damage_flat", 8.0);
-    assert_mod("+8 to Minimum Damage when wielding a shield", "min_damage_flat_with_shield", 8.0);
+    assert_mod(
+        "+8 to Minimum Damage when wielding a shield",
+        "min_damage_flat_with_shield",
+        8.0,
+    );
     assert_mod(
         "+15% Damage Mitigation when using a Shield",
         "damage_mitigation_with_shield",
@@ -546,7 +550,7 @@ fn conversion_target_stats_has_expected_keys() {
         CONVERSION_TARGET_STATS
             .get("ranged physical damage")
             .copied(),
-        Some("flat_ranged_physical_damage")
+        Some("ranged_projectile_damage")
     );
     assert_eq!(CONVERSION_TARGET_STATS.get("unknown stat"), None);
 }
@@ -656,7 +660,7 @@ fn cond_rule_baked_in_self_condition() {
     );
     assert_mod_with_cond(
         "25% Increased Physical Damage while below 40% Maximum Life",
-        "enhanced_damage",
+        "attack_damage",
         25.0,
         SelfConditionKey::LifeBelow40,
     );
@@ -831,6 +835,25 @@ fn enhanced_damage_preserves_melee_and_ranged_scope() {
             8.0,
         ),
         ("+10% to Enhanced Damage", "enhanced_damage", 10.0),
+    ] {
+        assert_mod(line, key, value);
+    }
+}
+
+#[test]
+fn increased_physical_damage_is_attack_damage_and_a_plain_number_is_flat() {
+    for (line, key, value) in [
+        ("+4% Increased Physical Damage", "attack_damage", 4.0),
+        (
+            "+10 Increased Physical Damage",
+            "additive_physical_damage",
+            10.0,
+        ),
+        (
+            "+10% Increased Projectile Damage",
+            "projectile_damage_increase",
+            10.0,
+        ),
     ] {
         assert_mod(line, key, value);
     }

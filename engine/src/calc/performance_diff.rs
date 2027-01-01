@@ -56,7 +56,7 @@ impl PerformanceDiff {
             after,
             delta,
             is_percent,
-            delta_pct: (relative && before_mid > 0.).then(|| delta / before_mid * 100.),
+            delta_pct: (relative && before_mid > 0.).then_some(delta / before_mid * 100.),
         })
     }
 }

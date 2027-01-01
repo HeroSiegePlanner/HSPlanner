@@ -9,6 +9,22 @@ use std::{
     },
 };
 
+static CURRENT: AtomicU8 = AtomicU8::new(Language::English as u8);
+static COMPONENT_TRANSLATIONS: ComponentTranslations = ComponentTranslations;
+static REGISTER_COMPONENT_TRANSLATIONS: std::sync::Once = std::sync::Once::new();
+/// The placeholders of an error text that hold another error.
+const INNER_ERRORS: [&str; 2] = ["error", "detail"];
+
+static CATALOGS: LazyLock<[HashMap<String, String>; 4]> = LazyLock::new(|| {
+    [
+        include_str!("../locales/en.json"),
+        include_str!("../locales/ko.json"),
+        include_str!("../locales/ru.json"),
+        include_str!("../locales/zh-CN.json"),
+    ]
+    .map(|source| serde_json::from_str(source).expect("valid bundled translations"))
+});
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[repr(u8)]
 pub enum Language {
@@ -58,10 +74,6 @@ impl Locale {
     }
 }
 
-static CURRENT: AtomicU8 = AtomicU8::new(Language::English as u8);
-static COMPONENT_TRANSLATIONS: ComponentTranslations = ComponentTranslations;
-static REGISTER_COMPONENT_TRANSLATIONS: std::sync::Once = std::sync::Once::new();
-
 // GPUI Kit's bundled catalog has no Korean/Russian. Its documented rust-i18n
 // extension seam lets our JSON also translate standard controls and edit menus.
 struct ComponentTranslations;
@@ -93,15 +105,6 @@ impl rust_i18n::Backend for ComponentTranslations {
         )
     }
 }
-static CATALOGS: LazyLock<[HashMap<String, String>; 4]> = LazyLock::new(|| {
-    [
-        include_str!("../locales/en.json"),
-        include_str!("../locales/ko.json"),
-        include_str!("../locales/ru.json"),
-        include_str!("../locales/zh-CN.json"),
-    ]
-    .map(|source| serde_json::from_str(source).expect("valid bundled translations"))
-});
 
 pub fn language() -> Language {
     Language::ALL[CURRENT.load(Ordering::Relaxed) as usize]
@@ -160,6 +163,52 @@ pub fn trf(key: &str, arguments: &[(&str, String)]) -> String {
     interpolate(tr(key), arguments)
 }
 
+/// Translates an error that a crate without translations words in English; an unknown
+/// one stays as it is.
+pub fn tr_error(error: &str) -> String {
+    error_for(language(), error).unwrap_or_else(|| error.to_owned())
+}
+
+/// Of several texts that fit, the one that leaves the least to its placeholders is meant.
+pub fn error_for(language: Language, error: &str) -> Option<String> {
+    let (_, key, values) = CATALOGS[0]
+        .iter()
+        .filter(|(key, _)| key.contains(".error."))
+        .filter_map(|(key, template)| {
+            let values = values_in(template, error)?;
+            let taken: usize = values.iter().map(|(_, value)| value.len()).sum();
+            Some((taken, key, values))
+        })
+        .min()?;
+    let values: Vec<_> = values
+        .into_iter()
+        .map(|(name, value)| {
+            let inner = INNER_ERRORS
+                .contains(&name)
+                .then(|| error_for(language, value));
+            (name, inner.flatten().unwrap_or_else(|| value.to_owned()))
+        })
+        .collect();
+    Some(interpolate(text_for(language, key), &values))
+}
+
+/// What the placeholders of `template` stand for in `text`, if `text` was made from it.
+fn values_in<'a>(template: &'a str, text: &'a str) -> Option<Vec<(&'a str, &'a str)>> {
+    let mut parts = template.split('{').peekable();
+    let mut rest = text.strip_prefix(parts.next()?)?;
+    let mut values = vec![];
+    while let Some(part) = parts.next() {
+        let (name, literal) = part.split_once('}')?;
+        let end = match parts.peek() {
+            Some(_) => rest.find(literal)?,
+            None => rest.strip_suffix(literal)?.len(),
+        };
+        values.push((name, &rest[..end]));
+        rest = &rest[end + literal.len()..];
+    }
+    rest.is_empty().then_some(values)
+}
+
 fn interpolate(template: &str, arguments: &[(&str, String)]) -> String {
     let mut output = String::with_capacity(template.len());
     let mut remaining = template;
@@ -185,6 +234,23 @@ fn interpolate(template: &str, arguments: &[(&str, String)]) -> String {
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
+
+    /// Everything that an error text follows in the build crate.
+    const ERROR_CALLS: [&str; 8] = [
+        "Err(",
+        "ok_or(",
+        "ok_or_else(",
+        "map_err(",
+        "report(",
+        "message:",
+        "Error::Invalid =>",
+        "Error::TooLarge =>",
+    ];
+    /// Printed to the terminal before the first window opens.
+    const NEVER_SHOWN: [&str; 2] = [
+        "Home directory is unavailable.",
+        "Application data directory is unavailable.",
+    ];
 
     fn placeholders(text: &str) -> BTreeSet<&str> {
         text.split('{')
@@ -306,6 +372,142 @@ mod tests {
         for name in ["app", "ui", "planner", "library", "notes"] {
             visit(&crates.join(name).join("src"));
         }
+    }
+
+    #[test]
+    fn errors_are_translated_by_their_english_text() {
+        let russian = |error| error_for(Language::Russian, error);
+
+        assert_eq!(russian("Enter a name.").unwrap(), "Введите название.");
+        assert_eq!(
+            russian("Missing or invalid build field: level").unwrap(),
+            "Поле билда отсутствует или некорректно: level"
+        );
+        assert_eq!(
+            russian("Unknown section or line: Enter a name.").unwrap(),
+            "Неизвестный раздел или строка: Enter a name."
+        );
+        assert_eq!(russian("Permission denied (os error 13)"), None);
+        assert_eq!(tr_error("Permission denied"), "Permission denied");
+    }
+
+    #[test]
+    fn an_error_inside_another_error_is_translated_too() {
+        let error = "Cannot read /tmp/state.json: Folder no longer exists. at line 1 column 15. \
+                     The original file is unchanged.";
+
+        assert_eq!(
+            error_for(Language::Russian, error).unwrap(),
+            "Не удалось прочитать /tmp/state.json: Папка больше не существует. \
+             (строка 1, столбец 15). Исходный файл не изменён."
+        );
+        assert_eq!(error_for(Language::English, error).unwrap(), error);
+
+        let error = "Invalid library record “Season 11: Fire”: Invalid loadout collection.";
+        assert_eq!(
+            error_for(Language::Russian, error).unwrap(),
+            "Некорректная запись библиотеки «Season 11: Fire»: Некорректный список наборов."
+        );
+    }
+
+    /// `text` with "1" for every value in it.
+    fn with_ones(text: &str) -> String {
+        let mut parts = text.split('{');
+        let start = parts.next().unwrap().to_owned();
+        parts.fold(start, |text, part| {
+            text + "1" + part.split_once('}').map_or(part, |(_, rest)| rest)
+        })
+    }
+
+    /// The error texts of a source file, with "1" for every value in them.
+    fn error_texts(source: &str) -> Vec<String> {
+        let production = source.split("#[cfg(test)]").next().unwrap();
+        let calls = ERROR_CALLS
+            .iter()
+            .flat_map(|call| production.match_indices(call));
+        calls
+            .filter_map(|(start, call)| {
+                let mut rest = production[start + call.len()..].trim_start();
+                if call == "report(" {
+                    rest = rest.split_once(',')?.1.trim_start();
+                }
+                if let Some(closure) = rest.strip_prefix('|') {
+                    rest = closure.split_once('|')?.1.trim_start();
+                }
+                for wrapper in ["{", "format!("] {
+                    rest = rest.strip_prefix(wrapper).unwrap_or(rest).trim_start();
+                }
+                rest.strip_prefix('"')?.split('"').next().map(with_ones)
+            })
+            .collect()
+    }
+
+    fn untranslated(source: &str) -> BTreeSet<String> {
+        let errors = CATALOGS[0].iter();
+        let known: BTreeSet<_> = errors
+            .filter(|(key, _)| key.contains(".error."))
+            .map(|(_, text)| with_ones(text))
+            .chain(NEVER_SHOWN.map(String::from))
+            .collect();
+        let texts = error_texts(source).into_iter();
+        texts.filter(|text| !known.contains(text)).collect()
+    }
+
+    #[test]
+    fn every_form_of_an_error_is_found_in_the_source() {
+        let source = r#"
+            return Err("One.".into());
+            let two = map.get(id).ok_or("Two.")?;
+            list.first().ok_or_else(|| "Three.".into())
+            file.read().map_err(|_| "Four.")?;
+            file.read().map_err(|error| {
+                format!(
+                    "Five {}: {error}. End.",
+                    path.display()
+                )
+            })?;
+            report(line, "Six".into(), false);
+            _ => report(
+                line,
+                format!("Seven {name}"),
+                true,
+            ),
+            Diagnostic { line: 0, message: "Eight".into() }
+            Error::Invalid => "Nine.",
+            #[cfg(test)]
+            Err("Not shown.")
+        "#;
+        let mut texts = error_texts(source);
+        texts.sort();
+        assert_eq!(
+            texts,
+            [
+                "Eight",
+                "Five 1: 1. End.",
+                "Four.",
+                "Nine.",
+                "One.",
+                "Seven 1",
+                "Six",
+                "Three.",
+                "Two."
+            ]
+        );
+    }
+
+    #[test]
+    fn every_error_of_the_build_crate_is_translated() {
+        let sources = concat!(env!("CARGO_MANIFEST_DIR"), "/../build/src");
+        let mut missing = BTreeSet::new();
+        for entry in std::fs::read_dir(sources).unwrap() {
+            let source = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+            missing.extend(untranslated(&source));
+        }
+        assert!(missing.is_empty(), "no translation for {missing:#?}");
+
+        // Close to a known text is not enough.
+        let close = r#"Err(format!("Unknown stat: {name} in {section}"))"#;
+        assert_eq!(untranslated(close), ["Unknown stat: 1 in 1".into()].into());
     }
 
     #[test]

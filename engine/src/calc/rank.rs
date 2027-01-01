@@ -1,9 +1,13 @@
 use std::collections::HashMap;
 
 use super::affix::apply_stars_to_ranged_value;
-use super::data::can_star_forge;
+use super::affix_skills;
 use super::skills::{r_max, r_min, rg, ItemSkillBonuses, Ranged, Skill, StatMap};
 use super::types::{EquippedItem, Inventory, ItemBase};
+
+/// Item data names the roll, not a skill: "+X to Random Skill" only lands once
+/// the user picks which skill from the item's pool it rolled.
+pub const RANDOM_SKILL_NAME: &str = "Random Skill";
 
 pub fn normalize_skill_name(name: &str) -> String {
     name.trim().to_lowercase()
@@ -24,7 +28,7 @@ pub fn item_skill_bonus_override(item: &EquippedItem, name: &str) -> Option<f64>
 pub fn item_skill_rank_range(
     name: &str,
     value: Ranged,
-    stars: Option<u32>,
+    stars: Option<f64>,
     override_value: Option<f64>,
 ) -> Ranged {
     if let Some(pinned) = override_value {
@@ -41,10 +45,6 @@ pub fn item_skill_rank_range(
     (r_min(scaled).round(), r_max(scaled).round())
 }
 
-/// Item data names the roll, not a skill: "+X to Random Skill" only lands once
-/// the user picks which skill from the item's pool it rolled.
-pub const RANDOM_SKILL_NAME: &str = "Random Skill";
-
 // "+X to <Tag> Skills" raises the rank of any skill carrying the tag,
 // independent of its damage type. Which key pairs with which tag lives in
 // data/affix-tags.json.
@@ -52,20 +52,28 @@ pub(crate) fn tag_skills_sum(stats: &StatMap, tags: &[String]) -> Ranged {
     super::affix_tags::sum_for(super::types::AffixEffect::Rank, tags, stats)
 }
 
+/// "+X to <Type> Skills" of every damage type on the skill's list.
+pub(crate) fn type_skills_sum<'a>(
+    types: impl IntoIterator<Item = &'a str>,
+    stats: &StatMap,
+) -> Ranged {
+    types.into_iter().fold((0.0, 0.0), |sum, dt| {
+        let ranks = rg(stats, &format!("{dt}_skills"));
+        (sum.0 + ranks.0, sum.1 + ranks.1)
+    })
+}
+
 /// Rank bonus shared by every skill-rank consumer: all_skills + element skills +
 /// tag skills + item-granted. Exposed as `rankBonuses` so views stop re-deriving it.
-pub fn rank_bonus_for(
+pub fn rank_bonus_for<'a>(
     name: &str,
-    damage_type: Option<&str>,
+    damage_types: impl IntoIterator<Item = &'a str>,
     tags: &[String],
     stats: &StatMap,
     item_skill_bonuses: &ItemSkillBonuses,
 ) -> Ranged {
     let all = rg(stats, "all_skills");
-    let elem = match damage_type {
-        Some(dt) => rg(stats, &format!("{}_skills", dt)),
-        None => (0.0, 0.0),
-    };
+    let elem = type_skills_sum(damage_types, stats);
     let tag = tag_skills_sum(stats, tags);
     let item = item_skill_bonuses
         .get(&normalize_skill_name(name))
@@ -88,7 +96,7 @@ pub fn effective_rank_range_for(
     }
     let bonus = rank_bonus_for(
         &skill.name,
-        skill.damage_type.as_deref(),
+        skill.damage_types(),
         &skill.tags,
         stats,
         item_skill_bonuses,
@@ -105,17 +113,11 @@ pub fn aggregate_item_skill_bonuses(
         let Some(base) = items.get(&item.base_id) else {
             continue;
         };
-        let skill_bonuses: Vec<_> = super::data::skill_bonus_entries(base, item).collect();
-        if skill_bonuses.is_empty() {
-            continue;
-        }
         // Charm stars scale skill ranks too, matching implicit scaling and the UI.
-        let stars = if can_star_forge(slot_key, &base.rarity) {
-            item.stars
-        } else {
-            None
-        };
-        for (skill_name, val) in skill_bonuses {
+        let stars = super::data::effective_stars(slot_key, base, item);
+        let own = super::data::starred_skill_bonuses(base, item, stars);
+        let from_gems = super::data::socket_skill_bonuses(base, item).map(|(n, v)| (n, v, None));
+        for (skill_name, val, stars) in own.chain(from_gems) {
             let target = if skill_name == RANDOM_SKILL_NAME {
                 let Some(picked) = item.random_skill_id.as_deref() else {
                     continue;
@@ -138,6 +140,15 @@ pub fn aggregate_item_skill_bonuses(
             cur.0 += min;
             cur.1 += max;
         }
+        for worn in &item.affixes {
+            let Some((skill_name, ranks)) = affix_skills::raised(worn, stars) else {
+                continue;
+            };
+            let key = normalize_skill_name(skill_name);
+            let cur = out.entry(key).or_insert((0.0, 0.0));
+            cur.0 += ranks;
+            cur.1 += ranks;
+        }
     }
     out
 }
@@ -152,12 +163,7 @@ mod tests {
             name: name.to_string(),
             tags: vec![],
             damage_type: damage_type.map(String::from),
-            damage_formula: None,
-            damage_scaling: Default::default(),
-            damage_per_rank: None,
-            bonus_sources: vec![],
-            attack_kind: None,
-            attack_scaling: None,
+            ..Default::default()
         }
     }
 
@@ -370,6 +376,23 @@ mod tests {
         bogus.random_skill_id = Some("no_such_skill".to_string());
         inv.insert("charm_1".into(), bogus);
         assert!(aggregate_item_skill_bonuses(&inv, &db).is_empty());
+    }
+
+    #[test]
+    fn face_of_existence_ranks_the_picked_buff_skill() {
+        let items = &super::super::data::data().items;
+        let id = "helmet_heroic_face_of_existence";
+        let pool = items[id].random_skill_pool.as_ref().unwrap();
+        let butcher = super::super::data::get_skills_by_class("butcher");
+        let skill = |id: &str| butcher.iter().find(|s| s.id == id).unwrap();
+        assert!(pool.accepts(skill("fuel_to_fire"), Some("butcher")));
+        assert!(!pool.accepts(skill("slicing_throw"), Some("butcher")));
+
+        let mut picked = equipped(id, None);
+        picked.random_skill_id = Some("fuel_to_fire".to_string());
+        let inv: Inventory = HashMap::from([("helmet".to_string(), picked)]);
+        let out = aggregate_item_skill_bonuses(&inv, items);
+        assert_eq!(out.get("fuel to fire"), Some(&(20.0, 30.0)));
     }
 
     #[test]

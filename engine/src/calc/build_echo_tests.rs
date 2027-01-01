@@ -84,7 +84,8 @@ fn temporal_echo_counts_six_player_uses_and_preserves_primary_and_mana() {
 fn temporal_echo_does_not_multicast_again_and_counts_projectiles_once() {
     let one = performance("pyromancer", "fireball", 10, &[874], &[], 1);
     let three = performance("pyromancer", "fireball", 10, &[874], &[], 3);
-    assert!((three.proc_dps_max - one.proc_dps_max * 3.0).abs() < 1e-8);
+    // Three balls leave 6 deg off-centre and two of them land on the dummy.
+    assert!((three.proc_dps_max - one.proc_dps_max * 2.0).abs() < 1e-8);
     let multicast = performance(
         "pyromancer",
         "fireball",
@@ -136,12 +137,14 @@ fn temporal_echo_replaces_burn_instead_of_adding_a_second_dot() {
     let custom = [("chance_inflict_burning", "100")];
     let base = performance("pyromancer", "fireball", 3, &[], &custom, 1);
     let echo = performance("pyromancer", "fireball", 3, &[874], &custom, 1);
-    let primary_hit = base.damage.as_ref().unwrap().avg_max as f64;
-    let echo_hit = trace(&echo, "Temporal Echo maximum · Average damage per cast").1;
-    let fraction = data::game_config().ailment_base_fraction.as_ref().unwrap()["burning"];
-    let expected = (6.0 * primary_hit + echo_hit) / 7.0 * fraction;
+    let primary_hit = base.damage.as_ref().unwrap().raw_hit.1;
+    let burn = |perf: &BuildPerformance| perf.ailment_dps_max.unwrap();
+    let echo_hit =
+        trace(&echo, "Maximum · Replacing ailment source estimate").1 * 7.0 - 6.0 * primary_hit;
+    let expected = (6.0 * primary_hit + echo_hit) / 7.0;
+    assert!((burn(&base) - primary_hit).abs() < 1e-8 && echo_hit > primary_hit);
     assert!((echo.ailment_dps_max.unwrap() - expected).abs() < 1e-8);
-    assert!(echo.ailment_dps_max.unwrap() < (primary_hit + echo_hit) * fraction);
+    assert!(echo.ailment_dps_max.unwrap() < primary_hit + echo_hit);
     assert_eq!(base.avg_hit_dps_max, echo.avg_hit_dps_max);
     assert_eq!(
         echo.combined_dps_max.unwrap(),
@@ -160,7 +163,7 @@ fn temporal_echo_replaces_burn_instead_of_adding_a_second_dot() {
         ],
         1,
     );
-    let expected_multicast = (12.0 * primary_hit + echo_hit) / 13.0 * fraction;
+    let expected_multicast = (12.0 * primary_hit + echo_hit) / 13.0;
     assert!((multicast.ailment_dps_max.unwrap() - expected_multicast).abs() < 1e-8);
     assert_eq!(multicast.proc_dps_max, echo.proc_dps_max);
 }

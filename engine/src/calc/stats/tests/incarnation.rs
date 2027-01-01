@@ -170,7 +170,9 @@ fn strength_to_life_uses_final_strength_and_stacks_per_node() {
 }
 
 #[test]
-fn powerfunneled_lifespan_reads_weapon_damage_after_enhanced_damage() {
+// #215: 7.5% of the Attack Damage stat, not of the weapon's damage, so weapon
+// Enhanced Damage changes nothing.
+fn powerfunneled_lifespan_converts_the_attack_damage_stat() {
     let allocated = HashMap::new();
     let skill_ranks = HashMap::new();
     let active_buffs = HashMap::new();
@@ -181,9 +183,6 @@ fn powerfunneled_lifespan_reads_weapon_damage_after_enhanced_damage() {
     let subskill_ranks = HashMap::new();
     let enemy_conditions = HashMap::new();
     let weapon_id = "base_melee_giant_axe";
-    let weapon = crate::calc::data::get_item(weapon_id).unwrap();
-    let weapon_min = weapon.damage_min.unwrap();
-    let weapon_max = weapon.damage_max.unwrap();
 
     for added_ed in [0.0, 50.0] {
         let affixes = if added_ed == 0.0 {
@@ -216,13 +215,13 @@ fn powerfunneled_lifespan_reads_weapon_damage_after_enhanced_damage() {
             &enemy_conditions,
         );
         let result = compute_build_stats(&input);
-        let ed = result.stats.get("enhanced_damage").map_or(0.0, |v| v.0);
-        // Strength now feeds the Attack Damage stage that Powerfunnel also reads.
-        let atk = result.stats.get("attack_damage").map_or(0.0, |v| v.0);
-        let expected = (
-            weapon_min * (1.0 + ed / 100.0) * (1.0 + atk / 100.0) * 0.075,
-            weapon_max * (1.0 + ed / 100.0) * (1.0 + atk / 100.0) * 0.075,
-        );
+        // Strength feeds the Attack Damage that Powerfunnel reads.
+        let atk = result
+            .stats
+            .get("attack_damage")
+            .copied()
+            .unwrap_or_default();
+        let expected = (atk.0 * 0.075, atk.1 * 0.075);
         let actual = result
             .stats
             .get("increased_life")
@@ -378,22 +377,22 @@ fn manafury_disables_only_replenish_and_preserves_other_mana_recovery() {
 }
 
 #[test]
-fn shield_melee_bonus_requires_a_shield_and_stays_melee_scoped() {
+fn shield_melee_bonus_requires_a_shield_and_is_attack_damage() {
     let shield = data::data()
         .items
         .values()
         .find(|item| item.base_type == "Shield")
         .unwrap();
-    let off = audit_build(&[617], &[], &[]);
-    let on = audit_build(&[617], &[("offhand", &shield.id)], &[]);
-    assert_eq!(
-        off.stats.get("melee_damage").copied().unwrap_or_default(),
-        (0.0, 0.0)
-    );
-    assert_eq!(
-        on.stats.get("melee_damage").copied().unwrap_or_default(),
-        (8.0, 8.0)
-    );
+    for (items, percent) in [
+        (&[][..], 0.0),
+        (&[("offhand", shield.id.as_str())][..], 8.0),
+    ] {
+        let attack = |nodes: &[u32]| {
+            let stats = audit_build(nodes, items, &[]).stats;
+            stats.get("attack_damage").map_or(0.0, |v| v.0)
+        };
+        assert_eq!(attack(&[617]) - attack(&[]), percent);
+    }
 }
 
 #[test]
@@ -414,7 +413,7 @@ fn staff_damage_reduction_requires_a_staff() {
                 .stats
                 .get("physical_damage_reduction")
                 .map_or(0.0, |v| v.0),
-        3.0
+        4.0
     );
     assert_eq!(
         off.stats
@@ -478,6 +477,7 @@ fn externally_granted_mixed_aura_scales_each_stat_with_its_effectiveness() {
         &HashMap::new(),
         &mut attrs,
         &mut stats,
+        &mut Default::default(),
     );
     assert_eq!(
         sum_contributions(&stats["additive_arcane_damage"]),
@@ -531,7 +531,7 @@ fn resistance_conversions_sum_elements_and_respect_sign_and_caps() {
     ];
     // Vital Resistance and Feast of the Elements raise life by a percentage in game.
     for (node, target, expected) in [
-        (1152, "increased_life", 15.6),
+        (1152, "increased_life", 10.4),
         (641, "increased_life", 14.0),
         (643, "damage", 2.8),
     ] {
@@ -589,12 +589,13 @@ fn resistance_conversions_sum_elements_and_respect_sign_and_caps() {
 #[test]
 fn compound_life_conditions_apply_every_bonus_only_in_the_matching_state() {
     let value = |r: &ComputedStats, key: &str| r.stats.get(key).map_or(0.0, |v| v.0);
+    let faster = [("increased_attack_speed", 100.0)];
     for (node, condition, amount, defense_sign) in [
         (1050, "full_life", 25.0, -1.0),
         (1056, "life_below_40", 20.0, 1.0),
     ] {
-        let off = audit_build(&[node], &[], &[]);
-        let on = audit_build_with_conditions(&[node], &[], &[], &[(condition, true)], &[]);
+        let off = audit_build(&[node], &[], &faster);
+        let on = audit_build_with_conditions(&[node], &[], &faster, &[(condition, true)], &[]);
         for key in ["increased_attack_speed", "damage"] {
             assert_eq!(value(&on, key) - value(&off, key), amount, "{node}: {key}");
         }
@@ -654,10 +655,14 @@ fn unarmed_wargod_adds_strength_to_weapon_and_disables_strength_damage_only_unar
         unarmed.attributes["strength"].0 * 0.2
     );
     // Strength feeds Attack Damage (StatAttackDamage); unarmed Wargod drops it.
-    assert_eq!(unarmed.stats["attack_damage"].0, 10.0);
+    let attack = |build: &ComputedStats| build.stats.get("attack_damage").map_or(0.0, |v| v.0);
+    assert_eq!(
+        (attack(&unarmed), unarmed.stats["damage_unarmed"].0),
+        (0.0, 10.0)
+    );
     let armed = audit_build(&[391], &[("weapon", "base_melee_giant_axe")], &custom);
     assert!(!armed.stats.contains_key("str_to_unarmed_damage"));
-    assert!(armed.stats["attack_damage"].0 > unarmed.stats["attack_damage"].0);
+    assert!(attack(&armed) > 0.0);
 }
 
 #[test]
@@ -697,14 +702,50 @@ fn far_reaching_carnage_keeps_the_user_approved_melee_bonus() {
 }
 
 #[test]
-fn energetic_carnage_converts_final_energy_without_a_mana_threshold() {
-    for mana in [0.0, 5000.0] {
-        let r = audit_build(&[1193], &[], &[("to_energy", 1000.0), ("mana", mana)]);
-        assert_eq!(
-            r.stats["flat_ranged_physical_damage"].0,
-            r.attributes["energy"].0 * 0.25
-        );
-        assert!(!r.stats.contains_key("ranged_physical_per_500_mana"));
+fn energy_as_physical_damage_is_a_percent_without_a_mana_threshold() {
+    for (node, key, share) in [
+        (1193, "ranged_projectile_damage", 0.25),
+        (1231, "attack_damage", 0.15),
+    ] {
+        for mana in [0.0, 5000.0] {
+            let build =
+                |nodes: &[u32]| audit_build(nodes, &[], &[("to_energy", 1000.0), ("mana", mana)]);
+            let (off, on) = (build(&[]), build(&[node]));
+            let gain = on.stats[key].0 - off.stats.get(key).map_or(0.0, |v| v.0);
+            assert!(
+                (gain - on.attributes["energy"].0 * share).abs() < 1e-9,
+                "{node}"
+            );
+        }
+    }
+}
+
+#[test]
+fn physical_damage_per_500_mana_is_attack_damage() {
+    let build = |nodes: &[u32]| audit_build(nodes, &[], &[("mana", 5000.0)]);
+    let (off, on) = (build(&[]), build(&[1225]));
+    let attack = |stats: &ComputedStats| stats.stats.get("attack_damage").map_or(0.0, |v| v.0);
+    assert_eq!(
+        attack(&on) - attack(&off),
+        (on.stats["mana"].0 / 500.0).floor()
+    );
+}
+
+#[test]
+fn projectile_damage_with_a_weapon_kind_is_the_general_projectile_damage() {
+    for (node, kind) in [(1111, "Bow"), (1117, "Gun"), (1123, "Throwing")] {
+        let weapon = (data::data().items.values())
+            .find(|item| item.slot == "weapon" && weapon_kind_of(item) == kind)
+            .unwrap();
+        let build = |nodes: &[u32], items: &[_]| audit_build(nodes, items, &[]).stats;
+        let armed = [("weapon", weapon.id.as_str())];
+        let gain = |key: &str, items: &[_]| {
+            let of = |stats: &HashMap<String, Ranged>| stats.get(key).map_or(0.0, |v| v.0);
+            of(&build(&[node], items)) - of(&build(&[], items))
+        };
+        assert_eq!(gain("projectile_damage_increase", &armed), 10.0, "{kind}");
+        assert_eq!(gain("projectile_damage_increase", &[]), 0.0, "{kind}");
+        assert_eq!(gain("ranged_projectile_damage", &armed), 0.0, "{kind}");
     }
 }
 
@@ -732,22 +773,17 @@ fn physical_element_conversions_keep_percentages_until_the_skill_hit_exists() {
 #[test]
 fn dual_wield_permission_nodes_keep_their_total_speed_penalties() {
     for (node, key) in [(731, "increased_attack_speed"), (1275, "faster_cast_rate")] {
-        for increased in [0.0, 100.0] {
-            let custom = [(key, increased)];
-            let baseline = audit_build(&[], &[], &custom);
-            let changed = audit_build(&[node], &[], &custom);
-            let speed = |result: &ComputedStats| {
-                1.0 + result.stats.get(key).copied().unwrap_or_default().1 / 100.0
-            };
-            assert!((speed(&changed) / speed(&baseline) - 0.75).abs() < 1e-9);
-        }
+        let speed = |nodes: &[u32]| audit_build(nodes, &[], &[(key, 100.0)]).stats[key].1;
+        assert!((speed(&[node]) / speed(&[]) - 0.75).abs() < 1e-9);
     }
 }
 
 #[test]
 fn wizards_wrath_switches_cast_rate_and_global_damage_on_overheat() {
-    for (heated, expected_cast, expected_damage) in [(false, 50.0, 0.0), (true, -50.0, 50.0)] {
-        let result = audit_build_with_conditions(&[992], &[], &[], &[("overheated", heated)], &[]);
+    let faster = [("faster_cast_rate", 100.0)];
+    for (heated, expected_cast, expected_damage) in [(false, 150.0, 0.0), (true, 50.0, 50.0)] {
+        let result =
+            audit_build_with_conditions(&[992], &[], &faster, &[("overheated", heated)], &[]);
         // The diminishing-return pass folds Total Cast Rate into the final
         // cast-rate value and clears its multiplier bucket.
         assert_eq!(
@@ -771,8 +807,8 @@ fn mind_over_matter_adds_only_the_mana_available_for_damage_diversion() {
     assert_eq!(result.stats["damage_drained_from_mana"], (25.0, 25.0));
     let life = result.stats["life"].1;
     let mana = result.stats["mana"].1;
-    let ehp = crate::calc::defense::compute_ehp(&result.stats);
-    let physical = ehp
+    let physical = result
+        .ehp
         .entries
         .iter()
         .find(|entry| entry.damage_type == "physical")
@@ -806,7 +842,10 @@ fn tree_defense_scales_equipped_armor_and_feeds_hulking_colossus() {
     // half point (6.5 per Vitality), so the converted total can land one higher.
     let floored = (base.stats["life"].0 + defense * 0.025).floor();
     let life = result.stats["life"].0;
-    assert!(life == floored || life == floored + 1.0, "{life} vs {floored}");
+    assert!(
+        life == floored || life == floored + 1.0,
+        "{life} vs {floored}"
+    );
     let breakdown = compute_stat_breakdown(&result.stat_sources, "defense", None);
     assert!((breakdown.combined.0 - base.stats["defense"].0 * 1.13).abs() < 1e-8);
 }
@@ -842,34 +881,13 @@ fn enhanced_damage_tree_branches_follow_weapon_type_and_reach_powerfunnel() {
                 "{kind}: {key}"
             );
         }
-        let ed = result
-            .stats
-            .get("enhanced_damage")
-            .copied()
-            .unwrap_or_default()
-            .0;
-        let more = result
-            .stats
-            .get("enhanced_damage_more")
-            .copied()
-            .unwrap_or_default()
-            .0;
-        let flat = result
-            .stats
-            .get("additive_physical_damage")
-            .copied()
-            .unwrap_or_default()
-            .0;
         let attack = result
             .stats
             .get("attack_damage")
             .copied()
             .unwrap_or_default()
             .0;
-        let expected_life_pct =
-            (weapon.damage_min.unwrap() * (1.0 + ed / 100.0) * (1.0 + more / 100.0) + flat)
-                * (1.0 + attack / 100.0)
-                * 0.075;
+        let expected_life_pct = attack * 0.075;
         let added_life_pct = result.stats["increased_life"].0
             - base
                 .stats
@@ -888,9 +906,9 @@ fn spacial_conversion_preserves_radius_and_benefits_non_spell_area_skills() {
         &[],
         &[("area_of_effect", 40.0), ("area_of_effect_more", 50.0)],
     );
-    // (1 + 40%) × (1 + 50%) - 1 = 110%, copied without consuming radius.
-    assert_eq!(result.stats_combined["area_of_effect"], (110.0, 110.0));
-    assert_eq!(result.stats["area_skill_damage"], (110.0, 110.0));
+    // 40% × (1 + 50%) = 60%; half is copied without consuming radius.
+    assert_eq!(result.stats_combined["area_of_effect"], (60.0, 60.0));
+    assert_eq!(result.stats["area_skill_damage"], (30.0, 30.0));
     for tags in [
         vec!["Melee", "Area of Effect"],
         vec!["Spell", "Area of Effect"],
@@ -902,7 +920,7 @@ fn spacial_conversion_preserves_radius_and_benefits_non_spell_area_skills() {
                 &tags,
                 &result.stats,
             ),
-            (110.0, 110.0)
+            (30.0, 30.0)
         );
     }
     assert!(!result.stats.contains_key("spell_aoe_damage"));
@@ -1029,8 +1047,14 @@ fn delayed_recovery_compensates_tick_interval_in_its_per_second_rate() {
 
 #[test]
 fn citadel_scales_recovery_with_configured_colossus_stacks() {
-    let custom = [("life_replenish", 100.0)];
+    // Citadel is Increased Life Replenish: it shares Angel's Vibrance's pool (#216).
+    let custom = [
+        ("life_replenish", 100.0),
+        ("life_replenish_increased", 45.0),
+    ];
     let base = audit_build(&[], &[], &custom);
+    let increased = base.stats["life_replenish_increased"].0 / 100.0;
+    let raw = base.stats["life_replenish"].0 / (1.0 + increased);
     for count in [0, 1, 4, 5, 99] {
         let r = audit_build_with_conditions(
             &[579, 580, 581, 582, 583],
@@ -1039,9 +1063,11 @@ fn citadel_scales_recovery_with_configured_colossus_stacks() {
             &[],
             &[("colossus", count)],
         );
-        assert_eq!(
-            r.stats["life_replenish"].0,
-            base.stats["life_replenish"].0 * (1.0 + 2.5 * f64::from(count.min(5)))
+        let expected = raw * (1.0 + increased + 0.4 * f64::from(count.min(5)));
+        assert!(
+            (r.stats["life_replenish"].0 - expected).abs() < 1e-9,
+            "{count} stacks: {:?}",
+            r.stats["life_replenish"]
         );
         assert_eq!(
             r.stats_combined
@@ -1133,7 +1159,7 @@ fn agitation_scales_movement_speed_with_up_to_ten_stacks() {
 #[test]
 fn colossus_grants_total_damage_per_stack_and_has_one_base_stack() {
     for nodes in [&[579][..], &[579, 580, 581, 582][..]] {
-        let rate = nodes.len() as f64;
+        let rate = nodes.len() as f64 * 0.5;
         let cap = nodes.len() as u32 + 1;
         for count in [0, 1, cap, 99] {
             let result = audit_build_with_conditions(nodes, &[], &[], &[], &[("colossus", count)]);

@@ -22,7 +22,10 @@ use crate::{BuildSnapshot, gear, session::Session};
 
 #[path = "gear_suggest_changes.rs"]
 mod changes;
-pub use changes::GearChange;
+pub use changes::{GearChange, changes_between};
+#[path = "gear_suggest_finds.rs"]
+mod finds;
+pub use finds::{Find, Finds, SlotFinds, finds};
 
 /// Slots searched, in order; charms and potions are left alone.
 pub const SLOTS: [&str; 15] = [
@@ -225,6 +228,30 @@ fn adds_socket(item: &EquippedItem) -> bool {
         && gear::max_sockets(&forged) > gear::max_sockets(item)
 }
 
+/// The item with the crystal at its top roll; an extra socket comes with the best gem.
+fn forged(item: &EquippedItem, id: &str, scores: &Scores) -> Option<EquippedItem> {
+    let mut item = item.clone();
+    gear::set_forge(&mut item, Some(id)).ok()?;
+    // Unpinned crystals count at the middle of their range; pin the top roll.
+    if let Some(crystal) = data::get_crystal_mod(id).filter(|c| c.value_max.is_some()) {
+        gear::set_forge_value(&mut item, 0, rolled_affix_value(crystal, 1.));
+    }
+    if id == ADD_SOCKET {
+        let index = item.socket_count as usize;
+        gear::set_socket_count(&mut item, index as u32 + 1);
+        if item.socket_count as usize == index {
+            return None;
+        }
+        let gem = scores.socketables.first().map(|(id, _)| id.as_str());
+        gear::set_socket(&mut item, index, gem).ok()?;
+    }
+    Some(item)
+}
+
+fn rolls(base: &ItemBase, affix_id: &str) -> bool {
+    data::get_affix(affix_id).is_some_and(|affix| base.rolls_random_affix(affix))
+}
+
 /// The rolls a fresh copy of `base` lets the player pick, with the values worth trying.
 fn choices(snapshot: &BuildSnapshot, base: &ItemBase) -> Vec<(Choice, Vec<String>)> {
     let implicit = |key: &str| {
@@ -237,9 +264,10 @@ fn choices(snapshot: &BuildSnapshot, base: &ItemBase) -> Vec<(Choice, Vec<String
         out.push((Choice::Element, ELEMENTS.map(String::from).to_vec()));
     }
     if let Some(pool) = &base.random_skill_pool {
-        let skills = data::get_skills_by_class(&pool.class_id)
+        let class_id = pool.class_id.as_deref().or(snapshot.class_id.as_deref());
+        let skills = data::get_skills_by_class(class_id.unwrap_or_default())
             .iter()
-            .filter(|skill| skill.tree.as_deref() == Some(pool.tree.as_str()))
+            .filter(|skill| pool.accepts(skill, class_id))
             .map(|skill| skill.id.clone())
             .collect();
         out.push((Choice::RandomSkill, skills));
@@ -599,7 +627,7 @@ impl Search<'_> {
             let filled = item.socketed.iter().flatten().count() as u32;
             gain += f64::from(gear::max_sockets(item).saturating_sub(filled)) * gem;
         }
-        if self.options.crystals && data::forge_kind_for(&base.rarity).is_some() {
+        if self.options.crystals && data::accepts_crystal(&base.slot, &base.rarity) {
             let crystal = scores.crystals.first().map_or(0., |(_, gain)| *gain);
             let socket = if self.options.sockets && adds_socket(item) {
                 gem
@@ -612,6 +640,7 @@ impl Search<'_> {
             && let Some(group) = &base.random_affix_group_id
         {
             let ranked = scores.affixes.get(group).into_iter().flatten();
+            let ranked = ranked.filter(|(id, _)| rolls(base, id));
             let slots = base.max_affixes.unwrap_or(0) as usize;
             gain += ranked.take(slots).map(|(_, gain)| gain).sum::<f64>();
         }
@@ -644,7 +673,7 @@ impl Search<'_> {
         if self.options.sockets {
             pick = self.sockets(snapshot, slot, pick, scores);
         }
-        if self.options.crystals && data::forge_kind_for(&base.rarity).is_some() {
+        if self.options.crystals && data::accepts_crystal(&base.slot, &base.rarity) {
             let sockets = pick.item.socket_count;
             pick = self.crystal(snapshot, slot, pick, scores);
             if pick.item.socket_count != sockets {
@@ -677,7 +706,7 @@ impl Search<'_> {
             ranked
                 .iter()
                 .map(|(id, _)| id.as_str())
-                .filter(|id| item.affixes.iter().all(|a| a.affix_id != *id))
+                .filter(|id| rolls(base, id) && item.affixes.iter().all(|a| a.affix_id != *id))
                 .take(VERIFIED)
                 .collect()
         };
@@ -700,7 +729,7 @@ impl Search<'_> {
                     affix_id: affix.id.clone(),
                     tier: affix.tier,
                     roll: 1.,
-                    custom_value: None,
+                    ..Default::default()
                 };
                 Some((item, pick.augment_on))
             });
@@ -746,17 +775,21 @@ impl Search<'_> {
         better(better(pick, filled), runeword)
     }
 
-    fn runeword(&self, snapshot: &BuildSnapshot, slot: &str, pick: &Pick) -> Option<Pick> {
-        let words: Vec<&str> = data::data()
+    /// Runewords the build's level can make.
+    fn runewords(&self) -> Vec<&'static str> {
+        data::data()
             .runewords
             .iter()
             .filter(|rw| {
                 rw.requires_level
-                    .is_none_or(|level| level <= snapshot.level)
+                    .is_none_or(|level| level <= self.start.level)
             })
             .map(|rw| rw.id.as_str())
-            .collect();
-        self.best(snapshot, slot, &words, |id| {
+            .collect()
+    }
+
+    fn runeword(&self, snapshot: &BuildSnapshot, slot: &str, pick: &Pick) -> Option<Pick> {
+        self.best(snapshot, slot, &self.runewords(), |id| {
             let mut item = pick.item.clone();
             gear::apply_runeword(&mut item, id).ok()?;
             Some((item, pick.augment_on))
@@ -776,23 +809,8 @@ impl Search<'_> {
         if self.options.sockets && current != Some(ADD_SOCKET) {
             options.push(ADD_SOCKET);
         }
-        let gem = scores.socketables.first().map(|(id, _)| id.as_str());
         let next = self.best(snapshot, slot, &options, |id| {
-            let mut item = pick.item.clone();
-            gear::set_forge(&mut item, Some(*id)).ok()?;
-            // Unpinned crystals count at the middle of their range; pin the top roll.
-            if let Some(crystal) = data::get_crystal_mod(id).filter(|c| c.value_max.is_some()) {
-                gear::set_forge_value(&mut item, 0, rolled_affix_value(crystal, 1.));
-            }
-            if *id == ADD_SOCKET {
-                let index = item.socket_count as usize;
-                gear::set_socket_count(&mut item, index as u32 + 1);
-                if item.socket_count as usize == index {
-                    return None;
-                }
-                gear::set_socket(&mut item, index, gem).ok()?;
-            }
-            Some((item, pick.augment_on))
+            Some((forged(&pick.item, id, scores)?, pick.augment_on))
         });
         better(pick, next)
     }

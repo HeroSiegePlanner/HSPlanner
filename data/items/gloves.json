@@ -56,10 +56,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 5,
     "defenseMax": 8,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_leather_gloves",
@@ -67,10 +68,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 5,
     "defenseMax": 8,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_chain_gloves",
@@ -78,10 +80,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 5,
     "defenseMax": 8,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_gauntlets",
@@ -89,10 +92,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "C",
     "defenseMin": 5,
     "defenseMax": 8,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_heavy_bracers",
@@ -100,10 +104,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 18,
     "defenseMax": 24,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_snakeskin_gloves",
@@ -111,10 +116,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 18,
     "defenseMax": 24,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_war_gauntlets",
@@ -122,10 +128,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 18,
     "defenseMax": 24,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_devilhide_gloves",
@@ -133,10 +140,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "A",
     "defenseMin": 18,
     "defenseMax": 24,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_vampirebone_gloves",
@@ -144,10 +152,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 26,
     "defenseMax": 38,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_demonbraces",
@@ -155,10 +164,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 26,
     "defenseMax": 38,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_ogre_gauntlets",
@@ -166,10 +176,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 26,
     "defenseMax": 38,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_normal_archmage_wraps",
@@ -177,10 +188,11 @@
     "baseType": "Gloves",
     "slot": "gloves",
     "rarity": "common",
+    "grade": "S",
     "defenseMin": 26,
     "defenseMax": 38,
     "sockets": 0,
-    "maxSockets": 3
+    "maxSockets": 0
   },
   {
     "id": "gloves_heroic_ali_s_boxing_gloves",
@@ -286,7 +298,7 @@
         25,
         35
       ],
-      "extra_damage_bleeding": 10,
+      "extra_physical_dmg_to_bleeding": 10,
       "all_resistances": [
         15,
         25
@@ -405,7 +417,6 @@
         20,
         30
       ],
-      "mana_replenish": 8,
       "fire_skill_damage": [
         20,
         35
@@ -414,7 +425,8 @@
         10,
         15
       ],
-      "to_energy": 35
+      "to_intelligence": 20,
+      "to_vitality": 20
     },
     "sockets": 0,
     "maxSockets": 0
@@ -799,7 +811,7 @@
         20
       ],
       "open_wounds": 25,
-      "extra_damage_bleeding": [
+      "extra_physical_dmg_to_bleeding": [
         30,
         50
       ],
@@ -2366,6 +2378,10 @@
       "projectile_skills": [
         4,
         8
+      ],
+      "faster_cast_rate": [
+        20,
+        30
       ]
     },
     "sockets": 1,

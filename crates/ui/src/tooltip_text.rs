@@ -8,8 +8,8 @@ use std::{
 
 use gpui_kit::{
     App, AvailableSpace, Bounds, Element, ElementId, FontFeatures, GlobalElementId, Hsla,
-    InspectorElementId, IntoElement, LayoutId, Pixels, ShapedLine, SharedString, Size, Style,
-    TextStyle, Window, accesskit, point, px, size,
+    InspectorElementId, LayoutId, Pixels, ShapedLine, SharedString, Size, Style, TextStyle, Window,
+    accesskit, point, px, size,
 };
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -64,14 +64,6 @@ impl TooltipText {
 
     pub fn glow(mut self, color: Option<Hsla>) -> Self {
         self.glow = color;
-        self
-    }
-}
-
-impl IntoElement for TooltipText {
-    type Element = Self;
-
-    fn into_element(self) -> Self {
         self
     }
 }
@@ -366,7 +358,7 @@ impl Element for TooltipText {
             }
         }
         passes.push((point(px(0.), px(0.)), state.color, false));
-        window.paint_layer(bounds, |window| {
+        window.paint_layer(|window| {
             for (offset, color, shadow) in passes {
                 for (line_index, tracked) in lines.iter().enumerate() {
                     let line = &tracked.line;

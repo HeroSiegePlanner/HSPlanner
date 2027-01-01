@@ -17,6 +17,7 @@ use hsplanner_engine::calc::{
     types::SkillKind,
 };
 use hsplanner_ui::i18n::{Locale, tr, trf};
+use hsplanner_ui::numbers::{number, range};
 use hsplanner_ui::{
     components::{panel, panel_with_trailing},
     controls::{ButtonSize, ButtonTone, PlannerControl, command_button},
@@ -26,97 +27,9 @@ use hsplanner_ui::{
 };
 use std::{collections::HashSet, sync::Arc};
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Filter {
-    All,
-    Damage,
-    Stats,
-    Skills,
-}
-impl Filter {
-    fn name(self) -> &'static str {
-        match self {
-            Self::All => tr("planner.stats.all"),
-            Self::Damage => tr("planner.stats.damage"),
-            Self::Stats => tr("planner.common.stats"),
-            Self::Skills => tr("planner.common.skills"),
-        }
-    }
-}
-// Virtualized page rows. Stat rows pair the two balanced columns so only visible
-// pairs of the 669 definitions are laid out; the top block stays one measured item.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Cell {
-    Heading(Group),
-    Stat(usize),
-}
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Row {
-    Calculating,
-    Top,
-    StatsStart,
-    StatsPair {
-        left: Option<Cell>,
-        right: Option<Cell>,
-    },
-    StatsEmpty,
-    StatsEnd,
-}
 const LIST_OVERDRAW: Pixels = px(400.);
 const TOP_ROW: usize = 0;
 
-fn pair_columns([left, right]: [Vec<Cell>; 2]) -> Vec<Row> {
-    if left.is_empty() && right.is_empty() {
-        return vec![Row::StatsStart, Row::StatsEmpty, Row::StatsEnd];
-    }
-    let mut rows = vec![Row::StatsStart];
-    let (mut left, mut right) = (left.into_iter(), right.into_iter());
-    loop {
-        let (left, right) = (left.next(), right.next());
-        if left.is_none() && right.is_none() {
-            break;
-        }
-        rows.push(Row::StatsPair { left, right });
-    }
-    rows.push(Row::StatsEnd);
-    rows
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Group {
-    Offense,
-    Mitigation,
-    Resistances,
-    Resources,
-    Skills,
-    World,
-    Other,
-}
-impl Group {
-    fn title(self) -> &'static str {
-        match self {
-            Self::Offense => tr("planner.common.offense"),
-            Self::Mitigation => tr("planner.stats.mitigation"),
-            Self::Resistances => tr("planner.common.resistances"),
-            Self::Resources => tr("planner.stats.resources"),
-            Self::Skills => tr("planner.stats.skill_bonuses"),
-            Self::World => tr("planner.stats.world_loot"),
-            Self::Other => tr("planner.stats.other"),
-        }
-    }
-    fn visible(self, filter: Filter) -> bool {
-        filter == Filter::All
-            || matches!(
-                (self, filter),
-                (Self::Offense, Filter::Damage)
-                    | (
-                        Self::Mitigation | Self::Resistances | Self::Resources,
-                        Filter::Stats
-                    )
-                    | (Self::Skills, Filter::Skills)
-            )
-    }
-}
 const RESISTANCE_KEYS: &[&str] = &[
     "fire_resistance",
     "cold_resistance",
@@ -134,7 +47,6 @@ const RESISTANCE_KEYS: &[&str] = &[
     "cold_absorption",
     "lightning_absorption",
     "poison_absorption",
-    "arcane_absorption",
 ];
 const RESOURCE_KEYS: &[&str] = &[
     "life",
@@ -212,6 +124,96 @@ const WORLD_KEYS: &[&str] = &[
     "merchant_prices",
     "increased_all_attributes",
 ];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Filter {
+    All,
+    Damage,
+    Stats,
+    Skills,
+}
+impl Filter {
+    fn name(self) -> &'static str {
+        match self {
+            Self::All => tr("planner.stats.all"),
+            Self::Damage => tr("planner.stats.damage"),
+            Self::Stats => tr("planner.common.stats"),
+            Self::Skills => tr("planner.common.skills"),
+        }
+    }
+}
+// Virtualized page rows. Stat rows pair the two balanced columns so only visible
+// pairs of the 669 definitions are laid out; the top block stays one measured item.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Cell {
+    Heading(Group),
+    Stat(usize),
+}
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Row {
+    Calculating,
+    Top,
+    StatsStart,
+    StatsPair {
+        left: Option<Cell>,
+        right: Option<Cell>,
+    },
+    StatsEmpty,
+    StatsEnd,
+}
+
+fn pair_columns([left, right]: [Vec<Cell>; 2]) -> Vec<Row> {
+    if left.is_empty() && right.is_empty() {
+        return vec![Row::StatsStart, Row::StatsEmpty, Row::StatsEnd];
+    }
+    let mut rows = vec![Row::StatsStart];
+    let (mut left, mut right) = (left.into_iter(), right.into_iter());
+    loop {
+        let (left, right) = (left.next(), right.next());
+        if left.is_none() && right.is_none() {
+            break;
+        }
+        rows.push(Row::StatsPair { left, right });
+    }
+    rows.push(Row::StatsEnd);
+    rows
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Group {
+    Offense,
+    Mitigation,
+    Resistances,
+    Resources,
+    Skills,
+    World,
+    Other,
+}
+impl Group {
+    fn title(self) -> &'static str {
+        match self {
+            Self::Offense => tr("planner.common.offense"),
+            Self::Mitigation => tr("planner.stats.mitigation"),
+            Self::Resistances => tr("planner.common.resistances"),
+            Self::Resources => tr("planner.stats.resources"),
+            Self::Skills => tr("planner.stats.skill_bonuses"),
+            Self::World => tr("planner.stats.world_loot"),
+            Self::Other => tr("planner.stats.other"),
+        }
+    }
+    fn visible(self, filter: Filter) -> bool {
+        filter == Filter::All
+            || matches!(
+                (self, filter),
+                (Self::Offense, Filter::Damage)
+                    | (
+                        Self::Mitigation | Self::Resistances | Self::Resources,
+                        Filter::Stats
+                    )
+                    | (Self::Skills, Filter::Skills)
+            )
+    }
+}
 fn group(key: &str, category: &str) -> Group {
     if RESISTANCE_KEYS.contains(&key) {
         Group::Resistances
@@ -229,13 +231,21 @@ fn group(key: &str, category: &str) -> Group {
         Group::Other
     }
 }
-/// The skill the Stats view leads with: the first active skill, else the highest-ranked one.
+/// The skill the Stats view leads with: the first active skill, else a damaging aura in
+/// the aura slot, else the highest-ranked one.
 pub(crate) fn main_skill_id(snapshot: &BuildSnapshot) -> Option<&str> {
     let rank = |id: &str| snapshot.skill_ranks.get(id).copied().unwrap_or(0);
     snapshot
         .active_skill_ids
         .first()
         .map(String::as_str)
+        .or_else(|| {
+            planner::damaging_aura(
+                snapshot.class_id.as_deref(),
+                snapshot.active_aura_id.as_deref(),
+                &snapshot.skill_ranks,
+            )
+        })
         .or_else(|| {
             data::get_skills_by_class(snapshot.class_id.as_deref().unwrap_or(""))
                 .iter()
@@ -248,19 +258,8 @@ pub(crate) fn main_skill_id(snapshot: &BuildSnapshot) -> Option<&str> {
 fn units(value: f32) -> Rems {
     rems(value / 13.)
 }
-fn decimal(value: f64) -> String {
-    if value.fract().abs() < f64::EPSILON {
-        format!("{value:.0}")
-    } else {
-        format!("{value:.2}")
-    }
-}
 fn decimal_range(value: (f64, f64)) -> String {
-    if value.0 == value.1 {
-        decimal(value.0)
-    } else {
-        format!("{}-{}", decimal(value.0), decimal(value.1))
-    }
+    range(&number(value.0, 2), &number(value.1, 2))
 }
 /// Presentation-only overview; the full engine trace remains available below it.
 fn calculation_overview(step: &CalculationStep) -> Option<(&'static str, &'static str)> {
@@ -270,7 +269,7 @@ fn calculation_overview(step: &CalculationStep) -> Option<(&'static str, &'stati
         "Physical base" => (tr("planner.calculation.weapon_added"), ""),
         "Synergy multiplier" => (tr("planner.calculation.synergies"), "×"),
         "Increased skill damage multiplier" => (tr("planner.calculation.increased_damage"), "×"),
-        "More skill damage multiplier" => (tr("planner.calculation.more_damage"), "×"),
+        "Total damage multiplier" => (tr("planner.calculation.more_damage"), "×"),
         "Attack damage multiplier" => (tr("planner.calculation.attack_synergies"), "×"),
         "Skill weapon multiplier" => (tr("planner.calculation.skill_scaling"), "×"),
         "Crushing blow + armor break" => (tr("planner.calculation.crushing_armor"), "×"),
@@ -449,7 +448,7 @@ impl StatsView {
         rows.sort_unstable();
         rows.dedup();
         for row in rows.into_iter().filter(|row| *row < self.list.item_count()) {
-            self.list.splice(row..row + 1, 1);
+            self.list.remeasure_items(row..row + 1);
         }
     }
     pub fn set_active(&mut self, active: bool, cx: &mut Context<Self>) {
@@ -473,7 +472,7 @@ impl StatsView {
         input.active_skill_ids =
             data::get_skills_by_class(snapshot.class_id.as_deref().unwrap_or(""))
                 .iter()
-                .filter(|skill| skill.kind == SkillKind::Active)
+                .filter(|skill| skill.kind == SkillKind::Active || skill.pulse_frames.is_some())
                 .map(|skill| skill.id.clone())
                 .collect();
         self.task = Some(cx.spawn(async move |this, cx| {
@@ -496,7 +495,7 @@ impl StatsView {
         }
         let row = self.row_for_key(key);
         if row < self.list.item_count() {
-            self.list.splice(row..row + 1, 1);
+            self.list.remeasure_items(row..row + 1);
         }
         cx.notify();
     }
@@ -516,7 +515,7 @@ impl StatsView {
         let shown = if zero {
             "—".into()
         } else {
-            crate::source_breakdown::format_source(value, percent)
+            crate::source_breakdown::format_total(value, percent)
         };
         let mut breakdown = compute_stat_breakdown(&computed.stat_sources, key, Some(value));
         breakdown.stat_name = label.to_owned();
@@ -1200,10 +1199,9 @@ impl StatsView {
         }
         let leading = div()
             .flex_1()
-            .min_w_0()
+            .min_w(units(230.))
             .p_4()
-            .border_r_1()
-            .border_color(p.border)
+            .bg(p.panel)
             .child(
                 div()
                     .flex()
@@ -1241,14 +1239,15 @@ impl StatsView {
             )
             .child(summary.child(tags));
         let values = div()
-            .w(relative(0.455))
+            .flex_1()
+            .min_w(units(230.))
             .p_4()
-            .flex()
-            .flex_wrap()
-            .gap_y_3()
+            .bg(p.panel)
+            .grid()
+            .grid_cols(2)
+            .gap_3()
             .children(metrics.into_iter().map(|(label, value)| {
                 div()
-                    .w(relative(0.5))
                     .flex()
                     .flex_col()
                     .gap_1()
@@ -1267,13 +1266,16 @@ impl StatsView {
                             .child(value),
                     )
             }));
+        // The gap shows the border colour as a divider, beside or below.
         div()
             .flex()
+            .flex_wrap()
             .items_stretch()
+            .gap_px()
             .rounded_sm()
             .border_1()
             .border_color(p.border)
-            .bg(p.panel)
+            .bg(p.border)
             .child(leading)
             .child(values)
     }
@@ -1336,7 +1338,7 @@ impl StatsView {
         let mut cards = div().flex().flex_col().gap_2();
         let mut count = 0;
         for skill in skills.iter().filter(|skill| {
-            skill.kind == SkillKind::Active
+            (skill.kind == SkillKind::Active || skill.pulse_frames.is_some())
                 && (query.is_empty()
                     || skill.name.to_lowercase().contains(query)
                     || skill.damage_type.as_deref().is_some_and(|kind| {
@@ -1621,7 +1623,13 @@ impl StatsView {
         );
         content
     }
-    fn ehp(&self, result: &PlannerPerformance, query: &str, cx: &Context<Self>) -> Option<Div> {
+    fn ehp(
+        &self,
+        result: &PlannerPerformance,
+        query: &str,
+        columns: u16,
+        cx: &Context<Self>,
+    ) -> Option<Div> {
         if !matches!(self.filter, Filter::All | Filter::Stats) {
             return None;
         }
@@ -1646,7 +1654,7 @@ impl StatsView {
             return None;
         }
         let p = cx.global::<TooltipTheme>();
-        let mut rows = div().flex().flex_wrap().gap_3();
+        let mut rows = div().grid().grid_cols(columns).gap_3();
         let mut disclosures = div();
         for entry in &result.computed.ehp.entries {
             let key = format!("ehp-{}", entry.damage_type);
@@ -1657,8 +1665,6 @@ impl StatsView {
                 Button::new(SharedString::from(key))
                     .ghost()
                     .h_auto()
-                    .min_w(units(110.))
-                    .flex_1()
                     .p_3()
                     .border_1()
                     .border_color(if worst { p.accent_deep } else { p.border })
@@ -1759,8 +1765,7 @@ impl StatsView {
                 .enumerate()
                 .filter(|(_, def)| {
                     def.modifies_attribute.is_none()
-                        && !def.item_only.unwrap_or(false)
-                        && !def.skill_scoped.unwrap_or(false)
+                        && def.is_on_sheet()
                         && group(&def.key, &def.category) == category
                         && (query.is_empty()
                             || def.name.to_lowercase().contains(query)
@@ -1839,7 +1844,7 @@ impl StatsView {
             (Row::Top, Some(result)) => {
                 let logical_width =
                     f32::from(window.viewport_size().width) / (f32::from(window.rem_size()) / 13.);
-                let attribute_columns = if logical_width >= 1024. {
+                let tile_columns = if logical_width >= 1024. {
                     6
                 } else if logical_width >= 640. {
                     3
@@ -1853,9 +1858,9 @@ impl StatsView {
                     .flex_col()
                     .gap_3p5()
                     .children(self.pinned(&result, &query, cx))
-                    .children(self.attributes(&result, &query, attribute_columns, cx))
+                    .children(self.attributes(&result, &query, tile_columns, cx))
                     .children(self.skills(&result, &query, cx))
-                    .children(self.ehp(&result, &query, cx))
+                    .children(self.ehp(&result, &query, tile_columns, cx))
                     .into_any_element()
             }
             (Row::StatsStart, _) => div()
@@ -2023,6 +2028,14 @@ impl Render for StatsView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[::core::prelude::v1::test]
+    fn calculation_steps_write_numbers_like_the_rest_of_the_app() {
+        assert_eq!(decimal_range((30., 32.)), "30–32");
+        assert_eq!(decimal_range((6.1, 7.8)), "6.1–7.8");
+        assert_eq!(decimal_range((1.62, 1.62)), "1.62");
+    }
+
     #[::core::prelude::v1::test]
     fn stat_categories_preserve_reference_priority() {
         assert!(matches!(group("life_steal", "offense"), Group::Resources));
@@ -2074,5 +2087,21 @@ mod tests {
         assert!(!Group::Offense.visible(Filter::Stats));
         assert!(Group::Offense.visible(Filter::Damage));
         assert!(!Group::World.visible(Filter::Skills));
+    }
+
+    #[::core::prelude::v1::test]
+    fn an_aura_only_build_leads_with_its_damaging_aura() {
+        let snapshot = BuildSnapshot {
+            class_id: Some("pyromancer".into()),
+            skill_ranks: [("scorching_aura".to_string(), 10)].into(),
+            active_aura_id: Some("scorching_aura".into()),
+            ..Default::default()
+        };
+        assert_eq!(main_skill_id(&snapshot), Some("scorching_aura"));
+        let picked = BuildSnapshot {
+            active_skill_ids: vec!["fireball".into()],
+            ..snapshot
+        };
+        assert_eq!(main_skill_id(&picked), Some("fireball"));
     }
 }

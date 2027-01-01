@@ -3,7 +3,7 @@
     "id": "sand_guardians",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per entity action (one attack of one Illusionist_Sand_Guardian_obj). The guardian spawns AT THE AIM POINT (CreateInFreePos at owner + lengthdir(tupm[6], tupm[7]); the dummy does not block it), i.e. on the dummy with the cursor on its visible body (x, y-24), and strikes without a charge (distance_to_object 0 < attackRange 58). Each attack makes one Hitbox_obj (70x36 rotated rectangle shifted 32 px up, deadly from frame 2, own map, no tick) = 1 hit; the guardian is created 6 px ABOVE the cursor (owner + lengthdir(tupm[6], tupm[7]), asm 0x1466e9259-0x1466e934e, C), i.e. at (x, y-30) for the cursor (x, y-24); with the cursor exactly on the dummy's (x, y) it stands at (x, y-6) and also hits (h_g 0 -> 1, Resztki E; the pre-Resztki E 1 px miss no longer applies), so h_g = 1 in both cursor variants. Not counted (separate passives / item procs / subskills): Dissipation explosion on guardian death (312, only a guardian <= 44 px from the dummy), Cheapshot 22 % and Combat Order 15 % procs per attack (314/316), Piercing Sand arcane break (309), Sand Beam / Desert Ripple items, p6/RSS371 extra guardians (j = 1, 2 stand 80/160 px behind the dummy on the aim line and hit in ~24 %/29 % of aim directions at the cursor (x, y-24), 37 %/38 % at the cursor (x, y), Resztki E sim, I; planner mean h_bar = (h_g + 0.27*(k-1))/k, was 0.36), p8 dash strike, p12 mage, p13 sacrifice blast, p14 orbit (0.92 strike hit per guardian per cast at 102 px, 0.84 at 160 px, 2.32 attacks per guardian per cast, Dissipation 0.03 per guardian). Guardian cadence T_g = 0.5 s animation + max(1.35 - 0.7*(IAS+GAS)/100, 0.15) s (engine side); first attack 0.667 s after the cast. Cast period (engine side, PoR4 e): max(cooldown_eff, (ceil(72/S)+1)/60 s) = 43 frames = 0.717 s at S = castRate 1.75, t_wyw = floor(24/S)+1 = 14 frames, so N = min(15 + RSS374, k*T_life/period) = 9.77 guardians at T_life 7 s, k = 1 (was 12.25 with 1/castRate)."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per entity action (one attack of one Illusionist_Sand_Guardian_obj). The guardian spawns AT THE AIM POINT (CreateInFreePos at owner + lengthdir(tupm[6], tupm[7]); the dummy does not block it), i.e. on the dummy with the cursor on its visible body (x, y-24), and strikes without a charge (distance_to_object 0 < attackRange 58). Each attack makes one Hitbox_obj (sprite 10969 80x48 x1.023 = 82 px from a point 32 px above the guardian toward the target, +-24 px, deadly from frame 2, own map, no tick; hsextract 2026-10-29: in game a strike comes every ~112 frames = 30 animation + 81 cooldown + 1, which the guardian entity rate sets) = 1 hit; the guardian is created 6 px ABOVE the cursor (owner + lengthdir(tupm[6], tupm[7]), asm 0x1466e9259-0x1466e934e, C), i.e. at (x, y-30) for the cursor (x, y-24); with the cursor exactly on the dummy's (x, y) it stands at (x, y-6) and also hits (h_g 0 -> 1, Resztki E; the pre-Resztki E 1 px miss no longer applies), so h_g = 1 in both cursor variants. Not counted (separate passives / item procs / subskills): Dissipation explosion on guardian death (312, only a guardian <= 44 px from the dummy), Cheapshot 22 % and Combat Order 15 % procs per attack (314/316), Piercing Sand arcane break (309), Sand Beam / Desert Ripple items, p6/RSS371 extra guardians (j = 1, 2 stand 80/160 px behind the dummy on the aim line and hit in ~24 %/29 % of aim directions at the cursor (x, y-24), 37 %/38 % at the cursor (x, y), Resztki E sim, I; planner mean h_bar = (h_g + 0.27*(k-1))/k, was 0.36), p8 dash strike, p12 mage, p13 sacrifice blast, p14 orbit (0.92 strike hit per guardian per cast at 102 px, 0.84 at 160 px, 2.32 attacks per guardian per cast, Dissipation 0.03 per guardian). Guardian cadence T_g = 0.5 s animation + max(1.35 - 0.7*(IAS+GAS)/100, 0.15) s (engine side); first attack 0.667 s after the cast. Cast period (engine side, PoR4 e): max(cooldown_eff, (ceil(72/S)+1)/60 s) = 43 frames = 0.717 s at S = castRate 1.75, t_wyw = floor(24/S)+1 = 14 frames, so N = min(15 + RSS374, k*T_life/period) = 9.77 guardians at T_life 7 s, k = 1 (was 12.25 with 1/castRate)."},
     "classId": "illusionist",
     "name": "Sand Guardians",
     "kind": "active",
@@ -62,10 +62,6 @@
         "id": "deserts_gladiators",
         "positionIndex": 3,
         "dummy": {"effects": [{"kind": "cooldown_pct", "byRank": [-4, -8, -12, -16, -20], "entity": true, "note": "chance 4 %/r that the attack animation repeats with no cooldown: cooldown part of T_g x(1-q3) (T_anim unchanged); no extra damage"}], "confidence": "C", "note": "card 308 table p3; Other_7 0x1482be370", "plannerFix": "planner models an on_hit proc with 100 % extra damage; card: no extra damage, it repeats the attack without cooldown (cadence)"},
-        "effects": {
-          "base": {},
-          "perRank": {}
-        },
         "name": "Deserts Gladiators",
         "description": "Chance to unleash an additional attack.",
         "maxRank": 5,
@@ -133,11 +129,7 @@
       {
         "id": "dashing_sandstrike",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0135, 0.054, 0.1215, 0.216, 0.3375], "per": "hit", "note": "per attack chance c = 3 %/r times dash damage m = 0.45*r of D: extra per attack = c*m = 0.0135*r^2 (dash hitbox: no crit, no multipliers, no arcane break/stun: card rule 32 'brak')"}, {"kind": "cooldown_pct", "byRank": [-3, -6, -9, -12, -15], "entity": true, "note": "the dash end zeroes attackCooldown with chance c = 3 %/r: cooldown x(1-c)"}], "confidence": "I", "note": "card 308 table p8 (C/I); reading m = 0.45 r of D_hit", "plannerFix": "planner has a proc with 45 %/r of total damage; card: the dash is an unmodified Hitbox (no crit/mult), plus cooldown reset missing in planner"},
-        "effects": {
-          "base": {},
-          "perRank": {}
-        },
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0135, 0.054, 0.1215, 0.216, 0.3375, 0.486, 0.6615, 0.864], "per": "hit", "note": "per attack chance c = 3 %/r times dash damage m = 0.45*r of D: extra per attack = c*m = 0.0135*r^2 (dash hitbox: no crit, no multipliers, no arcane break/stun: card rule 32 'brak')"}, {"kind": "cooldown_pct", "byRank": [-3, -6, -9, -12, -15], "entity": true, "note": "the dash end zeroes attackCooldown with chance c = 3 %/r: cooldown x(1-c)"}], "confidence": "I", "note": "card 308 table p8 (C/I); reading m = 0.45 r of D_hit", "plannerFix": "planner has a proc with 45 %/r of total damage; card: the dash is an unmodified Hitbox (no crit/mult), plus cooldown reset missing in planner"},
         "name": "Dashing Sandstrike",
         "description": "Chance on attack to dash through the target monster dealing area of effect damage.",
         "maxRank": 5,
@@ -289,23 +281,26 @@
     "position": { "row": 1, "col": 2 },
     "ranks": [{ "rank": 1, "manaCost": 9 }],
     "manaCostFormula": { "base": 9, "perLevel": 1 },
+    "triggeredBuff": { "trigger": "on_cast", "chance": 100, "duration": 8 },
     "passiveStats": {
       "base": { "arcane_skill_damage": 2.5 },
-      "perRank": { "arcane_skill_damage": 2.5 }
+      "perRank": { "arcane_skill_damage": 2.5 },
+      "only": { "sand_guardians": { "arcane_skill_damage": "of_total_damage" } }
     }
   },
   {
     "id": "circle_of_guardians",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 0.47, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per entity action (one attack of one guardian), IN-ZONE per rule 24: Circle spawns N = 3 guardians on a 64 px ring around the PLAYER (fixed world angles 360/N*i, not around the cursor), so the main result puts the dummy on the ring (64 px from the player): 100 % of guardians active (inside detectRange 186 px), 0.47 of them hit the dummy with every attack (strip shifted 32 px up hits only a guardian above/below the dummy; N = 3/5/8: 0.469/0.473/0.461, mean over 360 aim directions, sd 0.24-0.27; Resztki A: an independent frame simulation with bbox gaps (guardian mask 25x22, dummy 24x24, stop point 65-94 px, reach 185 px) reproduces 0.81 active / 0.32 hit at 160 px (card 0.81 / 0.31) and 0.49 at 64 px (card 0.47): confirmed C, the card values are kept) -> 0.47 hit per action. At the strict 160 px convention: 81 % of guardians charge, 31 % of all guardians hit (= 0.31/0.81 = 0.38 per attack, Dissipation 0, Combat Order 0.59). Not counted: Dissipation (312, 0.23 guardian per cast on the ring), Cheapshot/Combat Order procs, Piercing Sand arcane break, p13 tether (0.29 guardians), p11 wall (22.4 / 25.8 / 26.7 hits per cast for M = 3 / 6 / 9 objects, aimed through the dummy centre at 160 px, Resztki D/B, C; p11 itself gives M >= 9), p12 goliath (1.00 per attack on the ring), p8 range. Guardian interval T_g = 0.5 + max(1.35 - 0.7*(IAS+GAS)/100, 0.15) s; cooldown 10 s, life 7 s."},
+    "dummyHits": {"base": 0.875, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "I", "note": "0.875 hits per action (preview replay, skill_mods/circle_of_guardians.rs, with the dummy at 360 places on the 64 px ring; 0.889 at the parity test's 36): the strike is a Hitbox_obj with sprite 10969 (80x48, origin 0,24) x (attackRange/75 + 0.25) = 1.077, i.e. 86 px from a point 32 px above the guardian toward the target and +-24 px across, not the centred 70x36 default; with attackRange 62 (not 58) it misses a dummy ~60 px under a guardian or just above one (the strike then cuts up past it). The earlier frame model (hsextract 2026-10-29: guardians on the 64 px ring striking in place below an 86 px gap or stopping 31 px from the dummy) gave 0.94 (1.0 at 160 px); the same model with the old centred 70x36 box gives 0.41 / 0.37 at 64 / 160 px, close to the card's 0.47 / 0.38 below. Per entity action (one attack of one guardian), IN-ZONE per rule 24: Circle spawns N = 3 guardians on a 64 px ring around the PLAYER (fixed world angles 360/N*i, not around the cursor), so the main result puts the dummy on the ring (64 px from the player): 100 % of guardians active (inside detectRange 186 px), 0.47 of them hit the dummy with every attack (strip shifted 32 px up hits only a guardian above/below the dummy; N = 3/5/8: 0.469/0.473/0.461, mean over 360 aim directions, sd 0.24-0.27; Resztki A: an independent frame simulation with bbox gaps (guardian mask 25x22, dummy 24x24, stop point 65-94 px, reach 185 px) reproduces 0.81 active / 0.32 hit at 160 px (card 0.81 / 0.31) and 0.49 at 64 px (card 0.47): confirmed C, the card values are kept) -> 0.47 hit per action with the old hitbox (superseded above). At the strict 160 px convention: 81 % of guardians charge, 31 % of all guardians hit (= 0.31/0.81 = 0.38 per attack, Dissipation 0, Combat Order 0.59). Not counted: Dissipation (312, 0.23 guardian per cast on the ring), Cheapshot/Combat Order procs, Piercing Sand arcane break, p13 tether (0.29 guardians), p11 wall (22.4 / 25.8 / 26.7 hits per cast for M = 3 / 6 / 9 objects, aimed through the dummy centre at 160 px, Resztki D/B, C; p11 itself gives M >= 9), p12 goliath (1.00 per attack on the ring), p8 range. Guardian interval T_g = 0.5 + max(1.35 - 0.7*(IAS+GAS)/100, 0.15) s; cooldown 10 s, life 7 s."},
     "classId": "illusionist",
     "name": "Circle of Guardians",
     "kind": "active",
     "description": "Conjure a circle of Sand Guardians around you increasing Sand Guardians' arcane damage.",
     "tags": ["Cast", "Active", "Spell", "Guardian", "Summon"],
     "baseCastRate": 1.75,
-    "effectDuration": 10,
+    "baseCooldown": 10,
+    "effectDuration": 7,
     "maxRank": 20,
     "requiresLevel": 16,
     "tree": "Sand Manipulator",
@@ -314,7 +309,8 @@
     "manaCostFormula": { "base": 12.5, "perLevel": 1.5, "rankIndexing": "fullRank" },
     "passiveStats": {
       "base": { "arcane_skill_damage": 10 },
-      "perRank": { "arcane_skill_damage": 1 }
+      "perRank": { "arcane_skill_damage": 1 },
+      "only": { "sand_guardians": { "arcane_skill_damage": "subtree_damage" } }
     },
     "subskills": [
       {
@@ -388,7 +384,7 @@
       {
         "id": "well_trained_troops",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [-0.1, -0.2, -0.3, -0.4, -0.5], "entity": true, "note": "guardian baseCooldown = 1.35 - p6 s; army tick 0.25 s*(1 - p6 %) is not in the base"}], "confidence": "C", "note": "card 315 table p6", "plannerFix": "planner gives summon_attack_speed +10 %/r; card: guardian cooldown -0.1 s per rank (seconds, not speed); army tick is a separate object"},
+        "dummy": {"effects": [{"kind": "cooldown_s", "byRank": [-0.1, -0.2, -0.3, -0.4, -0.5], "entity": true, "note": "guardian baseCooldown = 1.35 - p6 s; army tick 0.25 s*(1 - p6 %) is not in the base"}, {"kind": "hits_mult", "requires": "deserts_army", "byRank": [1.0496, 1.1944, 1.2781, 1.5183, 1.6738, 1.8809, 2.4654, 2.9377], "note": "Desert's Army wall ticking every 0.25 s x (1 - 10 %/r): 27.6 / 31.4 / 33.7 / 40.0 / 44.1 / 49.5 / 64.9 / 77.3 hits a cast over 360 aims against 26.33"}], "confidence": "C", "note": "card 315 table p6", "plannerFix": "planner gives summon_attack_speed +10 %/r; card: guardian cooldown -0.1 s per rank (seconds, not speed); army tick is a separate object"},
         "name": "Well Trained Troops",
         "description": "Increases the attack speed of circle of guardians.",
         "maxRank": 5,
@@ -419,7 +415,7 @@
       {
         "id": "far_reaching_spears",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.043, 1.085, 1.128, 1.191, 1.234], "note": "in-zone 64 px ring (planner base 0.47 hits per guardian attack): hits 0.49/0.51/0.53/0.56/0.58 for r1..r5 divided by 0.47. At 160 px the card gives 0.37/0.37/0.38/0.42/0.51 vs base 0.31 (not used)"}], "confidence": "I", "note": "card 315 table p8 + R3 rule 24 (I averaging over aim direction; C geometry)"},
+        "dummy": {"effects": [{"kind": "hits_mult", "requires": "!deserts_army|ancient_sand_goliath", "byRank": [1.0064, 1.0127, 1.0286, 1.0889, 1.0889], "note": "ring: the longer strike lands 0.881 / 0.886 / 0.9 / 0.953 (rank 4 on) a strike over 360 places of the dummy against the base 0.875; a strike lands at most once"}, {"kind": "hits_mult", "requires": "ancient_sand_goliath&!deserts_army", "byRank": [1.0889], "note": "ring with the goliath's 1.5x range: every rank lands 0.953 a strike"}, {"kind": "hits_mult", "requires": "deserts_army&!ancient_sand_goliath", "byRank": [1.1761, 1.3412, 1.4896, 1.6326, 1.7966, 1.9337, 2.0628, 2.1716], "note": "Desert's Army wall with (1 + p8 %) bigger masks: 31.0 / 35.3 / 39.2 / 43.0 / 47.3 / 50.9 / 54.3 / 57.2 hits a cast over 360 aims against 26.33 without it; a lone goliath's wall gains under 5 %"}], "confidence": "I", "note": "card 315 table p8 + R3 rule 24 (I averaging over aim direction; C geometry); rows from the preview replay (skill_mods/circle_of_guardians.rs). The old x1.043-1.234 (card 0.49-0.58 over a base of 0.47) lifted one strike past one hit"},
         "name": "Far Reaching Spears",
         "description": "Increases the attack range of circle of guardians.",
         "maxRank": 5,
@@ -455,7 +451,7 @@
       {
         "id": "deserts_army",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [75, 150, 225], "note": "LSSD += 75 %/r"}, {"kind": "set_hits", "byRank": [26.7, 26.7, 26.7], "note": "transformation: the guardians are replaced by a marching wall of M = N + p11.s10 Army objects (M = 3 + 6r with p3 = p14 = 0: 9 / 15 / 21; p11.s10 is counted twice, in ReturnGuardianAmount and in the loop), tick 15 frames = 0.25 s*(1 - p6 %), life 180 frames*(1 + p5 %), 0.75 px/frame from 64 px in front of the player, 32 px spacing perpendicular to the aim, masks = charge sprites 44x98..109x56 (unrotated). HITS PER CAST (per use, in D_c units), NOT per entity action: Resztki D/B wall.py (360 directions, tick engine tick_hits.py), wall created at the player (x, y) and aimed from (x, y+6) through the dummy centre at 160 px (main result, rule 38): 2.70 / 3.59 / 3.44 objects overlap it and 22.4 / 25.8 / 26.7 hits per cast for M = 3 / 6 / 9 (before the Resztki D correction 23.2 / 26.1 / 26.2; Resztki B reproduced the old sim 23.4 / 26.6 / 26.5, C). Only M = 9 (p11 r1) is tabulated; r2/r3 (M = 15 / 21) use the same 26.7 (odd M, ~3.4 objects overlapping, I). Cursor (x, y-24) variant (note only): 2.44 / 3.42 / 3.38 objects, 19.1 / 26.9 / 25.6 hits. The 160 px convention is used because the wall marches 64 -> 199 px; the 64 px ring convention of the guardian base is not simulated for the wall (R3: more contact there, I). Not counted: wall Dissipation (1-2 centre objects at 199 px from the player when p5 = 0, none for p5 >= 1)"}, {"kind": "other", "note": "wall damage = D_c (floor(LTD(308,V1)*(1+LSSD_315)), LSSD includes p11 75 %/r); the wall objects get SetAllModifiersNew/InheritModifiers (full modifier class, rule 32)"}], "confidence": "I", "note": "card 315 table p11 + Transformacja p11 + Resztki D (aim through the centre) + Resztki B (I -> C for M = 3/6/9; r2/r3 extrapolated, hence I)", "plannerFix": "planner maps the 75 %/r LSSD to additive magic_skill_damage; army wall (tick 0.25 s, 3 s life, ~24-27 hits per cast at 160 px) is not modelled"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [75, 150, 225], "note": "LSSD += 75 %/r"}, {"kind": "set_hits", "byRank": [26.7, 26.7, 26.7], "note": "transformation: the guardians are replaced by a marching wall of M = N + p11.s10 Army objects (M = 3 + 6r with p3 = p14 = 0: 9 / 15 / 21; p11.s10 is counted twice, in ReturnGuardianAmount and in the loop), tick 15 frames = 0.25 s*(1 - p6 %), life 180 frames*(1 + p5 %), 0.75 px/frame from 64 px in front of the player, 32 px spacing perpendicular to the aim, masks = charge sprites 44x98..109x56 (unrotated). HITS PER CAST (per use, in D_c units), NOT per entity action: Resztki D/B wall.py (360 directions, tick engine tick_hits.py), wall created at the player (x, y) and aimed from (x, y+6) through the dummy centre at 160 px (main result, rule 38): 2.70 / 3.59 / 3.44 objects overlap it and 22.4 / 25.8 / 26.7 hits per cast for M = 3 / 6 / 9 (before the Resztki D correction 23.2 / 26.1 / 26.2; Resztki B reproduced the old sim 23.4 / 26.6 / 26.5, C). Only M = 9 (p11 r1) is tabulated; r2/r3 (M = 15 / 21) use the same 26.7 (odd M, ~3.4 objects overlapping, I). Cursor (x, y-24) variant (note only): 2.44 / 3.42 / 3.38 objects, 19.1 / 26.9 / 25.6 hits. The 160 px convention is used because the wall marches 64 -> 199 px; the 64 px ring convention of the guardian base is not simulated for the wall (R3: more contact there, I). Not counted: wall Dissipation (1-2 centre objects at 199 px from the player when p5 = 0, none for p5 >= 1). The preview replay (skill_mods/circle_of_guardians.rs) gives 26.33 over 360 aims at every rank; the nodes that change the wall carry their own hits_mult rows"}, {"kind": "other", "note": "wall damage = D_c (floor(LTD(308,V1)*(1+LSSD_315)), LSSD includes p11 75 %/r); the wall objects get SetAllModifiersNew/InheritModifiers (full modifier class, rule 32)"}], "confidence": "I", "note": "card 315 table p11 + Transformacja p11 + Resztki D (aim through the centre) + Resztki B (I -> C for M = 3/6/9; r2/r3 extrapolated, hence I)", "plannerFix": "planner maps the 75 %/r LSSD to additive magic_skill_damage; army wall (tick 0.25 s, 3 s life, ~24-27 hits per cast at 160 px) is not modelled"},
         "name": "Desert´s Army",
         "description": "Summon a wall of guardians marching forward dealing increased damage, knocking monsters back on hit.",
         "maxRank": 3,
@@ -467,7 +463,7 @@
       {
         "id": "ancient_sand_goliath",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [120, 240, 360], "note": "goliath damage floor(LTD308*(1 + LSSD + 40 %/r * N)) with N = 3 guardians (base); the +40 %/r per guardian term is added to the LSSD sum; 40 %/r * 3 shown. Scales with the number of guardians N it replaces"}, {"kind": "hits_mult", "byRank": [2.128, 2.128, 2.128], "note": "transformation: one goliath (N replaced by 1, no ring, starts at the player, no charge). Ring-64 px hit 1.00 per attack (base 0.47 per guardian attack): 1.00/0.47 = 2.128 per entity action. Scale 1.5*(1+25 %/r) = 1.875/2.25/2.625 (no effect on the strike; it scales the goliath's Dissipation radius, see the next effect)"}, {"kind": "other", "byRank": [1, 1, 1], "note": "goliath Dissipation (passive 312): Explosion_Item_obj copies the guardian's image_xscale/yscale (Destroy_0, 0x148297da4-0x148297ec4), radius 32*s with s = 1.875 / 2.25 / 2.625 (reach >= 72 px), so on the 64 px ring the death explosion hits the dummy 1.00 time per cast (R4 315#1, C geometry; ring guardians without p12 give 0.23 explosion per cast in total). Damage floor(LTD(312,V1)) is a separate passive hit whose ratio to D_c is not in the card, so not converted; at 160 px (auxiliary) the goliath charges and Dissipation gives 0. Also: strike hits 1.00 per attack on the ring for every p12 rank and every p8; Combat Order 1.00 (I: whether its scale follows the guardian scale was not checked)"}], "confidence": "C", "note": "card 315 table p12 + Runda 4 (315#1) + R4 rule 32 (goliath Dissipation scale); in-zone 64 px convention", "plannerFix": "planner maps the 40 %/r to of_total_damage with no N scaling and no 1-goliath transformation; the goliath scale (projectile_size +25 %/r) matches but is 1.5 x (1+25 %/r)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [120, 240, 360], "note": "goliath damage floor(LTD308*(1 + LSSD + 40 %/r * N)) with N = 3 guardians (base); the +40 %/r per guardian term is added to the LSSD sum; 40 %/r * 3 shown. Scales with the number of guardians N it replaces"}, {"kind": "hits_mult", "requires": "deserts_army", "byRank": [0.4288, 0.4336, 0.4387, 0.4414, 0.4436, 0.4497], "note": "Desert's Army wall of one goliath: 11.29 / 11.42 / 11.55 / 11.62 / 11.68 / 11.84 hits a cast over 360 aims against 26.33 for the guardians' wall"}, {"kind": "other", "byRank": [1, 1, 1], "note": "goliath Dissipation (passive 312): Explosion_Item_obj copies the guardian's image_xscale/yscale (Destroy_0, 0x148297da4-0x148297ec4), radius 32*s with s = 1.875 / 2.25 / 2.625 (reach >= 72 px), so on the 64 px ring the death explosion hits the dummy 1.00 time per cast (R4 315#1, C geometry; ring guardians without p12 give 0.23 explosion per cast in total). Damage floor(LTD(312,V1)) is a separate passive hit whose ratio to D_c is not in the card, so not converted; at 160 px (auxiliary) the goliath charges and Dissipation gives 0. Also: strike hits 1.00 per attack on the ring for every p12 rank and every p8; Combat Order 1.00 (I: whether its scale follows the guardian scale was not checked)"}], "confidence": "C", "note": "card 315 table p12 + Runda 4 (315#1) + R4 rule 32 (goliath Dissipation scale); in-zone 64 px convention. No ring multiplier: one goliath (N replaced by 1, no ring, starts at the player, no charge; scale 1.5*(1+25 %/r) = 1.875/2.25/2.625, which leaves the strike alone) lands 0.878 a strike over 360 places of the dummy in the preview replay (skill_mods/circle_of_guardians.rs) against the base 0.875; the old x2.128 was 1.00/0.47 over a base of 0.47", "plannerFix": "planner maps the 40 %/r to of_total_damage with no N scaling and no 1-goliath transformation; the goliath scale (projectile_size +25 %/r) matches but is 1.5 x (1+25 %/r)"},
         "name": "Ancient Sand Goliath",
         "description": "Summon an ancient sand goliath with increased size and damage based on summon amount for a short duration.",
         "maxRank": 3,
@@ -479,7 +475,7 @@
       {
         "id": "arcanic_sand_tether",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "other", "note": "tether object: own damage floor(D_c*(1 + 35 %/r)) (damage ratio 1 + 0.35*r, not magic damage) per tick; ~0.29 of guardians on the ring (64 px) are on the tether line per tick; tick count = life / (0.75 s * f(p13.s10)) with f unknown (I). 0 hits at 160 px. Value not determined"}], "confidence": "I", "note": "card 315 table p13 + R3 rule 24 (tether 0.29 guardians, I) + R4 (rule 32: tether has no InheritModifiers, no crit/mult)", "plannerFix": "planner maps the 35 %/r to magic_skill_damage and the 15 %/r tick speed to summon_attack_speed; card: tether damage is its own object (1 + 35 %/r) and hit count needs the tick frequency"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "tether object: own damage floor(D_c*(1 + 35 %/r)) (damage ratio 1 + 0.35*r, not magic damage) per tick; ~0.29 of guardians on the ring (64 px) are on the tether line per tick; tick count = life / (0.75 s * f(p13.s10)) with f unknown (I). 0 hits at 160 px. Value not determined"}], "confidence": "I", "note": "card 315 table p13 + R3 rule 24 (tether 0.29 guardians, I) + R4 (rule 32: tether has no InheritModifiers, no crit/mult)", "plannerFix": "planner maps the 35 %/r to magic_skill_damage and the 15 %/r tick speed to summon_attack_speed; card: tether damage is its own object (1 + 35 %/r) and hit count needs the tick frequency"},
         "name": "Arcanic Sand Tether",
         "description": "Create an arcanic sand tether between you and the circle of guardians dealing damage over time to monsters on hit.",
         "maxRank": 3,
@@ -491,7 +487,7 @@
       {
         "id": "seven_nation_army",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135], "note": "LSSD += 45 %/r"}, {"kind": "other", "byRank": [4, 8, 12], "note": "ReturnGuardianAmount adds SUB[p14 s10] (2/r) and the guardian loop adds it a second time: N += 4r extra guardians (entity count, double counted per card)"}], "confidence": "C", "note": "card 315 table p14 (C lift/decompilation)", "plannerFix": "planner maps the 45 %/r LSSD to additive magic_skill_damage and gives summon_max_amount 2/r once; card: entity count +4r (counted twice in code)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135], "note": "LSSD += 45 %/r"}, {"kind": "other", "byRank": [4, 8, 12], "note": "ReturnGuardianAmount adds SUB[p14 s10] (2/r) and the guardian loop adds it a second time: N += 4r extra guardians (entity count, double counted per card)"}, {"kind": "hits_mult", "requires": "deserts_army&ancient_sand_goliath=1", "byRank": [2.6467, 3.7623, 4.3578, 4.4567, 4.4567, 4.4567], "note": "Desert's Army wall of the goliath and 2/r big guardians, by goliath rank: over 360 aims rank 6 lands 33.0 / 51.1 / 65.3 / 76.0 / 84.1 / 90.0 hits a cast against the lone goliath's 11.84; without the goliath the wall lands as many as without the node"}, {"kind": "hits_mult", "requires": "deserts_army&ancient_sand_goliath=2", "byRank": [2.6951, 3.9355, 4.7379, 5.1024, 5.1487, 5.1487]}, {"kind": "hits_mult", "requires": "deserts_army&ancient_sand_goliath=3", "byRank": [2.7258, 4.0476, 4.9517, 5.5753, 5.7773, 5.7787]}, {"kind": "hits_mult", "requires": "deserts_army&ancient_sand_goliath=4", "byRank": [2.7467, 4.1422, 5.1848, 5.9161, 6.4018, 6.5299]}, {"kind": "hits_mult", "requires": "deserts_army&ancient_sand_goliath=5", "byRank": [2.7797, 4.2728, 5.4353, 6.2474, 6.8549, 7.1394]}, {"kind": "hits_mult", "requires": "deserts_army&ancient_sand_goliath=6", "byRank": [2.7898, 4.3137, 5.5143, 6.419, 7.1046, 7.6025]}], "confidence": "C", "note": "card 315 table p14 (C lift/decompilation)", "plannerFix": "planner maps the 45 %/r LSSD to additive magic_skill_damage and gives summon_max_amount 2/r once; card: entity count +4r (counted twice in code)"},
         "name": "Seven Nation Army",
         "description": "Increases the amount and damage of circle of guardians.",
         "maxRank": 3,
@@ -516,7 +512,7 @@
     "tree": "Sand Manipulator",
     "position": { "row": 2, "col": 1 },
     "ranks": [{ "rank": 1 }],
-    "damageFormula": { "base": 0.5, "perLevel": 16.5 },
+    "damageFormula": { "base": 0, "perLevel": 12.5 },
     "bonusSources": [
       { "source": "Piercing Sand", "stat": "arcane_skill_damage", "value": 15, "per": "skill_level" },
       { "source": "Call For War", "stat": "arcane_skill_damage", "value": 10, "per": "skill_level" },
@@ -539,7 +535,8 @@
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
       "base": { "arcane_skill_damage": 2.5, "stun_duration": 1, "proc_chance": 22 },
-      "perRank": { "arcane_skill_damage": 2.5, "stun_duration": 0.1, "proc_chance": 0 }
+      "perRank": { "arcane_skill_damage": 2.5, "stun_duration": 0.1, "proc_chance": 0 },
+      "only": {}
     }
   },
   {
@@ -556,9 +553,11 @@
     "tree": "Sand Manipulator",
     "position": { "row": 3, "col": 2 },
     "ranks": [{ "rank": 1 }],
+    "triggeredBuff": { "trigger": "on_cast", "chance": 100, "duration": 8 },
     "passiveStats": {
       "base": { "arcane_skill_damage": 3, "physical_damage_reduction": 1 },
-      "perRank": { "arcane_skill_damage": 3, "physical_damage_reduction": 1 }
+      "perRank": { "arcane_skill_damage": 3, "physical_damage_reduction": 1 },
+      "also": { "sand_guardians": { "arcane_skill_damage": "of_total_damage" } }
     }
   },
   {
@@ -576,7 +575,8 @@
     "ranks": [{ "rank": 1 }],
     "passiveStats": {
       "base": { "arcane_skill_damage": 10, "proc_chance": 15 },
-      "perRank": { "arcane_skill_damage": 1.5, "proc_chance": 0 }
+      "perRank": { "arcane_skill_damage": 1.5, "proc_chance": 0 },
+      "only": {}
     }
   },
   {
@@ -598,7 +598,7 @@
     "tree": "Chronomancer",
     "position": { "row": 0, "col": 0 },
     "ranks": [{ "rank": 1, "manaCost": 5 }],
-    "damageFormula": { "base": 6.5, "perLevel": 7.5 },
+    "damageFormula": { "base": 6.5, "perLevel": 10 },
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "bonusSources": [
       {
@@ -679,10 +679,10 @@
         "maxRank": 5,
         "proc": {
           "trigger": "on_hit",
-          "chance": { "base": 0, "perRank": 3 },
+          "chance": { "base": 0, "perRank": 5 },
           "effects": {
             "base": { "mana_replenish_pct": 0 },
-            "perRank": { "mana_replenish_pct": 1 }
+            "perRank": { "mana_replenish_pct": 2.5 }
           }
         }
       },
@@ -719,7 +719,7 @@
       },
       {
         "id": "additional_faith",
-        "positionIndex": 7,
+        "positionIndex": 9,
         "dummy": {"effects": [{"kind": "projectiles", "byRank": [0.125, 0.25], "note": "chance 12.5 %/r per cast for +1 beam (expected extra beams per cast = 0.125*r). The extra beam retargets nth_nearest(2), which returns the same dummy, and lands 7 pulses at full damage (no division without p12). Engine converts via perExtraProjectile = 7"}], "confidence": "C", "note": "card 317 table p7; Runda 3 (317#0) and rule 17", "plannerFix": "planner has an on_cast proc chance 12.5 %/r with no effect; card: extra beam with 7 full-damage pulses (projectile count)"},
         "name": "Additional Faith",
         "description": "Chance on cast to unleash an additional beam on a nearby monster.",
@@ -743,15 +743,11 @@
       },
       {
         "id": "burning_aging",
-        "positionIndex": 9,
+        "positionIndex": 7,
         "dummy": {"effects": [{"kind": "dot", "byRank": [0.5, 1.0, 1.5, 2.0, 2.5], "note": "shadow burn DoT (buff 62, 1 tick/s, 5 s) per impulse with chance 10 %/r per cast; tick = floor(D_a*50 %/r) (value = tick as multiple of D_a, = 0.5*r). Engine models DoT separately; not a hit on the dummy"}], "confidence": "C", "note": "card 317 table p9; reports/dot_debuffs.md; prob. of activity from chance 10 %/r", "plannerFix": "planner appliesStates also lists 'burning', the card shows only the shadow burn DoT (buff 62)"},
         "name": "Burning Aging",
         "description": "Chance to inflict shadow burning on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_shadow_burning_damage": 0},
-          "perRank": {"increased_shadow_burning_damage": 50}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
@@ -764,7 +760,7 @@
       {
         "id": "centuries_within_seconds",
         "positionIndex": 10,
-        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.0, 1.1429, 1.2857], "note": "hitTimer = max(0.35*(1 - 8 %/r), 0.2) s; impulses n_p = 1 + floor(2.25/hitTimer) = 7, 8, 9, 10 for r0..r3 (base 7 at r0); value = n_p/7 (floor steps). Card gives r4-r5 values too (10, 11) but planner maxRank is 3"}, {"kind": "damage_pct", "byRank": [15, 30, 45], "note": "LSSD += 15 %/r"}], "confidence": "C", "note": "card 317 table p10; hits counted at base T = 2.5 s (p2 = 0)", "plannerFix": "planner gives faster_cast_rate +8 %/r and arcane_skill_damage +15 %/r; card: impulse interval -8 %/r (more impulses) and LSSD +15 %/r"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [1.0, 1.1429, 1.2857, 1.4286, 1.5714, 1.7143], "note": "hitTimer = max(0.35*(1 - 8 %/r), 0.2) s; impulses n_p = 1 + floor(2.25/hitTimer) = 7, 8, 9, 10 for r0..r3 (base 7 at r0); value = n_p/7 (floor steps). Card gives r4-r5 values too (10, 11) but planner maxRank is 3"}, {"kind": "damage_pct", "byRank": [15, 30, 45], "note": "LSSD += 15 %/r"}], "confidence": "C", "note": "card 317 table p10; hits counted at base T = 2.5 s (p2 = 0)", "plannerFix": "planner gives faster_cast_rate +8 %/r and arcane_skill_damage +15 %/r; card: impulse interval -8 %/r (more impulses) and LSSD +15 %/r"},
         "name": "Centuries Within Seconds",
         "description": "Increases the tick frequency of age proliferation.",
         "maxRank": 3,
@@ -781,26 +777,26 @@
         "description": "Age proliferation grows in size and deals increased damage with every pulse.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0, "area_of_effect": 0},
-          "perRank": {"arcane_skill_damage": 4, "area_of_effect": 2.5}
+          "base": {"area_of_effect": 0, "of_total_damage": 0},
+          "perRank": {"area_of_effect": 2.5, "of_total_damage": 12}
         }
       },
       {
         "id": "age_multiliferation",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [25, 50, 75], "note": "LSSD += 25 %/r"}, {"kind": "hits_mult", "byRank": [1, 1, 1], "note": "transformation: 1 + r beams (each targets the dummy), each beam damage ceil(LTD/(1+r))*(1+LSSD): total damage unchanged, so hit count in main-hit units stays 7 per cast. Not encoded as projectiles (that would double count the damage split)"}], "confidence": "C", "note": "card 317 table p12 + rule 17 (C)", "plannerFix": "planner maps the 25 %/r to arcane_skill_damage and gives max_targets +1/r; card: LSSD multiplier, beams split the damage (no extra hits), net gain (1+LSSD+0.25r)/(1+LSSD)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [50, 100, 150], "note": "LSSD += 25 %/r"}, {"kind": "hits_mult", "byRank": [1, 1, 1], "note": "transformation: 1 + r beams (each targets the dummy), each beam damage ceil(LTD/(1+r))*(1+LSSD): total damage unchanged, so hit count in main-hit units stays 7 per cast. Not encoded as projectiles (that would double count the damage split)"}], "confidence": "C", "note": "card 317 table p12 + rule 17 (C)", "plannerFix": "planner maps the 25 %/r to arcane_skill_damage and gives max_targets +1/r; card: LSSD multiplier, beams split the damage (no extra hits), net gain (1+LSSD+0.25r)/(1+LSSD)"},
         "name": "Age Multiliferation",
         "description": "Unleash age proliferation at multiple nearby monsters splitting the damage between beams.",
         "maxRank": 3,
         "effects": {
           "base": {"max_targets": 0, "subtree_damage": 0},
-          "perRank": {"max_targets": 1, "subtree_damage": 25}
+          "perRank": {"max_targets": 1, "subtree_damage": 50}
         }
       },
       {
         "id": "arcane_echo",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135], "note": "LSSD += 45 %/r"}, {"kind": "set_hits", "byRank": [14, 14, 18], "note": "transformation: the beam is replaced by an echo sentry (5 s) releasing beams every SF = 3*(1 - 7.5 %/r) s (sentry AS = 0 assumed): beams = 1 + floor(4.75/SF) = 2/2/3 and impulses per beam = min(7, 1 + floor((SF - 0.25)/0.35)) = 7/7/6: hits per echo = 14/14/18 (per use, main-hit units)"}, {"kind": "cooldown_s", "byRank": [2, 2, 2], "note": "skill cooldown +2 s (echo period = max(2 s/(1 + 0.005*h_eff), cast period (ceil(72/S)+1)/60 s = 0.717 s at S = 1.75); the 2 s cooldown binds, PoR4 e)"}], "confidence": "I", "note": "card 317 table p13 + Transformacja p13 (C structure, I sentry AS and start time) + PoR4 e (rule 37): period wording; beams/impulse counts unchanged", "plannerFix": "planner maps the 45 %/r to arcane_skill_damage and FCR; card: echo sentry with 2 s cooldown and beam count from SF, LSSD multiplier"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [45, 90, 135], "note": "LSSD += 45 %/r"}, {"kind": "set_hits", "byRank": [28, 28, 36, 36, 30, 30], "note": "transformation: the beam is replaced by an echo sentry (5 s) releasing beams every SF = 3*(1 - 7.5 %/r) s (sentry AS = 0 assumed): beams = 1 + floor(4.75/SF) = 2/2/3 and impulses per beam = min(7, 1 + floor((SF - 0.25)/0.35)) = 7/7/6: hits per echo = 14/14/18; S11 summons 2 echoes, so 28/28/36 per use (main-hit units)"}, {"kind": "cooldown_s", "byRank": [2, 2, 2], "note": "skill cooldown +2 s (echo period = max(2 s/(1 + 0.005*h_eff), cast period (ceil(72/S)+1)/60 s = 0.717 s at S = 1.75); the 2 s cooldown binds, PoR4 e)"}], "confidence": "I", "note": "card 317 table p13 + Transformacja p13 (C structure, I sentry AS and start time) + PoR4 e (rule 37): period wording; beams/impulse counts unchanged", "plannerFix": "planner maps the 45 %/r to arcane_skill_damage and FCR; card: echo sentry with 2 s cooldown and beam count from SF, LSSD multiplier"},
         "name": "Arcane Echo",
         "description": "Summon an arcane echo of your self casting age proliferation at nearby targets. Age proliferation now has a cooldown.",
         "maxRank": 3,
@@ -812,14 +808,10 @@
       {
         "id": "scorching_magic",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.24, 0.96, 2.16], "per": "hit", "note": "on each impulse with chance 12 %/r a fire ball burst of n = floor(2*r*(1 + RSS394 %)) balls, each hitting once for D_a (R4, 10 px/frame, first hit frame 2): extra per impulse = 0.12*r*2*r = 0.24*r^2. No burning DoT (projEffect[18] not in collisionEffect, [53] dead) Frame order (Resztki B, I -> C): the ball makes at most 1 move before the first collision check (Alarm_11 = 2, no step in the creation frame, deltaTimer = 0 until the first End Step) and its mask tail (60*scale >= 15 px) reaches the dummy centre at 16 and 26 px, so 100 % hits does not depend on frame order; it would fail only with >= 2 moves (36 px), impossible here. Oriented rectangle (rule 26): same 100 %."}], "confidence": "C", "note": "card 317 table p14 + Runda 4 (317#1) + Resztki B (frame order I -> C) (C objects, parameters and frame order)", "plannerFix": "planner gives increased_burning_damage +100 %/r (no effect on the dummy) and projectile_count +2/r on proc; card: fire balls hit once each (extra hits per impulse 0.24 r^2), no burn"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.24, 0.96, 2.16, 3.84, 6.0, 8.64], "per": "hit", "note": "on each impulse with chance 12 %/r a fire ball burst of n = floor(2*r*(1 + RSS394 %)) balls, each hitting once for D_a (R4, 10 px/frame, first hit frame 2): extra per impulse = 0.12*r*2*r = 0.24*r^2. No burning DoT (projEffect[18] not in collisionEffect, [53] dead) Frame order (Resztki B, I -> C): the ball makes at most 1 move before the first collision check (Alarm_11 = 2, no step in the creation frame, deltaTimer = 0 until the first End Step) and its mask tail (60*scale >= 15 px) reaches the dummy centre at 16 and 26 px, so 100 % hits does not depend on frame order; it would fail only with >= 2 moves (36 px), impossible here. Oriented rectangle (rule 26): same 100 %."}], "confidence": "C", "note": "card 317 table p14 + Runda 4 (317#1) + Resztki B (frame order I -> C) (C objects, parameters and frame order)", "plannerFix": "planner gives increased_burning_damage +100 %/r (no effect on the dummy) and projectile_count +2/r on proc; card: fire balls hit once each (extra hits per impulse 0.24 r^2), no burn"},
         "name": "Scorching Magic",
         "description": "Age proliferation now unleashes scorching fire balls towards monsters on hit inflicting burning and slowing them.",
         "maxRank": 3,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 100}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 12 },
@@ -828,7 +820,7 @@
             "perRank": { "projectile_count": 2 }
           },
           "appliesStates": [
-            { "state": "burning", "amount": { "base": 0, "perRank": 100 } },
+            { "state": "burning", "amount": { "base": 0, "perRank": 100 }, "offTarget": true },
             "slow"
           ]
         }
@@ -877,8 +869,8 @@
         "description": "Increases the damage dealt by gravitation slam.",
         "maxRank": 5,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 8}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 8}
         }
       },
       {
@@ -939,7 +931,7 @@
       {
         "id": "self_help",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "knock-up proc floor(D_s*40 %/r) with chance 3 %/r only on a grabbed enemy. On the dummy the grab fails (enemyModifier[26] = 1), so the skill has 0 hits and this subskill adds nothing"}], "confidence": "C", "note": "card 318 table p6; skill base 0 hits on dummy (rule 16)", "plannerFix": "planner maps the 40 %/r proc to additive arcane_skill_damage; card: extra knock-up object with chance 3 %/r, 0 on dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "knock-up proc floor(D_s*40 %/r) with chance 3 %/r only on a grabbed enemy. On the dummy the grab fails (enemyModifier[26] = 1), so the skill has 0 hits and this subskill adds nothing"}], "confidence": "C", "note": "card 318 table p6; skill base 0 hits on dummy (rule 16)", "plannerFix": "planner maps the 40 %/r proc to additive arcane_skill_damage; card: extra knock-up object with chance 3 %/r, 0 on dummy"},
         "name": "Self-help",
         "description": "Chance to knock monsters into air on hit dealing increased damage.",
         "maxRank": 5,
@@ -1009,8 +1001,8 @@
         "description": "Increases the area of effect radius pulling monsters towards the center of mass on hit inflicting shadow burning. Gravitation slam now has a cooldown.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_shadow_burning_damage": 0, "area_of_effect": 0},
-          "perRank": {"increased_shadow_burning_damage": 150, "area_of_effect": 40}
+          "base": {"area_of_effect": 0, "cooldown_added": 3},
+          "perRank": {"area_of_effect": 40, "cooldown_added": 0}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1028,8 +1020,8 @@
         "description": "Unleash a shockwave of gravitation slams towards target direction with increased radius.",
         "maxRank": 3,
         "effects": {
-          "base": {"area_of_effect": 0, "projectile_count": 0, "arcane_skill_damage": 0},
-          "perRank": {"area_of_effect": 25, "projectile_count": 3, "arcane_skill_damage": 10}
+          "base": {"area_of_effect": 0, "projectile_count": 1, "subtree_damage": 0},
+          "perRank": {"area_of_effect": 10, "projectile_count": 1, "subtree_damage": 10}
         }
       },
       {
@@ -1040,14 +1032,14 @@
         "description": "Smash monsters into a black hole causing them to re-appear from an additional white hole knocked up dealing increased area of effect damage when landing.",
         "maxRank": 3,
         "effects": {
-          "base": {"arcane_skill_damage": 0},
-          "perRank": {"arcane_skill_damage": 50}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 50}
         }
       },
       {
         "id": "antigravity_slam",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "knockback 80 %/r and soul object (damage D_s) only after a grab hit: 0 on dummy. On the dummy the grab fails (enemyModifier[26] = 1), so the skill has 0 hits and this subskill adds nothing"}], "confidence": "I", "note": "card 318 table p14; skill base 0 hits on dummy (rule 16)", "plannerFix": "planner maps 80 %/r to additive arcane_skill_damage; card: knockback and a soul object after a grab (0 on dummy)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "knockback 80 %/r and soul object (damage D_s) only after a grab hit: 0 on dummy. On the dummy the grab fails (enemyModifier[26] = 1), so the skill has 0 hits and this subskill adds nothing"}], "confidence": "I", "note": "card 318 table p14; skill base 0 hits on dummy (rule 16)", "plannerFix": "planner maps 80 %/r to additive arcane_skill_damage; card: knockback and a soul object after a grab (0 on dummy)"},
         "name": "Antigravity Slam",
         "description": "Knock monsters back from the center of impact with force unleashing homing void souls seeking nearby monsters.",
         "maxRank": 3,
@@ -1063,7 +1055,7 @@
     "activationKind": "cast",
     "speedPath": "cast",
     "baseCooldown": 8,
-    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast, in-zone (cursor on the dummy): 1 Illusionist_Split_Reality_obj decoy at the aim point (lifetime 4 s; Step_0 L12 distance_to_object(enemy) <= 16 is a BBOX gap (decoy Mask_Circle_24x_spr 24x24 vs dummy 24x24), i.e. centres <= 40 px, so a decoy within 40 px of the dummy blows after the ~10-frame shrink, otherwise after 4 s; it is created 6 px above the cursor, (x, y-30) for the cursor (x, y-24), asm 0x146724271-0x146724365; Resztki A/E); Destroy_0 creates 1 Illusionist_Age_Proliferation_Hitbox_obj (AABB 150x150, deadly after 2 frames, no tick) with damage[1] = LTD(319,V1) and a stun [51] = (1+0.2L) s: it covers the dummy if the decoy stands <= 87 px from it in each axis = 1 hit. No subskills. Cooldown 8 s sets the period."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per cast, in-zone (cursor on the dummy): 1 Illusionist_Split_Reality_obj decoy 8 px in front of the player along the aim (TalentsIllusionist L0x2db uses only tupm[7] with length 8, hsextract 2026-10-29), so the in-zone dummy stands next to the player (lifetime 4 s; Step_0 L12 distance_to_object(enemy) <= 16 is a BBOX gap (decoy Mask_Circle_24x_spr 24x24 vs dummy 24x24), i.e. centres <= 40 px, so a decoy within 40 px of the dummy blows after the ~10-frame shrink, otherwise after 4 s; the older reading put it 6 px above the cursor, asm 0x146724271-0x146724365; Resztki A/E); Destroy_0 creates 1 Illusionist_Age_Proliferation_Hitbox_obj (AABB 150x150, deadly after 2 frames, no tick) with damage[1] = LTD(319,V1) and a stun [51] = (1+0.2L) s: it covers the dummy if the decoy stands <= 87 px from it in each axis = 1 hit. No subskills. Cooldown 8 s sets the period."},
     "classId": "illusionist",
     "name": "Split Reality",
     "kind": "active",
@@ -1162,8 +1154,8 @@
     "manaCostFormula": { "base": 5, "perLevel": 1 },
     "buffUptime": { "duration": 25, "cooldown": 70 },
     "passiveStats": {
-      "base": { "arcane_skill_damage": 3, "cast_rate": 1.5 },
-      "perRank": { "arcane_skill_damage": 3, "cast_rate": 1.5 }
+      "base": { "arcane_skill_damage": 3, "faster_cast_rate": 1.5 },
+      "perRank": { "arcane_skill_damage": 3, "faster_cast_rate": 1.5 }
     }
   },
   {
@@ -1206,12 +1198,13 @@
     "id": "temporal_heroes",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 2.05, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "I", "note": "Per entity action (one attack of one hero), averaged over the 3 base heroes weighted by their action rates (cooldown cd0 Viking 1.15 s, Marksman 1.0 s, Pyromancer 1.35 s; interval max(cd0, 0.667 s animation)/(1+AS/100)): Viking 3 hits (Viking_Ymirs_Champion_obj axe orbits the hero, hero stands <= 24 px from the dummy's mask: 3 map clears per 2 s life; orbit_speed = +7 deg/frame so the map is cleared every 360 deg, precise mask instead of a r ~ 17 circle confirms 3 hits (viking/14#0, orbit simulation, I); cold damage[2]) + Marksman 2 hits (fan n = 6 Marksman_Turret_Arrow_obj every 8 deg, only the central pair +-4 deg hits the dummy at 160 px, alpha_max(160 px) = asin(20/160) = 7.2 deg (arrows rotate with direction, oriented 16x16 rectangle: SummonAttackScript case 40 writes image_angle @0x1461c82dd; the 7.8 deg AABB variant was dropped, hit counts unchanged); n odd = 1; arrows pierce; arcane damage[1]) + Pyromancer 1 hit (Pyromancer_Comet_obj lands on the dummy, 1 Explosion_Item_obj; fire damage[3]) = (3/1.15 + 2/1.0 + 1/1.35)/(1/1.15 + 1/1.0 + 1/1.35) = 5.35/2.61 = 2.05 (plain mean 2.0). Per-hero hits: 3 / 2 / 1; all with the same D at level 0 (p6) but cold/arcane/fire, i.e. different dummy resistances (main-hit equivalents here are in D units, not after resistance). Not counted: p12 White Mage (+2-3 hits, I), p13 Demonspawn (1 hero, 2 hits), p6 level/p11 augment (extra axes/arrows/comets), p14 buffs. Hero life 25 s, cooldown 40 s, heroes spawn at the player (cursor irrelevant)."},
+    "dummyHits": {"base": 1.67, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "I", "note": "Per entity action (one attack of one hero), averaged over the 3 base heroes weighted by their action rates (cooldown cd0 Viking 1.15 s, Marksman 1.0 s, Pyromancer 1.35 s; interval max(cd0, 0.667 s animation)/(1+AS/100)): Viking 3 hits (Viking_Ymirs_Champion_obj axe orbits the hero, hero stands <= 24 px from the dummy's mask: 3 map clears per 2 s life; orbit_speed = +7 deg/frame so the map is cleared every 360 deg, precise mask instead of a r ~ 17 circle confirms 3 hits (viking/14#0, orbit simulation, I); cold damage[2]) + Marksman 1 hit (one lobbed Illusionist_Summon_Arrow_obj per attack: SummonAttackScript loops i < multiShot = 1, which the heroes never change; the lob lands ~204 + 8 px out, so it reaches a dummy whose near edge is within ~210 px, here 148 px; hsextract 2026-10-29, superseding the 6-arrow fan reading; arcane damage[1]) + Pyromancer 1 hit (one lobbed Illusionist_Summon_Fire_Bolt_obj per attack, same reach; fire damage[3]) = (3/1.15 + 1/1.0 + 1/1.35)/(1/1.15 + 1/1.0 + 1/1.35) = 4.35/2.61 = 1.67 (plain mean 1.67). Per-hero hits: 3 / 1 / 1; all with the same D at level 0 (p6) but cold/arcane/fire, i.e. different dummy resistances (main-hit equivalents here are in D units, not after resistance). Not counted: p12 White Mage (+2-3 hits, I), p13 Demonspawn (1 hero, 2 hits), p6 level/p11 augment (extra axes/arrows/comets), p14 buffs. Hero life 25 s, cooldown 40 s, heroes spawn at the player (cursor irrelevant)."},
     "classId": "illusionist",
     "name": "Temporal Heroes",
     "kind": "active",
     "description": "Summon a fractal Viking, Pyromancer and Marksman to fight on your side.",
     "damageType": "arcane",
+    "summonHit": { "ranged": 0.6666666666666666, "flat": ["arcane"] },
     "tags": ["Cast", "Active", "Spell", "Summon"],
     "movementDuringUse": 85,
     "baseCastRate": 1.75,
@@ -1301,7 +1294,7 @@
       {
         "id": "accurate_clone",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.083, 1.167, 1.25, 1.333, 1.417], "note": "level = r: Viking and Marksman +10 %/level, Pyromancer +5 %/level; mean of the 3 base heroes (0.0833/level). Viking orbit radius and size also grow (no hit change assumed)"}, {"kind": "hits_mult", "byRank": [0.813, 1.0, 0.813, 1.0, 0.813], "note": "Marksman arrows n = 6 + level: odd n gives 1 hit on the dummy at 160 px, even n gives 2; average over the 3 heroes (base 2.049 hits per action)"}], "confidence": "I", "note": "card 325 table p6 (C/I); R3 325#0", "plannerFix": "planner maps the clone level to summon_skill_level +1/r; card: damage multiplier per level per hero and Marksman arrow parity"},
+        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [1.083, 1.167, 1.25, 1.333, 1.417], "note": "level = r: Viking and Marksman +10 %/level, Pyromancer +5 %/level; mean of the 3 base heroes (0.0833/level). Viking orbit radius and size also grow (no hit change assumed)"}], "confidence": "I", "note": "card 325 table p6 (C/I); R3 325#0", "plannerFix": "planner maps the clone level to summon_skill_level +1/r; card: damage multiplier per level per hero (the Marksman arrow parity is gone: the hero fires one arrow per attack at every level, hsextract 2026-10-29)"},
         "name": "Accurate Clone",
         "description": "Increases the skill levels of temporal heroes.",
         "maxRank": 5,
@@ -1368,7 +1361,7 @@
       {
         "id": "augmented_heroics",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [15, 30, 45], "note": "LSSD += 15 %/r"}, {"kind": "hits_mult", "byRank": [1.626, 2.252, 2.878], "note": "augmentLevel = r: Viking (1+r) axes x 3 hits, Pyromancer (1+r) comets x 1 hit, Marksman 6*(1+r) arrows keep 2 hits (even n); average over the 3 heroes weighted by 1/cd (base 2.049)"}], "confidence": "C", "note": "card 325 table p11 (C counts, I hit geometry)", "plannerFix": "planner maps the 15 %/r LSSD to arcane_skill_damage and gives summon_skill_level +1/r; card: LSSD term and object count (Viking and Pyromancer multiply their hits)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "byRank": [15, 30, 45], "note": "LSSD += 15 %/r"}, {"kind": "hits_mult", "byRank": [1.77, 2.54, 3.31, 4.08, 4.85, 5.62], "note": "augmentLevel = r: Viking (1+r) axes x 3 hits, Pyromancer (1+r) projectiles x 1 hit, Marksman keeps 1 hit (one arrow per attack, assumed unchanged by the augment, I); average over the 3 heroes weighted by 1/cd (base 1.666)"}], "confidence": "C", "note": "card 325 table p11 (C counts, I hit geometry)", "plannerFix": "planner maps the 15 %/r LSSD to arcane_skill_damage and gives summon_skill_level +1/r; card: LSSD term and object count (Viking and Pyromancer multiply their hits)"},
         "name": "Augmented Heroics",
         "description": "Temporal heroes gain augmented skills and increased damage.",
         "maxRank": 3,

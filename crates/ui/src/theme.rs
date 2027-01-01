@@ -1,9 +1,11 @@
 use gpui_kit::component::{Theme, ThemeMode};
 use gpui_kit::{App, Global, Hsla, px, rgb};
-use std::{borrow::Cow, time::Duration};
+use std::{borrow::Cow, sync::Arc, time::Duration};
 
 pub const FONT_FAMILY: &str = "Inter";
 pub const MONO_FONT_FAMILY: &str = "JetBrains Mono";
+
+pub const UI_ZOOM_STEPS: [f32; 6] = [1., 1.15, 1.25, 1.5, 1.75, 2.];
 
 /// Canvas and floating-control roles from the shipping TreeView/EtherView.
 /// Node dimensions are game-space geometry; controls use the window's rem scale.
@@ -323,6 +325,10 @@ pub fn init(cx: &mut App) {
     theme.colors.selection = palette.accent_deep.opacity(0.35);
     theme.mono_font_family = MONO_FONT_FAMILY.into();
     theme.mono_font_size = px(13.);
+    // The code editor's gutter takes its colour from here, not from the field.
+    Arc::make_mut(&mut theme.highlight_theme)
+        .style
+        .editor_background = Some(palette.background);
     // Components read resolved backgrounds as well as legacy solid colors.
     // Synchronizing only Base leaves sliders/checked controls at framework defaults.
     theme.tokens = theme.colors.into();
@@ -417,8 +423,6 @@ pub fn rarity_color(rarity: &str, cx: &App) -> Hsla {
         _ => rgb(0xffffff).into(),
     }
 }
-
-pub const UI_ZOOM_STEPS: [f32; 6] = [1., 1.15, 1.25, 1.5, 1.75, 2.];
 
 pub fn normalize_zoom(zoom: f32) -> f32 {
     UI_ZOOM_STEPS

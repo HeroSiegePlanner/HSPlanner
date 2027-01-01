@@ -3,7 +3,7 @@ use crate::theme::{self, TooltipTheme};
 use crate::tooltip_text::TooltipText;
 use gpui_kit::base::Selectable;
 use gpui_kit::component::{
-    Sizable,
+    Disableable, Sizable,
     button::{Button, ButtonCustomVariant, ButtonVariants},
     input::{Input, Textarea},
     select::{Select, SelectDelegate, SelectItem},
@@ -140,6 +140,21 @@ pub fn modal_button(
     cx: &App,
 ) -> Button {
     command_button(id, label, tone, ButtonSize::Regular, cx)
+}
+
+/// The one commit of a decision area: gold only while it can be pressed.
+pub fn commit_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    is_enabled: bool,
+    cx: &App,
+) -> Button {
+    let tone = if is_enabled {
+        ButtonTone::Primary
+    } else {
+        ButtonTone::Neutral
+    };
+    modal_button(id, label, tone, cx).disabled(!is_enabled)
 }
 
 /// One pill of a group with persistent selection: picker tabs, filter chips, toggles.

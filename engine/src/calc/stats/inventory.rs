@@ -5,6 +5,11 @@ use std::borrow::Cow;
 const RANDOM_ELEMENT_KEY: &str = "random_skill_element";
 const ALL_SKILLS_CLASS_KEY: &str = "all_skills_class";
 
+thread_local! {
+    static AUGMENT_UPTIMES: std::cell::RefCell<Option<HashMap<String, Ranged>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
 // Rolled keys stay inert until the user says what the item landed on.
 // The resolved all_skills_{class} only pays out for a build of that class.
 fn resolved_stat_key<'a>(
@@ -19,16 +24,50 @@ fn resolved_stat_key<'a>(
     }
 }
 
+// ---------- one item ----------
+
+/// The Defense of one item with its own percents, as the game shows it on the item.
+pub fn item_defense(slot: &str, base: &ItemBase, item: Option<&EquippedItem>) -> Option<Ranged> {
+    base.defense_min?;
+    item_own_total("defense", slot, base, item)
+}
+
+/// The same for its chance to block.
+pub fn item_block(slot: &str, base: &ItemBase, item: Option<&EquippedItem>) -> Option<Ranged> {
+    item_own_total("block_chance", slot, base, item)
+}
+
+// ponytail: amounts per level count as on level 100, like on the other lines of a tooltip.
+fn item_own_total(
+    stat_key: &str,
+    slot: &str,
+    base: &ItemBase,
+    item: Option<&EquippedItem>,
+) -> Option<Ranged> {
+    let worn = item.cloned().unwrap_or_else(|| EquippedItem {
+        base_id: base.id.clone(),
+        ..Default::default()
+    });
+    let mut stats = SourceMap::new();
+    let alone = Inventory::from([(slot.to_owned(), worn)]);
+    apply_inventory(&alone, 100, &mut SourceMap::new(), &mut stats);
+    let mut sources = stats.get(stat_key)?.iter();
+    let own = sources.find(|source| source.label == base.name)?;
+    Some(own.value)
+}
+
 // ---------- inventory loop ----------
 
 // Pushes implicit/affix/forge/runeword/socket/augment contributions; set bonuses
 // come later. Returns `weapon_has_attack_speed` so baseline can skip default APS.
 pub fn apply_inventory(
     inventory: &Inventory,
+    level: u32,
     attr_sources: &mut SourceMap,
     stat_sources: &mut SourceMap,
 ) -> bool {
     let mut weapon_has_attack_speed = false;
+    let per_level = f64::from(level) / 100.0;
 
     for (slot_key, item, is_mirror) in data::inventory_entries(inventory) {
         let Some(base) = data::get_item(&item.base_id) else {
@@ -40,12 +79,10 @@ pub fn apply_inventory(
             base.name.clone()
         };
 
-        // Runeword suppresses per-socket gem contributions and implicit scaling.
+        // Runeword suppresses per-socket gem contributions.
         let socketed_refs: Vec<Option<&str>> = item.socketed.iter().map(|s| s.as_deref()).collect();
         let runeword = data::detect_runeword(base, &socketed_refs);
-        let scale_implicit = runeword.is_none();
-        let can_sf = data::can_star_forge(slot_key, &base.rarity);
-        let effective_stars: Option<u32> = if can_sf { item.stars } else { None };
+        let effective_stars = data::effective_stars(slot_key, base, item);
 
         let aps_in_implicit = base
             .implicit
@@ -56,38 +93,46 @@ pub fn apply_inventory(
             weapon_has_attack_speed = true;
         }
 
-        let ed_override = item.implicit_overrides.get("enhanced_defense").copied();
-        let ed_raw = base
-            .implicit
-            .as_ref()
-            .and_then(|m| m.get("enhanced_defense"))
-            .copied();
-        let ed_scaled: Option<Ranged> = match (ed_override, ed_raw) {
-            (Some(ov), _) => Some((ov, ov)),
-            (None, Some(raw)) if scale_implicit => Some(apply_stars_to_ranged_value(
-                raw.as_ranged(),
-                "enhanced_defense",
-                effective_stars,
-            )),
-            (None, Some(raw)) => Some(raw.as_ranged()),
-            (None, None) => None,
-        };
-        if let Some(eff) =
-            compute_item_effective_defense(base.defense_min, base.defense_max, ed_scaled)
-        {
-            if !is_zero(eff) {
-                push_source(
-                    stat_sources,
-                    "defense",
-                    SourceContribution {
-                        label: item_name.clone(),
-                        source_type: SourceType::Item,
-                        value: eff,
-                        forge: None,
-                    },
-                );
+        let mut defense = data::starred_defense(slot_key, base, Some(item)).unwrap_or_default();
+        let mut enhanced: Vec<SourceContribution> = Vec::new();
+        let base_block = base.block_chance.unwrap_or_default();
+        let (mut block, mut increased_block) = ((base_block, base_block), (0.0, 0.0));
+        // The percents of Defense and block multiply all the item gives, not only its base.
+        let mut add = |attr_sources: &mut SourceMap,
+                       stat_sources: &mut SourceMap,
+                       stat_key: &str,
+                       value: Ranged,
+                       label: String,
+                       source_type: SourceType,
+                       forge: Option<Forge>| match stat_key {
+            "defense" => defense = (defense.0 + value.0, defense.1 + value.1),
+            "block_chance" => block = (block.0 + value.0, block.1 + value.1),
+            "increased_block_chance" => {
+                increased_block = (increased_block.0 + value.0, increased_block.1 + value.1);
             }
-        }
+            "enhanced_defense" | "enhanced_defense_based_on_level" => {
+                let share = match stat_key {
+                    "enhanced_defense" => 1.0,
+                    _ => per_level,
+                };
+                enhanced.push(SourceContribution {
+                    label,
+                    source_type,
+                    value: (value.0 * share, value.1 * share),
+                    forge,
+                });
+            }
+            _ if stat_def(stat_key).is_some_and(StatDef::stays_on_item) => {}
+            _ => apply_contribution(
+                attr_sources,
+                stat_sources,
+                stat_key,
+                value,
+                label,
+                source_type,
+                forge,
+            ),
+        };
 
         if let Some(implicit) = base.implicit.as_ref() {
             for (stat_key, value) in implicit.iter() {
@@ -109,12 +154,11 @@ pub fn apply_inventory(
                     .copied();
                 let scaled: Ranged = match override_val {
                     Some(ov) => (ov, ov),
-                    None if scale_implicit => {
+                    None => {
                         apply_stars_to_ranged_value(value.as_ranged(), stat_key, effective_stars)
                     }
-                    None => value.as_ranged(),
                 };
-                apply_contribution(
+                add(
                     attr_sources,
                     stat_sources,
                     stat_key,
@@ -126,7 +170,7 @@ pub fn apply_inventory(
             }
         }
 
-        // User-added overrides for keys not in base.implicit; ED handled above.
+        // User-added overrides for keys not in base.implicit.
         for (stat_key, &value) in item.implicit_overrides.iter() {
             if let Some(implicit) = base.implicit.as_ref() {
                 if implicit.contains_key(stat_key)
@@ -143,10 +187,7 @@ pub fn apply_inventory(
                     continue;
                 }
             }
-            if stat_key == "enhanced_defense" {
-                continue;
-            }
-            apply_contribution(
+            add(
                 attr_sources,
                 stat_sources,
                 stat_key,
@@ -194,7 +235,7 @@ pub fn apply_inventory(
                 continue;
             }
             let label = format!("{} ({})", affix.name, item_name);
-            apply_contribution(
+            add(
                 attr_sources,
                 stat_sources,
                 stat_key.as_ref(),
@@ -205,10 +246,10 @@ pub fn apply_inventory(
             );
         }
 
-        if can_sf {
+        if data::accepts_crystal(slot_key, &base.rarity) {
             if let Some(forge_kind) = data::forge_kind_for(&base.rarity) {
                 for eq in item.forged_mods.iter() {
-                    let Some(mod_def) = data::get_crystal_mod(&eq.affix_id) else {
+                    let Some(mod_def) = data::get_crystal_mod_on(base, &eq.affix_id) else {
                         continue;
                     };
                     let Some(stat_key) = mod_def.stat_key.as_deref() else {
@@ -217,12 +258,12 @@ pub fn apply_inventory(
                     let ranged: Ranged = if let Some(cv) = eq.custom_value {
                         (cv, cv)
                     } else {
-                        rolled_affix_range(mod_def)
+                        rolled_affix_range(&mod_def)
                     };
                     if is_zero(ranged) {
                         continue;
                     }
-                    apply_contribution(
+                    add(
                         attr_sources,
                         stat_sources,
                         stat_key,
@@ -243,11 +284,15 @@ pub fn apply_inventory(
         if let Some(rw) = runeword {
             let label = format!("{} ({})", rw.name, item_name);
             for (stat_key, value) in rw.stats.iter() {
-                apply_contribution(
+                let rolled = item
+                    .runeword_overrides
+                    .get(stat_key)
+                    .map_or_else(|| value.as_ranged(), |&pinned| (pinned, pinned));
+                add(
                     attr_sources,
                     stat_sources,
                     stat_key,
-                    value.as_ranged(),
+                    rolled,
                     label.clone(),
                     SourceType::Item,
                     None,
@@ -258,48 +303,48 @@ pub fn apply_inventory(
                 let Some(id) = slot_id_opt.as_deref() else {
                     continue;
                 };
-                let socketable = data::get_socketable_by_id(id);
-                let (source_name, source_stats): (String, &std::collections::HashMap<String, f64>) =
-                    match socketable {
-                        Some(data::Socketable::Gem(g)) => (g.name.clone(), &g.stats),
-                        Some(data::Socketable::Rune(r)) => (r.name.clone(), &r.stats),
-                        None => continue,
-                    };
-                let is_rainbow = item
-                    .socket_types
-                    .get(i)
-                    .copied()
-                    .unwrap_or(SocketType::Normal)
-                    == SocketType::Rainbow
-                    || base
-                        .rainbow_sockets
-                        .as_ref()
-                        .is_some_and(|r| r.contains(&(i as u32 + 1)));
-                let transform = base.socket_transforms.as_ref().and_then(|m| m.get(id));
-                let effective_stats: &std::collections::HashMap<String, f64> =
-                    transform.unwrap_or(source_stats);
-                let socket_label = {
-                    let mut s = format!("{} in {} #{}", source_name, item_name, i + 1);
-                    if is_rainbow {
-                        s.push_str(" (Rainbow)");
-                    }
-                    if transform.is_some() {
-                        s.push_str(" (Transform)");
-                    }
-                    s
+                let source_name = match data::get_socketable_by_id(id) {
+                    Some(data::Socketable::Gem(g)) => &g.name,
+                    Some(data::Socketable::Rune(r)) => &r.name,
+                    None => continue,
                 };
-                for (stat_key, &raw_value) in effective_stats.iter() {
-                    let v = socket_stat_value(raw_value, is_rainbow);
-                    apply_contribution(
+                let is_rainbow = is_rainbow_socket(item, base, i);
+                for (stat_key, value, is_added) in socket_stats(item, base, i, id) {
+                    let kind = match (is_added, is_rainbow) {
+                        (true, _) => " (Transform)",
+                        (false, true) => " (Rainbow)",
+                        (false, false) => "",
+                    };
+                    add(
                         attr_sources,
                         stat_sources,
                         stat_key,
-                        (v, v),
-                        socket_label.clone(),
+                        value,
+                        format!("{source_name} in {item_name} #{}{kind}", i + 1),
                         SourceType::Socket,
                         None,
                     );
                 }
+            }
+        }
+
+        let defense = item_total(defense, sum_contributions(&enhanced));
+        let block = item_total(block, increased_block);
+        for (key, value) in [("defense", defense), ("block_chance", block)] {
+            push_source(
+                stat_sources,
+                key,
+                SourceContribution {
+                    label: item_name.clone(),
+                    source_type: SourceType::Item,
+                    value,
+                    forge: None,
+                },
+            );
+        }
+        if matches!(slot_key, "amulet" | "ring_1" | "ring_2") || data::is_charm_slot(slot_key) {
+            for source in enhanced {
+                push_source(stat_sources, "enhanced_defense", source);
             }
         }
 
@@ -317,11 +362,6 @@ pub fn apply_inventory(
     }
 
     weapon_has_attack_speed
-}
-
-thread_local! {
-    static AUGMENT_UPTIMES: std::cell::RefCell<Option<HashMap<String, Ranged>>> =
-        const { std::cell::RefCell::new(None) };
 }
 
 /// RAII guard scaling switched-on proc buffs by their uptime; !Send.

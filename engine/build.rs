@@ -2,15 +2,15 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+// Bundled: upstream no longer guarantees its model download URLs (robertknight/ocrs#282).
+#[cfg(feature = "ocr")]
+const OCR_MODELS: &[&str] = &["text-detection.onnx", "text-recognition.onnx"];
+
 fn main() {
     emit_data_includes();
     #[cfg(feature = "ocr")]
     emit_ocr_includes();
 }
-
-// Bundled: upstream no longer guarantees its model download URLs (robertknight/ocrs#282).
-#[cfg(feature = "ocr")]
-const OCR_MODELS: &[&str] = &["text-detection.onnx", "text-recognition.onnx"];
 
 #[cfg(feature = "ocr")]
 fn emit_ocr_includes() {
@@ -52,9 +52,11 @@ fn emit_data_includes() {
 
     let singletons: &[(&str, &str)] = &[
         ("AFFIXES_JSON", "affixes.json"),
+        ("AFFIX_PROCS_JSON", "affix-procs.json"),
         ("AFFIX_TAGS_JSON", "affix-tags.json"),
         ("AUGMENTS_JSON", "augments.json"),
         ("CRYSTALS_JSON", "crystals.json"),
+        ("DROPS_JSON", "drops.json"),
         ("GAME_CONFIG_JSON", "game-config.json"),
         ("INCARNATION_NODES_JSON", "incarnation-nodes.json"),
         ("ITEM_GRANTED_SKILLS_JSON", "item-granted-skills.json"),

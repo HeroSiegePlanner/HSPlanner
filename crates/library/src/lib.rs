@@ -1,11 +1,17 @@
-use hsplanner_ui::i18n::{Locale, tr, trf};
-use hsplanner_ui::scroll::PageScroll;
-use hsplanner_ui::tooltip::CursorTooltipExt;
+use hsplanner_ui::i18n::{Locale, error_for, language, tr, trf};
+use hsplanner_ui::scroll::{PageScroll, side_scroll};
+mod create;
 mod dialogs;
+mod import;
+mod places;
 mod query;
+pub mod share;
+pub mod site;
 use dialogs::EditKind;
 mod presentation;
-use gpui_kit::base::{Disableable, Selectable};
+#[cfg(test)]
+mod view_tests;
+use gpui_kit::base::{Disableable, Selectable, TestSupportExt};
 use gpui_kit::component::{
     Sizable,
     button::{Button, ButtonCustomVariant, ButtonVariants},
@@ -15,8 +21,18 @@ use gpui_kit::{prelude::*, *};
 use hsplanner_build::{library::SavedBuild, session::Session};
 use hsplanner_ui::controls::PlannerControl;
 use hsplanner_ui::theme::TooltipTheme;
-use presentation::{label, navigation, portrait, toolbar_button};
+use presentation::{class_name, label, navigation, portrait, toolbar_button};
 use std::{cell::RefCell, cmp::Reverse};
+
+// Column widths in the design's 13 px units.
+const PLACES: f32 = 240.;
+const PREVIEW: f32 = 360.;
+const STAR: f32 = 28.;
+const CLASS: f32 = 130.;
+const LEVEL: f32 = 64.;
+const MODIFIED: f32 = 140.;
+/// A star, a portrait, a readable name and a level.
+const NARROW_LIST: f32 = 320.;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum SortColumn {
@@ -80,19 +96,38 @@ impl LibrarySort {
         match self.column {
             SortColumn::Favorite => SortKey::Number(u32::from(build.favorite)),
             SortColumn::Name => SortKey::Text(build.name.to_lowercase()),
-            SortColumn::Class => SortKey::Text(
-                build
-                    .class_id
-                    .as_deref()
-                    .and_then(hsplanner_engine::calc::data::get_class)
-                    .map(|class| class.name.as_str())
-                    .unwrap_or(tr("library.unknown"))
-                    .to_lowercase(),
-            ),
+            SortColumn::Class => {
+                SortKey::Text(class_name(build.class_id.as_deref()).to_lowercase())
+            }
             SortColumn::Level => SortKey::Number(query::build_summary(build).0),
             SortColumn::Modified => SortKey::Text(build.updated_at.clone()),
         }
     }
+}
+
+/// What fits beside the preview; the date and then the class give way to the name.
+struct Fit {
+    /// Folders sit above the list instead of beside it.
+    stacked: bool,
+    class: bool,
+    modified: bool,
+}
+
+impl Fit {
+    fn new(window: &Window) -> Self {
+        let list = window.viewport_size().width / window.rem_size() * 13. - PREVIEW - PLACES;
+        let stacked = list < NARROW_LIST;
+        let list = if stacked { list + PLACES } else { list };
+        Self {
+            stacked,
+            class: list >= NARROW_LIST + CLASS,
+            modified: list >= NARROW_LIST + CLASS + MODIFIED,
+        }
+    }
+}
+
+fn column(width: f32) -> Div {
+    div().w(rems(width / 13.)).flex_none().flex()
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
@@ -105,9 +140,6 @@ pub struct Opened;
 pub struct LibraryView {
     session: Entity<Session>,
     search: Entity<InputState>,
-    name: Entity<InputState>,
-    tags: Entity<InputState>,
-    code: Entity<InputState>,
     selected: Option<String>,
     folder: Option<String>,
     favorites: bool,
@@ -119,8 +151,6 @@ pub struct LibraryView {
     preview_task: Option<Task<()>>,
     preview_revision: u64,
     active: bool,
-    editing: bool,
-    importing: bool,
     recent: bool,
     high_level: bool,
     unfiled: bool,
@@ -134,82 +164,13 @@ pub struct LibraryView {
 }
 impl EventEmitter<Opened> for LibraryView {}
 
-/// Translate domain diagnostics at the presentation boundary, keeping stored errors
-/// independent of the current language and preserving low-level details.
+/// An error is a translation key or, from the build crate, a text in English.
 fn render_error(error: &str) -> String {
-    match error {
-        "library.select_folder" | "Select a folder" => tr("library.select_folder").to_owned(),
-        "library.select_build" | "Select a build" => tr("library.select_build").to_owned(),
-        "library.error.build_limit" | "The library already contains 1,000 builds." => {
-            tr("library.error.build_limit").to_owned()
-        }
-        "library.error.folder_limit" | "The library already contains 500 folders." => {
-            tr("library.error.folder_limit").to_owned()
-        }
-        "library.error.missing_folder" | "Folder no longer exists." => {
-            tr("library.error.missing_folder").to_owned()
-        }
-        "library.error.missing_parent" | "Parent folder no longer exists." => {
-            tr("library.error.missing_parent").to_owned()
-        }
-        "library.error.missing_build" | "Build no longer exists." => {
-            tr("library.error.missing_build").to_owned()
-        }
-        "library.error.enter_name" | "Enter a name." => tr("library.error.enter_name").to_owned(),
-        "library.error.save_first" | "Save this build first." => {
-            tr("library.error.save_first").to_owned()
-        }
-        "library.error.share_size" | "This build is too large to share as a code." => {
-            tr("library.error.share_size").to_owned()
-        }
-        "library.error.code_size" | "Build code is too large." => {
-            tr("library.error.code_size").to_owned()
-        }
-        "library.error.invalid_code" | "Invalid build code." => {
-            tr("library.error.invalid_code").to_owned()
-        }
-        "library.error.expanded_size" | "Build code expands beyond the supported size." => {
-            tr("library.error.expanded_size").to_owned()
-        }
-        "library.error.invalid_text" | "Invalid text in build code." => {
-            tr("library.error.invalid_text").to_owned()
-        }
-        "library.error.invalid_data" | "Invalid build data." => {
-            tr("library.error.invalid_data").to_owned()
-        }
-        "library.error.code_version" | "Unsupported build code version." => {
-            tr("library.error.code_version").to_owned()
-        }
-        "library.error.incomplete_code" | "Incomplete build code." => {
-            tr("library.error.incomplete_code").to_owned()
-        }
-        "library.error.tree_nodes" | "Too many tree nodes." => {
-            tr("library.error.tree_nodes").to_owned()
-        }
-        "library.error.equipment" | "Invalid equipment list." => {
-            tr("library.error.equipment").to_owned()
-        }
-        "library.error.slots" | "Too many equipment slots." => tr("library.error.slots").to_owned(),
-        "library.error.item" | "Invalid equipped item." => tr("library.error.item").to_owned(),
-        "library.error.escaped_code" | "Invalid escaped build code." => {
-            tr("library.error.escaped_code").to_owned()
-        }
-        "library.error.code_text" | "Invalid build code text." => {
-            tr("library.error.code_text").to_owned()
-        }
-        _ => {
-            if let Some(field) = error.strip_prefix("Missing or invalid build field: ") {
-                trf("library.error.build_field", &[("field", field.to_owned())])
-            } else if let Some(detail) = error.strip_prefix("Invalid build fields: ") {
-                trf(
-                    "library.error.build_fields",
-                    &[("detail", detail.to_owned())],
-                )
-            } else {
-                trf("library.error.action", &[("detail", error.to_owned())])
-            }
-        }
+    if error.starts_with("library.") || error.starts_with("site.") {
+        return tr(error).to_owned();
     }
+    error_for(language(), error)
+        .unwrap_or_else(|| trf("library.error.action", &[("detail", error.to_owned())]))
 }
 
 fn localized_input(
@@ -228,9 +189,6 @@ fn localized_input(
 impl LibraryView {
     pub fn new(session: Entity<Session>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let search = cx.new(|cx| localized_input("library.search_placeholder", window, cx));
-        let name = cx.new(|cx| localized_input("library.name_placeholder", window, cx));
-        let tags = cx.new(|cx| localized_input("library.tags_placeholder", window, cx));
-        let code = cx.new(|cx| localized_input("library.code_placeholder", window, cx));
         let subscriptions = vec![
             cx.observe(&session, |this, _, cx| {
                 this.query_cache.get_mut().invalidate();
@@ -258,9 +216,6 @@ impl LibraryView {
         let mut view = Self {
             session,
             search,
-            name,
-            tags,
-            code,
             selected: None,
             folder: None,
             favorites: false,
@@ -272,8 +227,6 @@ impl LibraryView {
             preview_task: None,
             preview_revision: 0,
             active: true,
-            editing: false,
-            importing: false,
             recent: true,
             high_level: false,
             unfiled: false,
@@ -286,7 +239,7 @@ impl LibraryView {
             _subscriptions: subscriptions,
         };
         if let Some(build) = initial {
-            view.select(&build, window, cx);
+            view.select(build.id, cx);
         }
         view
     }
@@ -309,15 +262,9 @@ impl LibraryView {
         cx.notify();
         self.error.is_none()
     }
-    fn select(&mut self, build: &SavedBuild, window: &mut Window, cx: &mut Context<Self>) {
-        self.selected = Some(build.id.clone());
+    fn select(&mut self, id: String, cx: &mut Context<Self>) {
+        self.selected = Some(id);
         self.refresh_preview(cx);
-        self.name.update(cx, |input, cx| {
-            input.set_value(build.name.clone(), window, cx)
-        });
-        self.tags.update(cx, |input, cx| {
-            input.set_value(build.tags.join(", "), window, cx)
-        });
         cx.notify();
     }
     pub fn set_active(&mut self, active: bool, cx: &mut Context<Self>) {
@@ -355,8 +302,8 @@ impl LibraryView {
 
     fn sort_by(&mut self, column: SortColumn, cx: &mut Context<Self>) {
         self.sort.select(column);
-        // Sorting changes only presentation. Keep the selected ID, preview and
-        // editing state, and keep its row on the visible page after reordering.
+        // Sorting changes only presentation. Keep the selected ID and preview,
+        // and keep its row on the visible page after reordering.
         self.page = self
             .filtered_builds(cx)
             .iter()
@@ -453,7 +400,6 @@ impl LibraryView {
             return false;
         }
         self.selected = builds.first().map(|build| build.id.clone());
-        self.editing = false;
         self.refresh_preview(cx);
         true
     }
@@ -513,68 +459,6 @@ impl LibraryView {
             tr("library.all_builds").into()
         }
     }
-    fn folder_destinations(&self, build_id: &str, cx: &Context<Self>) -> Div {
-        let p = cx.global::<TooltipTheme>();
-        let destinations = std::iter::once((None, tr("library.unfiled").to_string())).chain(
-            self.session
-                .read(cx)
-                .state()
-                .library
-                .folders
-                .iter()
-                .map(|folder| (Some(folder.id.clone()), folder.name.clone())),
-        );
-        div()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(label(tr("library.move_to_folder"), p.faint))
-            .children(destinations.map(|(folder, name)| {
-                let id = build_id.to_string();
-                Button::new(SharedString::from(format!(
-                    "move-to-{}",
-                    folder.as_deref().unwrap_or("unfiled")
-                )))
-                .planner_style(cx)
-                .label(name)
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.apply(cx, |session| {
-                        session.edit_library(|library| {
-                            let build = library.build_mut(&id)?;
-                            build.folder_id = folder.clone();
-                            build.updated_at = hsplanner_build::library::now();
-                            Ok(())
-                        })
-                    });
-                }))
-            }))
-    }
-
-    fn share(&mut self, id: &str, cx: &mut Context<Self>) {
-        let result = self
-            .session
-            .read(cx)
-            .state()
-            .library
-            .build(id)
-            .ok_or_else(|| "library.error.missing_build".to_string())
-            .and_then(|build| {
-                hsplanner_build::codec::encode_loadouts(
-                    &build.snapshot,
-                    &build.notes(),
-                    &build.loadouts,
-                )
-            });
-        self.error = match result {
-            Ok(code) => {
-                cx.write_to_clipboard(ClipboardItem::new_string(code));
-                None
-            }
-            Err(error) => Some(error),
-        };
-        cx.notify();
-    }
-
     fn open(&mut self, id: String, cx: &mut Context<Self>) {
         if self.apply(cx, |session| session.open(&id)) {
             cx.emit(Opened);
@@ -582,7 +466,8 @@ impl LibraryView {
     }
 }
 impl Render for LibraryView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let fit = Fit::new(window);
         let palette = cx.global::<TooltipTheme>();
         let (panel, border, muted, accent, negative) = (
             palette.panel,
@@ -595,12 +480,6 @@ impl Render for LibraryView {
         let builds = self.filtered_builds(cx);
         let count = builds.len();
         let total = library.builds.len();
-        let favorite_count = library.builds.iter().filter(|b| b.favorite).count();
-        let unfiled_count = library
-            .builds
-            .iter()
-            .filter(|b| b.folder_id.is_none())
-            .count();
         let mut all_tags = library
             .builds
             .iter()
@@ -609,13 +488,6 @@ impl Render for LibraryView {
         all_tags.sort();
         all_tags.dedup();
         let active_id = self.session.read(cx).draft().build_id.clone();
-        let folders = &library.folders;
-        let mut folder_counts = std::collections::HashMap::new();
-        for build in &library.builds {
-            if let Some(folder) = &build.folder_id {
-                *folder_counts.entry(folder.as_str()).or_insert(0usize) += 1;
-            }
-        }
         let selected = self.selected.as_deref().and_then(|id| library.build(id));
         let rows = builds
             .into_iter()
@@ -629,6 +501,7 @@ impl Render for LibraryView {
                 let select_id = id.clone();
                 div()
                     .id(SharedString::from(format!("build-{id}")))
+                    .test_support()
                     .relative()
                     .min_h(rems(60. / 13.))
                     .py_2p5()
@@ -642,18 +515,7 @@ impl Render for LibraryView {
                     })
                     .hover(|row| row.bg(palette.panel_secondary))
                     .cursor_pointer()
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        let build = this
-                            .session
-                            .read(cx)
-                            .state()
-                            .library
-                            .build(&select_id)
-                            .cloned();
-                        if let Some(build) = build {
-                            this.select(&build, window, cx);
-                        }
-                    }))
+                    .on_click(cx.listener(move |this, _, _, cx| this.select(select_id.clone(), cx)))
                     .px_4()
                     .flex()
                     .items_center()
@@ -680,7 +542,7 @@ impl Render for LibraryView {
                             }))
                             .border_0()
                             .bg(palette.background.opacity(0.))
-                            .w(rems(28. / 13.))
+                            .w(rems(STAR / 13.))
                             .flex_none()
                             .p_0()
                             .accessibility_label(tr("library.toggle_favorite"))
@@ -729,276 +591,16 @@ impl Render for LibraryView {
                                     })),
                             ),
                     )
-                    .child(
-                        div().w(rems(130. / 13.)).flex_none().child(label(
-                            build
-                                .class_id
-                                .clone()
-                                .unwrap_or_else(|| tr("library.unknown").into()),
-                            muted,
-                        )),
-                    )
-                    .child(
-                        div()
-                            .w(rems(64. / 13.))
-                            .flex_none()
-                            .child(label(format!("{level}/{points}"), muted)),
-                    )
-                    .child(
-                        div().w(rems(140. / 13.)).flex_none().child(label(
-                            build
-                                .updated_at
-                                .replace('T', " ")
-                                .chars()
-                                .take(16)
-                                .collect::<String>(),
-                            muted,
-                        )),
-                    )
+                    .when(fit.class, |row| {
+                        let class = class_name(build.class_id.as_deref());
+                        row.child(column(CLASS).child(label(class, muted)))
+                    })
+                    .child(column(LEVEL).child(label(format!("{level}/{points}"), muted)))
+                    .when(fit.modified, |row| {
+                        let modified: String = build.updated_at.chars().take(16).collect();
+                        row.child(column(MODIFIED).child(label(modified.replace('T', " "), muted)))
+                    })
             });
-        let mut details = div()
-            .w(rems(24.))
-            .flex_shrink_0()
-            .flex()
-            .flex_col()
-            .gap_3()
-            .p_4()
-            .border_l_1()
-            .border_color(border)
-            .child(div().text_lg().child(tr("library.build_details")))
-            .child(Input::new(&self.name).planner_style(cx))
-            .child(
-                div()
-                    .flex()
-                    .gap_2()
-                    .child(
-                        Button::new("new-build")
-                            .planner_style(cx)
-                            .bg(hsplanner_ui::theme::chrome_gold_surface())
-                            .text_color(cx.global::<TooltipTheme>().accent_hot)
-                            .border_color(cx.global::<TooltipTheme>().accent_deep)
-                            .label(tr("library.new_build"))
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                let name = this.name.read(cx).value().to_string();
-                                if this.apply(cx, |s| s.new_build(&name).map(|_| ())) {
-                                    cx.emit(Opened);
-                                }
-                            })),
-                    )
-                    .child(
-                        Button::new("new-folder")
-                            .planner_style(cx)
-                            .label(tr("library.new_folder"))
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                let name = this.name.read(cx).value().to_string();
-                                let parent = this.folder.clone();
-                                this.apply(cx, |s| {
-                                    s.edit_library(|l| l.create_folder(&name, parent).map(|_| ()))
-                                });
-                            })),
-                    ),
-            );
-        if let Some(build) = selected {
-            let rename = build.id.clone();
-            let tags = build.id.clone();
-            let duplicate = build.id.clone();
-            let favorite = build.id.clone();
-            let remove = build.id.clone();
-            details = details
-                .child(
-                    Button::new("rename-build")
-                        .planner_style(cx)
-                        .label(tr("library.rename_selected"))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            let name = this.name.read(cx).value().to_string();
-                            this.apply(cx, |s| s.edit_library(|l| l.rename(&rename, &name)));
-                        })),
-                )
-                .child(Input::new(&self.tags).planner_style(cx))
-                .child(
-                    Button::new("save-tags")
-                        .planner_style(cx)
-                        .label(tr("library.save_tags"))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            let value = this.tags.read(cx).value().to_string();
-                            this.apply(cx, |s| s.edit_library(|l| l.set_tags(&tags, &value)));
-                        })),
-                )
-                .child(self.folder_destinations(&build.id, cx))
-                .child(
-                    Button::new("duplicate-build")
-                        .planner_style(cx)
-                        .label(tr("library.duplicate"))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.apply(cx, |s| {
-                                s.edit_library(|l| l.duplicate(&duplicate).map(|_| ()))
-                            });
-                        })),
-                )
-                .child(
-                    Button::new("favorite-build")
-                        .planner_style(cx)
-                        .label(if build.favorite {
-                            tr("library.remove_favorite")
-                        } else {
-                            tr("library.add_favorite")
-                        })
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.apply(cx, |s| {
-                                s.edit_library(|l| {
-                                    let b = l.build_mut(&favorite)?;
-                                    b.favorite = !b.favorite;
-                                    Ok(())
-                                })
-                            });
-                        })),
-                )
-                .child(
-                    Button::new("delete-build")
-                        .planner_style(cx)
-                        .label(tr("library.delete_selected"))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.apply(cx, |s| {
-                                s.remove_build(&remove);
-                                Ok(())
-                            });
-                            this.selected = None;
-                        })),
-                );
-        }
-        let mut folder_list = div()
-            .w_full()
-            .flex_shrink_0()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .p_3()
-            .border_r_1()
-            .border_color(border)
-            .child(label(tr("library.sidebar_title"), accent))
-            .child(div().pt_3().child(label(tr("library.smart"), muted)))
-            .child(
-                navigation(
-                    "recent",
-                    tr("library.nav_recent"),
-                    total.min(12),
-                    self.recent,
-                    cx,
-                )
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.recent = true;
-                    this.unfiled = false;
-                    this.favorites = false;
-                    this.folder = None;
-                    this.page = 0;
-                    this.reconcile_selection(cx);
-                    cx.notify();
-                })),
-            )
-            .child(
-                navigation(
-                    "all-builds",
-                    tr("library.nav_all"),
-                    total,
-                    !self.recent && !self.unfiled && !self.favorites && self.folder.is_none(),
-                    cx,
-                )
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.folder = None;
-                    this.recent = false;
-                    this.unfiled = false;
-                    this.favorites = false;
-                    this.page = 0;
-                    this.reconcile_selection(cx);
-                    cx.notify();
-                })),
-            )
-            .child(
-                navigation(
-                    "favorites",
-                    tr("library.nav_favorites"),
-                    favorite_count,
-                    self.favorites,
-                    cx,
-                )
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.favorites = true;
-                    this.recent = false;
-                    this.unfiled = false;
-                    this.folder = None;
-                    this.page = 0;
-                    this.reconcile_selection(cx);
-                    cx.notify();
-                })),
-            );
-        folder_list = folder_list
-            .child(
-                navigation(
-                    "unfiled",
-                    tr("library.nav_unfiled"),
-                    unfiled_count,
-                    self.unfiled,
-                    cx,
-                )
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.unfiled = true;
-                    this.recent = false;
-                    this.favorites = false;
-                    this.folder = None;
-                    this.page = 0;
-                    this.reconcile_selection(cx);
-                    cx.notify();
-                })),
-            )
-            .child(div().pt_3().child(label(tr("library.folders"), muted)));
-        for folder in folders {
-            let id = folder.id.clone();
-            let folder_count = folder_counts.get(id.as_str()).copied().unwrap_or(0);
-            folder_list = folder_list.child(
-                navigation(
-                    SharedString::from(format!("folder-{id}")),
-                    &format!("▱ {}", folder.name),
-                    folder_count,
-                    self.folder.as_ref() == Some(&id),
-                    cx,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.folder = Some(id.clone());
-                    this.recent = false;
-                    this.unfiled = false;
-                    this.favorites = false;
-                    this.page = 0;
-                    this.reconcile_selection(cx);
-                    cx.notify();
-                })),
-            );
-        }
-        if let Some(id) = self.folder.clone() {
-            let remove = id.clone();
-            folder_list = folder_list
-                .child(
-                    Button::new("rename-folder")
-                        .planner_style(cx)
-                        .label(tr("library.rename_folder"))
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.edit_dialog(EditKind::RenameFolder, window, cx)
-                        })),
-                )
-                .child(
-                    Button::new("delete-folder")
-                        .planner_style(cx)
-                        .label(tr("library.remove_folder"))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.apply(cx, |s| {
-                                s.edit_library(|l| {
-                                    l.remove_folder(&remove, false);
-                                    Ok(())
-                                })
-                            });
-                            this.folder = None;
-                        })),
-                );
-        }
         let listing = div()
             .id("library-list")
             .page_scroll(&self.list_scroll)
@@ -1042,38 +644,33 @@ impl Render for LibraryView {
                         cx.notify();
                     })),
             );
-        let mut filter_bar = div()
-            .py_2p5()
-            .px_4()
-            .flex()
-            .items_center()
-            .gap_2()
-            .border_b_1()
-            .border_color(border)
-            .child(label(tr("library.filter"), muted))
-            .child(
-                Button::new("clear-tags")
-                    .planner_style(cx)
-                    .small()
-                    .rounded_full()
-                    .label(tr("library.all_filter"))
-                    .border_color(if self.active_tag.is_none() && !self.high_level {
-                        palette.accent_deep
-                    } else {
-                        border
-                    })
-                    .text_color(palette.accent_hot)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.active_tag = None;
-                        this.high_level = false;
-                        this.page = 0;
-                        this.reconcile_selection(cx);
-                        cx.notify();
-                    })),
-            );
+        let chosen_chip = self.active_tag.as_ref().and_then(|active| {
+            let position = all_tags.iter().position(|tag| tag == active);
+            position.map(|index| index + 1)
+        });
+        let mut chips = div().id("library-filters-scroll").flex().gap_2().child(
+            Button::new("clear-tags")
+                .planner_style(cx)
+                .small()
+                .rounded_full()
+                .label(tr("library.all_filter"))
+                .border_color(if self.active_tag.is_none() && !self.high_level {
+                    palette.accent_deep
+                } else {
+                    border
+                })
+                .text_color(palette.accent_hot)
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.active_tag = None;
+                    this.high_level = false;
+                    this.page = 0;
+                    this.reconcile_selection(cx);
+                    cx.notify();
+                })),
+        );
         for tag in all_tags {
             let chosen = self.active_tag.as_ref() == Some(&tag);
-            filter_bar = filter_bar.child(
+            chips = chips.child(
                 Button::new(SharedString::from(format!("tag-{tag}")))
                     .planner_style(cx)
                     .small()
@@ -1090,7 +687,7 @@ impl Render for LibraryView {
                     })),
             );
         }
-        filter_bar = filter_bar.child(
+        chips = chips.child(
             Button::new("level-filter")
                 .planner_style(cx)
                 .small()
@@ -1104,13 +701,32 @@ impl Render for LibraryView {
                     cx.notify();
                 })),
         );
-        filter_bar = filter_bar.child(div().ml_auto().child(label(
-            trf(
-                "library.filtered_count",
-                &[("count", count.to_string()), ("total", total.to_string())],
-            ),
-            accent,
-        )));
+        let shown = trf(
+            "library.filtered_count",
+            &[("count", count.to_string()), ("total", total.to_string())],
+        );
+        let selected_id = selected.map(|build| build.id.clone());
+        let preview = self.preview(selected, cx);
+        let filters = side_scroll(chips, chosen_chip, palette.background, window, cx);
+        let palette = cx.global::<TooltipTheme>();
+        let filter_bar = div()
+            .flex_none()
+            .py_2p5()
+            .px_4()
+            .flex()
+            .items_center()
+            .gap_2()
+            .border_b_1()
+            .border_color(border)
+            .child(label(tr("library.filter"), muted))
+            .child(filters)
+            .child(
+                div()
+                    .id("library-count")
+                    .test_support()
+                    .flex_none()
+                    .child(label(shown, accent)),
+            );
         let header = div()
             .py_2()
             .px_4()
@@ -1119,34 +735,30 @@ impl Render for LibraryView {
             .items_center()
             .border_b_1()
             .border_color(border)
-            .child(div().w(rems(28. / 13.)).flex_none().child(self.sort_header(
-                SortColumn::Favorite,
-                "★",
+            .child(column(STAR).child(self.sort_header(SortColumn::Favorite, "★", cx)))
+            .child(div().flex_1().flex().child(self.sort_header(
+                SortColumn::Name,
+                tr("library.name"),
                 cx,
             )))
-            .child(
-                div()
-                    .flex_1()
-                    .child(self.sort_header(SortColumn::Name, tr("library.name"), cx)),
-            )
-            .child(
-                div()
-                    .w(rems(130. / 13.))
-                    .flex_none()
-                    .child(self.sort_header(SortColumn::Class, tr("library.class"), cx)),
-            )
-            .child(div().w(rems(64. / 13.)).flex_none().child(self.sort_header(
+            .when(fit.class, |row| {
+                let title = tr("library.class");
+                row.child(column(CLASS).child(self.sort_header(SortColumn::Class, title, cx)))
+            })
+            .child(column(LEVEL).child(self.sort_header(
                 SortColumn::Level,
                 tr("library.level"),
                 cx,
             )))
-            .child(
-                div()
-                    .w(rems(140. / 13.))
-                    .flex_none()
-                    .child(self.sort_header(SortColumn::Modified, tr("library.modified"), cx)),
-            );
+            .when(fit.modified, |row| {
+                let title = tr("library.modified");
+                row.child(column(MODIFIED).child(self.sort_header(SortColumn::Modified, title, cx)))
+            });
         let import = div()
+            .id("import-build-panel")
+            .cursor_pointer()
+            .hover(|panel| panel.border_color(accent))
+            .on_click(cx.listener(|this, _, window, cx| this.import_dialog(window, cx)))
             .mx_4()
             .my_5()
             .p_6()
@@ -1165,31 +777,7 @@ impl Render for LibraryView {
                     .text_color(muted)
                     .text_sm()
                     .child(tr("library.import_help")),
-            )
-            .when(self.importing, |view| {
-                view.child(
-                    div()
-                        .mt_3()
-                        .flex()
-                        .gap_2()
-                        .child(
-                            div()
-                                .flex_1()
-                                .child(Input::new(&self.code).planner_style(cx)),
-                        )
-                        .child(
-                            Button::new("import-build")
-                                .planner_style(cx)
-                                .label(tr("library.import"))
-                                .on_click(cx.listener(|this, _, _, cx| {
-                                    let code = this.code.read(cx).value().to_string();
-                                    if this.apply(cx, |s| s.import_code(&code).map(|_| ())) {
-                                        cx.emit(Opened);
-                                    }
-                                })),
-                        ),
-                )
-            });
+            );
         let listing = listing.child(import);
         let center = div()
             .flex_1()
@@ -1199,18 +787,9 @@ impl Render for LibraryView {
             .flex()
             .flex_col()
             .bg(palette.background)
+            .child(filter_bar)
             .child(
-                div()
-                    .id("library-filters-scroll")
-                    .w_full()
-                    .h_auto()
-                    .flex_none()
-                    .overflow_x_scroll()
-                    .child(filter_bar.min_w(rems(640. / 13.))),
-            )
-            .child(
-                // Preserve the name and fixed reference columns at the minimum
-                // window size; header and rows scroll horizontally together.
+                // Below the narrowest list, header and rows scroll horizontally together.
                 div().relative().flex_1().min_w_0().min_h_0().child(
                     div()
                         .id("library-columns-scroll")
@@ -1220,7 +799,7 @@ impl Render for LibraryView {
                         .child(
                             div()
                                 .w_full()
-                                .min_w(rems(640. / 13.))
+                                .min_w(rems(NARROW_LIST / 13.))
                                 .h_full()
                                 .flex()
                                 .flex_col()
@@ -1230,11 +809,9 @@ impl Render for LibraryView {
                 ),
             )
             .when(count > 25, |v| v.child(pagination));
-        let preview = self.preview(selected, cx);
-        let open_id = selected.as_ref().map(|b| b.id.clone());
-        let share_id = selected.map(|build| build.id.clone());
+        let (open_id, share_id) = (selected_id.clone(), selected_id.clone());
         let details = div()
-            .w(rems(360. / 13.))
+            .w(rems(PREVIEW / 13.))
             .h_full()
             .flex_none()
             .flex()
@@ -1248,8 +825,7 @@ impl Render for LibraryView {
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
-                    .child(preview)
-                    .when(self.editing, |view| view.child(details)),
+                    .child(preview),
             )
             .child(
                 div()
@@ -1265,10 +841,9 @@ impl Render for LibraryView {
                             .label(tr("library.share"))
                             .disabled(share_id.is_none())
                             .opacity(if share_id.is_none() { 0.4 } else { 1. })
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                if let Some(id) = &share_id {
-                                    this.share(id, cx);
-                                }
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                let session = this.session.clone();
+                                share::open(session, share_id.clone(), window, cx);
                             })),
                     )
                     .child(
@@ -1288,7 +863,7 @@ impl Render for LibraryView {
                     ),
             );
         let sidebar = div()
-            .w(rems(240. / 13.))
+            .w(rems(PLACES / 13.))
             .flex_none()
             .h_full()
             .flex()
@@ -1302,7 +877,7 @@ impl Render for LibraryView {
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
-                    .child(folder_list),
+                    .child(self.places(false, cx)),
             )
             .child(
                 div()
@@ -1317,16 +892,28 @@ impl Render for LibraryView {
                             .child(trf("library.total_count", &[("count", total.to_string())])),
                     ),
             );
-        let body = div()
-            .w_full()
+        let main = div()
             .flex_1()
+            .min_w_0()
             .min_h_0()
             .flex()
-            .items_stretch()
-            .child(sidebar)
             .child(center)
             .child(details);
-        let selected_id = selected.as_ref().map(|b| b.id.clone());
+        let body = div().w_full().flex_1().min_h_0().flex();
+        let body = if fit.stacked {
+            let places = div()
+                .id("places-scroll")
+                .page_scroll(&self.folder_scroll)
+                .max_h(relative(0.3))
+                .flex_none()
+                .overflow_y_scroll()
+                .border_b_1()
+                .border_color(border)
+                .child(self.places(true, cx));
+            body.flex_col().child(places).child(main)
+        } else {
+            body.child(sidebar).child(main)
+        };
         let duplicate_id = selected_id.clone();
         div()
             .size_full()
@@ -1335,9 +922,12 @@ impl Render for LibraryView {
             .bg(panel)
             .child(
                 div()
-                    .h(rems(38. / 13.))
+                    .min_h(rems(38. / 13.))
+                    .flex_none()
                     .px_3()
+                    .py_1()
                     .flex()
+                    .flex_wrap()
                     .items_center()
                     .gap_2()
                     .border_b_1()
@@ -1348,9 +938,11 @@ impl Render for LibraryView {
                             .label(tr("library.toolbar_new"))
                             .text_color(accent)
                             .bg(hsplanner_ui::theme::chrome_gold_surface())
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.edit_dialog(EditKind::NewBuild, window, cx)
-                            })),
+                            .on_click(
+                                cx.listener(|this, _, window, cx| {
+                                    this.new_build_dialog(window, cx)
+                                }),
+                            ),
                     )
                     .child(
                         toolbar_button(
@@ -1359,10 +951,9 @@ impl Render for LibraryView {
                             "import",
                             cx,
                         )
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.importing = !this.importing;
-                            cx.notify();
-                        })),
+                        .on_click(
+                            cx.listener(|this, _, window, cx| this.import_dialog(window, cx)),
+                        ),
                     )
                     .child(
                         toolbar_button("toolbar-copy", tr("library.copy"), "copy", cx)
@@ -1385,15 +976,9 @@ impl Render for LibraryView {
                     .child(
                         toolbar_button("toolbar-delete", tr("library.delete"), "delete", cx)
                             .disabled(selected_id.is_none())
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                if let Some(id) = &selected_id {
-                                    this.apply(cx, |s| {
-                                        s.remove_build(id);
-                                        Ok(())
-                                    });
-                                    this.selected = None;
-                                }
-                            })),
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.delete_dialog(window, cx)),
+                            ),
                     )
                     .child(
                         toolbar_button(
@@ -1407,28 +992,19 @@ impl Render for LibraryView {
                         })),
                     )
                     .child(
-                        Button::new("manage-build")
-                            .planner_style(cx)
-                            .label("…")
-                            .cursor_tooltip(tr("library.manage"))
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.editing = !this.editing;
-                                if let Some(build) = this
-                                    .selected
-                                    .as_ref()
-                                    .and_then(|id| this.session.read(cx).state().library.build(id))
-                                    .cloned()
-                                {
-                                    this.select(&build, window, cx);
-                                }
-                                cx.notify();
-                            })),
+                        toolbar_button("toolbar-organize", tr("library.organize"), "tag", cx)
+                            .disabled(selected_id.is_none())
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.organize_dialog(window, cx)),
+                            ),
                     )
                     .child(
-                        div().ml_auto().w(rems(24.)).child(
-                            Input::new(&self.search)
-                                .planner_style(cx)
-                                .prefix(presentation::action_icon("search")),
+                        div().flex_1().min_w(rems(12.)).flex().justify_end().child(
+                            div().w_full().max_w(rems(24.)).child(
+                                Input::new(&self.search)
+                                    .planner_style(cx)
+                                    .prefix(presentation::action_icon("search")),
+                            ),
                         ),
                     ),
             )

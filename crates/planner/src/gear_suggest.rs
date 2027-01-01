@@ -1,20 +1,30 @@
 //! Suggest upgrades: a background search over other items and item modifications, applied step by step.
 use super::*;
-use crate::item_tooltip::{describe_affix_value, equipped_ids, with_item_tooltip};
+use crate::item_tooltip::{equipped_ids, with_item_tooltip};
 use hsplanner_build::gear_suggest::{
-    self, Choice, GearChange, GearStep, GearSuggestion, RankBy, SuggestOptions,
+    self, Finds, GearStep, GearSuggestion, RankBy, SuggestOptions,
 };
-use hsplanner_engine::calc::affix::rolled_affix_value;
 use hsplanner_engine::calc::skills::Ranged;
 use hsplanner_engine::task_control::Cancellation;
 use hsplanner_ui::components::{
     ModalSize, PlannerDialogExt, modal_body, modal_eyebrow, modal_footer, modal_header,
     modal_label, modal_layout, modal_status,
 };
-use hsplanner_ui::controls::{ButtonSize, ButtonTone, command_button, modal_button, segment};
+use hsplanner_ui::controls::{
+    ButtonSize, ButtonTone, command_button, commit_button, modal_button, segment,
+};
 use hsplanner_ui::numbers::{compact, compact_range};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
+
+#[path = "gear_suggest_finds.rs"]
+mod finds;
+#[path = "gear_suggest_text.rs"]
+mod text;
+use text::{change_lines, item_name, item_title};
+#[cfg(test)]
+#[path = "gear_suggest_tests.rs"]
+mod tests;
 
 const PROGRESS_TICK: Duration = Duration::from_millis(120);
 const OPTIONS: [&str; 6] = [
@@ -24,6 +34,12 @@ const OPTIONS: [&str; 6] = [
     "gear.suggest.augments",
     "gear.suggest.affixes",
     "gear.suggest.stars",
+];
+/// The options that single changes come from.
+const FIND_OPTIONS: [usize; 3] = [1, 2, 4];
+const GOALS: [(bool, &str); 2] = [
+    (false, "gear.suggest.goal_set"),
+    (true, "gear.suggest.goal_finds"),
 ];
 const RANKINGS: [(RankBy, &str); 2] = [
     (RankBy::CombinedDps, "planner.sidebar.combined_dps"),
@@ -57,12 +73,15 @@ enum Phase {
     Idle,
     Running,
     Done(GearSuggestion),
+    Found(Finds),
     Failed(String),
 }
 
 struct SuggestView {
     session: Entity<Session>,
     options: SuggestOptions,
+    /// Lists single changes to look for instead of the best set of changes.
+    finds: bool,
     phase: Phase,
     /// Steps hold only in order, so what is applied is always a prefix.
     applied: usize,
@@ -83,6 +102,7 @@ impl SuggestView {
         Self {
             session,
             options: SuggestOptions::default(),
+            finds: false,
             phase: Phase::Idle,
             applied: 0,
             error: None,
@@ -110,12 +130,17 @@ impl SuggestView {
         self.applied = 0;
         self.error = None;
         let snapshot = self.session.read(cx).snapshot().clone();
-        let options = self.options;
+        let (options, finds) = (self.options, self.finds);
         let task = cx.background_spawn(async move {
-            gear_suggest::suggest(&snapshot, options, &cancellation, |done, total| {
+            let progress = |done, total| {
                 progress.0.store(done, Ordering::Relaxed);
                 progress.1.store(total, Ordering::Relaxed);
-            })
+            };
+            if finds {
+                gear_suggest::finds(&snapshot, options, &cancellation, progress).map(Phase::Found)
+            } else {
+                gear_suggest::suggest(&snapshot, options, &cancellation, progress).map(Phase::Done)
+            }
         });
         cx.spawn(async move |this, cx| {
             let result = task.await;
@@ -124,10 +149,9 @@ impl SuggestView {
                     return;
                 }
                 this.cancellation = None;
-                this.phase = match result {
-                    Ok(result) => Phase::Done(result),
-                    Err(error) => Phase::Failed(trf("gear.suggest.failed", &[("detail", error)])),
-                };
+                this.phase = result.unwrap_or_else(|error| {
+                    Phase::Failed(trf("gear.suggest.failed", &[("detail", tr_error(&error))]))
+                });
                 cx.notify();
             });
         })
@@ -191,7 +215,7 @@ impl SuggestView {
         let p = cx.global::<TooltipTheme>();
         let running = matches!(self.phase, Phase::Running);
         let mut chips = div().flex().flex_wrap().gap_2();
-        for (index, key) in OPTIONS.into_iter().enumerate() {
+        for (index, key) in self.kinds() {
             let mut options = self.options;
             chips = chips.child(
                 segment(
@@ -229,23 +253,33 @@ impl SuggestView {
             .flex_col()
             .gap_2()
             .child(modal_label(
+                "gear-suggest-goal",
+                tr("gear.suggest.goal"),
+                cx,
+            ))
+            .child(self.goals(cx))
+            .child(div().mt_1().child(modal_label(
                 "gear-suggest-consider",
                 tr("gear.suggest.consider"),
                 cx,
-            ))
+            )))
             .child(chips)
             .child(div().mt_1().child(modal_label(
                 "gear-suggest-rank-by",
                 tr("gear.suggest.rank_by"),
                 cx,
             )))
-            .child(div().flex().gap_2().children(rankings))
+            .child(div().flex().flex_wrap().gap_2().children(rankings))
             .child(
                 div()
                     .text_size(rems(11. / 13.))
                     .line_height(relative(1.45))
                     .text_color(p.muted)
-                    .child(tr("gear.suggest.assumptions")),
+                    .child(tr(if self.finds {
+                        "gear.suggest.finds_assumptions"
+                    } else {
+                        "gear.suggest.assumptions"
+                    })),
             )
     }
 
@@ -401,9 +435,7 @@ impl SuggestView {
         cx: &Context<Self>,
     ) -> Div {
         let p = cx.global::<TooltipTheme>();
-        let base = data::get_item(&step.item.base_id);
-        let name = base.map_or_else(|| step.item.base_id.clone(), |base| base.name.clone());
-        let color = base.map_or(p.text, |base| theme::rarity_color(&base.rarity, cx));
+        let (name, color) = item_title(&step.item, cx);
         let context = match &step.before {
             None => Some(tr("gear.suggest.empty_slot").to_owned()),
             Some(before) if before.base_id != step.item.base_id => Some(trf(
@@ -413,22 +445,7 @@ impl SuggestView {
             Some(_) => None,
         };
         let equipped = equipped_ids(&self.session.read(cx).snapshot().inventory);
-        let rows = change_rows(step).into_iter().map(|(kind, text)| {
-            div()
-                .flex()
-                .gap_3()
-                .text_size(rems(11. / 13.))
-                .child(
-                    div()
-                        .w(rems(7.))
-                        .flex_none()
-                        .font_family(theme::MONO_FONT_FAMILY)
-                        .text_size(rems(10. / 13.))
-                        .text_color(p.faint)
-                        .child(tr(kind).to_uppercase()),
-                )
-                .child(div().flex_1().min_w_0().text_color(p.text).child(text))
-        });
+        let rows = change_lines(&step.item, step.changes(), p);
         let cleared = step.cleared.iter().map(|slot| {
             div()
                 .text_size(rems(11. / 13.))
@@ -533,134 +550,6 @@ impl SuggestView {
     }
 }
 
-fn item_name(id: &str) -> String {
-    data::get_item(id).map_or_else(|| id.to_owned(), |base| base.name.clone())
-}
-
-fn socketable(id: Option<&str>) -> String {
-    id.map_or_else(
-        || tr("gear.suggest.empty").to_owned(),
-        editor::socketable_name,
-    )
-}
-
-fn affix_text(id: &str) -> String {
-    let Some(affix) = data::get_affix(id).or_else(|| data::get_crystal_mod(id)) else {
-        return id.to_owned();
-    };
-    describe_affix_value(affix, rolled_affix_value(affix, 1.).abs())
-        .or_else(|| (!affix.description.is_empty()).then(|| affix.description.clone()))
-        .unwrap_or_else(|| affix.name.clone())
-}
-
-fn replacement(from: Option<String>, to: Option<String>) -> String {
-    match (from, to) {
-        (Some(from), Some(to)) => trf("gear.suggest.replacing", &[("to", to), ("from", from)]),
-        (None, Some(to)) => to,
-        (Some(from), None) => trf("gear.suggest.removes", &[("name", from)]),
-        (None, None) => String::new(),
-    }
-}
-
-fn augment_text(from: Option<(String, u32)>, to: Option<(String, u32)>) -> String {
-    let name = |id: &str| data::get_augment(id).map_or_else(|| id.to_owned(), |a| a.name.clone());
-    let level = |level: u32| trf("gear.suggest.level", &[("level", level.to_string())]);
-    match (from, to) {
-        (Some((old, before)), Some((id, after))) if old == id => {
-            format!("{} · {} → {after}", name(&id), level(before))
-        }
-        (from, to) => replacement(
-            from.map(|(id, lv)| format!("{} · {}", name(&id), level(lv))),
-            to.map(|(id, lv)| format!("{} · {}", name(&id), level(lv))),
-        ),
-    }
-}
-
-fn choice_row(choice: Choice, value: &str) -> (&'static str, String) {
-    let skill = || data::skill_name_by_id(value).unwrap_or(value).to_owned();
-    match choice {
-        Choice::Element => ("gear.suggest.kind_element", element_label(value)),
-        Choice::RandomSkill => ("gear.suggest.kind_random_skill", skill()),
-        Choice::Subskill => ("gear.suggest.kind_subskill", skill()),
-        Choice::Class => (
-            "gear.suggest.kind_class",
-            data::get_class(value).map_or_else(|| value.to_owned(), |class| class.name.clone()),
-        ),
-    }
-}
-
-/// Readable rows for a step's changes; identical socket edits fold into one counted row.
-fn change_rows(step: &GearStep) -> Vec<(&'static str, String)> {
-    fn flush(
-        rows: &mut Vec<(&'static str, String)>,
-        sockets: &mut Vec<(Option<String>, Option<String>, usize)>,
-    ) {
-        for (from, to, count) in sockets.drain(..) {
-            let text = replacement(
-                from.as_deref().map(|id| socketable(Some(id))),
-                Some(socketable(to.as_deref())),
-            );
-            let text = if count > 1 {
-                format!("{text} ×{count}")
-            } else {
-                text
-            };
-            rows.push(("gear.suggest.kind_sockets", text));
-        }
-    }
-    let mut rows = Vec::new();
-    let mut sockets: Vec<(Option<String>, Option<String>, usize)> = Vec::new();
-    for change in step.changes() {
-        if let GearChange::Socket { from, to, .. } = change {
-            match sockets.iter_mut().find(|(f, t, _)| *f == from && *t == to) {
-                Some(entry) => entry.2 += 1,
-                None => sockets.push((from, to, 1)),
-            }
-            continue;
-        }
-        flush(&mut rows, &mut sockets);
-        let row = match change {
-            GearChange::Item { .. } | GearChange::Socket { .. } => continue,
-            GearChange::Stars { from, to } => {
-                ("gear.suggest.kind_stars", format!("{from} → {to} ★"))
-            }
-            GearChange::Choice(choice, value) => choice_row(choice, &value),
-            GearChange::Affix { from, to } => (
-                "gear.suggest.kind_affix",
-                replacement(
-                    from.as_deref().map(affix_text),
-                    to.as_deref().map(affix_text),
-                ),
-            ),
-            GearChange::Crystal { from, to } => (
-                "gear.suggest.kind_crystal",
-                replacement(
-                    from.as_deref().map(affix_text),
-                    to.as_deref().map(affix_text),
-                ),
-            ),
-            GearChange::Runeword(id) => {
-                let word = data::data().runewords.iter().find(|rw| rw.id == id);
-                let text = word.map_or(id, |rw| {
-                    let runes: Vec<String> = rw
-                        .runes
-                        .iter()
-                        .map(|r| editor::socketable_name(r))
-                        .collect();
-                    format!("{} · {}", rw.name, runes.join(" "))
-                });
-                ("gear.suggest.kind_runeword", text)
-            }
-            GearChange::Augment { from, to } => {
-                ("gear.suggest.kind_augment", augment_text(from, to))
-            }
-        };
-        rows.push(row);
-    }
-    flush(&mut rows, &mut sockets);
-    rows
-}
-
 impl Render for SuggestView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = cx.global::<TooltipTheme>();
@@ -680,6 +569,7 @@ impl Render for SuggestView {
                         .child(message.clone()),
                 )
             }
+            Phase::Found(found) => body = body.child(self.found(found, cx)),
             Phase::Done(result) => {
                 status.0 = trf(
                     "gear.suggest.calculations",
@@ -716,7 +606,7 @@ impl Render for SuggestView {
             }
         }
         if let Some(error) = &self.error {
-            status = (error.clone(), p.negative);
+            status = (tr_error(error), p.negative);
         }
         let running = matches!(self.phase, Phase::Running);
         let total = match &self.phase {
@@ -724,8 +614,9 @@ impl Render for SuggestView {
             _ => 0,
         };
         let done = matches!(self.phase, Phase::Done(_));
+        let again = done || matches!(self.phase, Phase::Found(_));
         let mut options = self.options;
-        let any = (0..OPTIONS.len()).any(|index| *flag(&mut options, index));
+        let any = self.kinds().any(|(index, _)| *flag(&mut options, index));
         let mut footer = modal_footer(cx).child(modal_status(status.0, status.1));
         footer = if running {
             footer.child(
@@ -741,12 +632,12 @@ impl Render for SuggestView {
             footer.child(
                 modal_button(
                     "gear-suggest-run",
-                    if done {
+                    if again {
                         tr("gear.suggest.again")
                     } else {
                         tr("gear.suggest.find")
                     },
-                    if done {
+                    if again || !any {
                         ButtonTone::Neutral
                     } else {
                         ButtonTone::Primary
@@ -759,13 +650,12 @@ impl Render for SuggestView {
         };
         if done {
             footer = footer.child(
-                modal_button(
+                commit_button(
                     "gear-suggest-apply-all",
                     tr("gear.suggest.apply_all"),
-                    ButtonTone::Primary,
+                    self.applied < total,
                     cx,
                 )
-                .disabled(self.applied >= total)
                 .on_click(cx.listener(move |this, _, window, cx| this.apply(total, window, cx))),
             );
         }
@@ -773,7 +663,14 @@ impl Render for SuggestView {
             .child(modal_header(
                 modal_eyebrow("gear-suggest-eyebrow", tr("gear.suggest.eyebrow")),
                 tr("gear.suggest.title"),
-                Some(tr("gear.suggest.subtitle").into()),
+                Some(
+                    tr(if self.finds {
+                        "gear.suggest.finds_subtitle"
+                    } else {
+                        "gear.suggest.subtitle"
+                    })
+                    .into(),
+                ),
                 cx,
             ))
             .child(body)

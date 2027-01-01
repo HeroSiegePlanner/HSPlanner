@@ -1,13 +1,31 @@
 //! Human-readable item editing. Parsing never mutates the caller's draft.
 use crate::gear;
 use hsplanner_engine::calc::{
-    affix::apply_stars_to_ranged_value, data, rank::item_skill_rank_range, types::*,
+    affix::apply_stars_to_ranged_value,
+    affix_skills::{accepts_skill, as_rolled, chance_range, kept_chance, rolls_a_skill},
+    data,
+    rank::{RANDOM_SKILL_NAME, item_skill_rank_range},
+    stats::is_rainbow_socket,
+    types::*,
 };
 use regex::Regex;
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, HashMap, HashSet},
     sync::LazyLock,
 };
+
+static VALUE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^([+-]?)(?:\[([0-9.]+)-([0-9.]+)\]|([0-9.]+))%?\s+(.+)$").unwrap()
+});
+static SUFFIX: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)^(.+?)\s+\[T(\d+)(?:,\s*(roll\s+([0-9.]+)|custom))?\]$").unwrap()
+});
+static SOCKET: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)^\[(\d+)\]\s*\((Normal|Rainbow)\):\s*(.+)$").unwrap());
+
+static NUMBERS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[+-]?(?:\[[0-9.]+-[0-9.]+\]|[0-9.]+)%?").unwrap());
 
 #[derive(Clone, Debug)]
 pub struct Diagnostic {
@@ -19,14 +37,6 @@ pub struct ParseResult {
     pub item: Option<EquippedItem>,
     pub diagnostics: Vec<Diagnostic>,
 }
-static VALUE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^([+-]?)(?:\[([0-9.]+)-([0-9.]+)\]|([0-9.]+))%?\s+(.+)$").unwrap()
-});
-static SUFFIX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^(.+?)\s+\[T(\d+)(?:,\s*(roll\s+([0-9.]+)|custom))?\]$").unwrap()
-});
-static SOCKET: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)^\[(\d+)\]\s*\((Normal|Rainbow)\):\s*(.+)$").unwrap());
 
 pub fn custom_stats() -> Vec<(String, String, bool)> {
     let mut by_name = BTreeMap::new();
@@ -95,8 +105,6 @@ fn prefix(line: &str) -> Option<(f64, bool, String)> {
 }
 fn description_key(text: &str) -> String {
     let text = hsplanner_engine::calc::resistance::canonical_text(text);
-    static NUMBERS: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"[+-]?(?:\[[0-9.]+-[0-9.]+\]|[0-9.]+)%?").unwrap());
     NUMBERS
         .replace_all(&text, "")
         .split_whitespace()
@@ -126,37 +134,42 @@ fn displayed(
     value: RangedValue,
     skill: bool,
 ) -> (f64, f64) {
-    let sockets: Vec<_> = item.socketed.iter().map(|v| v.as_deref()).collect();
-    if !skill && data::detect_runeword(base, &sockets).is_some() {
-        return value.as_ranged();
-    }
-    let stars = data::can_star_forge(&base.slot, &base.rarity)
-        .then_some(item.stars)
-        .flatten();
+    let stars = data::effective_stars(&base.slot, base, item);
     if skill {
         item_skill_rank_range(key, value.as_ranged(), stars, None)
     } else {
         apply_stars_to_ranged_value(value.as_ranged(), &resolved_implicit_key(item, key), stars)
     }
 }
-fn modifier_text(eq: &EquippedAffix, forged: bool) -> String {
+/// The affix's text with a set number in place of its roll, as `set_number` reads it.
+fn with_number(affix: &Affix, value: f64) -> String {
+    let text = &affix.description;
+    let mut numbers = NUMBERS.find_iter(text);
+    let rolled = match chance_range(affix) {
+        Some(_) => numbers.last(),
+        None => numbers.next(),
+    };
+    let (start, end) = rolled.map_or((0, 0), |rolled| (rolled.start(), rolled.end()));
+    let set = value_text((value, value), matches!(affix.format, AffixFormat::Percent));
+    match &text[..start] {
+        "" => format!("{set} {}", text[end..].trim_start()),
+        before => format!("{before}{}{}", set.trim_start_matches('+'), &text[end..]),
+    }
+}
+
+fn modifier_text(eq: &EquippedAffix, forged: bool, base: &ItemBase) -> String {
     let def = if forged {
-        data::get_crystal_mod(&eq.affix_id)
+        data::get_crystal_mod_on(base, &eq.affix_id)
     } else {
-        data::get_affix(&eq.affix_id)
+        data::get_affix(&eq.affix_id).map(Cow::Borrowed)
     };
     let Some(def) = def else {
         return format!("{} [T{}, roll {}]", eq.affix_id, eq.tier, eq.roll);
     };
-    let body = if let Some(value) = eq.custom_value {
-        let label = prefix(&def.description).map_or_else(|| def.name.clone(), |p| p.2);
-        format!(
-            "{} {label}",
-            value_text((value, value), matches!(def.format, AffixFormat::Percent))
-        )
-    } else {
-        def.description.clone()
-    };
+    let def = as_rolled(&def, eq, RANDOM_SKILL_NAME);
+    let body = eq
+        .custom_value
+        .map_or_else(|| def.description.clone(), |value| with_number(&def, value));
     let unholy = if gear::is_unholy_group(&def.group_id) {
         "[Unholy] "
     } else {
@@ -242,20 +255,18 @@ pub fn serialize(item: &EquippedItem) -> Result<String, String> {
         ("Forged Mods:", &item.forged_mods, true),
     ] {
         lines.extend(["--------".into(), section.into()]);
-        lines.extend(entries.iter().map(|a| modifier_text(a, forged)));
+        lines.extend(entries.iter().map(|a| modifier_text(a, forged, base)));
     }
     lines.extend([
         "--------".into(),
         format!(
             "Sockets: {}",
             (0..item.socket_count as usize)
-                .map(
-                    |i| if item.socket_types.get(i) == Some(&SocketType::Rainbow) {
-                        "R"
-                    } else {
-                        "N"
-                    }
-                )
+                .map(|i| if is_rainbow_socket(item, base, i) {
+                    "R"
+                } else {
+                    "N"
+                })
                 .collect::<Vec<_>>()
                 .join("-")
         ),
@@ -281,11 +292,27 @@ pub fn serialize(item: &EquippedItem) -> Result<String, String> {
             lines.push(format!(
                 "[{}] ({}): {name}",
                 i + 1,
-                if item.socket_types.get(i) == Some(&SocketType::Rainbow) {
+                if is_rainbow_socket(item, base, i) {
                     "Rainbow"
                 } else {
                     "Normal"
                 }
+            ));
+        }
+    }
+    let sockets: Vec<_> = item.socketed.iter().map(|id| id.as_deref()).collect();
+    if let Some(runeword) = data::detect_runeword(base, &sockets) {
+        lines.extend(["--------".into(), format!("Runeword: {}", runeword.name)]);
+        let mut keys: Vec<_> = runeword.stats.keys().collect();
+        keys.sort();
+        for key in keys {
+            let pin = item.runeword_overrides.get(key);
+            let shown = pin.map_or_else(|| runeword.stats[key].as_ranged(), |v| (*v, *v));
+            lines.push(format!(
+                "{} {}{}",
+                value_text(shown, percent(key)),
+                stat_label(key),
+                if pin.is_some() { " [custom]" } else { "" }
             ));
         }
     }
@@ -300,6 +327,30 @@ pub fn serialize(item: &EquippedItem) -> Result<String, String> {
         ]);
     }
     Ok(lines.join("\n"))
+}
+
+/// The skill a line names where the affix's own text has a random one.
+fn named_skill(affix: &Affix, line_key: &str) -> Option<&'static str> {
+    if !rolls_a_skill(affix) {
+        return None;
+    }
+    let text = description_key(&affix.description);
+    let (before, after) = text.split_once(&description_key(RANDOM_SKILL_NAME))?;
+    let name = line_key.strip_prefix(before)?.strip_suffix(after)?;
+    let mut skills = data::data().skills_by_class.values().flatten();
+    let skill = skills.find(|skill| description_key(&skill.name) == name)?;
+    accepts_skill(affix, &skill.id).then_some(&skill.id)
+}
+
+/// The number a line sets: the level a cast ends with, else the first one. A range sets none.
+fn set_number(affix: &Affix, content: &str) -> Option<f64> {
+    let has_digit = |word: &&str| word.contains(|c: char| c.is_ascii_digit());
+    let mut words = content.split(' ');
+    let word = match chance_range(affix) {
+        Some(_) => words.rfind(has_digit),
+        None => words.find(has_digit),
+    };
+    word?.trim_end_matches('%').parse().ok()
 }
 
 fn parse_modifier(line: &str, forged: bool, base: &ItemBase) -> Result<EquippedAffix, String> {
@@ -319,6 +370,7 @@ fn parse_modifier(line: &str, forged: bool, base: &ItemBase) -> Result<EquippedA
         return Err("Roll must be between 0 and 1".into());
     }
     let content = c[1].trim();
+    let line_key = description_key(content);
     let defs = if forged {
         &data::data().crystals
     } else {
@@ -331,7 +383,8 @@ fn parse_modifier(line: &str, forged: bool, base: &ItemBase) -> Result<EquippedA
             a.description.eq_ignore_ascii_case(content)
                 || a.name.eq_ignore_ascii_case(content)
                 || a.id == content
-                || description_key(&a.description) == description_key(content)
+                || description_key(&a.description) == line_key
+                || named_skill(a, &line_key).is_some()
         })
         .collect();
     matches.sort_by(|a, b| {
@@ -341,8 +394,11 @@ fn parse_modifier(line: &str, forged: bool, base: &ItemBase) -> Result<EquippedA
                 || a.id == content
         };
         let fits = |a: &Affix| gear::affix_allowed(base, a, false);
+        // A skill can be named like a stat: "+4 to Summon Resistances" is no "+4%".
+        let same_unit = |a: &Affix| a.description.contains('%') == content.contains('%');
         exact(b)
             .cmp(&exact(a))
+            .then(same_unit(b).cmp(&same_unit(a)))
             .then(fits(b).cmp(&fits(a)))
             .then(a.id.cmp(&b.id))
     });
@@ -350,15 +406,12 @@ fn parse_modifier(line: &str, forged: bool, base: &ItemBase) -> Result<EquippedA
     let custom = c
         .get(3)
         .is_some_and(|m| m.as_str().eq_ignore_ascii_case("custom"));
+    let leading = prefix(content).filter(|p| !p.1).map(|p| p.0);
+    let value = set_number(a, content);
     let custom_value = if custom {
-        Some(
-            prefix(content)
-                .filter(|p| !p.1)
-                .ok_or("Custom roll needs a single numeric value")?
-                .0,
-        )
+        Some(value.ok_or("Custom roll needs a single numeric value")?)
     } else if content != a.description {
-        prefix(content).filter(|p| !p.1).map(|p| p.0)
+        value.filter(|value| a.value_min != a.value_max || a.value_max != Some(*value))
     } else {
         None
     };
@@ -367,6 +420,8 @@ fn parse_modifier(line: &str, forged: bool, base: &ItemBase) -> Result<EquippedA
         tier,
         roll,
         custom_value,
+        skill_id: named_skill(a, &line_key).map(Into::into),
+        chance: leading.and_then(|chance| kept_chance(a, chance)),
     })
 }
 
@@ -399,6 +454,8 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
     item.socket_count = 0;
     item.implicit_overrides.clear();
     item.skill_bonus_overrides.clear();
+    item.runeword_overrides.clear();
+    let mut runeword_stats = vec![];
     let mut kept = HashSet::new();
     let mut skills = HashSet::new();
     let mut skill_section = false;
@@ -502,7 +559,7 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
             continue;
         }
         if line.starts_with("Runeword:") {
-            section = "metadata";
+            section = "runeword";
             continue;
         }
         if let Some(rarity) = line.strip_prefix("Rarity:") {
@@ -608,6 +665,21 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
                 }
                 pending_stats.push((key, value, range, custom, skill));
             }
+            "runeword" => {
+                let custom = line.ends_with("[custom]");
+                let body = line.trim_end_matches("[custom]").trim();
+                let normalized = hsplanner_engine::calc::resistance::canonical_text(body);
+                match prefix(normalized.as_ref()) {
+                    Some((value, range, name)) => {
+                        runeword_stats.push((line_no, name, value, range, custom))
+                    }
+                    None => report(
+                        line_no,
+                        "Expected a numeric value followed by a stat name".into(),
+                        false,
+                    ),
+                }
+            }
             "affixes" | "forged" => {
                 let result = {
                     let forged = section == "forged";
@@ -618,7 +690,7 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
                     };
                     existing
                         .iter()
-                        .find(|eq| modifier_text(eq, forged) == line)
+                        .find(|eq| modifier_text(eq, forged, base) == line)
                         .cloned()
                         .map(Ok)
                         .unwrap_or_else(|| parse_modifier(line, forged, base))
@@ -675,6 +747,40 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
             _ => report(line_no, format!("Unknown section or line: {line}"), false),
         }
     }
+    // The runeword comes from the sockets; its lines may only pin that runeword's rolls.
+    let sockets: Vec<_> = item.socketed.iter().map(|id| id.as_deref()).collect();
+    let runeword = data::detect_runeword(base, &sockets);
+    for (line_no, name, value, range, custom) in runeword_stats {
+        let Some(runeword) = runeword else {
+            report(line_no, "The sockets do not make a runeword".into(), false);
+            continue;
+        };
+        let key = runeword.stats.keys().find(|key| {
+            stat_label(key).eq_ignore_ascii_case(&name)
+                || key.as_str() == hsplanner_engine::calc::resistance::canonical_key(&name)
+        });
+        let Some(key) = key else {
+            report(
+                line_no,
+                format!("{} has no stat: {name}", runeword.name),
+                false,
+            );
+            continue;
+        };
+        if custom && range {
+            report(
+                line_no,
+                "A custom value must be a single number".into(),
+                false,
+            );
+            continue;
+        }
+        let (lo, hi) = runeword.stats[key].as_ranged();
+        if range || (!custom && lo == hi && (lo - value).abs() < 0.005) {
+            continue;
+        }
+        item.runeword_overrides.insert(key.clone(), value);
+    }
     for (key, value, range, custom, skill) in pending_stats {
         let base_value = if skill {
             base.skill_bonuses.as_ref()
@@ -711,7 +817,12 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
             }
         }
     }
-    if item.socket_count > gear::max_sockets(&item) {
+    let saved_sockets = if base.rarity == "common" {
+        original.socket_count
+    } else {
+        0
+    };
+    if item.socket_count > gear::max_sockets(&item).max(saved_sockets) {
         report(0, "Too many sockets for this item".into(), false)
     }
     if item.forged_mods.len() > 1 {
@@ -726,8 +837,20 @@ pub fn parse(text: &str, original: &EquippedItem) -> ParseResult {
     if !item.affixes.is_empty() && !gear::accepts_affixes(base) {
         report(0, "This item cannot have affixes".into(), false)
     }
-    if !item.forged_mods.is_empty() && !data::can_star_forge(&base.slot, &base.rarity) {
+    if !item.forged_mods.is_empty() && !data::accepts_crystal(&base.slot, &base.rarity) {
         report(0, "This item cannot have forged modifiers".into(), false)
+    }
+    if item
+        .forged_mods
+        .iter()
+        .any(|m| m.affix_id == gear::ADD_SOCKET_CRYSTAL)
+        && !gear::crystal_rolls_socket(base)
+    {
+        report(
+            0,
+            "Only Satanic or better gear can get a socket from a crystal".into(),
+            false,
+        )
     }
     let valid = !diagnostics.iter().any(|d| !d.warning);
     ParseResult {
@@ -832,6 +955,7 @@ mod tests {
                 "+[1-10] to Fallen God's Bloodlust",
             ),
             ("gloves_satanic_thor_s_battle_gloves", "+[4-6] to Holy Aura"),
+            ("boots_satanic_rocket_boots", "+[6-8] to Zoooooom"),
         ] {
             let mut item = gear::make_item(id).unwrap();
             item.stars = Some(5);
@@ -873,6 +997,74 @@ mod tests {
             );
         }
     }
+    #[test]
+    fn text_raises_the_base_of_a_starred_runeword_and_reads_it_back() {
+        let mut item = gear::make_item("boots_normal_boneweave_boots").unwrap();
+        gear::apply_runeword(&mut item, "rw_quickstep").unwrap();
+        item.stars = Some(5);
+        let text = serialize(&item).unwrap();
+        for shown in ["+[18-36]% Movement Speed", "+[50-70]% Movement Speed"] {
+            assert!(text.lines().any(|line| line == shown), "{shown}: {text}");
+        }
+        let parsed = parse(&text, &item).item.unwrap();
+        assert_eq!(serialize(&parsed).unwrap(), text);
+        assert!(parsed.implicit_overrides.is_empty(), "{text}");
+    }
+
+    #[test]
+    fn text_shows_the_runeword_and_pins_its_rolls() {
+        let (rw, base) = data::runewords()
+            .iter()
+            .filter(|rw| {
+                rw.stats
+                    .values()
+                    .any(|v| v.as_ranged().0 != v.as_ranged().1)
+            })
+            .find_map(|rw| {
+                data::data()
+                    .items
+                    .values()
+                    .filter(|b| b.rarity == "common")
+                    .find(|b| {
+                        data::runeword_fits_base(rw, b)
+                            && b.max_sockets.unwrap_or(0) as usize >= rw.runes.len()
+                    })
+                    .map(|b| (rw, b))
+            })
+            .unwrap();
+        let mut item = gear::make_item(&base.id).unwrap();
+        item.socket_count = rw.runes.len() as u32;
+        item.socket_types = vec![SocketType::Normal; rw.runes.len()];
+        item.socketed = rw.runes.iter().cloned().map(Some).collect();
+        let (key, value) = rw
+            .stats
+            .iter()
+            .filter(|(_, v)| v.as_ranged().0 != v.as_ranged().1)
+            .min_by(|a, b| a.0.cmp(b.0))
+            .unwrap();
+        let (lo, hi) = value.as_ranged();
+        let ranged_line = format!("{} {}", value_text((lo, hi), percent(key)), stat_label(key));
+
+        let text = serialize(&item).unwrap();
+        assert!(text.contains(&format!("Runeword: {}", rw.name)), "{text}");
+        assert!(text.contains(&ranged_line), "{text}");
+        let parsed = parse(&text, &item).item.unwrap();
+        assert!(parsed.runeword_overrides.is_empty());
+
+        let pinned_line = format!(
+            "{} {} [custom]",
+            value_text((lo, lo), percent(key)),
+            stat_label(key)
+        );
+        let edited = text.replace(&ranged_line, &pinned_line);
+        let result = parse(&edited, &item);
+        let parsed = result
+            .item
+            .unwrap_or_else(|| panic!("{:?}", result.diagnostics));
+        assert_eq!(parsed.runeword_overrides.get(key), Some(&lo));
+        assert!(serialize(&parsed).unwrap().contains(&pinned_line));
+    }
+
     fn armor() -> EquippedItem {
         let base = data::data()
             .items
@@ -883,9 +1075,9 @@ mod tests {
     }
     #[test]
     fn text_edits_affixes_forge_custom_stats_and_preserves_unrepresented_fields() {
-        let mut item = armor();
+        let mut item = gear::make_item("body_armor_heroic_stoneplate_of_corruption").unwrap();
         item.all_skills_class_id = Some("viking".into());
-        gear::add_affix(&mut item, "25_50_enhanced_defense_t1_armorer_s").unwrap();
+        gear::add_affix(&mut item, "random_unholy_movement_speed").unwrap();
         gear::set_forge(&mut item, Some("crystal_satanic_all_attributes")).unwrap();
         gear::set_forge_value(&mut item, 0, 17.);
         let text = serialize(&item).unwrap();
@@ -905,16 +1097,215 @@ mod tests {
         assert_eq!(parsed.forged_mods[0].custom_value, Some(17.));
         assert_eq!(parsed.all_skills_class_id, item.all_skills_class_id);
     }
+
+    // Flat Attack Rating shares its stat key with the "(Based on Level)" roll but must read back as itself.
+    #[test]
+    fn unholy_attack_rating_and_mana_steal_rolls_read_back_from_text() {
+        let rolls = [
+            ("random_unholy_attack_rating", 325.),
+            ("random_unholy_attack_rating_bol", 450.),
+            ("random_unholy_mana_steal", 9.),
+        ];
+        let mut item = gear::make_item("amulet_heroic_tarethiel_s_fall").unwrap();
+        for (id, _) in rolls {
+            gear::add_affix(&mut item, id).unwrap();
+        }
+        for custom in [false, true] {
+            for (eq, (_, value)) in item.affixes.iter_mut().zip(rolls) {
+                eq.custom_value = custom.then_some(value);
+            }
+            let parsed = parse(&serialize(&item).unwrap(), &item);
+            let read: Vec<_> = parsed
+                .item
+                .unwrap_or_else(|| panic!("{:?}", parsed.diagnostics))
+                .affixes
+                .into_iter()
+                .map(|eq| (eq.affix_id, eq.custom_value))
+                .collect();
+            let expected: Vec<_> = rolls
+                .iter()
+                .map(|&(id, value)| (id.to_owned(), custom.then_some(value)))
+                .collect();
+            assert_eq!(read, expected);
+        }
+    }
+
+    #[test]
+    fn the_skill_an_affix_rolled_is_read_back_from_its_text() {
+        let chest = "armors_normal_steel_armor";
+        let struck = "chance_when_struck_to_cast_x_level_x";
+        let casting = "chance_when_casting_to_cast_x_level_x";
+        for (base, id, skill, chance, custom, line) in [
+            (
+                chest,
+                "to_x_t4_diabolic".to_owned(),
+                Some("meteor"),
+                None,
+                None,
+                "+[2-6] to Meteor [T4, roll 1]",
+            ),
+            (
+                "belts_normal_sash",
+                "to_x_t1_wishing".into(),
+                Some("beacon"),
+                None,
+                None,
+                "+1 to B.E.A.C.O.N [T1, roll 1]",
+            ),
+            (
+                "belts_normal_sash",
+                "to_x_t4_atlantis".into(),
+                Some("meteor"),
+                None,
+                Some(5.),
+                "+5 to Meteor [T4, custom]",
+            ),
+            // A stat has this name too, in percent.
+            (
+                chest,
+                "to_x_t4_diabolic".into(),
+                Some("summon_resistances"),
+                None,
+                Some(4.),
+                "+4 to Summon Resistances [T4, custom]",
+            ),
+            (
+                chest,
+                format!("{struck}_t1_juggernaut_s"),
+                Some("comet"),
+                Some(4.),
+                None,
+                "4% Chance when Struck to cast Comet Level [3-6] [T1, roll 1]",
+            ),
+            (
+                chest,
+                format!("{struck}_t3_juggernaut_s"),
+                Some("comet"),
+                None,
+                None,
+                "6% Chance when Struck to cast Comet Level 10 [T3, roll 1]",
+            ),
+            (
+                "base_spell_yew_wand",
+                format!("{casting}_t5_magewrath"),
+                Some("meteor"),
+                Some(12.),
+                Some(33.),
+                "12% Chance when Casting to cast Meteor Level 33 [T5, custom]",
+            ),
+            (
+                chest,
+                format!("{struck}_t1_juggernaut_s"),
+                None,
+                None,
+                None,
+                "6% Chance when Struck to cast Random Skill Level [3-6] [T1, roll 1]",
+            ),
+        ] {
+            let mut item = gear::make_item(base).unwrap();
+            gear::add_affix(&mut item, &id).unwrap();
+            item.affixes[0].skill_id = skill.map(Into::into);
+            item.affixes[0].chance = chance;
+            item.affixes[0].custom_value = custom;
+            let text = serialize(&item).unwrap();
+            assert!(text.lines().any(|shown| shown == line), "{line} in {text}");
+
+            let read = parse(&text, &gear::make_item(base).unwrap());
+            let read = read
+                .item
+                .unwrap_or_else(|| panic!("{:?}", read.diagnostics));
+            let worn = &read.affixes[0];
+            assert_eq!(worn.affix_id, id, "{line}");
+            assert_eq!(worn.skill_id.as_deref(), skill, "{line}");
+            assert_eq!((worn.chance, worn.custom_value), (chance, custom), "{line}");
+        }
+    }
+
+    #[test]
+    fn every_affix_keeps_a_set_number_in_its_text() {
+        let affixes = data::data().affixes.values();
+        let mut lost = vec![];
+        for affix in affixes.filter(|affix| affix.tier == 1 && affix.value_max.is_some()) {
+            let bases = data::data().items.values();
+            let fitting = bases.filter(|base| gear::affix_allowed(base, affix, false));
+            let Some(base) = fitting.min_by_key(|base| &base.id) else {
+                continue;
+            };
+            let mut item = gear::make_item(&base.id).unwrap();
+            gear::add_affix(&mut item, &affix.id).unwrap();
+            // No roll of the affix, so its text has to say it.
+            let set = affix.value_max.unwrap() + 1.;
+            item.affixes[0].custom_value = Some(set);
+            let text = serialize(&item).unwrap();
+            // The item itself would hand its own lines back unread.
+            let read = parse(&text, &gear::make_item(&base.id).unwrap()).item;
+            let read = read.map(|item| item.affixes[0].clone());
+            if read.as_ref() != Some(&item.affixes[0]) {
+                let line = text.lines().find(|line| line.ends_with("custom]"));
+                lost.push((affix.id.clone(), line.map(str::to_owned), read));
+            }
+        }
+        assert!(lost.is_empty(), "{} lost: {lost:#?}", lost.len());
+    }
+
+    // Both roll on weapons and share their text, so a set number names only the stat.
+    #[test]
+    fn two_affixes_with_one_text_keep_their_stat_and_number() {
+        let weapon = gear::make_item("base_sword_scimitar").unwrap();
+        for id in [
+            "ailment_damage_increased_by_t1_callous",
+            "ailment_damage_increased_by_5_10_t1_consumption",
+        ] {
+            let mut item = weapon.clone();
+            gear::add_affix(&mut item, id).unwrap();
+            item.affixes[0].custom_value = Some(6.);
+            let read = parse(&serialize(&item).unwrap(), &weapon).item.unwrap();
+            let worn = &read.affixes[0];
+            let stat = |id: &str| data::get_affix(id).unwrap().stat_key.clone();
+            assert_eq!(stat(&worn.affix_id), stat(id));
+            assert_eq!((worn.tier, worn.custom_value), (1, Some(6.)));
+        }
+    }
+
+    #[test]
+    fn a_skill_the_affix_does_not_roll_is_reported() {
+        let item = gear::make_item("armors_normal_steel_armor").unwrap();
+        let text = serialize(&item).unwrap();
+        for line in [
+            "+[2-6] to No Such Skill [T4, roll 1]",
+            "6% Chance when Struck to cast Fireball Level [3-6] [T1, roll 1]",
+        ] {
+            let text = text.replace("Affixes:", &format!("Affixes:\n{line}"));
+            assert!(parse(&text, &item).item.is_none(), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_quality_is_read_back_from_its_text() {
+        for (base, key) in [
+            ("armors_boneweave", "enhanced_defense"),
+            ("base_gun_hand_cannon", "enhanced_damage"),
+        ] {
+            for name in ["superior", "exceptional", "astral", "quantum"] {
+                let id = format!("quality_{key}_t5_{name}");
+                let mut item = gear::make_item(base).unwrap();
+                gear::add_affix(&mut item, &id).unwrap();
+                let read = parse(&serialize(&item).unwrap(), &item).item.unwrap();
+                assert_eq!(read.affixes[0].affix_id, id);
+            }
+        }
+    }
+
     #[test]
     fn relics_reject_affixes_and_forged_modifiers() {
         let mut item = gear::make_item("relic_relic_1000_kg").unwrap();
         gear::set_forge(&mut item, Some("crystal_satanic_all_attributes")).unwrap();
-        let affix = data::get_affix("25_50_enhanced_defense_t1_armorer_s").unwrap();
+        let affix = data::get_affix("gear_enhanced_defense_t1_armorer_s").unwrap();
         item.affixes.push(EquippedAffix {
             affix_id: affix.id.clone(),
             tier: affix.tier,
             roll: 1.,
-            custom_value: None,
+            ..Default::default()
         });
         let result = parse(&serialize(&item).unwrap(), &item);
         assert!(result.item.is_none(), "{:?}", result.diagnostics);
@@ -972,6 +1363,20 @@ mod tests {
                 .item
                 .is_none()
         );
+    }
+
+    #[test]
+    fn text_marks_the_sockets_an_item_always_has_as_rainbow() {
+        let mut item = gear::make_item("polearm_heroic_thorn_of_noxus").unwrap();
+        for index in [0, 3] {
+            gear::set_socket(&mut item, index, Some("rune_ist")).unwrap();
+        }
+
+        let text = serialize(&item).unwrap();
+
+        assert!(text.contains("Sockets: R-R-R-N-N-N"), "{text}");
+        assert!(text.contains("[1] (Rainbow): Rune of Ist"), "{text}");
+        assert!(text.contains("[4] (Normal): Rune of Ist"), "{text}");
     }
 
     #[test]

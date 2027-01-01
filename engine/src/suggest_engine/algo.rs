@@ -4,16 +4,17 @@ use rayon::prelude::*;
 
 use super::types::{SuggestResult, SuggestStep, TreeGraph};
 
+// Bounds apply to expensive full-build evaluations, not the tree's point budget.
+const BEAM_WIDTH: usize = 6;
+const SEARCH_PROBES: usize = 12_000;
+const EPSILON: f64 = 1e-6;
+pub const INVALID_DPS: &str = "Cannot suggest nodes: calculated DPS is not finite.";
+
 pub struct SearchInput<'a> {
     pub graph: &'a TreeGraph,
     pub allocated: HashSet<u32>,
     pub budget: u32,
 }
-
-// Bounds apply to expensive full-build evaluations, not the tree's point budget.
-const BEAM_WIDTH: usize = 6;
-const SEARCH_PROBES: usize = 12_000;
-const EPSILON: f64 = 1e-6;
 
 #[derive(Clone)]
 struct Allocation {
@@ -139,7 +140,7 @@ where
             }
             let dps = oracle(nodes);
             if !dps.is_finite() {
-                return Err("Cannot suggest nodes: calculated DPS is not finite.".into());
+                return Err(INVALID_DPS.into());
             }
             Ok((ids, dps))
         })

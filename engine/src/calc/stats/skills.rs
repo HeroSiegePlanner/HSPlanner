@@ -28,6 +28,17 @@ pub fn apply_custom_stats(
 
 // ---------- skill ranks + passive stats ----------
 
+/// What learned skills give besides the character's own stats.
+#[derive(Default)]
+pub struct PassiveReach {
+    /// Skill id, stat key and value of each stat that works in that one skill.
+    pub of_skills: Vec<(&'static str, &'static str, SourceContribution)>,
+    /// Skills that convert finished totals, with their effective rank.
+    pub converts: Vec<(&'static SkillSpec, Ranged)>,
+    /// Normalized names of learned passives: an item's ranks are already in theirs.
+    pub learned: HashSet<String>,
+}
+
 // Effective rank = base + all_skills + element + item; applies base + per_rank *
 // (rank - 1) per key. Auras need active_aura_id, buffs need the active_buffs flag.
 #[allow(clippy::too_many_arguments)]
@@ -40,9 +51,10 @@ pub fn apply_skill_ranks(
     inventory: &Inventory,
     attr_sources: &mut SourceMap,
     stat_sources: &mut SourceMap,
-) {
+) -> PassiveReach {
+    let mut reach = PassiveReach::default();
     let Some(class_id) = class_id else {
-        return;
+        return reach;
     };
     let cfg = data::game_config();
     let attr_keys: HashSet<&str> = cfg.attributes.iter().map(|a| a.key.as_str()).collect();
@@ -68,14 +80,20 @@ pub fn apply_skill_ranks(
         if base_rank == 0 {
             continue;
         }
-        let Some(passive) = skill.passive_stats.as_ref() else {
-            continue;
-        };
-
+        if skill.kind == SkillKind::Passive {
+            reach.learned.insert(normalize_skill_name(&skill.name));
+        }
         if skill.kind == SkillKind::Aura && active_aura_id != Some(skill.id.as_str()) {
             continue;
         }
-        if skill.has_buff_toggle() && !active_buffs.get(&skill.id).copied().unwrap_or(false) {
+        let is_up = |buff: &str| active_buffs.get(buff).copied().unwrap_or(false);
+        if skill.has_buff_toggle() && !is_up(&skill.id) || skill.form_raises().is_some() {
+            continue;
+        }
+        // A castable skill's requirement stops its cast, not the bonus it gives while learned.
+        if skill.kind == SkillKind::Passive
+            && unmet_weapon(skill.weapon_requirement, inventory).is_some()
+        {
             continue;
         }
         let effective_rank = passive_rank_range(
@@ -97,6 +115,12 @@ pub fn apply_skill_ranks(
         let minimum_rank = if audited_butcher_value { 0.0 } else { 1.0 };
         let eff_min = effective_rank.0.max(minimum_rank);
         let eff_max = effective_rank.1.max(minimum_rank);
+        if skill.passive_converts.is_some() {
+            reach.converts.push((skill, (eff_min, eff_max)));
+        }
+        let Some(passive) = skill.passive_stats.as_ref() else {
+            continue;
+        };
 
         let mut combined: HashMap<String, Ranged> = HashMap::new();
         if let Some(base) = passive.base.as_ref() {
@@ -140,6 +164,16 @@ pub fn apply_skill_ranks(
             }
             uptime_label = format!(", uptime {:.0}%", uptime.1 * 100.0);
         }
+        if let Some(share) = passive.share {
+            for value in combined.values_mut() {
+                *value = (value.0 * share, value.1 * share);
+            }
+        }
+        for (key, buff) in passive.during.iter().flatten() {
+            if !is_up(buff) {
+                combined.remove(key);
+            }
+        }
 
         if skill.kind == SkillKind::Aura {
             apply_aura_effectiveness(&mut combined, stat_sources);
@@ -162,11 +196,92 @@ pub fn apply_skill_ranks(
                 value: rounded,
                 forge: None,
             };
+            for (skill_id, keys) in passive.only.iter().chain(&passive.also).flatten() {
+                if let Some(read) = keys.get(key) {
+                    reach.of_skills.push((skill_id, read, contrib.clone()));
+                }
+            }
+            if passive.only.is_some() {
+                continue;
+            }
             if attr_keys.contains(key.as_str()) {
                 push_source(attr_sources, key, contrib);
             } else {
                 push_source(stat_sources, key, contrib);
             }
+        }
+    }
+    reach
+}
+
+/// Forms that are up, a form chosen as the main skill among them, feed the stats weapon attacks
+/// read: synergies add points to the damage, then nodes raise each value by percent.
+pub(super) fn apply_forms(input: &BuildStatsInput, stat_sources: &mut SourceMap) {
+    let skills = input.class_id.map(data::get_skills_by_class);
+    let skills = skills.unwrap_or_default();
+    let all_skills = sum_ranged_from_map(stat_sources, "all_skills");
+    let item_bonuses = aggregate_item_skill_bonuses(input.inventory, &data::data().items);
+    let rank_of = |skill: &SkillSpec, sources: &SourceMap| {
+        let learned = input.skill_ranks.get(&skill.id).copied().unwrap_or(0);
+        passive_rank_range(skill, learned, all_skills, &item_bonuses, sources)
+    };
+    for skill in skills {
+        let (Some(raises), Some(values)) = (skill.form_raises(), skill.passive_stats.as_ref())
+        else {
+            continue;
+        };
+        let is_up = input.main_skill_id == Some(skill.id.as_str())
+            || input.active_buffs.get(&skill.id).copied().unwrap_or(false);
+        let rank = rank_of(skill, stat_sources);
+        if !is_up || rank.1 <= 0.0 {
+            continue;
+        }
+        let points = (skill.bonus_sources.iter().flatten())
+            .filter(|synergy| synergy.stat == "attack_damage")
+            .fold((0.0, 0.0), |sum: Ranged, synergy| {
+                let source = normalize_skill_name(&synergy.source);
+                let learned = skills
+                    .iter()
+                    .find(|s| normalize_skill_name(&s.name) == source);
+                let rank = learned.map_or((0.0, 0.0), |s| rank_of(s, stat_sources));
+                (
+                    sum.0 + rank.0 * synergy.value,
+                    sum.1 + rank.1 * synergy.value,
+                )
+            });
+        let nodes = crate::calc::subskill::aggregate_subskill_stats(
+            &skill_spec_to_subskill_owner(skill),
+            input.subskill_ranks,
+            None,
+        );
+        for key in values.per_rank.iter().flatten().map(|(key, _)| key) {
+            let raise = raises.get(key).map(String::as_str);
+            let percent = raise.and_then(|by| nodes.stats.get(by)).copied();
+            let at = |rank: f64, points: f64| {
+                let added = if raise == Some("subtree_damage") {
+                    points
+                } else {
+                    0.0
+                };
+                let value = passive_coefficient_at_rank(values, key, rank) + added;
+                let value = value * (1.0 + percent.unwrap_or(0.0) / 100.0);
+                // The game adds whole points of flat damage.
+                if key == "additive_physical_damage" {
+                    value.floor()
+                } else {
+                    round3(value)
+                }
+            };
+            push_source(
+                stat_sources,
+                key,
+                SourceContribution {
+                    label: format!("{} (rank {})", skill.name, rank.1),
+                    source_type: SourceType::Skill,
+                    value: (at(rank.0, points.0), at(rank.1, points.1)),
+                    forge: None,
+                },
+            );
         }
     }
 }
@@ -201,8 +316,9 @@ pub(super) fn apply_triggered_subskill_buffs(
             for (key, per_rank) in effects.per_rank.iter().flatten() {
                 *combined.entry(key.clone()).or_default() += per_rank * f64::from(rank);
             }
+            // The node's skill-scoped stats are its skill's own, with or without the buff.
             for (key, value) in combined {
-                if value == 0.0 {
+                if value == 0.0 || is_skill_scoped(&key) {
                     continue;
                 }
                 push_source(
@@ -421,11 +537,10 @@ fn passive_rank_range(
     if base_rank == 0 {
         return (0.0, 0.0);
     }
-    let elem_bonus = skill
-        .damage_type
-        .as_deref()
-        .map(|dt| sum_ranged_from_map(sources, &format!("{dt}_skills")))
-        .unwrap_or((0.0, 0.0));
+    let elem_bonus = skill.damage_types().fold((0.0, 0.0), |sum, dt| {
+        let ranks = sum_ranged_from_map(sources, &format!("{dt}_skills"));
+        (sum.0 + ranks.0, sum.1 + ranks.1)
+    });
     let tag_bonus = crate::calc::affix_tags::keys_for(
         crate::calc::types::AffixEffect::Rank,
         skill.tags.as_deref().unwrap_or(&[]),

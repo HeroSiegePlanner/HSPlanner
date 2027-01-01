@@ -134,7 +134,7 @@
       ],
       "all_skills": 3,
       "sentry_attack_speed": [
-        30,
+        25,
         40
       ],
       "sentry_damage": [
@@ -145,7 +145,7 @@
         4,
         6
       ],
-      "sentry_duration": 25
+      "ignore_all_res": 20
     },
     "skillBonuses": {
       "Gunner Drone": [
@@ -169,7 +169,7 @@
     "maxSockets": 4,
     "procs": [
       {
-        "trigger": "on_attack",
+        "trigger": "on_spell_hit",
         "chance": 8,
         "description": "cast Master Mechanic Level 20",
         "details": "Temporarily increase the attack speed and arcane damage of all your turrets and drones!"
@@ -272,6 +272,12 @@
     },
     "sockets": 2,
     "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ],
     "procs": [
       {
         "trigger": "on_hit",
@@ -420,10 +426,17 @@
         25,
         50
       ],
-      "dexterity_based_on_level": 125
+      "dexterity_based_on_level": 125,
+      "lightning_resistance_converted_to_lightning_damage": 20
     },
     "sockets": 3,
     "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ],
     "procs": [
       {
         "trigger": "on_hit",
@@ -466,10 +479,17 @@
         10,
         15
       ],
-      "attack_damage": -25
+      "attack_damage": -25,
+      "ignore_all_res": 66
     },
     "sockets": 4,
     "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ],
     "skillBonuses": {
       "Mirror Aura": 1
     }
@@ -524,7 +544,10 @@
         "description": "cast Tree Trunk Triumph Level [125-150]",
         "details": "Summon a massive tree and cut it down on nearby monsters dealing increased damage and additional arcane damage."
       }
-    ]
+    ],
+    "skillBonuses": {
+      "Experienced Logger": 15
+    }
   },
   {
     "id": "polearm_angelic_st_draxis_pigstick",
@@ -552,16 +575,17 @@
         65,
         75
       ],
-      "to_vitality": 55,
+      "to_vitality": 30,
       "deadly_blow": [
         30,
         50
       ],
-      "to_armor": 55
+      "to_strength": 35,
+      "defense_ignored": 25
     },
     "skillBonuses": {
-      "Crushing Lance": 15,
-      "Lance Thrust": 15
+      "Crushing Lance": 20,
+      "Lance Thrust": 20
     },
     "uniqueEffects": [
       "Attacks can hit multiple enemies"
@@ -685,6 +709,7 @@
     "maxSockets": 6,
     "maxAffixes": 3,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "skillBonuses": {
       "Lunar Aura": [
         12,
@@ -723,8 +748,8 @@
       ],
       "defense_ignored": 75,
       "to_strength": 75,
-      "life_per_kill": 45,
-      "max_crushing_blow_stacks": 1
+      "max_crushing_blow_stacks": 1,
+      "increased_strength_more": 10
     },
     "uniqueEffects": [
       "Attacks can hit multiple enemies"
@@ -746,12 +771,13 @@
     "baseType": "Flask",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 28,
     "damageMax": 36,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_flask_acid_flask",
@@ -759,11 +785,12 @@
     "baseType": "Flask",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.1,
     "damageMin": 22,
     "damageMax": 27,
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_flask_poison_flask",
@@ -771,10 +798,11 @@
     "baseType": "Flask",
     "slot": "weapon",
     "rarity": "common",
-    "damageMin": 5,
-    "damageMax": 7,
+    "grade": "C",
+    "damageMin": 9,
+    "damageMax": 13,
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 1,
     "attackSpeed": 1.5
   },
   {
@@ -783,8 +811,9 @@
     "baseType": "Flask",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "B",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 2,
     "damageMin": 14,
     "damageMax": 20,
     "attackSpeed": 1.25
@@ -795,12 +824,13 @@
     "baseType": "Gun",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_gun_gatling_gun",
@@ -808,12 +838,13 @@
     "baseType": "Gun",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_gun_battle_blaster",
@@ -821,6 +852,7 @@
     "baseType": "Gun",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 66,
     "damageMax": 72,
@@ -835,6 +867,7 @@
     "baseType": "Gun",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 77,
     "damageMax": 84,
@@ -849,12 +882,13 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_throwing_harpoon",
@@ -862,11 +896,12 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 40,
     "damageMax": 44,
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_throwing_battle_darts",
@@ -874,12 +909,13 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_throwing_throwing_disc",
@@ -887,12 +923,13 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_throwing_javelin",
@@ -900,8 +937,9 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "D",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 1,
     "damageMin": 5,
     "damageMax": 7,
     "attackSpeed": 1.5
@@ -912,10 +950,11 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "B",
     "damageMin": 20,
     "damageMax": 24,
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 3,
     "attackSpeed": 1.5
   },
   {
@@ -924,10 +963,11 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "damageMin": 26,
     "damageMax": 30,
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 3,
     "attackSpeed": 1.5
   },
   {
@@ -945,8 +985,9 @@
     "baseType": "Throwing",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 2,
     "damageMin": 12,
     "damageMax": 16,
     "attackSpeed": 1.5
@@ -957,12 +998,13 @@
     "baseType": "Spellblade",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 40,
     "damageMax": 46,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_spell_yew_wand",
@@ -970,12 +1012,13 @@
     "baseType": "Wand",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 32,
     "damageMax": 38,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_spell_cane",
@@ -983,9 +1026,10 @@
     "baseType": "Cane",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
-    "damageMin": 8,
-    "damageMax": 12,
+    "damageMin": 40,
+    "damageMax": 46,
     "description": "Two-Handed",
     "sockets": 0,
     "maxSockets": 6,
@@ -997,6 +1041,7 @@
     "baseType": "Staff",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 46,
     "damageMax": 52,
@@ -1011,12 +1056,13 @@
     "baseType": "Book",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
-    "damageMin": 4,
-    "damageMax": 8,
+    "damageMin": 31,
+    "damageMax": 35,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_spell_gnarled_staff",
@@ -1024,12 +1070,13 @@
     "baseType": "Staff",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 46,
     "damageMax": 52,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1038,12 +1085,13 @@
     "baseType": "Wand",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 32,
     "damageMax": 38,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_dagger_kris",
@@ -1051,12 +1099,13 @@
     "baseType": "Dagger",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 32,
     "damageMax": 38,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_dagger_dagger",
@@ -1064,12 +1113,13 @@
     "baseType": "Dagger",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.5,
     "damageMin": 10,
     "damageMax": 14,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_dagger_dirge",
@@ -1077,11 +1127,12 @@
     "baseType": "Dagger",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 23,
     "damageMax": 30,
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_bow_short_war_bow",
@@ -1089,12 +1140,13 @@
     "baseType": "Bow",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.8,
     "damageMin": 69,
     "damageMax": 75,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "twoHanded": true
   },
   {
@@ -1103,12 +1155,13 @@
     "baseType": "Bow",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.65,
     "damageMin": 71,
     "damageMax": 79,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1117,6 +1170,7 @@
     "baseType": "Bow",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.35,
     "damageMin": 74,
     "damageMax": 80,
@@ -1131,6 +1185,7 @@
     "baseType": "Bow",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 72,
     "damageMax": 78,
@@ -1144,12 +1199,13 @@
     "baseType": "Chainsaw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.62,
     "damageMin": 42,
     "damageMax": 46,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_chainsaw_trunk_cutter",
@@ -1157,12 +1213,13 @@
     "baseType": "Chainsaw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.4,
     "damageMin": 48,
     "damageMax": 54,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "twoHanded": true
   },
   {
@@ -1171,6 +1228,7 @@
     "baseType": "Chainsaw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.3,
     "damageMin": 66,
     "damageMax": 72,
@@ -1185,6 +1243,7 @@
     "baseType": "Chainsaw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.2,
     "damageMin": 66,
     "damageMax": 72,
@@ -1199,12 +1258,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.5,
     "damageMin": 12,
     "damageMax": 16,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_polearm_spear",
@@ -1212,12 +1272,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "D",
     "attackSpeed": 1.25,
     "damageMin": 11,
     "damageMax": 14,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 3,
     "twoHanded": true
   },
   {
@@ -1226,6 +1287,7 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 66,
     "damageMax": 72,
@@ -1240,6 +1302,7 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.25,
     "damageMin": 48,
     "damageMax": 54,
@@ -1254,12 +1317,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "B",
     "attackSpeed": 1.25,
     "damageMin": 36,
     "damageMax": 42,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "twoHanded": true
   },
   {
@@ -1268,12 +1332,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.25,
     "damageMin": 23,
     "damageMax": 28,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1282,12 +1347,12 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.15,
     "damageMin": 26,
     "damageMax": 30,
     "sockets": 0,
-    "maxSockets": 6,
-    "twoHanded": true
+    "maxSockets": 4
   },
   {
     "id": "base_polearm_battle_lance",
@@ -1295,12 +1360,13 @@
     "baseType": "Polearm",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.15,
     "damageMin": 40,
     "damageMax": 44,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_polearm_tribal_spear",
@@ -1318,12 +1384,13 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.75,
     "damageMin": 15,
     "damageMax": 20,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_melee_hatchet",
@@ -1331,12 +1398,13 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.75,
     "damageMin": 31,
     "damageMax": 45,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_melee_naga",
@@ -1344,6 +1412,7 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 56,
     "damageMax": 76,
@@ -1357,12 +1426,13 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.25,
     "damageMin": 26,
     "damageMax": 32,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1371,12 +1441,13 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.25,
     "damageMin": 54,
     "damageMax": 68,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "twoHanded": true
   },
   {
@@ -1385,6 +1456,7 @@
     "baseType": "Axe",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 78,
     "damageMax": 90,
@@ -1399,11 +1471,12 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.75,
     "damageMin": 12,
     "damageMax": 16,
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_mace_flail",
@@ -1411,12 +1484,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 40,
     "damageMax": 65,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 5,
     "skillBonuses": {
       "Flailstrike": [
         1,
@@ -1430,12 +1504,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 52,
     "damageMax": 62,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_mace_morning_star",
@@ -1443,12 +1518,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.7,
     "damageMin": 26,
     "damageMax": 38,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_mace_mace",
@@ -1456,9 +1532,10 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.65,
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 3,
     "damageMin": 12,
     "damageMax": 16
   },
@@ -1468,12 +1545,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 26,
     "damageMax": 40,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_mace_war_hammer",
@@ -1481,12 +1559,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 28,
     "damageMax": 40,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_mace_martel_de_fer",
@@ -1494,12 +1573,13 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 54,
     "damageMax": 62,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_mace_ogre_maul",
@@ -1507,6 +1587,7 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 75,
     "damageMax": 90,
@@ -1521,6 +1602,7 @@
     "baseType": "Mace",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.1,
     "damageMin": 58,
     "damageMax": 74,
@@ -1535,12 +1617,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.8,
     "damageMin": 36,
     "damageMax": 46,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_sword_falchion",
@@ -1548,12 +1631,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.8,
     "damageMin": 47,
     "damageMax": 62,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 3
   },
   {
     "id": "base_sword_short_sword",
@@ -1561,12 +1645,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.75,
     "damageMin": 12,
     "damageMax": 16,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_sword_sabre",
@@ -1574,12 +1659,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.75,
     "damageMin": 12,
     "damageMax": 16,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 2
   },
   {
     "id": "base_sword_broad_sword",
@@ -1587,12 +1673,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.75,
     "damageMin": 33,
     "damageMax": 42,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 5
   },
   {
     "id": "base_sword_war_sword",
@@ -1600,6 +1687,7 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 46,
     "damageMax": 58,
@@ -1613,12 +1701,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "C",
     "attackSpeed": 1.5,
     "damageMin": 23,
     "damageMax": 28,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1627,12 +1716,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 48,
     "damageMax": 68,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1641,12 +1731,13 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "A",
     "attackSpeed": 1.5,
     "damageMin": 26,
     "damageMax": 70,
     "description": "Two-Handed",
     "sockets": 0,
-    "maxSockets": 6,
+    "maxSockets": 4,
     "twoHanded": true
   },
   {
@@ -1655,6 +1746,7 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 66,
     "damageMax": 92,
@@ -1669,6 +1761,7 @@
     "baseType": "Sword",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 76,
     "damageMax": 92,
@@ -1683,12 +1776,13 @@
     "baseType": "Claw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.75,
     "damageMin": 42,
     "damageMax": 48,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_claw_wrist_blades",
@@ -1696,12 +1790,13 @@
     "baseType": "Claw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.5,
     "damageMin": 44,
     "damageMax": 50,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "base_claw_feral_claws",
@@ -1709,12 +1804,13 @@
     "baseType": "Claw",
     "slot": "weapon",
     "rarity": "common",
+    "grade": "S",
     "attackSpeed": 1.25,
     "damageMin": 46,
     "damageMax": 53,
     "description": "One-Handed",
     "sockets": 0,
-    "maxSockets": 6
+    "maxSockets": 4
   },
   {
     "id": "gun_heroic_ak_47",
@@ -1766,6 +1862,9 @@
         "description": "cast Rapid Fire Level [25-40]",
         "details": "Temporarily increase your attack speed and physical damage."
       }
+    ],
+    "uniqueEffects": [
+      "Piercing Attack"
     ]
   },
   {
@@ -1852,7 +1951,8 @@
       "flat_arcane_skill_damage": [
         22,
         50
-      ]
+      ],
+      "ignore_arcane_res": 20
     },
     "skillBonuses": {
       "Holy Hammer": [
@@ -1953,7 +2053,8 @@
       "ignore_lightning_res": [
         25,
         40
-      ]
+      ],
+      "projectile_speed": 1
     },
     "skillBonuses": {
       "Ricochet": 1
@@ -2101,6 +2202,10 @@
     ],
     "sockets": 2,
     "maxSockets": 2,
+    "rainbowSockets": [
+      1,
+      2
+    ],
     "procs": [
       {
         "trigger": "on_hit",
@@ -2152,7 +2257,8 @@
       "ailment_damage_all": [
         20,
         30
-      ]
+      ],
+      "ignore_arcane_res": 35
     },
     "skillBonuses": {
       "Blood Surge": [
@@ -2373,7 +2479,11 @@
         25,
         60
       ],
-      "ignore_all_res": 35
+      "ignore_all_res": 35,
+      "sentry_max_amount": [
+        1,
+        2
+      ]
     },
     "skillBonuses": {
       "Celestial Creation": [
@@ -2465,7 +2575,12 @@
       "increased_stasis_damage": [
         25,
         35
-      ]
+      ],
+      "extra_damage_stasis": [
+        30,
+        40
+      ],
+      "increased_stasis_frequency": 15
     },
     "sockets": 5,
     "maxSockets": 6,
@@ -2513,6 +2628,10 @@
       "ignore_all_res": [
         25,
         35
+      ],
+      "phys_dmg_taken_as_arcane": [
+        10,
+        20
       ]
     },
     "sockets": 4,
@@ -2559,7 +2678,8 @@
       "ignore_all_res": [
         10,
         25
-      ]
+      ],
+      "increased_ailment_frequency": 10
     },
     "uniqueEffects": [
       "Unholy",
@@ -2570,6 +2690,7 @@
     "maxSockets": 5,
     "maxAffixes": 3,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "caster",
     "requiresLevel": 100
   },
   {
@@ -2586,8 +2707,8 @@
     "attackSpeed": 1.5,
     "implicit": {
       "enhanced_damage": [
-        660,
-        780
+        720,
+        840
       ],
       "increased_attack_speed": [
         40,
@@ -2609,7 +2730,7 @@
       {
         "trigger": "on_hit",
         "chance": 15,
-        "description": "cast Lance Thrust Level [35-45]",
+        "description": "cast Lance Thrust Level 60",
         "details": "Perform a long ranged lance attack piercing monsters in a line dealing physical damage. If the lance comes in contact with a commending banner you get dragged to the banner smashing the ground stunning monsters on impact."
       }
     ]
@@ -2736,7 +2857,7 @@
     "requiresLevel": 95,
     "damageMin": 160,
     "damageMax": 175,
-    "attackSpeed": 1,
+    "attackSpeed": 0.65,
     "implicit": {
       "all_skills": [
         4,
@@ -2804,15 +2925,106 @@
     "uniqueEffects": [],
     "sockets": 1,
     "maxSockets": 1,
+    "rainbowSockets": [
+      1
+    ],
     "socketTransforms": {
       "gem_pristine_ruby": {
+        "flat_fire_skill_damage": [
+          35,
+          65
+        ],
+        "increased_attack_speed": [
+          40,
+          60
+        ],
         "all_attributes": 35,
-        "reduced_movement_diminish": 50
+        "explosion_aoe": [
+          25,
+          40
+        ],
+        "reduced_movement_diminish": 50,
+        "fire_skill_damage": [
+          35,
+          60
+        ],
+        "extra_damage_burning": [
+          35,
+          60
+        ],
+        "increased_burning_damage": [
+          30,
+          45
+        ],
+        "fire_skills": [
+          6,
+          10
+        ],
+        "ignore_fire_res": [
+          15,
+          25
+        ],
+        "procs": [
+          {
+            "trigger": "on_attack",
+            "chance": 100,
+            "description": "cast Shrapnel Shells Level 5",
+            "details": "Infuses your attacks with Burning damage based on your attack damage, draining your mana with every attack."
+          },
+          {
+            "trigger": "on_hit",
+            "chance": 100,
+            "target": "Powder Trail",
+            "castLevel": 85,
+            "description": "cast Powder Trail Level [85-100]",
+            "details": "Throw a keg of gunpowder causing a chain of explosions dealing fire damage."
+          }
+        ]
       },
       "gem_pristine_sapphire": {
+        "flat_cold_skill_damage": [
+          22,
+          50
+        ],
+        "increased_attack_speed": [
+          40,
+          60
+        ],
+        "cold_skill_damage": [
+          35,
+          60
+        ],
         "all_attributes": 35,
         "ignore_cold_res": 25,
-        "cold_skills": 6
+        "cold_skills": 6,
+        "skillBonuses": {
+          "Freezing Chain Shot": [
+            15,
+            20
+          ],
+          "Frozen Lead": [
+            12,
+            18
+          ]
+        },
+        "procs": [
+          {
+            "trigger": "on_attack",
+            "chance": 25,
+            "target": "Land Ahoy!",
+            "castLevel": 100,
+            "description": "cast Land Ahoy! Level [100-120]",
+            "details": "Call for the main ship to bombard the targeted area dealing area of effect cold damage."
+          },
+          {
+            "trigger": "on_hit",
+            "chance": 40,
+            "target": "Torrent",
+            "castLevel": 55,
+            "description": "cast Torrent Level [55-65]",
+            "details": "Summon a pool of corrupted water on target location bursting into a massive torrent that knocks up monsters struck dealing cold damage."
+          }
+        ]
       }
     }
   },
@@ -2860,7 +3072,11 @@
       {
         "trigger": "on_attack",
         "chance": 4,
-        "description": "cast Revved Up Level 30",
+        "description": "cast Revved Up Level 15",
+        "grantedSkill": {
+          "name": "Revved Up",
+          "rank": 15
+        },
         "details": "Chance: 4-7%. "
       }
     ]
@@ -2874,8 +3090,8 @@
     "grade": "SS",
     "twoHanded": true,
     "damageMin": 130,
-    "damageMax": 140,
-    "attackSpeed": 1.15,
+    "damageMax": 145,
+    "attackSpeed": 1,
     "implicit": {
       "enhanced_damage": [
         900,
@@ -2884,16 +3100,13 @@
       "all_skills": 5,
       "crit_chance": 50,
       "crit_damage": [
-        150,
-        200
+        120,
+        160
       ],
-      "projectile_speed": [
-        3,
-        4
-      ],
+      "projectile_speed": 2,
       "explosion_damage": [
-        75,
-        150
+        50,
+        100
       ],
       "explosion_aoe": [
         10,
@@ -2908,6 +3121,7 @@
     "maxSockets": 4,
     "maxAffixes": 1,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "procs": [
       {
         "trigger": "on_hit",
@@ -2972,6 +3186,13 @@
         "trigger": "on_cast",
         "chance": 15,
         "description": "cast Sands of Time Level [15-30]",
+        "grantedSkill": {
+          "name": "Sands of Time",
+          "rank": [
+            15,
+            30
+          ]
+        },
         "details": "Temporarily increase your arcane skill damage and cast rate."
       }
     ]
@@ -3016,8 +3237,16 @@
     ],
     "sockets": 3,
     "maxSockets": 5,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
     "maxAffixes": 2,
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "procs": [
       {
         "trigger": "on_attack",
@@ -3045,6 +3274,14 @@
     ],
     "sockets": 6,
     "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "twoHanded": true,
     "socketTransforms": {
       "gem_pristine_amethyst": {
@@ -3547,7 +3784,8 @@
       "melee_range": [
         10,
         20
-      ]
+      ],
+      "projectile_speed": 1
     },
     "skillBonuses": {
       "Ricochet": 1
@@ -3615,6 +3853,10 @@
         "trigger": "when_struck",
         "chance": 20,
         "description": "cast Teleport Level 1",
+        "grantedSkill": {
+          "name": "Teleport",
+          "rank": 1
+        },
         "details": "Move through the ether for a short distance instantaneously"
       }
     ]
@@ -3689,18 +3931,18 @@
         5
       ],
       "crushing_blow_chance": 30,
-      "defense_ignored": 75,
+      "defense_ignored": 50,
       "extra_damage_stunned": [
         40,
         80
       ],
       "to_strength": [
         150,
-        250
+        200
       ],
       "to_vitality": [
         75,
-        125
+        100
       ],
       "increased_attack_speed_more": -75
     },
@@ -3711,6 +3953,14 @@
     ],
     "sockets": 3,
     "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "procs": [
       {
         "trigger": "on_attack",
@@ -3720,6 +3970,7 @@
       }
     ],
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "maxAffixes": 2,
     "requiresLevel": 100
   },
@@ -3807,6 +4058,11 @@
     },
     "sockets": 3,
     "maxSockets": 3,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ],
     "procs": [
       {
         "trigger": "on_attack",
@@ -4190,6 +4446,10 @@
     },
     "sockets": 2,
     "maxSockets": 2,
+    "rainbowSockets": [
+      1,
+      2
+    ],
     "procs": [
       {
         "trigger": "on_hit",
@@ -4480,6 +4740,10 @@
         "trigger": "when_struck",
         "chance": 5,
         "description": "cast Demon Form Level 40",
+        "grantedSkill": {
+          "name": "Demon Form",
+          "rank": 40
+        },
         "details": "Temporarily turn into a demon gaining increased attack damage and attack speed."
       }
     ],
@@ -4561,8 +4825,8 @@
       ],
       "increased_attack_speed_more": -60,
       "to_strength": [
-        150,
-        200
+        80,
+        140
       ],
       "deadly_blow": 75,
       "less_dmg_with_cd_skills": -85
@@ -4575,6 +4839,11 @@
     },
     "sockets": 6,
     "maxSockets": 6,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ],
     "procs": [
       {
         "trigger": "on_kill",
@@ -4784,6 +5053,12 @@
     ],
     "sockets": 4,
     "maxSockets": 4,
+    "rainbowSockets": [
+      1,
+      2,
+      3,
+      4
+    ],
     "procs": [
       {
         "trigger": "on_kill",
@@ -4799,6 +5074,7 @@
       }
     ],
     "randomAffixGroupId": "random_unholy",
+    "randomAffixCategory": "physical",
     "maxAffixes": 1,
     "damageMin": 82,
     "damageMax": 90,
@@ -4883,8 +5159,8 @@
     "requiresLevel": 62,
     "implicit": {
       "enhanced_damage": [
-        430,
-        580
+        525,
+        656
       ],
       "attack_rating_pct": 3,
       "increased_attack_speed": 25,
@@ -5001,8 +5277,8 @@
     "requiresLevel": 37,
     "implicit": {
       "enhanced_damage": [
-        290,
-        340
+        300,
+        350
       ],
       "attack_rating_pct": 15,
       "damage_based_on_level": 65,
@@ -5039,8 +5315,8 @@
     "requiresLevel": 78,
     "implicit": {
       "enhanced_damage": [
-        285,
-        320
+        525,
+        560
       ],
       "all_skills": [
         2,
@@ -5093,7 +5369,7 @@
         25,
         40
       ],
-      "mana_costs_decreased": [
+      "mana_cost_reduction": [
         4,
         10
       ],
@@ -5152,8 +5428,8 @@
         2
       ],
       "enhanced_damage": [
-        360,
-        400
+        410,
+        450
       ],
       "attack_rating_pct": 15,
       "to_strength": 20,
@@ -5245,8 +5521,8 @@
     "requiresLevel": 78,
     "implicit": {
       "enhanced_damage": [
-        240,
-        270
+        525,
+        555
       ],
       "increased_attack_speed": [
         75,
@@ -5270,6 +5546,11 @@
     },
     "sockets": 1,
     "maxSockets": 3,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ],
     "procs": [
       {
         "trigger": "on_attack",
@@ -5292,8 +5573,8 @@
     "requiresLevel": 63,
     "implicit": {
       "enhanced_damage": [
-        410,
-        540
+        525,
+        655
       ],
       "all_skills": [
         1,
@@ -5444,8 +5725,8 @@
     "requiresLevel": 45,
     "implicit": {
       "enhanced_damage": [
-        280,
-        310
+        300,
+        330
       ],
       "all_skills": [
         1,
@@ -5538,8 +5819,8 @@
     "requiresLevel": 10,
     "implicit": {
       "enhanced_damage": [
-        125,
-        180
+        200,
+        250
       ],
       "deadly_blow": 15,
       "defense_ignored": 25,
@@ -5596,8 +5877,8 @@
     "requiresLevel": 11,
     "implicit": {
       "enhanced_damage": [
-        180,
-        210
+        200,
+        230
       ],
       "crushing_blow_chance": 20,
       "attack_rating_pct": [
@@ -5741,8 +6022,8 @@
     "requiresLevel": 68,
     "implicit": {
       "enhanced_damage": [
-        520,
-        580
+        525,
+        585
       ],
       "increased_attack_speed": [
         30,
@@ -5779,8 +6060,8 @@
     "requiresLevel": 30,
     "implicit": {
       "enhanced_damage": [
-        110,
-        140
+        260,
+        290
       ],
       "increased_attack_speed": 20,
       "crit_chance": 20,
@@ -5809,8 +6090,8 @@
     "requiresLevel": 87,
     "implicit": {
       "enhanced_damage": [
-        240,
-        270
+        700,
+        730
       ],
       "mana": [
         150,
@@ -5839,8 +6120,8 @@
     "requiresLevel": 66,
     "implicit": {
       "enhanced_damage": [
-        450,
-        500
+        525,
+        575
       ],
       "movement_speed": [
         20,
@@ -5879,8 +6160,8 @@
     "requiresLevel": 58,
     "implicit": {
       "enhanced_damage": [
-        430,
-        580
+        525,
+        656
       ],
       "increased_attack_speed": 25,
       "crushing_blow_chance": 15,
@@ -5982,8 +6263,8 @@
     "requiresLevel": 37,
     "implicit": {
       "enhanced_damage": [
-        275,
-        325
+        300,
+        350
       ],
       "all_skills": [
         1,
@@ -6017,8 +6298,8 @@
     "requiresLevel": 25,
     "implicit": {
       "enhanced_damage": [
-        180,
-        190
+        260,
+        270
       ],
       "attack_rating": [
         110,
@@ -6108,8 +6389,8 @@
     "requiresLevel": 33,
     "implicit": {
       "enhanced_damage": [
-        180,
-        190
+        300,
+        310
       ],
       "open_wounds": 20,
       "slow_target": 40,
@@ -6138,6 +6419,13 @@
         "trigger": "on_hit",
         "chance": 10,
         "description": "cast Revved Up Level [8-12]",
+        "grantedSkill": {
+          "name": "Revved Up",
+          "rank": [
+            8,
+            12
+          ]
+        },
         "details": "Temporarily increases your attack speed and damage."
       }
     ],
@@ -6155,8 +6443,8 @@
     "requiresLevel": 76,
     "implicit": {
       "enhanced_damage": [
-        220,
-        280
+        700,
+        760
       ],
       "all_skills": [
         3,
@@ -6276,8 +6564,8 @@
     "requiresLevel": 61,
     "implicit": {
       "enhanced_damage": [
-        260,
-        380
+        410,
+        512
       ],
       "increased_attack_speed": [
         15,
@@ -6323,8 +6611,8 @@
     "requiresLevel": 8,
     "implicit": {
       "enhanced_damage": [
-        110,
-        200
+        200,
+        250
       ],
       "additive_arcane_damage": [
         6,
@@ -6514,8 +6802,8 @@
     "requiresLevel": 84,
     "implicit": {
       "enhanced_damage": [
-        350,
-        550
+        525,
+        656
       ],
       "increased_attack_speed": 40,
       "movement_speed": 40,
@@ -6556,8 +6844,8 @@
     "requiresLevel": 82,
     "implicit": {
       "enhanced_damage": [
-        450,
-        500
+        525,
+        575
       ],
       "increased_attack_speed": [
         50,
@@ -6631,8 +6919,8 @@
     "requiresLevel": 38,
     "implicit": {
       "enhanced_damage": [
-        150,
-        250
+        300,
+        375
       ],
       "attack_rating": [
         150,
@@ -6680,8 +6968,8 @@
     "requiresLevel": 66,
     "implicit": {
       "enhanced_damage": [
-        650,
-        800
+        700,
+        850
       ],
       "all_skills": 4,
       "movement_speed": [
@@ -6904,8 +7192,8 @@
     "requiresLevel": 50,
     "implicit": {
       "enhanced_damage": [
-        375,
-        425
+        410,
+        460
       ],
       "attack_rating_pct": 20,
       "enhanced_damage_based_on_level": 200,
@@ -6943,8 +7231,8 @@
     "requiresLevel": 26,
     "implicit": {
       "enhanced_damage": [
-        190,
-        210
+        260,
+        280
       ],
       "life_steal": 5,
       "to_vitality": [
@@ -6992,7 +7280,7 @@
     "implicit": {
       "all_skills": [
         2,
-        7
+        5
       ],
       "enhanced_damage": [
         820,
@@ -7005,7 +7293,7 @@
       ],
       "to_vitality": [
         50,
-        200
+        120
       ],
       "vitality_converted_to_attack_dmg": 15
     },
@@ -7079,8 +7367,8 @@
     "requiresLevel": 94,
     "implicit": {
       "enhanced_damage": [
-        620,
-        680
+        700,
+        760
       ],
       "increased_attack_speed": 30,
       "attack_rating": 625,
@@ -7176,8 +7464,8 @@
     "requiresLevel": 81,
     "implicit": {
       "enhanced_damage": [
-        410,
-        540
+        525,
+        655
       ],
       "crushing_blow_chance": 75,
       "defense_ignored": 35,
@@ -7220,8 +7508,8 @@
     "requiresLevel": 57,
     "implicit": {
       "enhanced_damage": [
-        280,
-        360
+        410,
+        490
       ],
       "increased_attack_speed": 50,
       "crushing_blow_chance": 35,
@@ -7257,8 +7545,8 @@
     "requiresLevel": 28,
     "implicit": {
       "enhanced_damage": [
-        225,
-        280
+        260,
+        315
       ],
       "movement_speed": 10,
       "increased_attack_speed": [
@@ -7298,8 +7586,8 @@
     "requiresLevel": 66,
     "implicit": {
       "enhanced_damage": [
-        220,
-        280
+        410,
+        470
       ],
       "all_skills": 1,
       "arcane_skills": [
@@ -7346,8 +7634,8 @@
     "requiresLevel": 47,
     "implicit": {
       "enhanced_damage": [
-        400,
-        465
+        410,
+        475
       ],
       "increased_life": 3,
       "to_vitality": [
@@ -7395,8 +7683,8 @@
     "requiresLevel": 57,
     "implicit": {
       "enhanced_damage": [
-        170,
-        200
+        410,
+        440
       ],
       "faster_cast_rate": 40,
       "to_energy": 20,
@@ -7433,7 +7721,7 @@
     "grade": "S",
     "requiresLevel": 68,
     "implicit": {
-      "enhanced_damage": 250,
+      "enhanced_damage": 525,
       "additive_fire_damage": [
         1850,
         1950
@@ -7508,8 +7796,8 @@
     "requiresLevel": 27,
     "implicit": {
       "enhanced_damage": [
-        225,
-        280
+        260,
+        315
       ],
       "to_strength": [
         5,
@@ -7543,8 +7831,8 @@
     "requiresLevel": 62,
     "implicit": {
       "enhanced_damage": [
-        210,
-        240
+        410,
+        440
       ],
       "crushing_blow_chance": 20,
       "to_vitality": 20,
@@ -7574,6 +7862,10 @@
         "trigger": "when_struck",
         "chance": 12,
         "description": "cast Combat Orders Level 10",
+        "grantedSkill": {
+          "name": "Combat Orders",
+          "rank": 10
+        },
         "details": "Powerful warcry which buffs your and your party members maximum life and mana."
       }
     ],
@@ -7593,8 +7885,8 @@
     "requiresLevel": 58,
     "implicit": {
       "enhanced_damage": [
-        360,
-        400
+        525,
+        565
       ],
       "movement_speed": 40,
       "increased_attack_speed": [
@@ -7628,8 +7920,8 @@
     "requiresLevel": 70,
     "implicit": {
       "enhanced_damage": [
-        365,
-        380
+        525,
+        540
       ],
       "increased_attack_speed": [
         40,
@@ -7722,8 +8014,8 @@
     "requiresLevel": 64,
     "implicit": {
       "enhanced_damage": [
-        440,
-        520
+        525,
+        605
       ],
       "increased_attack_speed": [
         15,
@@ -7764,8 +8056,8 @@
     "requiresLevel": 85,
     "implicit": {
       "enhanced_damage": [
-        430,
-        480
+        525,
+        575
       ],
       "increased_attack_speed": 20,
       "deadly_blow": 20,
@@ -7830,8 +8122,8 @@
     "requiresLevel": 8,
     "implicit": {
       "enhanced_damage": [
-        90,
-        120
+        200,
+        230
       ],
       "attack_rating": [
         20,
@@ -7863,8 +8155,8 @@
     "requiresLevel": 86,
     "implicit": {
       "enhanced_damage": [
-        650,
-        725
+        700,
+        775
       ],
       "fire_skills": [
         3,
@@ -7912,8 +8204,8 @@
     "requiresLevel": 86,
     "implicit": {
       "enhanced_damage": [
-        420,
-        500
+        525,
+        605
       ],
       "movement_speed": 35,
       "attack_rating": 600,
@@ -8078,8 +8370,8 @@
     "requiresLevel": 40,
     "implicit": {
       "enhanced_damage": [
-        400,
-        475
+        410,
+        485
       ],
       "increased_attack_speed": [
         30,
@@ -8118,8 +8410,8 @@
         3
       ],
       "enhanced_damage": [
-        340,
-        390
+        700,
+        750
       ],
       "increased_attack_speed": [
         40,
@@ -8164,8 +8456,8 @@
     "requiresLevel": 51,
     "implicit": {
       "enhanced_damage": [
-        520,
-        580
+        525,
+        585
       ],
       "movement_speed": [
         20,
@@ -8202,8 +8494,8 @@
     "requiresLevel": 65,
     "implicit": {
       "enhanced_damage": [
-        275,
-        305
+        525,
+        555
       ],
       "additive_physical_damage": [
         18,
@@ -8241,8 +8533,8 @@
     "requiresLevel": 65,
     "implicit": {
       "enhanced_damage": [
-        280,
-        340
+        410,
+        470
       ],
       "damage_based_on_level": 100,
       "increased_attack_speed": [
@@ -8289,8 +8581,8 @@
     "requiresLevel": 78,
     "implicit": {
       "enhanced_damage": [
-        510,
-        570
+        525,
+        585
       ],
       "deadly_blow": 10,
       "open_wounds": [
@@ -8333,8 +8625,8 @@
     "requiresLevel": 83,
     "implicit": {
       "enhanced_damage": [
-        630,
-        780
+        700,
+        850
       ],
       "increased_attack_speed": [
         15,
@@ -8369,8 +8661,8 @@
     "requiresLevel": 82,
     "implicit": {
       "enhanced_damage": [
-        630,
-        780
+        700,
+        850
       ],
       "crit_chance": 25,
       "crit_damage": [
@@ -8451,8 +8743,8 @@
     "requiresLevel": 22,
     "implicit": {
       "enhanced_damage": [
-        150,
-        175
+        260,
+        285
       ],
       "movement_speed": 10,
       "increased_attack_speed": [
@@ -8581,6 +8873,13 @@
         "trigger": "on_attack",
         "chance": 20,
         "description": "cast Symphony of Thunder Level [20-25]",
+        "grantedSkill": {
+          "name": "Symphony of Thunder",
+          "rank": [
+            20,
+            25
+          ]
+        },
         "details": "Gain increased lightning damage for a short period of time also zapping all monsters with thunderbolts when hit by a lightning skill."
       }
     ],
@@ -8598,8 +8897,8 @@
     "requiresLevel": 42,
     "implicit": {
       "enhanced_damage": [
-        320,
-        380
+        410,
+        470
       ],
       "crit_chance": 10,
       "life_steal": [
@@ -8634,8 +8933,8 @@
     "requiresLevel": 70,
     "implicit": {
       "enhanced_damage": [
-        500,
-        550
+        525,
+        575
       ],
       "all_skills": [
         2,
@@ -8679,8 +8978,8 @@
     "requiresLevel": 77,
     "implicit": {
       "enhanced_damage": [
-        480,
-        520
+        525,
+        565
       ],
       "all_skills": 2,
       "crushing_blow_chance": 50,
@@ -8717,8 +9016,8 @@
     "requiresLevel": 65,
     "implicit": {
       "enhanced_damage": [
-        280,
-        320
+        410,
+        450
       ],
       "increased_attack_speed": 30,
       "crushing_blow_chance": 50,
@@ -8753,8 +9052,8 @@
     "requiresLevel": 42,
     "implicit": {
       "enhanced_damage": [
-        180,
-        220
+        300,
+        340
       ],
       "increased_attack_speed": [
         20,
@@ -8786,8 +9085,8 @@
     "requiresLevel": 41,
     "implicit": {
       "enhanced_damage": [
-        240,
-        270
+        300,
+        330
       ],
       "all_skills": 1,
       "attack_rating": [
@@ -8852,8 +9151,8 @@
     "requiresLevel": 30,
     "implicit": {
       "enhanced_damage": [
-        150,
-        175
+        260,
+        285
       ],
       "attack_rating_pct": 5,
       "life_replenish_pct": 8,
@@ -8916,8 +9215,8 @@
     "requiresLevel": 58,
     "implicit": {
       "enhanced_damage": [
-        225,
-        250
+        410,
+        435
       ],
       "increased_attack_speed": [
         40,
@@ -9101,8 +9400,8 @@
     "requiresLevel": 37,
     "implicit": {
       "enhanced_damage": [
-        180,
-        220
+        300,
+        340
       ],
       "all_skills": 1,
       "faster_cast_rate": 20,
@@ -9129,8 +9428,8 @@
     "requiresLevel": 82,
     "implicit": {
       "enhanced_damage": [
-        255,
-        320
+        525,
+        590
       ],
       "all_skills": [
         2,
@@ -9219,8 +9518,8 @@
     "requiresLevel": 54,
     "implicit": {
       "enhanced_damage": [
-        440,
-        590
+        525,
+        656
       ],
       "increased_attack_speed": [
         20,
@@ -9275,8 +9574,8 @@
     "requiresLevel": 58,
     "implicit": {
       "enhanced_damage": [
-        490,
-        560
+        525,
+        595
       ],
       "increased_attack_speed": [
         15,
@@ -9341,8 +9640,8 @@
         3
       ],
       "enhanced_damage": [
-        440,
-        580
+        525,
+        656
       ],
       "attack_rating_pct": 20,
       "slow_target": 75,
@@ -9479,8 +9778,8 @@
     "requiresLevel": 24,
     "implicit": {
       "enhanced_damage": [
-        140,
-        180
+        260,
+        300
       ],
       "faster_cast_rate": 35,
       "to_energy": [
@@ -9516,8 +9815,8 @@
     "requiresLevel": 14,
     "implicit": {
       "enhanced_damage": [
-        140,
-        160
+        200,
+        220
       ],
       "crushing_blow_chance": 40,
       "attack_rating": 60,
@@ -9556,8 +9855,8 @@
     "requiresLevel": 42,
     "implicit": {
       "enhanced_damage": [
-        75,
-        125
+        260,
+        310
       ],
       "arcane_skills": [
         2,
@@ -9640,18 +9939,18 @@
     "requiresLevel": 56,
     "implicit": {
       "enhanced_damage": [
-        420,
-        580
+        525,
+        656
       ],
       "arcane_skills": [
         2,
-        4
+        3
       ],
       "to_energy": 25,
       "all_attributes": 15,
       "arcane_skill_damage": [
         20,
-        35
+        30
       ],
       "mana_replenish_pct": 30,
       "mana_per_kill": [
@@ -9661,8 +9960,8 @@
       "arcane_resistance": 75
     },
     "setId": "thor_s_thunder_hammer",
-    "sockets": 3,
-    "maxSockets": 5,
+    "sockets": 2,
+    "maxSockets": 4,
     "damageMin": 48,
     "damageMax": 54,
     "attackSpeed": 1.5
@@ -9717,58 +10016,6 @@
     "maxSockets": 0
   },
   {
-    "id": "polearm_satanic_thorn_of_noxus",
-    "name": "Thorn of Noxus",
-    "baseType": "Polearm",
-    "slot": "weapon",
-    "rarity": "heroic",
-    "grade": "SS",
-    "requiresLevel": 100,
-    "implicit": {
-      "all_skills": 8,
-      "enhanced_damage": [
-        850,
-        1150
-      ],
-      "poison_skills": [
-        5,
-        10
-      ],
-      "defense_ignored": 75,
-      "poison_skill_damage": [
-        60,
-        80
-      ],
-      "increased_attack_speed_more": -60,
-      "to_strength": [
-        150,
-        200
-      ],
-      "deadly_blow": 75,
-      "less_dmg_with_cd_skills": -85
-    },
-    "sockets": 6,
-    "maxSockets": 6,
-    "twoHanded": true,
-    "skillBonuses": {
-      "Noxious Strike": [
-        40,
-        60
-      ]
-    },
-    "procs": [
-      {
-        "trigger": "on_kill",
-        "chance": 15,
-        "description": "cast Envenom Level [30-40]",
-        "details": "Strikes have a chance to explode toxic fissures on all monsters around you dealing poison damage and inflicting Poisoned."
-      }
-    ],
-    "damageMin": 226,
-    "damageMax": 232,
-    "attackSpeed": 0.5
-  },
-  {
     "id": "dagger_satanic_thunder_dagger",
     "name": "Thunder Dagger",
     "baseType": "Dagger",
@@ -9778,8 +10025,8 @@
     "requiresLevel": 64,
     "implicit": {
       "enhanced_damage": [
-        170,
-        200
+        410,
+        440
       ],
       "faster_cast_rate": 30,
       "to_intelligence": [
@@ -9871,8 +10118,8 @@
     "requiresLevel": 48,
     "implicit": {
       "enhanced_damage": [
-        370,
-        410
+        410,
+        450
       ],
       "life": [
         400,
@@ -9914,8 +10161,8 @@
     "requiresLevel": 60,
     "implicit": {
       "enhanced_damage": [
-        310,
-        450
+        410,
+        512
       ],
       "damage_based_on_level": 100,
       "open_wounds": 15,
@@ -9959,8 +10206,8 @@
     "requiresLevel": 44,
     "implicit": {
       "enhanced_damage": [
-        160,
-        190
+        300,
+        330
       ],
       "deadly_blow": 20,
       "attack_rating": 275,
@@ -10001,8 +10248,8 @@
     "requiresLevel": 61,
     "implicit": {
       "enhanced_damage": [
-        320,
-        380
+        525,
+        585
       ],
       "movement_speed": 15,
       "increased_attack_speed": 20,
@@ -10050,10 +10297,7 @@
         2
       ],
       "to_intelligence": 25,
-      "all_attributes": [
-        10,
-        20
-      ],
+      "to_energy": 20,
       "summon_damage": [
         10,
         20
@@ -10126,8 +10370,8 @@
     "requiresLevel": 13,
     "implicit": {
       "enhanced_damage": [
-        120,
-        180
+        200,
+        250
       ],
       "increased_attack_speed": [
         20,
@@ -10200,8 +10444,8 @@
     "requiresLevel": 61,
     "implicit": {
       "enhanced_damage": [
-        240,
-        280
+        410,
+        450
       ],
       "increased_attack_speed": [
         30,
@@ -10245,8 +10489,8 @@
     "requiresLevel": 87,
     "implicit": {
       "enhanced_damage": [
-        500,
-        600
+        525,
+        625
       ],
       "increased_attack_speed": [
         50,
@@ -10681,7 +10925,12 @@
       }
     ],
     "sockets": 3,
-    "maxSockets": 3
+    "maxSockets": 3,
+    "rainbowSockets": [
+      1,
+      2,
+      3
+    ]
   },
   {
     "id": "s10_conjured_tentacle",
@@ -10923,7 +11172,7 @@
     "damageMax": 62,
     "implicit": {
       "enhanced_damage": [
-        380,
+        410,
         520
       ],
       "crushing_blow_chance": 30,
@@ -10965,7 +11214,7 @@
     "implicit": {
       "all_skills": 1,
       "enhanced_damage": [
-        210,
+        260,
         350
       ],
       "increased_attack_speed": [
@@ -11002,8 +11251,8 @@
     "damageMax": 36,
     "implicit": {
       "enhanced_damage": [
-        280,
-        340
+        410,
+        470
       ],
       "attack_rating_pct": [
         7,
@@ -11062,7 +11311,7 @@
     "sockets": 0,
     "maxSockets": 3,
     "setId": "valkyrie_s_battle_gear",
-    "attackSpeed": 1.65,
+    "attackSpeed": 1.5,
     "damageMin": 48,
     "damageMax": 54,
     "implicit": {
@@ -11071,16 +11320,16 @@
         4
       ],
       "enhanced_damage": [
-        480,
-        530
+        525,
+        575
       ],
       "melee_range": [
         10,
         20
       ],
       "increased_attack_speed": [
-        30,
-        50
+        15,
+        25
       ],
       "additive_lightning_damage": [
         1255,
@@ -11125,8 +11374,8 @@
     "damageMax": 54,
     "implicit": {
       "enhanced_damage": [
-        425,
-        580
+        525,
+        656
       ],
       "increased_attack_speed": [
         30,

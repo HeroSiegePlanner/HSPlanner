@@ -6,9 +6,13 @@ use regex::Regex;
 use serde::Serialize;
 use std::sync::LazyLock;
 
+use crate::calc::affix::{is_quality_group, tier_fits};
+use crate::calc::affix_skills::{accepts_skill, chance_range, kept_chance, rolls_a_skill};
 use crate::calc::data;
+use crate::calc::rank::RANDOM_SKILL_NAME;
 use crate::calc::types::{
-    Affix, AngelicAugment, CharacterClass, Gem, ItemBase, RangedValue, Runeword,
+    Affix, AffixKind, AngelicAugment, CharacterClass, Gem, ItemBase, RangedValue, Runeword,
+    SkillSpec,
 };
 
 const NAME_MATCH_THRESHOLD: f64 = 0.72;
@@ -21,6 +25,46 @@ const RUNEWORD_WORD_THRESHOLD: f64 = 0.75;
 const RUNES_TRIM: &str = "()[]{}| ";
 const AUGMENT_MAX_LEVEL: i64 = 7;
 const MINOR_WORDS: [&str; 5] = ["of", "to", "per", "and", "low"];
+
+static IGNORED_PREFIXES: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+    [
+        r"(?i)^defen",
+        r"(?i)^damage\s*[:.]",
+        r"(?i)^attack damage\s*[:.]",
+        r"(?i)^attacks per second",
+        r"(?i)^attack speed",
+        r"(?i)^block",
+        r"(?i)^\(gem",
+        r"(?i)^tier\s",
+        r"(?i)requires level",
+        r"(?i)^currently has",
+        r"(?i)^flask cooldown",
+        r"(?i)^effect duration",
+        r"(?i)^runeword",
+    ]
+    .iter()
+    .map(|p| Regex::new(p).expect("ignored prefix"))
+    .collect()
+});
+
+/// The game's wording of each stat key, from affix descriptions ("Chance for a Crushing Blow").
+static GAME_PHRASES: LazyLock<HashMap<&'static str, Vec<String>>> = LazyLock::new(|| {
+    let mut out: HashMap<&'static str, Vec<String>> = HashMap::new();
+    for affix in data::data().affixes.values() {
+        let Some(key) = affix.stat_key.as_deref() else {
+            continue;
+        };
+        let phrase = canon_phrase(&affix.description);
+        let phrases = out.entry(key).or_default();
+        if !phrase.is_empty() && !phrases.contains(&phrase) {
+            phrases.push(phrase);
+        }
+    }
+    // No affix rolls it, so no description words it.
+    let increased_return = "increased damage returned to the attacker";
+    out.insert("damage_return_more", vec![increased_return.into()]);
+    out
+});
 
 macro_rules! re {
     ($name:ident, $pat:expr) => {
@@ -58,27 +102,6 @@ re!(HANDEDNESS, r"(?i)\b(1|2|i|l|one|two)[\s-]*handed\b");
 // OCR sometimes glues the grade on ("TIERS" for "TIER S").
 re!(TRAILING_TIER, r"(?i)\s+tier(?:\s+\S+|[a-z]{1,2})\s*$");
 
-static IGNORED_PREFIXES: LazyLock<Vec<Regex>> = LazyLock::new(|| {
-    [
-        r"(?i)^defen",
-        r"(?i)^damage\s*[:.]",
-        r"(?i)^attack damage\s*[:.]",
-        r"(?i)^attacks per second",
-        r"(?i)^attack speed",
-        r"(?i)^block",
-        r"(?i)^\(gem",
-        r"(?i)^tier\s",
-        r"(?i)requires level",
-        r"(?i)^currently has",
-        r"(?i)^flask cooldown",
-        r"(?i)^effect duration",
-        r"(?i)^runeword",
-    ]
-    .iter()
-    .map(|p| Regex::new(p).expect("ignored prefix"))
-    .collect()
-});
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum LineStatus {
@@ -96,12 +119,16 @@ pub struct TooltipLine {
     pub detail: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ParsedAffix {
     pub affix_id: String,
     pub tier: u32,
     pub roll: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skill_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chance: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -149,7 +176,9 @@ impl From<ParsedAffix> for crate::calc::types::EquippedAffix {
             affix_id: affix.affix_id,
             tier: affix.tier,
             roll: affix.roll,
-            custom_value: None,
+            skill_id: affix.skill_id,
+            chance: affix.chance,
+            ..Default::default()
         }
     }
 }
@@ -713,7 +742,7 @@ fn match_runeword_stat(rw: &Runeword, line: &str) -> Option<StatMatch> {
     let mut best: Option<(&String, f64)> = None;
     for (key, expected) in stats {
         let name = canon_phrase(&stat_name(key));
-        let sim = best_window_similarity(&phrase, &name);
+        let sim = best_window_similarity(&phrase, &name).max(implicit_score(key, &phrase, true));
         let overlap = word_overlap(&phrase, &name);
         let value_ok = candidates.iter().any(|(_, hi)| (hi - expected).abs() < 0.5)
             || value.is_some_and(|v| (v.abs() - expected).abs() < 0.5);
@@ -767,36 +796,17 @@ fn sorted_implicits(base: &ItemBase) -> Vec<(&String, (f64, f64))> {
 }
 
 fn is_percent_stat(key: &str) -> bool {
-    let defs = &data::game_config().stats;
-    defs.iter()
-        .find(|d| d.key == key)
-        .and_then(|d| d.format.as_deref())
-        == Some("percent")
+    crate::calc::stats::stat_def(key).and_then(|d| d.format.as_deref()) == Some("percent")
 }
 
-/// The game's wording of each stat key, from affix descriptions ("Chance for a Crushing Blow").
-static GAME_PHRASES: LazyLock<HashMap<&'static str, Vec<String>>> = LazyLock::new(|| {
-    let mut out: HashMap<&'static str, Vec<String>> = HashMap::new();
-    for affix in data::data().affixes.values() {
-        let Some(key) = affix.stat_key.as_deref() else {
-            continue;
-        };
-        let phrase = canon_phrase(&affix.description);
-        let phrases = out.entry(key).or_default();
-        if !phrase.is_empty() && !phrases.contains(&phrase) {
-            phrases.push(phrase);
-        }
-    }
-    out
-});
-
-/// Also "<name> increased by N%" for percent stats, and game wording for a fixed implicit.
-fn implicit_score(key: &str, phrase: &str, fixed: bool) -> f64 {
+/// Also "<name> increased by N%" for percent stats, and the game's wording when the line shows
+/// the implicit's range or the implicit is fixed.
+fn implicit_score(key: &str, phrase: &str, game_wording: bool) -> f64 {
     let name = canon_phrase(&stat_name(key));
     let stem = name.strip_prefix("increased ").unwrap_or(&name);
     let game = GAME_PHRASES
         .get(key)
-        .filter(|_| fixed)
+        .filter(|_| game_wording)
         .into_iter()
         .flatten()
         .map(|p| similarity(p, phrase))
@@ -822,7 +832,7 @@ fn match_implicit(
                 continue;
             }
             let fit = is_percent_stat(key) == percent;
-            let score = implicit_score(key, phrase, false);
+            let score = implicit_score(key, phrase, true);
             if best.is_none_or(|(_, f, s)| (fit, score) > (f, s)) {
                 best = Some((key, fit, score));
             }
@@ -893,6 +903,7 @@ fn match_skill_bonus(base: &ItemBase, phrase: &str, value: Option<f64>) -> Optio
 }
 
 fn match_pool(
+    base: &ItemBase,
     index: &[AffixGroup<'static>],
     forged: bool,
     phrase: &str,
@@ -904,7 +915,13 @@ fn match_pool(
     let ranged: Vec<(&Affix, f64, f64)> = group
         .entries
         .iter()
-        .filter_map(|a| Some((*a, a.value_min?, a.value_max?)))
+        .filter_map(|a| {
+            let rolled = forged
+                .then(|| data::get_crystal_mod_on(base, &a.id))
+                .flatten();
+            let range = rolled.as_deref().unwrap_or(*a);
+            Some((*a, range.value_min?, range.value_max?))
+        })
         .collect();
     let mut tier = ranged
         .iter()
@@ -928,6 +945,7 @@ fn match_pool(
         affix_id: affix.id.clone(),
         tier: affix.tier,
         roll: roll_for(abs, lo, hi),
+        ..Default::default()
     };
     let kind = if forged { "forged" } else { "affix" };
     let apply = if forged {
@@ -941,10 +959,93 @@ fn match_pool(
     ))
 }
 
-fn match_proc_line(base: &ItemBase, line: &str) -> Option<StatMatch> {
+/// The quality of a common item is a word of its name, and its line prints the range it rolls
+/// on the grade of the base. An ordinary affix of the same stat has a line without that range.
+fn match_quality_line(base: &ItemBase, title: &[String], line: &str) -> Option<StatMatch> {
+    let (ranges, rest) = extract_trailing_range(&strip_trailing_tier(line));
+    let phrase = canon_phrase(&rest);
+    let value = extract_value(&rest)?;
+    let named = |name: &str| {
+        let mut lines = title.iter();
+        lines.any(|line| best_window_similarity(line, name) >= NAME_MATCH_THRESHOLD)
+    };
+    let row = data::data().affixes.values().find(|row| {
+        let rolls = row.value_min.zip(row.value_max);
+        let stat = row.stat_key.as_deref().map(stat_name).unwrap_or_default();
+        is_quality_group(&row.group_id)
+            && tier_fits(base, row)
+            && rolls.is_some_and(|range| ranges.contains(&range))
+            && similarity(&canon_phrase(&stat), &phrase) >= PHRASE_MATCH_THRESHOLD
+            && named(&row.name)
+    })?;
+    let (low, high) = row.value_min.zip(row.value_max)?;
+    let quality = ParsedAffix {
+        affix_id: row.id.clone(),
+        tier: row.tier,
+        roll: roll_for(value, low, high),
+        ..Default::default()
+    };
+    Some(StatMatch::matched(
+        format!("affix {}", row.id),
+        vec![Apply::Affix(quality)],
+    ))
+}
+
+/// An affix that rolled a skill: its own text says "random skill" where the line has the name.
+fn match_rolled_skill(
+    base: &ItemBase,
+    pool: &[AffixGroup<'static>],
+    phrase: &str,
+    value: Option<f64>,
+    chance: Option<f64>,
+) -> Option<StatMatch> {
+    let unnamed = canon_phrase(RANDOM_SKILL_NAME);
+    let skills = data::data().skills_by_class.values().flatten();
+    let skills = sorted_by_id(skills, |skill: &SkillSpec| &skill.id);
+    let mut best: Option<(&AffixGroup, &SkillSpec, f64)> = None;
+    for group in pool {
+        for skill in &skills {
+            let name = canon_phrase(&skill.name);
+            if best_window_similarity(phrase, &name) < SKILL_NAME_THRESHOLD
+                || !accepts_skill(group.entries[0], &skill.id)
+            {
+                continue;
+            }
+            let text = group.canon.replace(&unnamed, &name);
+            // The game leaves the "to cast" out.
+            let short = text.replace(" to cast", "");
+            let score = similarity(&text, phrase).max(similarity(&short, phrase));
+            if best.is_none_or(|(_, _, s)| score > s) {
+                best = Some((group, skill, score));
+            }
+        }
+    }
+    let (group, skill, _) = best.filter(|(_, _, score)| *score >= PHRASE_MATCH_THRESHOLD)?;
+    let group = std::slice::from_ref(group);
+    let mut found = match_pool(base, group, false, &group[0].canon, value, &[])?;
+    for apply in &mut found.apply {
+        if let Apply::Affix(affix) = apply {
+            affix.skill_id = Some(skill.id.clone());
+            affix.chance = chance.and_then(|chance| kept_chance(group[0].entries[0], chance));
+        }
+    }
+    Some(found)
+}
+
+fn match_proc_line(base: &ItemBase, line: &str, idx: &Indexes) -> Option<StatMatch> {
     let level = PROC_LEVEL.captures(line)?;
     if !PROC_CHANCE.is_match(line) {
         return None;
+    }
+    if !idx.casts.is_empty() {
+        let phrase = canon_phrase(line);
+        let rolled = level[1].parse().ok();
+        return match_rolled_skill(base, &idx.casts, &phrase, rolled, extract_value(line)).or_else(
+            || {
+                let detail = "no affix casts this skill at this level — fix manually after import";
+                Some(StatMatch::warning(detail.to_string(), None))
+            },
+        );
     }
     if base.skill_bonuses.is_none() {
         return Some(StatMatch::matched(
@@ -1004,6 +1105,9 @@ fn match_augment_line(line: &str) -> Option<StatMatch> {
 
 struct Indexes {
     affix: Vec<AffixGroup<'static>>,
+    /// What a common base without a runeword rolls: ranks of a skill, and casts of one.
+    ranks: Vec<AffixGroup<'static>>,
+    casts: Vec<AffixGroup<'static>>,
     crystal: Vec<AffixGroup<'static>>,
     /// The item's own random unholy pool; empty when it rolls none.
     unholy: Vec<AffixGroup<'static>>,
@@ -1035,9 +1139,9 @@ fn match_stat_line(
     }
     let found = if red == Some(true) {
         // Red is an unholy roll from the item's own pool first, then a satanic crystal mod.
-        match_pool(&idx.unholy, false, &phrase, value, &candidates)
-            .or_else(|| match_pool(&idx.crystal, true, &phrase, value, &candidates))
-            .or_else(|| match_pool(&idx.affix, false, &phrase, value, &candidates))
+        match_pool(base, &idx.unholy, false, &phrase, value, &candidates)
+            .or_else(|| match_pool(base, &idx.crystal, true, &phrase, value, &candidates))
+            .or_else(|| match_pool(base, &idx.affix, false, &phrase, value, &candidates))
     } else {
         // Without a color, a "(Based on Level)" line stands in for red; the affix pool has look-alikes.
         let crystal_first = red.is_none() && phrase.contains("based on level");
@@ -1048,11 +1152,15 @@ fn match_stat_line(
         };
         match_implicit(base, &phrase, value, &candidates, rest.contains('%'))
             .or_else(|| match_skill_bonus(base, &phrase, value))
-            .or_else(|| match_pool(first.0, first.1, &phrase, value, &candidates))
-            .or_else(|| match_pool(second.0, second.1, &phrase, value, &candidates))
+            .or_else(|| match_pool(base, first.0, first.1, &phrase, value, &candidates))
+            .or_else(|| match_pool(base, second.0, second.1, &phrase, value, &candidates))
     };
     let Some(mut found) = found else {
         let group = best_group(&idx.affix, &phrase).or_else(|| best_group(&idx.crystal, &phrase));
+        let raised = || match_rolled_skill(base, &idx.ranks, &phrase, value, None);
+        if let Some(raised) = group.is_none().then(raised).flatten() {
+            return Some(raised);
+        }
         let mut stat_keys: Vec<String> = Vec::new();
         for entry in group.map(|g| g.entries.as_slice()).unwrap_or(&[]) {
             if let Some(key) = entry.stat_key.as_ref() {
@@ -1224,12 +1332,27 @@ pub fn parse_tooltip_colored(raw_lines: &[(String, Option<[u8; 3]>)]) -> Tooltip
     };
 
     let game = data::data();
-    let unholy = game
+    let unholy = game.affixes.values().filter(|a| base.rolls_random_affix(a));
+    let (skilled, plain): (Vec<_>, Vec<_>) = game
         .affixes
         .values()
-        .filter(|a| base.random_affix_group_id.as_ref() == Some(&a.group_id));
+        .partition(|affix| rolls_a_skill(affix));
+    // Chests raise a skill with a prefix, the others with a suffix.
+    let side = match base.slot.as_str() {
+        "armor" => Some(AffixKind::Prefix),
+        "belt" | "gloves" | "helmet" | "weapon" => Some(AffixKind::Suffix),
+        _ => None,
+    };
+    let rolls_affixes = base.rarity == "common" && header.is_none();
+    let (casts, ranks): (Vec<_>, Vec<_>) = skilled
+        .into_iter()
+        .filter(|_| rolls_affixes)
+        .partition(|affix| chance_range(affix).is_some());
+    let ranks = ranks.into_iter().filter(|affix| affix.kind == side);
     let idx = Indexes {
-        affix: build_group_index(&sorted_by_id(game.affixes.values(), |a: &Affix| &a.id)),
+        affix: build_group_index(&sorted_by_id(plain.into_iter(), |a: &Affix| &a.id)),
+        ranks: build_group_index(&sorted_by_id(ranks, |a: &Affix| &a.id)),
+        casts: build_group_index(&sorted_by_id(casts.into_iter(), |a: &Affix| &a.id)),
         crystal: build_group_index(&sorted_by_id(game.crystals.values(), |a: &Affix| &a.id)),
         unholy: build_group_index(&sorted_by_id(unholy, |a: &Affix| &a.id)),
     };
@@ -1266,11 +1389,16 @@ pub fn parse_tooltip_colored(raw_lines: &[(String, Option<[u8; 3]>)]) -> Tooltip
             );
             continue;
         }
+        let has_quality = acc.affixes.iter().any(|a| is_quality_group(&a.affix_id));
+        let quality = (base.rarity == "common" && !has_quality)
+            .then(|| match_quality_line(base, &lines[..=name_end], line))
+            .flatten();
         let found = header
             .as_ref()
             .and_then(|h| match_runeword_stat(h.rw, line))
             .or_else(|| match_augment_line(line))
-            .or_else(|| match_proc_line(base, line))
+            .or_else(|| match_proc_line(base, line, &idx))
+            .or(quality)
             .or_else(|| match_stat_line(base, line, &idx, colors[i].map(is_red)));
         let Some(found) = found else {
             push(&mut out, LineStatus::Ignored, None);
@@ -1342,10 +1470,6 @@ pub fn parse_tooltip_colored(raw_lines: &[(String, Option<[u8; 3]>)]) -> Tooltip
 mod tests {
     use super::*;
 
-    fn parse(text: &str) -> TooltipParseResult {
-        parse_tooltip(&text.lines().map(str::to_string).collect::<Vec<_>>())
-    }
-
     const AURORA: &str = "\
 AURORA'S MIGHT
 RUNEWORD 1-HANDED MACE
@@ -1374,6 +1498,150 @@ EARTH WAS BRUTALLY SLAIN, BUT HER SOUL WAS
 INFUSED INTO THIS WEAPON SO SHE CAN LIVE ON
 AND AVENGE HER DEATH.
 TIER S, REQUIRES LEVEL 57";
+
+    // Real ocrs output for engine/tests/fixtures/tooltips/tooltip1.png (Tundra
+    // Hunter's Long Coat) — mangled brackets and OCR noise included on purpose.
+    const TOOLTIP1: &str = "TUNDRA HUNTER'S LONG COAT
+HEROIC BODY ARMOR
+(GEM, GEM. GEM, GEM, GEM)
+DEFENSE: 1333 [227] [210-2401
+35% CHANCE WHEN STRUCK SET SAIL LEVEL 30
+TEMPORARILY INCREASES YOUR COLD SKILL DAMAGE AND
+MANA REPLENISH.
+COLD SKILL DAMAGE 75%
+MANA REPLENISH 65%
++487% ENHANCED DEFENSE 1450-525]
++3 TO ALL SKILLS [2-3]
++3 TO COLD SKILLS |3-51
+AUGMENT: LETHAL TEMPO [LEVEL5|
+INCREASES YOUR ATTACK SPEED AND CRITICAL STRIKE DAMAGE
+FOR A SHORT PERIOD
+ATTACK SPEED 80%
+CRITICAL STRIKE DAMAGE 40%
+EXTRA DAMAGE TO DEEP FROZEN MONSTERS 15% 115-25
++30 TO ALL ATTRIBUTES
++2560 TO ADDITIVE COLD DAMAGE
++100 TO COLD SKILL DAMAGE
+COLD SKILL DAMAGE INCREASED BY 25% 125-40)
+-23% TO ENEMY COLD RESISTANCE [15-30)
++40% TO COLD RESISTANCE 130-50]
+SOCKETS (5) [3-61
+IN THE STORMS OF A COLD AND FROZEN TUNDRA. A LONE HUNTER IS
+STALKING HIS PREY.
+B. Pick up TIER SS. REQUIRES LEVEL 94";
+
+    const TOOLTIP2: &str = "GRIMBONE'S VISAGE
+HEROIC HELMET
+(GEM, GEM, GEM, GEM)
+DEFENSF: 135 [63][60-80]
++113% ENHANCED DEFENSE 110-140])
++2 TO ALL SKILLS [2-3]
+AILMENT DAMAGE INCREASED BY 17% [15-20]
++20 TO INTFLLIGFNCF [15-25]
++2048 TO ADDITIVE COLD DAMAGF
++80 TO COLD SKILL DAMAGE
+MAGIC SKILL DAMAGE INCREASED BY 36% [20-50]
+REPLENISH MANA 115% 100-150]
++600 TO MANA (BASED ON LEVEL) [4-8]
++50% TO ALL RESISTANCES
+SOCKETS (4) 11-4)
+GRIMBONE THE HIVEMIND OF TORMENTED SOULS,
+FACE OF TERROR TO ALL THOSE WHO MEET THEIR FATE
+IN NIFLHEL.
+TIER SS. REQUIRES LEVEL 100
+2E";
+
+    const MYTHIC_RING: &str = "\
+CANNIBAL GOLDEN RING OF MANA WRAITH
+MYTHIC RING
++6% INCREASED ATTACK RATING [6-20 TIER A
++7% MANA STOLEN PER HIT [5-12 TIERS
++23 LIFE AFTER EACH KILL[5-25 TIER S
++25% MAGIC FIND (BASED ON LEVEL) TIER A
++11% INCREASED MAGIC FIND [10-28]
+TIER S, REQUIRES LEVEL 67";
+
+    const SACRED_WHIP: &str = "\
+SACRED WHIP
+SATANIC 1-HANDED MACE
+ATTACK DAMAGE: 100 TO 143 [35[32-36]
+ATTACKS PER SECOND: 2.27 [1.75]
++438% ENHANCED DAMAGE 410-450]
++30% NCREASED ATTACK SPEED
++50% CHANCE FOR A CRUSHING BLOW
++763 TO ADDITIVE LIGHTNING DAMAGE [675-785)
+-25% TO ENEMY LIGHTNING RESISTANCE
++15% TO ALL RESISTANCES
++9% EXTRA GOLD DROPPED FROM KILLS [5-10]
++40% NCREASED MAGIC FIND [25-40]
+SOCKETS (3) 10-4)
+TIER A, REQUIRES LEVEL 65";
+
+    const SIGNET_OF_SHADOWS: &str = "\
+SIGNET OF SHADOWS
+HEROIC RING
++4 TO ARCANE SKILLS
++20% NCREASED MOVEMENT SPEED [10-20]
+AILMENT DAMAGE INCREASED BY 15%
++33 TO ARCANE SKILL DAMAGE
+ARCANE SKILL DAMAGE INCREASED BY 15%
++5% NCREASED EXPERIENCE GAIN [1-5]
+FROM DEATH ENDLESS POWER IS REBORN..
+TIER SS, REQUIRES LEVEL 100
+T
+?";
+
+    const TOOLTIP3: &str = "GRYPHON'S CLAW
+HEROIC AMULET
++12 TO EXECUTF |12-18]
+DEAL EXTRA ATTACK DAMAGE TO MONSTERS BELOW 30% LIFE.
+ATTACK DAMAGE 72%
++18% INCREASED CRITICAL STRIKE CHANCE [18-25]
++46% NCREASED CRITICAL STRIKE DAMAGF [40-50]
++23% CHANCE TO OPEN WOUNDS [15-25]
++27 TO ALL ATTRIBUTES 120-30]
+TIER SS, REQUIRES LEVEL 100";
+
+    const TOOLTIP4: &str = "GHOSTLY POTION
+POTION
+CURRENTLY HAS 1 CHARGFS OUT OF 1
+FLASK COOLDOWN 45 SECONDS
+EFFECT DURATION 15 SECONDS
++5 TO PARALLEL DIMENSION
+INCREASES YOUR SKILL DAMAGE FOR A SHORT PERIOD OF TIME
+MAGIC SKILL DAMAGE 57%
+PO
+TH
+ENHANCES MAGIC SKILL DAMAGE.
+TIER S, REQUIRES LEVEL 1
+TO";
+
+    // "(JÖTUNN)" arrives as "U?TUNN)".
+    const TOOLTIP5: &str = "TORCH OF SHADOWS
+HEROIC CHARM (1X2) (UNIQUE EQUIPPED)
+5% CHANCE WHEN STRIKING ISHADOWFLAMES LEVEL3
+UNLEASH FLAMES OF SHADOW TRAVELING FORWARD DEALING
+ARCANE DAMAGE
+ARCANE DAMAGE 1573072
++3 TO ALL SKILLS U?TUNN) [1-3]
++23 TO ALL ATTRIBUTES 120-30]
++8 TO LIGHT RADIUS
++20% TO ALL RESISTANCES 110-20)
+Napd
+d
+TORCH FORGED AND LIGHTED IN THE SHADOW REALMS THAT HAS
+SOME ODD PROPERTIES, SPREADING DARKNESS IN THE MORTAL WORLD
+WHERE THERE SHOULD BE LIGHT:
+TIER SS, REQUIRES LEVEL 100
+TO";
+
+    const RED: [u8; 3] = [0x96, 0x2e, 0x55];
+
+    const LAVENDER: [u8; 3] = [0x6c, 0x62, 0xbf];
+
+    fn parse(text: &str) -> TooltipParseResult {
+        parse_tooltip(&text.lines().map(str::to_string).collect::<Vec<_>>())
+    }
 
     #[test]
     fn runeword_tooltip_maps_runes_base_type_and_stats() {
@@ -1439,6 +1707,8 @@ TIER S, REQUIRES LEVEL 57";
                 affix_id: "affix_a".into(),
                 tier: 3,
                 roll: 0.5,
+                skill_id: Some("meteor".into()),
+                chance: Some(4.),
             }],
             socket_count: 2,
             socketed: vec![None, Some("gem_x".into())],
@@ -1448,6 +1718,7 @@ TIER S, REQUIRES LEVEL 57";
                 affix_id: "crystal_b".into(),
                 tier: 1,
                 roll: 1.,
+                ..Default::default()
             }]),
             augment: Some(ParsedAugment {
                 id: "augment_c".into(),
@@ -1466,6 +1737,8 @@ TIER S, REQUIRES LEVEL 57";
         assert_eq!(item.affixes[0].tier, 3);
         assert_eq!(item.affixes[0].roll, 0.5);
         assert_eq!(item.affixes[0].custom_value, None);
+        assert_eq!(item.affixes[0].skill_id.as_deref(), Some("meteor"));
+        assert_eq!(item.affixes[0].chance, Some(4.));
         assert_eq!(item.socket_count, 2);
         assert_eq!(item.socketed, vec![None, Some("gem_x".to_string())]);
         assert_eq!(
@@ -1519,37 +1792,6 @@ TIER S, REQUIRES LEVEL 57";
             .iter()
             .any(|l| l.status == LineStatus::Ignored && l.text.to_lowercase().contains(needle))
     }
-
-    // Real ocrs output for engine/tests/fixtures/tooltips/tooltip1.png (Tundra
-    // Hunter's Long Coat) — mangled brackets and OCR noise included on purpose.
-    const TOOLTIP1: &str = "TUNDRA HUNTER'S LONG COAT
-HEROIC BODY ARMOR
-(GEM, GEM. GEM, GEM, GEM)
-DEFENSE: 1333 [227] [210-2401
-35% CHANCE WHEN STRUCK SET SAIL LEVEL 30
-TEMPORARILY INCREASES YOUR COLD SKILL DAMAGE AND
-MANA REPLENISH.
-COLD SKILL DAMAGE 75%
-MANA REPLENISH 65%
-+487% ENHANCED DEFENSE 1450-525]
-+3 TO ALL SKILLS [2-3]
-+3 TO COLD SKILLS |3-51
-AUGMENT: LETHAL TEMPO [LEVEL5|
-INCREASES YOUR ATTACK SPEED AND CRITICAL STRIKE DAMAGE
-FOR A SHORT PERIOD
-ATTACK SPEED 80%
-CRITICAL STRIKE DAMAGE 40%
-EXTRA DAMAGE TO DEEP FROZEN MONSTERS 15% 115-25
-+30 TO ALL ATTRIBUTES
-+2560 TO ADDITIVE COLD DAMAGE
-+100 TO COLD SKILL DAMAGE
-COLD SKILL DAMAGE INCREASED BY 25% 125-40)
--23% TO ENEMY COLD RESISTANCE [15-30)
-+40% TO COLD RESISTANCE 130-50]
-SOCKETS (5) [3-61
-IN THE STORMS OF A COLD AND FROZEN TUNDRA. A LONE HUNTER IS
-STALKING HIS PREY.
-B. Pick up TIER SS. REQUIRES LEVEL 94";
 
     #[test]
     fn tundra_hunter_matches_base_and_pins_implicits() {
@@ -1622,53 +1864,6 @@ B. Pick up TIER SS. REQUIRES LEVEL 94";
         assert!(ignored_matching(&result, "temporarily increases"));
     }
 
-    const TOOLTIP2: &str = "GRIMBONE'S VISAGE
-HEROIC HELMET
-(GEM, GEM, GEM, GEM)
-DEFENSF: 135 [63][60-80]
-+113% ENHANCED DEFENSE 110-140])
-+2 TO ALL SKILLS [2-3]
-AILMENT DAMAGE INCREASED BY 17% [15-20]
-+20 TO INTFLLIGFNCF [15-25]
-+2048 TO ADDITIVE COLD DAMAGF
-+80 TO COLD SKILL DAMAGE
-MAGIC SKILL DAMAGE INCREASED BY 36% [20-50]
-REPLENISH MANA 115% 100-150]
-+600 TO MANA (BASED ON LEVEL) [4-8]
-+50% TO ALL RESISTANCES
-SOCKETS (4) 11-4)
-GRIMBONE THE HIVEMIND OF TORMENTED SOULS,
-FACE OF TERROR TO ALL THOSE WHO MEET THEIR FATE
-IN NIFLHEL.
-TIER SS. REQUIRES LEVEL 100
-2E";
-
-    const MYTHIC_RING: &str = "\
-CANNIBAL GOLDEN RING OF MANA WRAITH
-MYTHIC RING
-+6% INCREASED ATTACK RATING [6-20 TIER A
-+7% MANA STOLEN PER HIT [5-12 TIERS
-+23 LIFE AFTER EACH KILL[5-25 TIER S
-+25% MAGIC FIND (BASED ON LEVEL) TIER A
-+11% INCREASED MAGIC FIND [10-28]
-TIER S, REQUIRES LEVEL 67";
-
-    const SACRED_WHIP: &str = "\
-SACRED WHIP
-SATANIC 1-HANDED MACE
-ATTACK DAMAGE: 100 TO 143 [35[32-36]
-ATTACKS PER SECOND: 2.27 [1.75]
-+308% ENHANCED DAMAGE 280-320]
-+30% NCREASED ATTACK SPEED
-+50% CHANCE FOR A CRUSHING BLOW
-+763 TO ADDITIVE LIGHTNING DAMAGE [675-785)
--25% TO ENEMY LIGHTNING RESISTANCE
-+15% TO ALL RESISTANCES
-+9% EXTRA GOLD DROPPED FROM KILLS [5-10]
-+40% NCREASED MAGIC FIND [25-40]
-SOCKETS (3) 10-4)
-TIER A, REQUIRES LEVEL 65";
-
     #[test]
     fn fixed_implicits_match_the_games_phrasing() {
         let result = parse(SACRED_WHIP);
@@ -1676,22 +1871,48 @@ TIER A, REQUIRES LEVEL 65";
         assert!(warnings(&result).is_empty(), "{:?}", warnings(&result));
         // Its fixed "Increased Attack Speed" and "Chance for a Crushing Blow" are implicits, not affixes.
         assert!(result.equipped.as_ref().unwrap().affixes.is_empty());
-        assert_eq!(implicit(&result, "enhanced_damage"), Some(308.));
+        assert_eq!(implicit(&result, "enhanced_damage"), Some(438.));
     }
 
-    const SIGNET_OF_SHADOWS: &str = "\
-SIGNET OF SHADOWS
-HEROIC RING
-+4 TO ARCANE SKILLS
-+20% NCREASED MOVEMENT SPEED [10-20]
-AILMENT DAMAGE INCREASED BY 15%
-+33 TO ARCANE SKILL DAMAGE
-ARCANE SKILL DAMAGE INCREASED BY 15%
-+5% NCREASED EXPERIENCE GAIN [1-5]
-FROM DEATH ENDLESS POWER IS REBORN..
-TIER SS, REQUIRES LEVEL 100
-T
-?";
+    #[test]
+    fn both_damage_return_lines_of_an_item_match_their_own_stat() {
+        let result = parse(
+            "DRAGON KNIGHT'S VANGUARD\n\
+             +52% OF DAMAGE RETURNED TO THE ATTACKER [40-65]\n\
+             +61% INCREASED DAMAGE RETURNED TO THE ATTACKER [40-65]",
+        );
+        assert!(warnings(&result).is_empty(), "{:?}", warnings(&result));
+        assert_eq!(implicit(&result, "damage_return"), Some(52.));
+        assert_eq!(implicit(&result, "damage_return_more"), Some(61.));
+
+        let result = parse(
+            "SPIKED GREAVES\n\
+             +25% INCREASED DAMAGE RETURNED TO THE ATTACKER",
+        );
+        assert!(warnings(&result).is_empty(), "{:?}", warnings(&result));
+    }
+
+    #[test]
+    fn both_damage_return_lines_of_a_runeword_match_its_stats() {
+        let result = parse(
+            "COLOSSUS\n\
+             RUNEWORD SHIELD\n\
+             (FAWN, FAWN, JOL, DRAX, JAH)\n\
+             +130% OF DAMAGE RETURNED TO THE ATTACKER [100-150]\n\
+             +70% INCREASED DAMAGE RETURNED TO THE ATTACKER [55-80]",
+        );
+        let details: Vec<&str> = result.lines[3..]
+            .iter()
+            .filter_map(|l| l.detail.as_deref())
+            .collect();
+        assert_eq!(
+            details,
+            [
+                "runeword stat: damage_return",
+                "runeword stat: damage_return_more"
+            ]
+        );
+    }
 
     #[test]
     fn same_named_variants_pick_the_one_whose_implicits_match() {
@@ -1712,8 +1933,6 @@ T
 
     #[test]
     fn red_lines_are_unholy_affixes_on_items_that_roll_them() {
-        const RED: [u8; 3] = [0x96, 0x2e, 0x55];
-        const LAVENDER: [u8; 3] = [0x6c, 0x62, 0xbf];
         let lines: Vec<(String, Option<[u8; 3]>)> = SIGNET_OF_SHADOWS
             .lines()
             .map(|text| {
@@ -1747,7 +1966,6 @@ T
 
     #[test]
     fn red_lines_without_an_unholy_pool_are_crystal_mods() {
-        const RED: [u8; 3] = [0x96, 0x2e, 0x55];
         let text = format!("{TOOLTIP3}\n+15% INCREASED MOVEMENT SPEED [10-20]");
         let lines: Vec<(String, Option<[u8; 3]>)> = text
             .lines()
@@ -1765,8 +1983,27 @@ T
     }
 
     #[test]
+    fn a_small_charms_crystal_line_matches_its_scaled_range() {
+        // A Small charm's crystal rolls ceil(0.33 × value): All Resistances 10–20 shows as 4–7.
+        let text = "SMALL CHARM\n+5% TO ALL RESISTANCES [4-7]";
+        let lines: Vec<(String, Option<[u8; 3]>)> = text
+            .lines()
+            .map(|line| (line.to_string(), line.contains("RESIST").then_some(RED)))
+            .collect();
+        let result = parse_tooltip_colored(&lines);
+        assert_eq!(result.base_id.as_deref(), Some("charms_normal_small_charm"));
+        let equipped = result.equipped.as_ref().unwrap();
+        let forged: Vec<&str> = equipped
+            .forged_mods
+            .iter()
+            .flatten()
+            .map(|m| m.affix_id.as_str())
+            .collect();
+        assert_eq!(forged, ["crystal_satanic_all_resistances"]);
+    }
+
+    #[test]
     fn red_lines_try_the_items_unholy_pool_before_crystals() {
-        const RED: [u8; 3] = [0x96, 0x2e, 0x55];
         let text = SIGNET_OF_SHADOWS.replace(
             "+5% NCREASED EXPERIENCE GAIN [1-5]",
             "+20% TO ALL RESISTANCES",
@@ -1796,6 +2033,27 @@ T
     }
 
     #[test]
+    fn red_lines_outside_the_items_unholy_category_are_crystal_mods() {
+        let lines: Vec<(String, Option<[u8; 3]>)> = "ETERNITY
+HEROIC BOW
++15% NCREASED MOVEMENT SPEED [10-20]
++20% TO ALL RESISTANCES"
+            .lines()
+            .map(|line| (line.to_string(), line.starts_with('+').then_some(RED)))
+            .collect();
+        let result = parse_tooltip_colored(&lines);
+        let equipped = result.equipped.as_ref().unwrap();
+        let ids = |mods: &[ParsedAffix]| -> Vec<String> {
+            mods.iter().map(|m| m.affix_id.clone()).collect()
+        };
+        assert_eq!(ids(&equipped.affixes), ["random_unholy_movement_speed"]);
+        assert_eq!(
+            ids(equipped.forged_mods.as_deref().unwrap_or_default()),
+            ["crystal_satanic_all_resistances"]
+        );
+    }
+
+    #[test]
     fn lavender_based_on_level_lines_stay_affixes() {
         let lines: Vec<(String, Option<[u8; 3]>)> = MYTHIC_RING
             .lines()
@@ -1818,6 +2076,127 @@ T
     }
 
     #[test]
+    fn enhanced_lines_of_common_items_are_ordinary_affixes() {
+        for (text, id) in [
+            (
+                "BONEWEAVE\n+300% ENHANCED DEFENSE [175-350]",
+                "gear_enhanced_defense_t5_guardian_s",
+            ),
+            (
+                "BRONZE RING\n+150% ENHANCED DEFENSE [65-225]",
+                "large_grand_charm_enhanced_defense_t5_guardian_s",
+            ),
+            (
+                "HAND CANNON\n+140% ENHANCED DAMAGE [125-150]",
+                "25_50_enhanced_damage_t5_warlord_s",
+            ),
+        ] {
+            let affixes = parse(text).equipped.unwrap().affixes;
+            let ids: Vec<_> = affixes.iter().map(|affix| &affix.affix_id).collect();
+            assert_eq!(ids, [id], "{text}");
+        }
+    }
+
+    #[test]
+    fn a_quality_named_in_the_title_is_read_from_its_own_range() {
+        for (text, expected) in [
+            (
+                "QUANTUM BONEWEAVE\n+388% ENHANCED DEFENSE [200-400]",
+                &["quality_enhanced_defense_t5_quantum"][..],
+            ),
+            (
+                "SUPERIOR JAVELIN\n+80% ENHANCED DAMAGE [25-100]",
+                &["quality_enhanced_damage_t1_superior"],
+            ),
+            // The second line on the same range is an affix: an item has one quality.
+            (
+                "ASTRAL STEEL ARMOR\n+60% ENHANCED DEFENSE [50-100]\n+80% ENHANCED DEFENSE [50-100]",
+                &[
+                    "quality_enhanced_defense_t2_astral",
+                    "gear_enhanced_defense_t2_defender_s",
+                ],
+            ),
+            // No quality in the title, or a range the quality has only on other bases.
+            (
+                "STEEL ARMOR\n+60% ENHANCED DEFENSE [50-100]",
+                &["gear_enhanced_defense_t2_defender_s"],
+            ),
+            (
+                "QUANTUM BONEWEAVE\n+60% ENHANCED DEFENSE [50-100]",
+                &["gear_enhanced_defense_t2_defender_s"],
+            ),
+        ] {
+            let affixes = parse(text).equipped.unwrap().affixes;
+            let ids: Vec<_> = affixes.iter().map(|affix| &affix.affix_id).collect();
+            assert_eq!(ids, expected, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_skill_an_affix_rolled_is_read_by_its_name() {
+        let cast = |family: &str| format!("chance_when_{family}_to_cast_x_level_x");
+        for (text, id, skill, roll, chance) in [
+            (
+                "SASH\n+6 TO METEOR",
+                "to_x_t4_atlantis".to_owned(),
+                "meteor",
+                1.,
+                None,
+            ),
+            (
+                "STEEL ARMOR\n+8 TO METEQR",
+                "to_x_t5_sacrilegious".to_owned(),
+                "meteor",
+                1.,
+                None,
+            ),
+            // The game writes no "to cast".
+            (
+                "YEW WAND\n12% CHANCE WHEN CASTING METEOR LEVEL 6",
+                cast("casting") + "_t1_magewrath",
+                "meteor",
+                1.,
+                Some(12.),
+            ),
+            (
+                "STEEL ARMOR\n6% CHANCE WHEN STRUCK TO CAST COMET LEVEL 10",
+                cast("struck") + "_t3_juggernaut_s",
+                "comet",
+                1.,
+                None,
+            ),
+        ] {
+            let affixes = parse(text).equipped.unwrap().affixes;
+            let [affix] = &affixes[..] else {
+                panic!("{text}: {affixes:?}");
+            };
+            assert_eq!(affix.affix_id, id, "{text}");
+            assert_eq!(affix.skill_id.as_deref(), Some(skill), "{text}");
+            assert_eq!((affix.roll, affix.chance), (roll, chance), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_skill_no_affix_could_roll_here_stays_out() {
+        let of_a_runeword = format!("{AURORA}\n8% CHANCE WHEN STRIKING METEOR LEVEL 20");
+        for (text, is_warned) in [
+            // No armor rolls its own cast by this name, nor that level.
+            (
+                "STEEL ARMOR\n6% CHANCE WHEN STRUCK NO SUCH SPELL LEVEL 10",
+                true,
+            ),
+            ("STEEL ARMOR\n6% CHANCE WHEN STRUCK COMET LEVEL 90", true),
+            ("BRONZE RING\n+4 TO METEOR", true),
+            (of_a_runeword.as_str(), false),
+        ] {
+            let result = parse(text);
+            let affixes = &result.equipped.as_ref().unwrap().affixes;
+            assert!(affixes.iter().all(|affix| affix.skill_id.is_none()));
+            assert_eq!(!warnings(&result).is_empty(), is_warned, "{text}");
+        }
+    }
+
+    #[test]
     fn grimbone_survives_ocr_typos() {
         let result = parse(TOOLTIP2);
         assert_eq!(
@@ -1837,7 +2216,8 @@ T
             Some(vec![ParsedAffix {
                 affix_id: "crystal_satanic_mana_based_on_level".into(),
                 tier: 1,
-                roll: 0.5
+                roll: 0.5,
+                ..Default::default()
             }])
         );
         assert_eq!(equipped.socket_count, 4);
@@ -1847,17 +2227,6 @@ T
             .all(|s| s.as_deref() == Some("gem_pristine_sapphire")));
         assert!(warnings(&result).is_empty());
     }
-
-    const TOOLTIP3: &str = "GRYPHON'S CLAW
-HEROIC AMULET
-+12 TO EXECUTF |12-18]
-DEAL EXTRA ATTACK DAMAGE TO MONSTERS BELOW 30% LIFE.
-ATTACK DAMAGE 72%
-+18% INCREASED CRITICAL STRIKE CHANCE [18-25]
-+46% NCREASED CRITICAL STRIKE DAMAGF [40-50]
-+23% CHANCE TO OPEN WOUNDS [15-25]
-+27 TO ALL ATTRIBUTES 120-30]
-TIER SS, REQUIRES LEVEL 100";
 
     #[test]
     fn gryphon_pins_granted_skill_and_implicits() {
@@ -1871,20 +2240,6 @@ TIER SS, REQUIRES LEVEL 100";
         assert_eq!(implicit(&result, "crit_damage"), Some(46.0));
         assert_eq!(implicit(&result, "all_attributes"), Some(27.0));
     }
-
-    const TOOLTIP4: &str = "GHOSTLY POTION
-POTION
-CURRENTLY HAS 1 CHARGFS OUT OF 1
-FLASK COOLDOWN 45 SECONDS
-EFFECT DURATION 15 SECONDS
-+5 TO PARALLEL DIMENSION
-INCREASES YOUR SKILL DAMAGE FOR A SHORT PERIOD OF TIME
-MAGIC SKILL DAMAGE 57%
-PO
-TH
-ENHANCES MAGIC SKILL DAMAGE.
-TIER S, REQUIRES LEVEL 1
-TO";
 
     #[test]
     fn potion_pins_granted_skill_and_ignores_hud() {
@@ -1905,25 +2260,6 @@ TO";
         assert!(ignored_matching(&result, "chargfs"));
         assert!(ignored_matching(&result, "flask cooldown"));
     }
-
-    // "(JÖTUNN)" arrives as "U?TUNN)".
-    const TOOLTIP5: &str = "TORCH OF SHADOWS
-HEROIC CHARM (1X2) (UNIQUE EQUIPPED)
-5% CHANCE WHEN STRIKING ISHADOWFLAMES LEVEL3
-UNLEASH FLAMES OF SHADOW TRAVELING FORWARD DEALING
-ARCANE DAMAGE
-ARCANE DAMAGE 1573072
-+3 TO ALL SKILLS U?TUNN) [1-3]
-+23 TO ALL ATTRIBUTES 120-30]
-+8 TO LIGHT RADIUS
-+20% TO ALL RESISTANCES 110-20)
-Napd
-d
-TORCH FORGED AND LIGHTED IN THE SHADOW REALMS THAT HAS
-SOME ODD PROPERTIES, SPREADING DARKNESS IN THE MORTAL WORLD
-WHERE THERE SHOULD BE LIGHT:
-TIER SS, REQUIRES LEVEL 100
-TO";
 
     #[test]
     fn torch_of_shadow_recovers_class_scoped_skills() {

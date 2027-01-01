@@ -1,4 +1,5 @@
 //! Presentation blocks for the Skills view detail panel, after the reference SkillDetailsPanel.
+use crate::item_tooltip::conversion_line;
 use gpui_kit::{prelude::*, *};
 use hsplanner_build::BuildSnapshot;
 use hsplanner_engine::calc::{
@@ -15,6 +16,7 @@ use hsplanner_engine::calc::{
     },
 };
 use hsplanner_ui::i18n::{tr, trf};
+use hsplanner_ui::numbers::{number, range};
 use hsplanner_ui::{
     theme::{self, TooltipTheme},
     tooltip_text::TooltipText,
@@ -69,50 +71,33 @@ pub(crate) fn stat_name(key: &str) -> String {
             &[("0", crate::stat_labels::stat_name(base, &def.name))],
         );
     }
-    key.split('_').map(capitalize).collect::<Vec<_>>().join(" ")
+    let words = key.split('_').map(capitalize).collect::<Vec<_>>().join(" ");
+    crate::stat_labels::attribute_name(key, &words)
 }
 
-fn is_percent(key: &str) -> bool {
-    data::game_config()
-        .stats
-        .iter()
-        .find(|s| s.key == key)
+pub(crate) fn is_percent(key: &str) -> bool {
+    hsplanner_engine::calc::stats::stat_def(key)
         .is_some_and(|s| s.format.as_deref() == Some("percent"))
-}
-
-fn round2(value: f64) -> String {
-    let rounded = (value * 100.).round() / 100.;
-    if rounded.fract() == 0. {
-        format!("{rounded:.0}")
-    } else {
-        format!("{rounded}")
-    }
 }
 
 pub(crate) fn format_value(value: f64, key: &str, signed: bool) -> String {
     let sign = if signed && value >= 0. { "+" } else { "" };
     let suffix = if is_percent(key) { "%" } else { "" };
-    format!("{sign}{}{suffix}", round2(value))
+    format!("{sign}{}{suffix}", number(value, 2))
 }
 
 pub(crate) fn format_stat_pair(key: &str, min: f64, max: f64) -> String {
-    if min == max {
-        return format_value(min, key, true);
-    }
-    let max = format_value(max, key, true);
-    format!(
-        "{}-{}",
-        format_value(min, key, true),
-        max.trim_start_matches(['+', '-'])
-    )
+    let suffix = if is_percent(key) { "%" } else { "" };
+    format!("{}{suffix}", signed_pair(min, max))
+}
+
+fn signed_pair(min: f64, max: f64) -> String {
+    let sign = if min >= 0. { "+" } else { "" };
+    format!("{sign}{}", format_pair(min, max))
 }
 
 fn format_pair(min: f64, max: f64) -> String {
-    if min == max {
-        round2(min)
-    } else {
-        format!("{}-{}", round2(min), round2(max))
-    }
+    range(&number(min, 2), &number(max, 2))
 }
 
 fn formula(f: DamageFormulaSpec, rank: f64) -> f64 {
@@ -435,6 +420,7 @@ fn tag_translation_key(tag: &str) -> Option<&'static str> {
         "Shape Shift" => "planner.skills.tag_shape_shift",
         "Charge" => "planner.skills.tag_charge",
         "Shield" => "planner.skills.tag_shield",
+        "Hybrid" => "planner.skills.tag_hybrid",
         _ => return None,
     })
 }
@@ -523,16 +509,11 @@ pub(crate) fn rank_row(details: &DetailsContext, cx: &App) -> Div {
         )
         .when(has_bonus, |v| {
             let (a, b) = details.bonus;
-            let bonus = if a == b {
-                format!("{}{}", if a >= 0. { "+" } else { "" }, round2(a))
-            } else {
-                format!(" +{}-{}", round2(a), round2(b))
-            };
-            v.child(
-                div()
-                    .text_color(p.muted)
-                    .child(format!("({}{bonus})", details.rank)),
-            )
+            v.child(div().text_color(p.muted).child(format!(
+                "({} {})",
+                details.rank,
+                signed_pair(a, b)
+            )))
         })
 }
 
@@ -657,7 +638,7 @@ pub(crate) fn bonuses_block(details: &DetailsContext, cx: &App) -> Option<Div> {
                 cx,
             ));
         }
-        if let Some(kind) = skill.damage_type.as_deref() {
+        for kind in skill.damage_types() {
             let element = details.stat(&format!("{kind}_skills"));
             if element != (0., 0.) {
                 rows = rows.child(row(
@@ -888,7 +869,7 @@ pub(crate) fn stats_block(details: &DetailsContext, cx: &App) -> Option<Div> {
             cx,
         ));
     }
-    if let Some(scaling) = skill.attack_scaling {
+    if let Some(scaling) = &skill.attack_scaling {
         for (label, f) in [
             (
                 tr("planner.common.attack_damage"),
@@ -904,11 +885,7 @@ pub(crate) fn stats_block(details: &DetailsContext, cx: &App) -> Option<Div> {
             let Some(f) = f else { continue };
             let pct = |a: f64, b: f64| {
                 let (a, b) = (formula(f, a), formula(f, b));
-                if round2(a) == round2(b) {
-                    format!("{}%", round2(a))
-                } else {
-                    format!("{}% - {}%", round2(a), round2(b))
-                }
+                format!("{}%", format_pair(a, b))
             };
             rows = rows.child(eff_row(
                 label,
@@ -949,6 +926,14 @@ pub(crate) fn stats_block(details: &DetailsContext, cx: &App) -> Option<Div> {
             cx,
         ));
     }
+    for convert in skill.passive_converts.iter().flat_map(|c| &c.per_rank) {
+        rows = rows.child(
+            div()
+                .text_size(units(12.))
+                .text_color(value_color)
+                .child(conversion_line(convert, (cur_min, cur_max))),
+        );
+    }
     let plain = [
         (
             tr("planner.skills.base_cast_rate"),
@@ -963,7 +948,7 @@ pub(crate) fn stats_block(details: &DetailsContext, cx: &App) -> Option<Div> {
         (tr("planner.skills.range"), skill.range, None),
         (
             tr("planner.skills.cooldown"),
-            skill.base_cooldown,
+            skill.base_cooldown.or(skill.form_cooldown),
             Some("s"),
         ),
         (
@@ -987,7 +972,7 @@ pub(crate) fn stats_block(details: &DetailsContext, cx: &App) -> Option<Div> {
     ];
     for (label, value, suffix) in plain {
         if let Some(value) = value {
-            rows = rows.child(eff_row(label, round2(value), None, suffix, p.text, cx));
+            rows = rows.child(eff_row(label, number(value, 2), None, suffix, p.text, cx));
         }
     }
     if let Some(required) = &skill.requires_skill {
@@ -1113,7 +1098,7 @@ pub(crate) fn synergy_blocks(details: &DetailsContext, cx: &App) -> Vec<Div> {
                 if allocated { p.stat_orange } else { p.muted },
                 trf(
                     "planner.skills.percent_rank",
-                    &[("0", (round2(bs.value)).to_string())],
+                    &[("0", (number(bs.value, 2)).to_string())],
                 ),
                 cx,
             ));
@@ -1323,16 +1308,14 @@ pub(crate) fn subtree_block(details: &DetailsContext, cx: &App) -> Option<Div> {
                         "planner.skills.applies",
                         &[("0", (name.replace('_', " ")).to_string())],
                     ),
-                    AppliedStateValue::Full { state, amount } => {
-                        let amount = amount
-                            .map(|a| a.base.unwrap_or(0.) + a.per_rank.unwrap_or(0.) * rank as f64)
-                            .unwrap_or(0.);
+                    AppliedStateValue::Full { state, amount, .. } => {
+                        let amount = amount.as_ref().map_or(0., |a| a.at(rank));
                         if amount != 0. {
                             trf(
                                 "planner.skills.applies_chance",
                                 &[
                                     ("0", (state.replace('_', " ")).to_string()),
-                                    ("1", (round2(amount)).to_string()),
+                                    ("1", (number(amount, 2)).to_string()),
                                 ],
                             )
                         } else {
@@ -1363,7 +1346,7 @@ pub(crate) fn subtree_block(details: &DetailsContext, cx: &App) -> Option<Div> {
                                     .child(
                                         div()
                                             .text_color(p.accent_hot)
-                                            .child(format!("{}%", round2(chance))),
+                                            .child(format!("{}%", number(chance, 2))),
                                     )
                                     .child(caption(
                                         SharedString::from(format!("proc-trigger-{}", node.id)),
@@ -1420,11 +1403,29 @@ mod tests {
     }
 
     #[::core::prelude::v1::test]
+    fn converting_passives_name_the_stat_they_read() {
+        let line = |class: &str, id: &str| {
+            let skill = (data::get_skills_by_class(class).iter()).find(|skill| skill.id == id);
+            let converts = skill.unwrap().passive_converts.as_ref().unwrap();
+            conversion_line(&converts.per_rank[0], (20., 20.))
+        };
+        assert_eq!(
+            line("prophet", "skinwalker"),
+            "2.18% of Life added as Additive Physical Damage"
+        );
+        assert_eq!(
+            line("bard", "sounds_of_silence"),
+            "14.5% of Intelligence added as Lightning Skill Damage"
+        );
+    }
+
+    #[::core::prelude::v1::test]
     fn stat_pairs_format_like_the_reference() {
         assert_eq!(format_pair(3., 3.), "3");
-        assert_eq!(format_pair(2.5, 4.), "2.5-4");
+        assert_eq!(format_pair(2.5, 4.), "2.5–4");
         assert_eq!(format_value(12., "no_such_stat_key", true), "+12");
-        assert_eq!(format_stat_pair("no_such_stat_key", 5., 8.), "+5-8");
+        assert_eq!(format_stat_pair("no_such_stat_key", 5., 8.), "+5–8");
+        assert_eq!(format_stat_pair("no_such_stat_key", -8., -5.), "-8 – -5");
         assert_eq!(stat_name("some_unknown_key"), "Some Unknown Key");
     }
 

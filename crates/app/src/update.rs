@@ -27,6 +27,9 @@ const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(600);
 const CHUNK: usize = 64 * 1024;
 const UNSIZED_REPORT_STEP: u64 = 1024 * 1024;
 
+/// A pre-release build such as 1.2.2-beta.3.
+pub const PRE_RELEASE: bool = !env!("CARGO_PKG_VERSION_PRE").is_empty();
+
 #[derive(Deserialize)]
 struct Release {
     tag_name: String,
@@ -414,7 +417,7 @@ async fn download(
     Ok(path)
 }
 
-async fn read(mut response: Response<AsyncBody>) -> anyhow::Result<Vec<u8>> {
+pub(crate) async fn read(mut response: Response<AsyncBody>) -> anyhow::Result<Vec<u8>> {
     let status = response.status();
     let mut body = Vec::new();
     response.body_mut().read_to_end(&mut body).await?;
@@ -423,7 +426,12 @@ async fn read(mut response: Response<AsyncBody>) -> anyhow::Result<Vec<u8>> {
 }
 
 fn digest_matches(hasher: Sha256, expected_hex: &str) -> bool {
-    format!("{:x}", hasher.finalize()).eq_ignore_ascii_case(expected_hex)
+    let actual: String = hasher
+        .finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    actual.eq_ignore_ascii_case(expected_hex)
 }
 
 #[cfg(target_os = "macos")]
@@ -516,7 +524,11 @@ fn bundle_of(exe: &Path) -> Option<PathBuf> {
 
 #[cfg(target_os = "windows")]
 fn install(installer: &Path) -> anyhow::Result<()> {
+    // The setup program waits for this process, replaces it and starts the new one.
     std::process::Command::new(installer)
+        .arg(hsplanner_installer::UPDATE_FLAG)
+        .arg(hsplanner_installer::WAIT_FLAG)
+        .arg(std::process::id().to_string())
         .spawn()
         .context("starting the installer")?;
     Ok(())
@@ -756,9 +768,8 @@ mod tests {
     #[test]
     #[ignore = "talks to api.github.com; run with --ignored"]
     fn live_release_json_parses_and_carries_digests() {
-        let http: std::sync::Arc<dyn super::HttpClient> = std::sync::Arc::new(
-            reqwest_client::ReqwestClient::user_agent(super::USER_AGENT).unwrap(),
-        );
+        let http: std::sync::Arc<dyn super::HttpClient> =
+            std::sync::Arc::new(crate::http::ReqwestClient::new(super::USER_AGENT).unwrap());
         let release = futures::executor::block_on(super::fetch_releases(http, false))
             .unwrap()
             .remove(0);

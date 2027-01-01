@@ -1,12 +1,11 @@
 use std::collections::HashMap;
 
-pub type ConditionMap = HashMap<String, bool>;
-
 // Stat-key suffix -> enemy-condition key stored by the UI. Most specific first:
 // `shadow_burning` must win over `burning`, `deep_frozen` over `frozen`.
 const SUFFIX_TO_CONDITION: &[(&str, &str)] = &[
     ("cc_immune", "cc_immune"),
     ("shadow_burning", "shadow_burn"),
+    ("shadowburn", "shadow_burn"),
     ("serrated_chains", "serrated_chains"),
     ("lightning_break", "lightning_break"),
     ("arcane_break", "arcane_break"),
@@ -15,6 +14,7 @@ const SUFFIX_TO_CONDITION: &[(&str, &str)] = &[
     ("cold_break", "cold_break"),
     ("deep_frozen", "deep_frozen"),
     ("frost_bitten", "frozenbite"),
+    ("frostbitten", "frozenbite"),
     ("low_life", "low_life"),
     ("bleeding", "bleeding"),
     ("poisoned", "poisoned"),
@@ -27,16 +27,18 @@ const SUFFIX_TO_CONDITION: &[(&str, &str)] = &[
     ("slow", "slow"),
 ];
 
+/// Stats that CREATE a state instead of requiring it; gating them on the state
+/// already being present would make them unreachable.
+const STATE_APPLIER_PREFIX: &str = "chance_inflict_";
+
+pub type ConditionMap = HashMap<String, bool>;
+
 /// Matches `_<suffix>` at the end of the key; the leading `_` is required.
 fn matches_suffix(key: &str, suffix: &str) -> bool {
     key.len() > suffix.len()
         && key.ends_with(suffix)
         && key.as_bytes()[key.len() - suffix.len() - 1] == b'_'
 }
-
-/// Stats that CREATE a state instead of requiring it; gating them on the state
-/// already being present would make them unreachable.
-const STATE_APPLIER_PREFIX: &str = "chance_inflict_";
 
 /// Enemy-condition key gating `stat_key`, or `None` when the stat is unconditional.
 pub fn condition_key_for(stat_key: &str) -> Option<&'static str> {
@@ -86,6 +88,14 @@ mod tests {
             Some("frozenbite"),
         );
         assert_eq!(condition_key_for("extra_damage_frozen"), Some("frozen"));
+        assert_eq!(
+            condition_key_for("extra_arcane_dmg_to_shadowburn"),
+            Some("shadow_burn"),
+        );
+        assert_eq!(
+            condition_key_for("extra_cold_dmg_to_frostbitten"),
+            Some("frozenbite"),
+        );
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! Character and encounter editing. Each control writes through the shared session.
 use crate::TreeView;
-use gpui_kit::base::Disableable;
+use crate::item_tooltip::trigger_label;
+use gpui_kit::base::{Disableable, TestSupportExt};
 use gpui_kit::component::{
     Sizable,
     button::Button,
@@ -17,18 +18,22 @@ use hsplanner_build::{
     session::{Draft, Session},
 };
 use hsplanner_engine::calc::{
+    build::item_cast_toggle_key,
     custom_stat::parse_custom_stat_value,
     data,
     planner::PlannerPerformance,
-    rank::{item_skill_bonus_override, item_skill_rank_range},
+    rank::{item_skill_bonus_override, item_skill_rank_range, normalize_skill_name},
     subskill::subskill_key,
-    types::{AugmentCalc, CustomStat, SkillKind, StatDef, augment_toggle_key},
+    types::{
+        AugmentCalc, CustomStat, EquippedItem, ItemBase, ItemProcSpec, SkillKind,
+        augment_toggle_key,
+    },
 };
 use hsplanner_ui::i18n::{Locale, tr, trf};
 use hsplanner_ui::scroll::PageScroll;
 use hsplanner_ui::{
     components::{panel, panel_with_trailing, section_heading},
-    controls::PlannerControl,
+    controls::{ButtonSize, ButtonTone, PlannerControl, command_button},
     theme::{self, TooltipTheme},
     tooltip_text::TooltipText,
 };
@@ -37,6 +42,45 @@ use std::{collections::HashMap, sync::Arc};
 #[path = "config_custom.rs"]
 mod custom;
 use custom::custom_text;
+
+const ENEMY_CONDITIONS: &[(&str, &str, &str)] = &[
+    ("cc_immune", "planner.condition.cc_immune", ""),
+    ("dot_immune", "planner.condition.dot_immune", ""),
+    ("burning", "planner.condition.burning", "fire"),
+    ("poisoned", "planner.condition.poisoned", "poison"),
+    ("frozenbite", "planner.condition.frostbitten", "cold"),
+    ("stunned", "planner.condition.stunned", ""),
+    ("bleeding", "planner.condition.bleeding", ""),
+    ("shocked", "planner.condition.stasis", "lightning"),
+    ("deep_frozen", "planner.condition.deep_frozen", "cold"),
+    ("shadow_burn", "planner.condition.shadow_burned", "arcane"),
+    ("frozen", "planner.condition.frozen", "cold"),
+    ("slow", "planner.condition.slowed", ""),
+    ("low_life", "planner.condition.low_life", ""),
+    ("serrated_chains", "planner.condition.serrated_chains", ""),
+    (
+        "lightning_break",
+        "planner.condition.lightning_break",
+        "lightning",
+    ),
+    ("fire_break", "planner.condition.fire_break", "fire"),
+    ("cold_break", "planner.condition.cold_break", "cold"),
+    ("arcane_break", "planner.condition.arcane_break", "arcane"),
+    ("poison_break", "planner.condition.poison_break", "poison"),
+    ("is_boss", "planner.condition.boss", ""),
+];
+const PLAYER_CONDITIONS: &[(&str, &str, &str)] = &[
+    ("overheated", "planner.condition.overheated", ""),
+    (
+        "flask_regeneration",
+        "planner.condition.flask_regeneration",
+        "",
+    ),
+    ("phasing", "planner.condition.phasing", ""),
+    ("full_life", "planner.condition.full_life", ""),
+    ("crit_chance_below_40", "planner.condition.crit_below", ""),
+    ("life_below_40", "planner.condition.life_below", ""),
+];
 
 #[derive(Clone)]
 struct Choice {
@@ -677,25 +721,18 @@ impl ConfigView {
                     if remaining > 0 { p.accent_hot } else { p.muted },
                 ))
                 .child(
-                    Button::new("reset-attributes")
-                        .planner_style(cx)
-                        .small()
-                        .h_auto()
-                        .px_2()
-                        .py_1()
-                        .text_size(rems(10. / 13.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .line_height(relative(1.5))
-                        .accessibility_label(tr("planner.config.reset_attributes"))
-                        .child(TooltipText::new(
-                            "reset-attributes-label",
-                            tr("planner.config.reset_caps"),
-                            0.14,
-                        ))
-                        .disabled(spent == 0)
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.edit(cx, |snapshot| snapshot.allocated.clear())
-                        })),
+                    command_button(
+                        "reset-attributes",
+                        tr("planner.common.reset"),
+                        ButtonTone::Neutral,
+                        ButtonSize::Small,
+                        cx,
+                    )
+                    .accessibility_label(tr("planner.config.reset_attributes"))
+                    .disabled(spent == 0)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.edit(cx, |snapshot| snapshot.allocated.clear())
+                    })),
                 ),
             cx,
         )
@@ -1074,7 +1111,7 @@ impl ConfigView {
         .child(rows)
     }
 
-    fn resistances(&self, small: bool, cx: &Context<Self>) -> Div {
+    fn resistances(&self, columns: u16, cx: &Context<Self>) -> Div {
         panel_with_trailing(
             "config-resistances",
             tr("planner.config.enemy_resistances"),
@@ -1097,47 +1134,47 @@ impl ConfigView {
         )
         .child(help(tr("planner.config.enemy_resistance_help"), cx))
         .child(
-            div()
-                .grid()
-                .grid_cols(if small { 4 } else { 2 })
-                .gap_2()
-                .children(
-                    [
-                        ("fire", tr("planner.common.fire")),
-                        ("cold", tr("planner.common.cold")),
-                        ("lightning", tr("planner.common.lightning")),
-                        ("poison", tr("planner.common.poison")),
-                        ("arcane", tr("planner.common.arcane")),
-                    ]
-                    .into_iter()
-                    .map(|(key, name)| {
-                        tile(false, cx)
-                            .flex()
-                            .items_center()
-                            .justify_between()
-                            .gap_2()
-                            .child(label(
-                                SharedString::from(format!("res-label-{key}")),
-                                name,
-                                condition_color(key, cx),
-                            ))
-                            .child(
-                                div()
-                                    .flex()
-                                    .items_center()
-                                    .gap_1()
-                                    .child(self.number(
-                                        NumberField::Resistance(key.into()),
-                                        trf(
-                                            "planner.config.enemy_resistance",
-                                            &[("name", (name).to_string())],
-                                        ),
-                                        cx,
-                                    ))
-                                    .child("%"),
-                            )
-                    }),
-                ),
+            div().grid().grid_cols(columns).gap_2().children(
+                [
+                    ("fire", tr("planner.common.fire")),
+                    ("cold", tr("planner.common.cold")),
+                    ("lightning", tr("planner.common.lightning")),
+                    ("poison", tr("planner.common.poison")),
+                    ("arcane", tr("planner.common.arcane")),
+                ]
+                .into_iter()
+                .map(|(key, name)| {
+                    tile(false, cx)
+                        .id(SharedString::from(format!("enemy-resistance-{key}")))
+                        .test_support()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .gap_2()
+                        .child(label(
+                            SharedString::from(format!("res-label-{key}")),
+                            name,
+                            condition_color(key, cx),
+                        ))
+                        .child(
+                            div()
+                                .id(SharedString::from(format!("enemy-resistance-value-{key}")))
+                                .test_support()
+                                .flex()
+                                .items_center()
+                                .gap_1()
+                                .child(self.number(
+                                    NumberField::Resistance(key.into()),
+                                    trf(
+                                        "planner.config.enemy_resistance",
+                                        &[("name", (name).to_string())],
+                                    ),
+                                    cx,
+                                ))
+                                .child("%"),
+                        )
+                }),
+            ),
         )
     }
 
@@ -1306,17 +1343,13 @@ impl ConfigView {
             let Some(base) = data::get_item(&item.base_id) else {
                 continue;
             };
-            for (name, rank) in data::skill_bonus_entries(base, item) {
+            let stars = data::effective_stars(slot, base, item);
+            for (name, rank, stars) in data::starred_skill_bonuses(base, item, stars) {
                 let Some(_) = data::get_item_granted_skill_by_name(name).filter(|skill| skill.aura)
                 else {
                     continue;
                 };
                 let key = name.trim().to_lowercase();
-                let stars = if data::can_star_forge(slot, &base.rarity) {
-                    item.stars
-                } else {
-                    None
-                };
                 let level = item_skill_rank_range(
                     name,
                     rank.as_ranged(),
@@ -1536,7 +1569,7 @@ impl ConfigView {
                     format!(
                         "{}% · {} → {}",
                         proc.chance,
-                        proc.trigger.replace("on_", ""),
+                        trigger_text(&proc.trigger),
                         proc.target
                     ),
                 ));
@@ -1555,7 +1588,7 @@ impl ConfigView {
                             "{}% · {} → {}",
                             proc.chance.base.unwrap_or(0.)
                                 + proc.chance.per_rank.unwrap_or(0.) * rank as f64,
-                            proc.trigger.replace("on_", ""),
+                            trigger_text(&proc.trigger),
                             target
                         ),
                     ));
@@ -1579,11 +1612,10 @@ impl ConfigView {
                     (
                         augment.name.clone(),
                         match augment.period {
-                            Some(period) => trf(
-                                "planner.config.every_seconds",
-                                &[("0", period.to_string())],
-                            ),
-                            None => format!("{chance}% · {}", augment.trigger.replace("on_", "")),
+                            Some(period) => {
+                                trf("planner.config.every_seconds", &[("0", period.to_string())])
+                            }
+                            None => format!("{chance}% · {}", trigger_text(&augment.trigger)),
                         },
                     ),
                 );
@@ -1613,42 +1645,7 @@ impl ConfigView {
                     );
                 }
             }
-            for proc in base.procs.iter().flatten() {
-                let Some(target) = &proc.target else { continue };
-                let Some(rank) = proc.cast_level else {
-                    continue;
-                };
-                let normalized = hsplanner_engine::calc::rank::normalize_skill_name(target);
-                if let Some(skill) = data::data()
-                    .skills_by_class
-                    .values()
-                    .flatten()
-                    .find(|skill| {
-                        hsplanner_engine::calc::rank::normalize_skill_name(&skill.name)
-                            == normalized
-                    })
-                {
-                    let key = hsplanner_engine::calc::build::item_cast_toggle_key(
-                        &item.base_id,
-                        &normalized,
-                    );
-                    item_procs.insert(
-                        key,
-                        (
-                            skill.name.clone(),
-                            trf(
-                                "planner.config.proc_summary",
-                                &[
-                                    ("0", (proc.chance).to_string()),
-                                    ("1", (proc.trigger.replace("on_", "")).to_string()),
-                                    ("rank", (rank).to_string()),
-                                    ("2", (base.name).to_string()),
-                                ],
-                            ),
-                        ),
-                    );
-                }
-            }
+            item_procs.extend(cast_switches(base, item));
         }
         rows.extend(
             item_procs
@@ -1924,6 +1921,8 @@ impl Render for ConfigView {
             / self.session.read(cx).state().settings.ui_zoom;
         let wide = logical_width >= 1280.;
         let small = logical_width >= 640.;
+        // One wide column of panels has room for three, the narrow ones for two.
+        let resistance_columns = if !wide && logical_width >= 900. { 3 } else { 2 };
         let scroll = self.scroll.clone();
         let weak = cx.entity().downgrade();
         let had_vertical_scroll = self.has_vertical_scroll;
@@ -2020,7 +2019,7 @@ impl Render for ConfigView {
                                             .gap_4()
                                             .child(self.conditions(true, small, cx))
                                             .child(self.conditions(false, small, cx))
-                                            .child(self.resistances(small, cx))
+                                            .child(self.resistances(resistance_columns, cx))
                                             .when_some(
                                                 self.projectiles(small, cx),
                                                 |view, panel| view.child(panel),
@@ -2255,49 +2254,58 @@ fn group_heading(id: &'static str, title: &str, subtitle: &str, cx: &App) -> Div
         )
 }
 
-const ENEMY_CONDITIONS: &[(&str, &str, &str)] = &[
-    ("cc_immune", "planner.condition.cc_immune", ""),
-    ("dot_immune", "planner.condition.dot_immune", ""),
-    ("burning", "planner.condition.burning", "fire"),
-    ("poisoned", "planner.condition.poisoned", "poison"),
-    ("frozenbite", "planner.condition.frostbitten", "cold"),
-    ("stunned", "planner.condition.stunned", ""),
-    ("bleeding", "planner.condition.bleeding", ""),
-    ("shocked", "planner.condition.stasis", "lightning"),
-    ("deep_frozen", "planner.condition.deep_frozen", "cold"),
-    ("shadow_burn", "planner.condition.shadow_burned", "arcane"),
-    ("frozen", "planner.condition.frozen", "cold"),
-    ("slow", "planner.condition.slowed", ""),
-    ("low_life", "planner.condition.low_life", ""),
-    ("serrated_chains", "planner.condition.serrated_chains", ""),
-    (
-        "lightning_break",
-        "planner.condition.lightning_break",
-        "lightning",
-    ),
-    ("fire_break", "planner.condition.fire_break", "fire"),
-    ("cold_break", "planner.condition.cold_break", "cold"),
-    ("arcane_break", "planner.condition.arcane_break", "arcane"),
-    ("poison_break", "planner.condition.poison_break", "poison"),
-    ("is_boss", "planner.condition.boss", ""),
-];
-const PLAYER_CONDITIONS: &[(&str, &str, &str)] = &[
-    ("overheated", "planner.condition.overheated", ""),
-    (
-        "flask_regeneration",
-        "planner.condition.flask_regeneration",
-        "",
-    ),
-    ("phasing", "planner.condition.phasing", ""),
-    ("full_life", "planner.condition.full_life", ""),
-    ("crit_chance_below_40", "planner.condition.crit_below", ""),
-    ("life_below_40", "planner.condition.life_below", ""),
-];
+fn trigger_text(trigger: &str) -> &str {
+    trigger_label(trigger).unwrap_or(trigger)
+}
+
+/// The switch of every cast on a worn item: its key, the skill, and when it casts.
+fn cast_switches(base: &ItemBase, item: &EquippedItem) -> Vec<(String, (String, String))> {
+    let switch = |proc: &ItemProcSpec| {
+        let name = normalize_skill_name(proc.target.as_ref()?);
+        let rank = proc.cast_level?;
+        let mut skills = data::data().skills_by_class.values().flatten();
+        let skill = skills.find(|skill| normalize_skill_name(&skill.name) == name)?;
+        let detail = trf(
+            "planner.config.proc_summary",
+            &[
+                ("0", proc.chance.to_string()),
+                ("1", trigger_text(&proc.trigger).to_owned()),
+                ("rank", rank.to_string()),
+                ("2", base.name.clone()),
+            ],
+        );
+        let key = item_cast_toggle_key(&item.base_id, &name);
+        Some((key, (skill.name.clone(), detail)))
+    };
+    let casts = data::worn_procs(base, item);
+    casts.filter_map(|proc| switch(&proc)).collect()
+}
 
 #[cfg(test)]
 mod tests {
     use super::custom::parse_custom_text;
     use super::*;
+
+    #[::core::prelude::v1::test]
+    fn an_affix_that_casts_a_skill_has_a_switch() {
+        use hsplanner_build::gear;
+
+        let base = data::get_item("armors_normal_steel_armor").unwrap();
+        let mut chest = gear::make_item(&base.id).unwrap();
+        let struck = "chance_when_struck_to_cast_x_level_x_t3_juggernaut_s";
+        gear::add_affix(&mut chest, struck).unwrap();
+        assert_eq!(cast_switches(base, &chest), []);
+
+        chest.affixes[0].skill_id = Some("comet".into());
+        let detail = format!("6% · when Struck · Lv 10 · {}", base.name);
+        assert_eq!(
+            cast_switches(base, &chest),
+            [(
+                item_cast_toggle_key(&base.id, "comet"),
+                ("Comet".to_owned(), detail)
+            )]
+        );
+    }
 
     #[::core::prelude::v1::test]
     fn numeric_draft_survives_notifications_between_keystrokes_and_blur() {
@@ -2464,8 +2472,10 @@ mod tests {
 
     #[::core::prelude::v1::test]
     fn custom_text_keeps_notes_and_rebuilds_stale_or_missing_text() {
-        let mut snapshot = BuildSnapshot::default();
-        snapshot.custom_stats = parse_custom_text("+8 Light Radius").0;
+        let mut snapshot = BuildSnapshot {
+            custom_stats: parse_custom_text("+8 Light Radius").0,
+            ..Default::default()
+        };
         assert_eq!(custom_text(&snapshot), "+8 Light Radius");
         snapshot.custom_stats_text = "// Wizard's Dice\n+8 Light Radius".into();
         assert_eq!(custom_text(&snapshot), "// Wizard's Dice\n+8 Light Radius");

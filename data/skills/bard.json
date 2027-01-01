@@ -74,7 +74,7 @@
       {
         "id": "multipicking",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5], "note": "volleys = 1+p1.s9, one note each"}, {"kind": "extra_hits", "byRank": [0.52, 1.04, 1.84, 2.36, 2.88], "per": "use", "replacesProjectileHits": true, "note": "E_s(1+r) - E_s(1) at 160 px with the Resztki E/B geometry: E_s = 0.8, 1.32, 1.84, 2.64, 3.16, 3.68 for 1..6 volleys (volley hit probabilities 0.8 / 0.52 / 0.52 / 0.8 ... for directions 0 / +10 / -10 / 0 ...; was 1 / 0.75 / 0.75 / 1 ...); base 0.8 counts the first 0 deg volley"}], "confidence": "I", "note": "card 398 table p1 + Resztki B/E (riffs.py, ellipse note mask, aim point 6 px above the cursor); hits relative to base 1.75 (1 volley 0.8 + pulse 0.5 + explosion 0.45); N_anim ignored (fast recast); +-3 deg noise and mask shape I", "plannerFix": "planner counts +1 hit per extra projectile; card gives 0.52/0.52/0.8/0.52/0.52 per added volley (spread), so cumulative 0.52, 1.04, 1.84, 2.36, 2.88"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5, 6, 7, 8], "note": "volleys = 1+p1.s9, one note each"}, {"kind": "extra_hits", "byRank": [0.52, 1.04, 1.84, 2.36, 2.88, 3.68, 4.2, 4.72], "per": "use", "replacesProjectileHits": true, "note": "E_s(1+r) - E_s(1) at 160 px with the Resztki E/B geometry: E_s = 0.8, 1.32, 1.84, 2.64, 3.16, 3.68 for 1..6 volleys (volley hit probabilities 0.8 / 0.52 / 0.52 / 0.8 ... for directions 0 / +10 / -10 / 0 ...; was 1 / 0.75 / 0.75 / 1 ...); base 0.8 counts the first 0 deg volley; Bursting zeroes these volleys (case 398 L0x55) and their notes roll Splitting and Satanic", "requires": "!bursting_sound", "rolls": ["splitting_sound", "satanic_notes"]}], "confidence": "I", "note": "card 398 table p1 + Resztki B/E (riffs.py, ellipse note mask, aim point 6 px above the cursor); hits relative to base 1.75 (1 volley 0.8 + pulse 0.5 + explosion 0.45); N_anim ignored (fast recast); +-3 deg noise and mask shape I", "plannerFix": "planner counts +1 hit per extra projectile; card gives 0.52/0.52/0.8/0.52/0.52 per added volley (spread), so cumulative 0.52, 1.04, 1.84, 2.36, 2.88"},
         "name": "Multipicking",
         "description": "Increases the projectile amount of slaying riffs.",
         "maxRank": 5,
@@ -168,7 +168,7 @@
       {
         "id": "splitting_sound",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.08, 0.16, 0.24, 0.32, 0.4], "per": "hit", "note": "each note hit: chance 4r % to spawn 2 child notes (damage[4]=floor(D)) on the hit point, they hit same dummy after 2 frames; = 2*chance per note hit; children [880]=0 (no recursion)"}], "confidence": "C", "note": "card 398 table p8 (ProjectileCollision23Bard L13-33); chance per planner 4/r (value symbol p8.s9)", "plannerFix": "planner has a proc with chance only and no effect; card adds 2 hits D per note hit times chance"},
+        "dummy": {"effects": [{"kind": "extra_hits", "base": 0, "perRank": 0.08, "per": "hit", "chain": true, "rolls": [], "note": "case 880 on a moving object's hit (deltaSpeed > 0: the notes, never the pulse or an explosion): irandom < 4r % for 2 child notes on the hit point (damage[4] = floor(D)) holding neither [880] nor [881]: 2 x 0.04r a note hit (skill_mods/slaying_riffs.rs)"}, {"kind": "extra_hits", "base": 0, "perRank": -0.076, "per": "use", "note": "the pulse and the explosion, 0.95 of the base 1.75 and Bursting's whole 0.95, never split: -0.08r x 0.95"}], "confidence": "C", "note": "card 398 table p8 (ProjectileCollision23Bard L13-33); chance per planner 4/r (value symbol p8.s9)", "plannerFix": "planner has a proc with chance only and no effect; card adds 2 hits D per note hit times chance"},
         "name": "Splitting Sound",
         "description": "Chance for notes to split in two on hit.",
         "maxRank": 5,
@@ -181,10 +181,6 @@
         "name": "Burning Acoustics",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 25}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -220,7 +216,7 @@
       {
         "id": "echoing_sound_wall",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 15, "note": "LSSD += p12.s9 %, value per planner"}, {"kind": "projectiles", "byRank": [1, 2, 3], "note": "notes per volley = 1 + p12.s10 (fan 4 deg)"}, {"kind": "extra_hits", "byRank": [0.78, 1.4, 2.12], "per": "use", "replacesProjectileHits": true, "note": "avg hits per volley cycle at 160 px for N=2,3,4 minus N=1 average 0.84 (card: 0.84/1.62/2.24/2.96/3.57); bounces [82]=1"}], "confidence": "I", "note": "card 398 table p12 (per-volley averages across the 0/+10/-10 cycle)", "plannerFix": "planner counts +1 hit per projectile; card gives 0.78/1.40/2.12 extra hits for 1/2/3 extra notes (spread at 160 px)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 15, "note": "LSSD += p12.s9 %, value per planner"}, {"kind": "projectiles", "byRank": [1, 2, 3, 4, 5, 6], "note": "notes per volley = 1 + p12.s10 (fan 4 deg)"}, {"kind": "extra_hits", "byRank": [0.5714, 1.0476, 1.619, 2.1905, 2.7143, 3.1905], "per": "use", "replacesProjectileHits": true, "note": "skill_mods/slaying_riffs.rs: the volley's 1 + r notes fanned 4 deg from 6 px below the Bard toward the amplifier, the 0/+10/-10 sweep moving on a note at a time, each use averaged over the sweep's three places and the irandom(+-3) offsets, minus the base note's 12/21; Bursting leaves them no volley but Symphony's; the notes roll Splitting and Satanic; bounces [82]=1 left out", "requires": "!bursting_sound", "rolls": ["splitting_sound", "satanic_notes"]}], "confidence": "I", "note": "card 398 table p12 (per-volley averages across the 0/+10/-10 cycle)", "plannerFix": "planner counts +1 hit per projectile; card gives 0.78/1.40/2.12 extra hits for 1/2/3 extra notes (spread at 160 px)"},
         "name": "Echoing Sound Wall",
         "description": "Unleash the notes in an arc bouncing off terrain dealing increased damage.",
         "maxRank": 3,
@@ -232,7 +228,7 @@
       {
         "id": "satanic_notes",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 50, "note": "LSSD += p13.s9 %, value per planner"}, {"kind": "extra_hits", "byRank": [1, 1, 1], "per": "hit", "note": "+1 explosion hit D per note hit (Satanic_Note destroy after 2 s, Explosion_Item_obj floor(D)); area/pull planner values not hits"}], "confidence": "C", "note": "card 398 table p13 (ProjectileCollision23Bard L39-74; Destroy_0 0x1472f1ae0)", "plannerFix": "planner has no extra explosion hit per note hit; LSSD/area/range values per planner"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 50, "note": "LSSD += p13.s9 %, value per planner"}, {"kind": "extra_hits", "byRank": [1, 1, 1], "per": "hit", "note": "case 881 on the first hit of every object holding it (the pulse, the explosion, every note; no deltaSpeed gate): a Satanic_Note_obj on the enemy for 2 s, then Explosion_Item_obj (1 + 0.5r) dealing that hit's damage, which rolls neither Splitting nor Satanic: +1 hit a hit (skill_mods/slaying_riffs.rs)", "chain": true, "rolls": []}], "confidence": "C", "note": "card 398 table p13 (ProjectileCollision23Bard L39-74; Destroy_0 0x1472f1ae0)", "plannerFix": "planner has no extra explosion hit per note hit; LSSD/area/range values per planner"},
         "name": "Satanic Notes",
         "description": "Pull nearby monsters towards target on hit unleashing a sonar pulse.",
         "maxRank": 3,
@@ -244,7 +240,7 @@
       {
         "id": "symphony_of_destruction",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 20, "note": "LSSD += p14.s9 %, value per planner"}, {"kind": "projectiles", "byRank": [3, 4, 5], "note": "notes per volley = 1 + p14.s10 (s10 = rank+2), fan 12 deg, bounces"}, {"kind": "extra_hits", "byRank": [7.2, 9.2, 11.2], "per": "use", "replacesProjectileHits": true, "note": "~2 hits per volley x (1 + p1 + p14.s10) volleys = 2(r+3) per cast, minus the base 0.8 volley hit (was minus 1.0). The ~2 hits per volley are the old card figure (fan 12 deg), not re-simulated after Resztki E"}], "confidence": "I", "note": "card 398 table p14 + summary 'hits ~2*(1+p1.s9+p14.s10)'; p12 and p14 share one local, p14 wins; subtracted base volley changed 1.0 -> 0.8 (Resztki E)", "plannerFix": "planner projectile_count 2+1/r; card: notes per volley and volleys both grow by rank+2, ~2 hits per volley, i.e. 2(r+3) hits per cast"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 20, "note": "LSSD += p14.s9 %, value per planner"}, {"kind": "projectiles", "byRank": [3, 4, 5, 6, 7, 8], "note": "notes per volley = 1 + p14.s10 (s10 = rank+2), fan 12 deg, bounces"}, {"kind": "extra_hits", "byRank": [7.2, 9.2, 11.2, 13.2, 15.2, 17.2], "per": "use", "replacesProjectileHits": true, "note": "~2 hits per volley x (1 + p1 + p14.s10) volleys = 2(r+3) per cast, minus the base 0.8 volley hit (was minus 1.0). The ~2 hits per volley are the old card figure (fan 12 deg), not re-simulated after Resztki E; its notes roll Splitting and Satanic, and its volleys outlive Bursting (case 398 L0x5f adds them after L0x55 zeroes the rest)", "rolls": ["splitting_sound", "satanic_notes"]}], "confidence": "I", "note": "card 398 table p14 + summary 'hits ~2*(1+p1.s9+p14.s10)'; p12 and p14 share one local, p14 wins; subtracted base volley changed 1.0 -> 0.8 (Resztki E)", "plannerFix": "planner projectile_count 2+1/r; card: notes per volley and volleys both grow by rank+2, ~2 hits per volley, i.e. 2(r+3) hits per cast"},
         "name": "Symphony of Destruction",
         "description": "Increases the projectile amount and cast radius of slaying riffs.",
         "maxRank": 3,
@@ -283,7 +279,22 @@
       },
       "perRank": {
         "lightning_skill_damage": 4
-      }
+      },
+      "only": {
+        "slaying_riffs": {
+          "lightning_skill_damage": "of_total_damage"
+        },
+        "visceral_growl": {
+          "lightning_skill_damage": "of_total_damage"
+        },
+        "sacrilegious_symphony": {
+          "lightning_skill_damage": "of_total_damage"
+        },
+        "progenies_of_the_great_cataclysm": {
+          "lightning_skill_damage": "of_total_damage"
+        }
+      },
+      "share": 0.2
     }
   },
   {
@@ -397,7 +408,7 @@
       {
         "id": "acoustic_piercing",
         "positionIndex": 4,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0675, 0.17, 0.3075, 0.48, 0.6875], "per": "hit", "note": "chance p4.s10 (5 %/r) x chain Chain_Lightning_Parent_obj damage floor(D*(1+p4.s9 %)), p4.s9 = 35 %/r per planner; per growl hit"}], "confidence": "C", "note": "card 400 table p4 (ProjectileCollision23Bard L158-174); chain chainType -1 (one hit)", "plannerFix": "planner proc deals of_total_damage 35 %/r (reads as +0.35 D); card chain object deals D*(1+p4.s9 %) i.e. 1.35 D at r1 (unverified which is right)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0675, 0.17, 0.3075, 0.48, 0.6875, 0.93, 1.2075, 1.52], "per": "hit", "note": "chance p4.s10 (5 %/r) x chain Chain_Lightning_Parent_obj damage floor(D*(1+p4.s9 %)), p4.s9 = 35 %/r per planner; per growl hit"}], "confidence": "C", "note": "card 400 table p4 (ProjectileCollision23Bard L158-174); chain chainType -1 (one hit)", "plannerFix": "planner proc deals of_total_damage 35 %/r (reads as +0.35 D); card chain object deals D*(1+p4.s9 %) i.e. 1.35 D at r1 (unverified which is right)"},
         "name": "Acoustic Piercing",
         "description": "Chance to unleash a chain lightning from target on hit.",
         "maxRank": 5,
@@ -421,15 +432,15 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
           "effects": {
-            "base": { "lightning_skill_damage": 0 },
-            "perRank": { "lightning_skill_damage": 20 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 20 }
           }
         }
       },
       {
         "id": "after_growl",
         "positionIndex": 6,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25], "per": "use", "note": "chance p6.s9 (5 %/r) x 1 hit of second growl (afterGrowl, range x2, no map clear); per planner chance 5/r"}], "confidence": "C", "note": "card 400 table p6 (L301); assumes second growl hits the dummy once"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "use", "note": "chance p6.s9 (5 %/r) x 1 hit of second growl (afterGrowl, range x2, no map clear); per planner chance 5/r"}], "confidence": "C", "note": "card 400 table p6 (L301); assumes second growl hits the dummy once"},
         "name": "After Growl",
         "description": "Chance on cast to unleash an additional fast and powerful growl.",
         "maxRank": 5,
@@ -469,7 +480,7 @@
       {
         "id": "trembling_growl",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0675, 0.17, 0.3075, 0.48, 0.6875], "per": "hit", "note": "chance p9.s10 (5 %/r) x note Bard_Slaying_Riffs_obj damage floor(D*(1+p9.s9 %)), p9.s9 = 35 %/r per planner; spawns on dummy, hits after 2 frames; copies [882]"}], "confidence": "C", "note": "card 400 table p9 (ProjectileCollision23Bard L202-220)", "plannerFix": "planner proc deals of_total_damage 35 %/r (reads as +0.35 D); card note deals D*(1+p9.s9 %)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.0675, 0.17, 0.3075, 0.48, 0.6875, 0.93, 1.2075, 1.52], "per": "hit", "note": "chance p9.s10 (5 %/r) x note Bard_Slaying_Riffs_obj damage floor(D*(1+p9.s9 %)), p9.s9 = 35 %/r per planner; spawns on dummy, hits after 2 frames; copies [882]"}], "confidence": "C", "note": "card 400 table p9 (ProjectileCollision23Bard L202-220)", "plannerFix": "planner proc deals of_total_damage 35 %/r (reads as +0.35 D); card note deals D*(1+p9.s9 %)"},
         "name": "Trembling Growl",
         "description": "Chance to unleash piercing notes towards target on hit.",
         "maxRank": 5,
@@ -489,10 +500,6 @@
         "name": "Stuttering Frequency",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -504,7 +511,7 @@
       {
         "id": "echo_in_the_darkness",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [2, 4, 6], "note": "transformation: rank>0 makes rangeLok x0.33 so base growl (113 px reach) misses the dummy at 160 px; echoes 1-3 (55/94/133 px) hit 2 times each = 2*p11.s10 total hits per use (replaces base 2)"}, {"kind": "damage_pct", "base": 0, "perRank": 35, "note": "LSSD += p11.s9 %, value per planner"}], "confidence": "I", "note": "R4 400#0 (d) pixel sim; echo chain echoes=p11.s10, InheritModifiers 0x1472fae4f", "plannerFix": "planner adds +1 projectile per rank; card: base growl misses and echoes hit 2 times each (total 2r hits, pixel sim, I)"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [0, 2, 4, 6, 6, 6], "note": "transformation (replaces base 2): TalentsBard#400 makes ec8 x0.33 and sets echoes = p11.s10, so growl Step_0 no longer holds it 16 px in front: it stays on the player, widening 0.0231 a Step to 0.53 (94 px reach), and its last Step makes an echo floor(xscale x 72) = 36 px further on, each echo the same, rank deep (36/72/108/144/180/216 px); on the dummy at 160 px the growl and the first echo miss, echoes 2-4 hit 2 times each (tick 15), the 5th and 6th sit past it (skill_mods/visceral_growl.rs)"}, {"kind": "damage_pct", "base": 0, "perRank": 35, "note": "LSSD += p11.s9 %, value per planner"}], "confidence": "C", "note": "TalentsBard#400 + Bard_Visceral_Growl_obj Step_0 (echo chain echoes=p11.s10, InheritModifiers 0x1472fae4f); replaces the R4 400#0 (d) pixel sim, which held the growl 16 px out and the echoes ~39 px apart", "plannerFix": "planner adds +1 projectile per rank; the game leaves the growl on the player and lines rank echoes up 36 px apart (0/2/4 hits at r1-3)"},
         "name": "Echo in the Darkness",
         "description": "Unleash a shockwave of visceral growls towards target location.",
         "maxRank": 3,
@@ -533,15 +540,13 @@
         "description": "Increases the proc chance of stuttering frequency increasing the damage and tick frequency of stasis.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_stasis_damage": 0, "increased_ailment_frequency": 0, "subtree_damage": 0},
-          "perRank": {"increased_stasis_damage": 35, "increased_ailment_frequency": 20, "subtree_damage": 35}
+          "base": {"increased_ailment_frequency": 0, "subtree_damage": 0},
+          "perRank": {"increased_ailment_frequency": 20, "subtree_damage": 35}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 10 },
-          "appliesStates": [
-            { "state": "stasis", "amount": { "base": 0, "perRank": 35 } }
-          ]
+          "raises": "stuttering_frequency"
         }
       },
       {
@@ -581,13 +586,15 @@
         "rank": 1
       }
     ],
+    "triggeredBuff": { "trigger": "on_hit", "chance": 10, "duration": 5 },
     "passiveStats": {
       "base": {
-        "cast_rate": 5
+        "faster_cast_rate": 5
       },
       "perRank": {
-        "cast_rate": 0.5
-      }
+        "faster_cast_rate": 0.5
+      },
+      "share": 5
     }
   },
   {
@@ -693,10 +700,6 @@
         "name": "Scorching Riffs",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
@@ -740,8 +743,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 5 },
           "effects": {
-            "base": { "lightning_skill_damage": 0 },
-            "perRank": { "lightning_skill_damage": 25 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 25 }
           },
           "appliesStates": ["stun"]
         }
@@ -761,7 +764,7 @@
       {
         "id": "symphony_of_anxiety",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, -0.3125, -0.3125, -0.3125, -0.3125], "per": "use", "note": "activationTime a = 1 + p8.s9 % (10 %/r): a<=1.1 keeps 5 volleys (25 notes, 1.56 hits); a=1.2-1.5 gives 4 volleys (20 notes, 1.25 hits); a>=2 gives 3 (0.94, not reached)"}], "confidence": "C", "note": "card 402 table p8 + R3 402#0; base channel 5 volleys at a=1", "plannerFix": "planner rapid_activation_chance 10/r without effect; card: shorter channel, 4 volleys from rank 2 (-0.31 notes hits)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0, -0.3125, -0.3125, -0.3125, -0.625, -0.625, -0.625, -0.625], "per": "use", "note": "activationTime a = 1 + p8.s9 % (10 %/r) speeds the channel notes' swing (3a out, 20a back), so the loader turns active at frame 107/99/92/87/82/78 for a = 1-1.5: 5 salvos up to r1, 4 for r2-4 and 3 from r5, whose 4th salvo (frame 79) comes a frame after it (card: 4); 5 notes x 0.0625 a salvo; Spiraling throws none", "requires": "!spiraling_to_insanity"}], "confidence": "C", "note": "card 402 table p8 + R3 402#0; salvo frames from Loader Step_0 riffTimer and the sim", "plannerFix": "planner rapid_activation_chance 10/r without effect; card: shorter channel, 4 salvos from rank 2, 3 from rank 5"},
         "name": "Symphony of Anxiety",
         "description": "Increases the activation time of sacrilegious symphony.",
         "maxRank": 5,
@@ -777,6 +780,10 @@
         "name": "Double the Satisfaction",
         "description": "Chance on cast to deal double damage",
         "maxRank": 5,
+        "effects": {
+          "base": {"double_damage_chance": 0},
+          "perRank": {"double_damage_chance": 7}
+        },
         "proc": { "trigger": "on_cast", "chance": { "base": 0, "perRank": 7 } }
       },
       {
@@ -794,7 +801,7 @@
       {
         "id": "sacrilegious_encore",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 3, 5], "note": "pulses = echoes = p11.s9 = 2r (every 0.1 s, each with own hit map) instead of 1; extra = 2r-1"}, {"kind": "extra_hits", "byRank": [1, 3, 5], "per": "use", "replacesProjectileHits": true, "note": "each extra pulse hits the dummy once (in-zone convention), so extra = 2r-1"}], "confidence": "C", "note": "card 402 table p11 (Loader_Step_0 L4-34); AoE +p11.s10 not hits", "plannerFix": "planner adds 2 per rank on top of 1 base pulse (total 1+2r); card: total pulses = p11.s9 = 2r"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 3, 5, 7, 9, 11], "note": "pulses = echoes = p11.s9 = 2r (every 0.1 s, each with own hit map) instead of 1; extra = 2r-1"}, {"kind": "extra_hits", "byRank": [1, 3, 5, 7, 9, 11], "per": "use", "replacesProjectileHits": true, "note": "each extra pulse hits the dummy once (in-zone convention), so extra = 2r-1", "requires": "!spiraling_to_insanity"}, {"kind": "extra_hits", "byRank": [2, 4, 6, 8, 10, 12], "per": "use", "requires": "symphony_of_destruction&!spiraling_to_insanity", "note": "Destruction's waves: each of the 2r echoes' first wave hits the dummy once more (sim)"}], "confidence": "C", "note": "card 402 table p11 (Loader_Step_0 L4-34); AoE +p11.s10 not hits", "plannerFix": "planner adds 2 per rank on top of 1 base pulse (total 1+2r); card: total pulses = p11.s9 = 2r"},
         "name": "Sacrilegious Encore",
         "description": "Sacrilegious symphony now echoes additional times with increased area of effect radius.",
         "maxRank": 3,
@@ -806,7 +813,7 @@
       {
         "id": "symphony_of_destruction",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 40, "note": "LSSD += p12.s9 %, value per planner; symphonyOfAgony=100 consumer not found (I), no hit change"}], "confidence": "I", "note": "card 402 table p12"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 40, "note": "LSSD += p12.s9 %, value per planner; symphonyOfAgony=100 knock-up consumer not found (I)"}, {"kind": "extra_hits", "byRank": [1, 1, 1, 1, 1, 1], "per": "use", "requires": "!sacrilegious_encore&!spiraling_to_insanity", "note": "waves = 5 (Pulse Step_0 waveTimer 0.5 s): each wave moves the pulse 112 px x its scale along the aim; the first still covers the dummy at 160 px (+1 hit), the later ones pass it; Encore's echoes carry theirs (sim)"}], "confidence": "C", "note": "card 402 table p12"},
         "name": "Symphony of Destruction",
         "description": "Unleash a massive shockwave knocking monsters up causing them to deal area of effect damage when landing.",
         "maxRank": 3,
@@ -830,7 +837,7 @@
       {
         "id": "spiraling_to_insanity",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [2, 2, 2], "note": "transformation: loader destroyed (no pulse, no channel notes, no echoes); orbiting Note_Insanity pack (full D, one shared singleHitPackId) hits the dummy once per pack id: 2 hits per cast at a=1 (first 2-51 frames, second after the map clear at 138-177); 3 if a>=1.3 (I)"}, {"kind": "damage_pct", "base": 0, "perRank": 25, "note": "LSSD += p14.s9 %, value per planner"}], "confidence": "C", "note": "card 402 table p14 + R4 402#3; spiralingToInsanity = 5r+10 notes; ~2 hits replace base 2.56", "plannerFix": "planner models extra projectiles (10+5r, LSSD) on top of pulse+channel; card: loader is destroyed and the hits are 2 per cast from an orbiting pack (R4)"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [18.63, 25.82, 32.92, 39.74, 46.27, 52.43], "note": "transformation: loader destroyed (no pulse, no salvos, no echoes); S11: every Note_Insanity hits on its own, its list cleared each 360 px it widens (orbitReset); 10 + 5r notes, the i-th 8 + 16i px out at 360i/n deg, swinging out 3a px a frame to 160 px turning 8 deg, then back 20a through the player to -160 px growing 0.05 a frame, for 3 s; sim mean over 360 places of the dummy around the player. Anxiety's pace moves it -20 %..+15 % (not modelled)"}, {"kind": "damage_pct", "base": 0, "perRank": 25, "note": "LSSD += p14.s9 %, value per planner"}], "confidence": "C", "note": "card 402 table p14 + R4 402#3 + S11 (sheet row 431); spiralingToInsanity = 5r+10 notes", "plannerFix": "planner models extra projectiles (10+5r, LSSD) on top of pulse+channel; game: the loader is destroyed and each orbiting note hits"},
         "name": "Spiraling to Insanity",
         "description": "Unleash multiple piercing notes orbitting around you dealing increased damage.",
         "maxRank": 3,
@@ -908,13 +915,15 @@
         "rank": 1
       }
     ],
-    "passiveStats": {
-      "base": {
-        "lightning_skill_damage": 5
-      },
-      "perRank": {
-        "lightning_skill_damage": 0.5
-      }
+    "passiveConverts": {
+      "perRank": [
+        {
+          "from": "intelligence",
+          "to": "lightning_skill_damage",
+          "basePct": 4.5,
+          "pct": 0.5
+        }
+      ]
     }
   },
   {
@@ -946,14 +955,15 @@
       },
       "perRank": {
         "lightning_skill_damage": 4
-      }
+      },
+      "only": {}
     }
   },
   {
     "id": "progenies_of_the_great_cataclysm",
     "activationKind": "cast",
     "speedPath": "cast",
-    "dummyHits": {"base": 100.0, "baseProjectiles": 5, "perExtraProjectile": 20.0, "confidence": "C", "note": "Per cast = one 20 s amplifier (Bard_Progenies_Amplifier_obj, destroyTimer 20 s, cooldown 40 s). While the dummy is within amplifierRange (400) it fires every 1 s (first at 0.1 s) a salvo of amplifierProjectiles = 5 + p1.s9 notes: instance_nth_nearest returns the dummy for every n (rule 17) and the loop does not skip a repeated target, so each of the 5 Bard_Slaying_Riffs_obj notes (damage[4] = D = 20*L, own hit map, spawned on the dummy, hits after 2 frames, destroyCollision) hits once: 20 salvos (0.1, 1.1, ..., 19.1 s) x 5 = 100 hits of D. perExtraProjectile = 20 (one more note per salvo over 20 salvos; the card only gives this via p1, gear extra projectiles not stated). Excluded: High dB sonar, Overheated / Tripping Cord / small amplifiers (subskills). Amplifier position (cursor) I."},
+    "dummyHits": {"base": 100.0, "baseProjectiles": 5, "perExtraProjectile": 20.0, "confidence": "C", "note": "Per cast = one 20 s amplifier (Bard_Progenies_Amplifier_obj, destroyTimer 20 s, cooldown 40 s). While the dummy is within amplifierRange (400) it fires every 1 s (first at 0.1 s) a salvo of amplifierProjectiles = 5 + p1.s9 notes: instance_nth_nearest returns the dummy for every n (rule 17) and the loop does not skip a repeated target, so each of the 5 Bard_Slaying_Riffs_obj notes (damage[4] = D = 20*L, own hit map, thrown from the amplifier at the dummy 30 px below (exe 09-16, 6 px/f, 48 frames), destroyCollision) hits once: 20 salvos (0.1, 1.1, ..., 19.1 s) x 5 = 100 hits of D. perExtraProjectile = 20 (one more note per salvo over 20 salvos; the card only gives this via p1, gear extra projectiles not stated). Excluded: High dB sonar, Overheated / Tripping Cord / small amplifiers (subskills). Amplifier position (cursor) I."},
     "classId": "bard",
     "name": "Progenies of the Great Cataclysm",
     "kind": "active",
@@ -1025,7 +1035,7 @@
       {
         "id": "black_metals_reach",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [1, 2, 3, 4, 5], "note": "notes per salvo = 5 + p1.s9 (salvo every 1 s, 20 salvos)"}, {"kind": "extra_hits", "byRank": [20, 40, 60, 80, 100], "per": "use", "replacesProjectileHits": true, "note": "+1 note hit per salvo per rank: 20 salvos x r; n-th nearest is the dummy every time (rule 17)"}], "confidence": "C", "note": "card 406 table p1; planner perExtraProjectile 20 matches 20 salvos x 1 note"},
+        "dummy": {"effects": [{"kind": "projectiles", "byRank": [2, 4, 6, 8, 10, 12, 14, 16], "note": "notes per salvo = 5 + p1.s9, p1.s9 = 2 a rank (GetSubTalentInfo 406 node 1; case 406 L0x1eb LoadSubTalentDamage(1, 9))"}, {"kind": "extra_hits", "byRank": [40, 80, 120, 160, 200, 240, 280, 320], "per": "use", "replacesProjectileHits": true, "requires": "!crushing_sound_levels", "rolls": ["overheated_amplifier"], "note": "skill_mods/progenies_of_the_great_cataclysm.rs: 2r more notes a salvo over 20 salvos, each landing and rolling Overheated"}, {"kind": "extra_hits", "byRank": [20, 40, 60, 80, 100, 120, 140, 160], "per": "use", "replacesProjectileHits": true, "requires": "crushing_sound_levels", "rolls": ["overheated_amplifier"], "note": "skill_mods/progenies_of_the_great_cataclysm.rs: Crushing makes floor((5 + 2r)/2) = 2 + r chains a salvo, r more than its own 2, 1 hit each over 20 salvos"}], "confidence": "C", "note": "card 406 table p1, value per GetSubTalentInfo (2 a rank, as the planner's max_targets); was 1 a rank"},
         "name": "Black Metals Reach",
         "description": "Increases maximum targets.",
         "maxRank": 5,
@@ -1037,7 +1047,7 @@
       {
         "id": "stage_osha_violation",
         "positionIndex": 2,
-        "dummy": {"effects": [{"kind": "other", "note": "OSHA amplifier (chance p2.s10 %/r ~0.15 %/r per hit) deals ~0: its landing explosion copies damage[1] = 0; card value ~0"}], "confidence": "C", "note": "card 406 table p2 (ProjectileCollision23Bard L81-96; Destroy_0 0x14728f130)", "plannerFix": "planner gives LSSD 30/r, AoE 15/r and on_hit chance 4/r; card says the OSHA object deals 0 damage (explosion copies damage[1]), so ~0 DPS"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "other", "note": "OSHA amplifier (chance p2.s10 %/r ~0.15 %/r per hit) deals ~0: its landing explosion copies damage[1] = 0; card value ~0"}], "confidence": "C", "note": "card 406 table p2 (ProjectileCollision23Bard L81-96; Destroy_0 0x14728f130)", "plannerFix": "planner gives LSSD 30/r, AoE 15/r and on_hit chance 4/r; card says the OSHA object deals 0 damage (explosion copies damage[1]), so ~0 DPS"},
         "name": "Stage OSHA Violation",
         "description": "Chance on hit to drop an exploding amplifier from the sky dealing area of effect damage upon landing.",
         "maxRank": 5,
@@ -1053,7 +1063,7 @@
       {
         "id": "longer_cord",
         "positionIndex": 3,
-        "dummy": {"effects": [{"kind": "other", "note": "amplifierRange = 400*(1+p3.s9 %); dummy at 160 px already inside range, no hit change"}], "confidence": "C", "note": "card 406 table p3; planner skill_range 15/r"},
+        "dummy": {"effects": [{"kind": "other", "note": "amplifierRange = 400*(1+p3.s9 %); dummy at 160 px already inside range, no hit change"}, {"kind": "hits_mult", "byRank": [0.888, 0.784, 0.7, 0.632, 0.539, 0.456, 0.37, 0.247], "requires": "orbital_soundwaves", "note": "skill_mods/progenies_of_the_great_cataclysm.rs: the orbit's radius floor(range/2) grows 15 % a rank (230..360 px), so fewer notes reach the dummy before they die 288 px out: the landed notes over Orbital's own, averaged over Orbital r3-6 (each within 5 %; pinned)"}], "confidence": "C", "note": "card 406 table p3; planner skill_range 15/r"},
         "name": "Longer Cord",
         "description": "Increases the range of the amplifier.",
         "maxRank": 5,
@@ -1123,7 +1133,7 @@
       {
         "id": "electric_soundwaves",
         "positionIndex": 8,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.042, 0.088, 0.138, 0.192, 0.25], "per": "hit", "note": "chance p8.s10 (4 %/r) x chain Chain_Lightning_Parent_obj damage floor(D*(1+p8.s9 %)), p8.s9 = 5 %/r per planner; per note hit on dummy"}], "confidence": "C", "note": "card 406 table p8 (ProjectileCollision23Bard L134-148)", "plannerFix": "planner models the proc as +5 %/r lightning_skill_damage; card spawns a chain object with floor(D*(1+p8.s9 %)) damage (one extra hit with chance 4 %/r)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.042, 0.088, 0.138, 0.192, 0.25, 0.312, 0.378, 0.448], "per": "hit", "note": "chance p8.s10 (4 %/r) x chain Chain_Lightning_Parent_obj damage floor(D*(1+p8.s9 %)), p8.s9 = 5 %/r per planner; per note hit on dummy"}], "confidence": "C", "note": "card 406 table p8 (ProjectileCollision23Bard L134-148)", "plannerFix": "planner models the proc as +5 %/r lightning_skill_damage; card spawns a chain object with floor(D*(1+p8.s9 %)) damage (one extra hit with chance 4 %/r)"},
         "name": "Electric Soundwaves",
         "description": "Chance on hit to unleash a chain lightning dealing additional damage.",
         "maxRank": 5,
@@ -1139,7 +1149,7 @@
       {
         "id": "overheated_amplifier",
         "positionIndex": 9,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.82, 7.28, 16.38, 29.12, 45.5], "per": "use", "replacesProjectileHits": false, "note": "trail chance per iteration p9.s10 = 4r %, 5 iterations/s x 20 s = 100 rolls; each trail = ~1.3 hits of D*p9.s9 (p9.s9 = 35 %/r): 100 * 0.04r * 1.3 * 0.35r = 1.82 r^2 (was 1.09 hits per trail, 1.53 r^2). Amplifier 30 px from the dummy (Resztki E): 22.9-26 % of first-ember directions overlap x 5 ticks"}], "confidence": "I", "note": "card 406 table p9 + R4 406#1 + Resztki E/B (ember overlap 0.193 -> 0.229 in the sim with an ellipse 41x34, card 21.8 % -> ~26 %; bitmap shape assumed ellipse, I)", "plannerFix": "planner proc on_cast chance 4/r with of_total_damage 35/r and trail_count 2/r; card rolls per loop iteration (100 rolls per cast) and each trail is ~1.09 hits of 35 %/r D (quadratic in rank); planner trail_count not read"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.008144, 0.032576, 0.073296, 0.130305, 0.203601, 0.293186, 0.399058, 0.521219], "per": "hit", "chain": true, "rolls": [], "note": "skill_mods/progenies_of_the_great_cataclysm.rs: every note or chain thrown rolls projEffect[887][1] = p9.s10 = 2r % (the tooltip's trails; amplifier Step L0x5c, the tooltip's 4r % proc chance p9.s11 is never read) for a row of 11 embers 48 px apart from the amplifier along irandom(360) (its +-3 deg wobble left out), 6 frames apart, growing 0.1 to 1, 2.5 s, ticking every 0.5 s at p9.s9 = 0.35r of the hit; a row lands 1.1634 hits averaged over the directions: 0.02r x 0.35r x 1.1634 a throw. Rows from an orbiting amplifier land elsewhere (pinned)"}], "confidence": "I", "note": "card 406 table p9 + GetSubTalentInfo 406 node 9 (35 / 2 / 4 a rank) + amplifier Step L0x5b-L0x61", "plannerFix": "planner proc on_cast chance 4/r with of_total_damage 35/r and trail_count 2/r; card rolls per loop iteration (100 rolls per cast) and each trail is ~1.09 hits of 35 %/r D (quadratic in rank); planner trail_count not read"},
         "name": "Overheated Amplifier",
         "description": "Chance on amplifier cast to send trails of flames towards random directions.",
         "maxRank": 5,
@@ -1159,10 +1169,6 @@
         "name": "Electrocuting Soundblast",
         "description": "Chance to inflict stasis on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_stasis_damage": 0},
-          "perRank": {"increased_stasis_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -1174,7 +1180,7 @@
       {
         "id": "increasing_sound_levels",
         "positionIndex": 11,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 25, "note": "LSSD += p11.s9 %, value per planner"}, {"kind": "other", "byRank": [20, 40, 60], "note": "p11.s10 = r small amplifiers each pulse a Sonar Pulse (r=140 px, 1 hit) once per second, 20 s: +20 hits per use per rank. Kept as other (entity count, not per-action extra_hits); engine must not multiply by summon count"}], "confidence": "C", "note": "card 406 table p11 (Small_Step L45-60); small amps 132 px from dummy, pulse 140 px (I)", "plannerFix": "planner summon_max_amount +1/r on a non-summon active; card: small amplifiers each pulse once per second (+20 hits per use per rank), engine must count pulses not entities"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 25, "note": "LSSD += p11.s9 %, value per planner"}, {"kind": "extra_hits", "byRank": [0, 0, 20, 20, 40, 40], "per": "use", "note": "skill_mods/progenies_of_the_great_cataclysm.rs: r small amplifiers land with the amplifier (frame 27) 132 px out at 360i/r deg from 0 and pulse a Sonar Pulse (scale 1, mask reach 112 px) once a second, 20 pulses; from the cursor 30 px above the dummy 1 of them reaches it at r3-4 (240 / 270 deg) and 2 at r5-6, none at r1-2; Longer Cord puts them range x 0.33 = 152+ px out, past the dummy's reach", "requires": "!longer_cord"}], "confidence": "C", "note": "card 406 table p11 (Small_Step L45-60); small amps 132 px from dummy, pulse 140 px (I)", "plannerFix": "planner summon_max_amount +1/r on a non-summon active; card: small amplifiers each pulse once per second (+20 hits per use per rank), engine must count pulses not entities"},
         "name": "Increasing Sound Levels",
         "description": "The main amplifier now creates additional smaller amplifiers pulsating and dealing area of effect lightning damage.",
         "maxRank": 3,
@@ -1186,7 +1192,7 @@
       {
         "id": "crushing_sound_levels",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "set_hits", "byRank": [80, 80, 80], "note": "transformation: floor((5+p1.s9)/2)=2 shockwave chains per salvo, each 2 hits on dummy (amp on dummy: 0 and 84 px), 20 salvos = 80 hits; replaces 100 notes (I: 3 hits when amp at player)"}, {"kind": "damage_pct", "base": 0, "perRank": 40, "note": "LSSD += p12.s9 %, value per planner"}], "confidence": "I", "note": "card 406 table p12 (Shockwave_Step_0 0x1472a1300)", "plannerFix": "planner has only LSSD; card transforms notes into 2 shockwave chains per salvo (80 hits per cast with p1=0)"},
+        "dummy": {"effects": [{"kind": "set_hits", "byRank": [40, 40, 40], "note": "skill_mods/progenies_of_the_great_cataclysm.rs: Crushing halves the loop (projectiles = floor(n/2)): 2 Shockwave chains a salvo, each centred first 112 px toward the dummy (82 px past it, inside its reach) and then 5 more 84 px further every 9 frames (out of reach): 1 hit a chain, 20 salvos = 40; with Black Metal the chains are floor((5+r)/2), not the 20r its row adds"}, {"kind": "damage_pct", "base": 0, "perRank": 40, "note": "LSSD += p12.s9 %, value per planner"}], "confidence": "I", "note": "card 406 table p12 (Shockwave_Step_0 0x1472a1300)", "plannerFix": "planner has only LSSD; card transforms notes into 2 shockwave chains per salvo (80 hits per cast with p1=0)"},
         "name": "Crushing Sound Levels",
         "description": "The amplifier now sends shockwaves instead of notes with a lowered projectile count.",
         "maxRank": 3,
@@ -1198,7 +1204,7 @@
       {
         "id": "orbital_soundwaves",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "cast_speed_pct", "byRank": [25, 66.67, 150], "note": "salvo period x (1 - p13.s10 %) -> frequency 1/(1-0.2r): 1.25x, 1.67x, 2.5x (ranks 1-3); orbit radius 200 around player; kadencja, each salvo 5+p1 notes at dummy"}, {"kind": "damage_pct", "base": 0, "perRank": 10, "note": "LSSD += p13.s9 %, value per planner"}], "confidence": "C", "note": "card 406 table p13; spin_speed 15/r (planner) no dummy effect", "plannerFix": "planner faster_cast_rate 20/r (linear); card period factor 1/(1-p13.s10 %), i.e. 25 %/67 %/150 % more salvos"},
+        "dummy": {"effects": [{"kind": "hits_mult", "byRank": [0.85, 1.2, 1.65, 3.3, 6.5, 6.65], "note": "skill_mods/progenies_of_the_great_cataclysm.rs: salvo period max(6, 60(1 - 0.2r)) = 48/36/24/12/6/6 frames, 25/34/50/100/200/200 salvos; the amplifier orbits the Bard 200 px out at 4(1 + 0.15r) deg a frame from 0 deg, 40-360 px from the dummy, and a note dies 288 px out, so 68/71/66/66/65/66.5 % of the notes land: hits_mult = landed notes / 100", "requires": "!crushing_sound_levels"}, {"kind": "hits_mult", "byRank": [2.65, 3.5, 5.25, 10.35, 20.5, 20.6], "requires": "crushing_sound_levels", "note": "skill_mods/progenies_of_the_great_cataclysm.rs: Crushing's chains from the orbiting amplifier, 6 waves out to 532 px, land 106/140/210/414/820/824 hits over the 25-200 salvos: hits_mult = those / Crushing's own 40"}, {"kind": "damage_pct", "base": 0, "perRank": 10, "note": "LSSD += p13.s9 %, value per planner"}], "confidence": "C", "note": "card 406 table p13; spin_speed 15/r (planner) no dummy effect", "plannerFix": "planner faster_cast_rate 20/r (linear); card period factor 1/(1-p13.s10 %), i.e. 25 %/67 %/150 % more salvos"},
         "name": "Orbital Soundwaves",
         "description": "The amplifier now orbits you with increased cast speed.",
         "maxRank": 3,
@@ -1210,7 +1216,7 @@
       {
         "id": "tripping_electric_cord",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [8.8, 13.2, 23.4], "per": "use", "replacesProjectileHits": false, "note": "cord ticks on dummy = P x {50,75,133} (tick 22.5/15/7.5 frames over ~1190 frames), P = 0.176 (oriented rectangle, rule 26; amplifier at (x, y-30), 30 px from the dummy centre, window +-27 deg; Po R4 0.22 with 24 px; R4 had 0.53 AABB, not valid). Variant cursor on the dummy centre (x, y): P = 1.0 -> 50 / 75 / 133"}, {"kind": "damage_pct", "base": 0, "perRank": 80, "note": "LSSD += p14.s9 %, value per planner"}], "confidence": "I", "note": "card 406 table p14 + R4 406#1 + Po R4 (e, rule 26) + Resztki E/B (cord.py reproduces 0.217 for 24 px; 0.176 for 30 px is the card's corrected value); P geometry I", "plannerFix": "planner adds faster_cast_rate 25/r (not in card; card has tick frequency p14.s10 % on the cord) and no cord ticks"},
+        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "skill_mods/progenies_of_the_great_cataclysm.rs: the cord (Bard_Amplifier_Cord_spr 39x3) runs from the amplifier 30 px above the dummy to 6 px above the Bard; collided as its turned 3 px box it passes over the dummy and never touches it, where its upright bounds covered the dummy's top (50/75/133 hits over 1199 frames at r1-r3, then 1); in-game check. tick_frequency = 30(1 - 0.25r) = 22.5/15/7.5 frames; from r4 it is <= 0 and StepDamageParentTickFrequency only resets tick, never clearing the hit list"}, {"kind": "damage_pct", "base": 0, "perRank": 80, "note": "LSSD += p14.s9 %, value per planner"}], "confidence": "I", "note": "card 406 table p14 + R4 406#1 + Po R4 (e, rule 26) + Resztki E/B (cord.py reproduces 0.217 for 24 px; 0.176 for 30 px is the card's corrected value); P geometry I", "plannerFix": "planner adds faster_cast_rate 25/r (not in card; card has tick frequency p14.s10 % on the cord) and no cord ticks"},
         "name": "Tripping Electric Cord",
         "description": "The amplifier cord now deals increased damage to monsters with increased frequency.",
         "maxRank": 3,
@@ -1234,7 +1240,6 @@
     "tags": [
       "Attack",
       "Active",
-      "Spell",
       "Area of Effect",
       "Charge",
       "Strike"
@@ -1262,15 +1267,7 @@
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
-      "weaponDamagePct": { "base": 150, "perLevel": 30 },
-      "flatPhysicalMin": {
-        "base": 2,
-        "perLevel": 1
-      },
-      "flatPhysicalMax": {
-        "base": 10,
-        "perLevel": 1
-      }
+      "weaponDamagePct": { "base": 150, "perLevel": 30 }
     },
     "bonusSources": [
       {
@@ -1303,7 +1300,7 @@
       {
         "id": "uppercuts_so_many_uppercuts",
         "positionIndex": 1,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25], "per": "hit", "note": "chance p1.s10 (5 %/r) x extra Hitbox_obj full D on the hit point (ProjectileCollision23Bard L106-125); per base hit"}, {"kind": "extra_hits", "byRank": [0.35, 0.7, 1.05, 1.4, 1.75], "per": "use", "note": "landing: projEffect[139] = p1.s9 gives B47 = floor(D*p1.s9 %) on the dummy = one extra hit of 35 %/r D at the landing (Explosion_Item class none, I)"}], "confidence": "C", "note": "card 409 table p1 + R3/R4 rule 22 (B47 via [139]); planner values per proc (5 %/r chance, 35 %/r)", "plannerFix": "planner models a proc with +35 %/r physical damage; card: chance adds a full extra D hitbox and the landing adds one hit of D*p1.s9 %"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4], "per": "hit", "note": "chance p1.s10 (5 %/r) x extra Hitbox_obj full D on the hit point (ProjectileCollision23Bard L106-125); per base hit"}, {"kind": "extra_hits", "byRank": [0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.45, 2.8], "per": "use", "note": "landing: projEffect[139] = p1.s9 gives B47 = floor(D*p1.s9 %) on the dummy = one extra hit of 35 %/r D at the landing (Explosion_Item class none, I)"}], "confidence": "C", "note": "card 409 table p1 + R3/R4 rule 22 (B47 via [139]); planner values per proc (5 %/r chance, 35 %/r)", "plannerFix": "planner models a proc with +35 %/r physical damage; card: chance adds a full extra D hitbox and the landing adds one hit of D*p1.s9 %"},
         "name": "Uppercuts.. So Many Uppercuts",
         "description": "Chance to knock monsters airborne on hit dealing area of effect damage when landing.",
         "maxRank": 5,
@@ -1362,7 +1359,7 @@
       {
         "id": "get_out_the_way",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "per-use roll p5.s10 (7 %/r) gives knockback [103] 0.6 s and terrain damage [108] = floor(D*p5.s9 %); terrain damage ~0 on a stationary dummy (I)"}], "confidence": "I", "note": "card 409 table p5 (rule 22/27: knockback blocked on dummy only for [103] via em[171], see headbanger)", "plannerFix": "planner models +35 %/r physical per proc; card gives knockback plus terrain damage that is ~0 on the dummy"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "per-use roll p5.s10 (7 %/r) gives knockback [103] 0.6 s and terrain damage [108] = floor(D*p5.s9 %); terrain damage ~0 on a stationary dummy (I)"}], "confidence": "I", "note": "card 409 table p5 (rule 22/27: knockback blocked on dummy only for [103] via em[171], see headbanger)", "plannerFix": "planner models +35 %/r physical per proc; card gives knockback plus terrain damage that is ~0 on the dummy"},
         "name": "Get Out The Way",
         "description": "Chance on cast to knock monsters back causing them to take increased damage from terrain.",
         "maxRank": 5,
@@ -1395,8 +1392,8 @@
         "description": "Chance to deal increased critical strike damage on hit.",
         "maxRank": 5,
         "effects": {
-          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
-          "perRank": {"spell_crit_chance": 5, "spell_crit_damage": 25}
+          "base": {"crit_chance": 0, "crit_damage": 0},
+          "perRank": {"crit_chance": 5, "crit_damage": 25}
         }
       },
       {
@@ -1450,19 +1447,19 @@
       {
         "id": "flying_fists",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 22.5, "note": "LSSD += p12.s9 %, value per planner; crit damage +p12.s10 (planner 50 %/r) not hits"}, {"kind": "extra_hits", "byRank": [19.9, 19.9, 19.9], "per": "use", "replacesProjectileHits": false, "note": "Flying_Fists_Controller 2 s, 2 fists per 3 frames = 80 fists; flight direction = controller direction - 30 + irandom(60) (no fistDir), start 128 px behind the controller: ~19.9 hits of D per cast with the controller at the cursor (x, y-24), 24 px above the dummy (19.8 with the controller on the dummy centre, 15.8 with the player 160 px from the dummy before the dive, dive phase -0.3 (I)); each fist hits once. Was ~80 (all 26 directions hit). DPS ~19.9*D/3 s = 6.6 D/s"}], "confidence": "I", "note": "card 409 table p12 + Resztki F (sim.c pixel simulation; inputs C from asm 0x147260dc9-0x147260f76, phase of the dive and fist rotation I); the Po R4 (e, rule 26) line '~80 for the 24 px variant' is superseded by Resztki F", "plannerFix": "planner omits the fist objects (about 80 hits per cast from p12); only LSSD and crit modelled"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 22.5, "note": "LSSD += p12.s9 %, value per planner; crit damage +p12.s10 (planner 50 %/r) not hits"}, {"kind": "extra_hits", "byRank": [15.3, 15.3, 15.3, 15.3, 15.3, 15.3], "per": "use", "replacesProjectileHits": false, "note": "Bard_Flying_Fists_Controller_obj follows the charging player's (x, y + 6) for 2 s; its Step_0 throws once skillTimer is spent and only then sets it to 0.04 s (2.4 Steps, counted down on the Steps it does not throw), so on its first Step and every 4th after: 30 throws, 60 fists, the first fistDir off the aim (fistDir swept 8 deg a throw from -48 to 48), the second irandom(60) - 30 off it, both 128 px behind the controller and flying irandom(60) - 30 off the aim at 10 px a Step for 0.8 s, image_angle irandom(360); every outcome replayed on the dummy at 160 px at 24 image angles 15 deg apart: 15.3 hits of D per use (skill_mods/crowd_dive.rs)"}], "confidence": "C", "note": "card 409 table p12; controller Step_0 (skillTimer reset on a throw only) and asm 0x147260dc9-0x147260f76 held by skill_mods/crowd_dive.rs; Resztki F's 19.9 threw 2 fists every 3rd Step (80) with no fistDir from a controller at the cursor", "plannerFix": "planner omits the fist objects (60 a use from p12, about 15 hitting); only LSSD and crit modelled"},
         "name": "Flying Fists",
         "description": "Unleash pummeling fists towards nearby monsters dealing damage with increased critical strike damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"spell_crit_damage": 0, "subtree_damage": 0},
-          "perRank": {"spell_crit_damage": 50, "subtree_damage": 22.5}
+          "base": {"crit_damage": 0, "subtree_damage": 0},
+          "perRank": {"crit_damage": 50, "subtree_damage": 22.5}
         }
       },
       {
         "id": "ifist",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "landing is iFist (x(1+p13.s9 %), +30 %/r AoE) only if a wall stands in front of the player at the last charge step; open arena with dummy: ordinary landing, x1"}], "confidence": "C", "note": "card 409 table p13 + R4 409#1 (skillsCharge L201/L1278)", "plannerFix": "planner lists physical 250 %/r unconditionally; card: applies only if a wall is directly ahead, so 0 on an open arena"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "landing is iFist (x(1+p13.s9 %), +30 %/r AoE) only if a wall stands in front of the player at the last charge step; open arena with dummy: ordinary landing, x1"}], "confidence": "C", "note": "card 409 table p13 + R4 409#1 (skillsCharge L201/L1278)", "plannerFix": "planner lists physical 250 %/r unconditionally; card: applies only if a wall is directly ahead, so 0 on an open arena"},
         "name": "iFist",
         "description": "Turn into a fist unleashing an area of effect pulse dealing increased damage on a large radius when hitting terrain.",
         "maxRank": 3,
@@ -1479,8 +1476,8 @@
         "description": "Teleport a short distance falling down from the sky with a massive fist dealing area of effect damage inflicting burning and stunning on hit.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "subtree_damage": 0},
-          "perRank": {"increased_burning_damage": 75, "subtree_damage": 15}
+          "base": {"subtree_damage": 0},
+          "perRank": {"subtree_damage": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1521,7 +1518,8 @@
       },
       "perRank": {
         "attack_damage": 5
-      }
+      },
+      "only": {}
     }
   },
   {
@@ -1536,6 +1534,7 @@
     "kind": "active",
     "description": "Blink into the closest monster to target location unleashing an area of effect attack dealing physical and fire damage.",
     "damageType": "fire",
+    "otherDamageTypes": ["physical"],
     "tags": [
       "Attack",
       "Active",
@@ -1543,7 +1542,8 @@
       "Movement",
       "Blink",
       "Area of Effect",
-      "Strike"
+      "Strike",
+      "Hybrid"
     ],
     "movementDuringUse": 100,
     "maxRank": 20,
@@ -1570,14 +1570,6 @@
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
       "weaponDamagePct": { "base": 170, "perLevel": 30 },
-      "flatPhysicalMin": {
-        "base": 4,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 10,
-        "perLevel": 2
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -1648,10 +1640,6 @@
         "name": "Lit On Flames",
         "description": "Chance on hit to inflict burning for a portion of your physical and fire damage.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_burning_damage": 0},
-          "perRank": {"increased_burning_damage": 40}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 3 },
@@ -1675,7 +1663,7 @@
       {
         "id": "afterflame",
         "positionIndex": 5,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "on-kill trigger (EnemyAddBuff 36 on kill); training dummy does not die so no effect"}], "confidence": "I", "note": "card 412 table p5 (ProjectileCollision00Skills L2621-2627)"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "on-kill trigger (EnemyAddBuff 36 on kill); training dummy does not die so no effect"}], "confidence": "I", "note": "card 412 table p5 (ProjectileCollision00Skills L2621-2627)"},
         "name": "Afterflame",
         "description": "Chance on kill to unleash a flaming pulse dealing damage on a large radius around the target.",
         "maxRank": 5,
@@ -1739,13 +1727,14 @@
       {
         "id": "concentrated_scorching",
         "positionIndex": 10,
+        "local": true,
         "dummy": {"effects": [{"kind": "crit", "byRank": [3, 6, 9, 12, 15], "note": "crit chance % for attack and spell parts ([1018]=[1004]=p10.s10); crit damage [1019]=[1003]=p10.s9, planner 22.5 %/r"}], "confidence": "C", "note": "card 412 table p10; values per planner"},
         "name": "Concentrated Scorching",
         "description": "Chance for both physical and fire damage to critically hit dealing increased critical strike damage.",
         "maxRank": 5,
         "effects": {
-          "base": {"crit_damage": 0, "crit_chance": 0},
-          "perRank": {"crit_damage": 22.5, "crit_chance": 3}
+          "base": {"skill_crit_damage": 0, "spell_crit_damage": 0, "skill_crit_chance": 0, "spell_crit_chance": 0},
+          "perRank": {"skill_crit_damage": 22.5, "spell_crit_damage": 22.5, "skill_crit_chance": 3, "spell_crit_chance": 3}
         }
       },
       {
@@ -1756,8 +1745,8 @@
         "description": "Increases the frequency and damage of inflicted burning.",
         "maxRank": 3,
         "effects": {
-          "base": {"increased_burning_damage": 0, "increased_ailment_frequency": 0},
-          "perRank": {"increased_burning_damage": 100, "increased_ailment_frequency": 15}
+          "base": {"increased_ailment_frequency": 0},
+          "perRank": {"increased_ailment_frequency": 15}
         },
         "proc": {
           "trigger": "on_hit",
@@ -1770,7 +1759,7 @@
       {
         "id": "traveling_pyre",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "projectiles", "byRank": [2, 4, 6], "note": "pyre objects p12.s10 = 2r (planner projectile_count 2/r), one shared singleHitPackId, start 12 px from player (= dummy centre after blink)"}, {"kind": "extra_hits", "byRank": [1.5, 2.0, 2.5], "per": "use", "replacesProjectileHits": true, "note": "the whole pack hits the dummy once (shared pack), damage x(1+p12.s9 %) with p12.s9 = 50 %/r per planner: 1 x (1+0.5r)"}], "confidence": "C", "note": "card 412 table p12 (skillsBlink L348-378; R4 412#0)", "plannerFix": "planner counts +1 hit per extra pyre (perExtraProjectile); card: the pyre pack shares one singleHitPackId, so it gives one hit of (1+p12.s9 %) per cast"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "projectiles", "byRank": [2, 4, 6, 8, 10, 12], "note": "pyre objects p12.s10 = 2r (planner projectile_count 2/r), one shared singleHitPackId, start 12 px from player (= dummy centre after blink)"}, {"kind": "extra_hits", "byRank": [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "per": "use", "replacesProjectileHits": true, "note": "the whole pack hits the dummy once (shared pack), damage x(1+p12.s9 %) with p12.s9 = 50 %/r per planner: 1 x (1+0.5r)"}], "confidence": "C", "note": "card 412 table p12 (skillsBlink L348-378; R4 412#0)", "plannerFix": "planner counts +1 hit per extra pyre (perExtraProjectile); card: the pyre pack shares one singleHitPackId, so it gives one hit of (1+p12.s9 %) per cast"},
         "name": "Traveling Pyre",
         "description": "Unleash multiple burning tornados on hit dealing additional damage.",
         "maxRank": 3,
@@ -1782,7 +1771,7 @@
       {
         "id": "circle_of_burning",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [0.665, 3.32, 8.955], "per": "use", "note": "per-use chance c = 25 %/r (planner) gives p13.s10 = 2r extra novas on nth-nearest targets (dummy is the nearest each time, rule 17), each x(1+0.33r) (33 %/r per planner): 0.5 r^2 (1+0.33r)"}], "confidence": "C", "note": "card 412 table p13 (skillsBlink L316-341); count and chance per planner"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "extra_hits", "byRank": [0.665, 3.32, 8.955, 18.56, 26.5, 35.76], "per": "use", "note": "per-use chance c = 25 %/r (planner) gives p13.s10 = 2r extra novas on nth-nearest targets (dummy is the nearest each time, rule 17), each x(1+0.33r) (33 %/r per planner): 0.5 r^2 (1+0.33r)"}], "confidence": "C", "note": "card 412 table p13 (skillsBlink L316-341); count and chance per planner"},
         "name": "Circle of Burning",
         "description": "Chance on attack to hit multiple targets dealing increased damage.",
         "maxRank": 3,
@@ -1798,7 +1787,7 @@
       {
         "id": "burning_surface",
         "positionIndex": 14,
-        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.2, 2.4, 4.8], "per": "use", "note": "Scorched object stands by the dummy: ticks 3,3,4 (tick 0.33 s, life 1 s x (1+p14.s10 %)) x p14.s9 % = 0.4 r per tick; R4 counts 3 ticks at base"}], "confidence": "C", "note": "card 412 table p14 + R4 (tick_hits.py 58 20 = 3); formula 1+floor(60*(1+p14.s10 %)/20) superseded", "plannerFix": "planner of_total_damage 40/r and skill_duration 15/r without tick model; card gives ticks x p14.s9 % per use (about 3-4 ticks)"},
+        "dummy": {"effects": [{"kind": "extra_hits", "byRank": [1.6, 3.2, 6.0, 8.0, 10.0, 14.4], "per": "use", "note": "Scorched object stands by the dummy: skillsBlink case 412 sets its destroyTimer to 60 x (1 + p14.s10 %) = 69-114 Steps and Create_0 its tick to 0.33 s, so tick_hits gives 4,4,5,5,5,6 ticks x p14.s9 % = 0.4 r per tick"}], "confidence": "C", "note": "card 412 table p14; skillsBlink 412 destroyTimer (Sep 16 exe) held by skill_mods/pyro_technician.rs; R4's 3,3,4 ticks took the 1 s life without the rank's 15r %", "plannerFix": "planner of_total_damage 40/r and skill_duration 15/r without tick model; card gives ticks x p14.s9 % per use (about 3-4 ticks)"},
         "name": "Burning Surface",
         "description": "Scorch the ground below your targets dealing a portion of your damage for a short duration. Effect stacks infinitely.",
         "maxRank": 3,
@@ -1832,6 +1821,7 @@
         "rank": 1
       }
     ],
+    "triggeredBuff": { "trigger": "on_hit", "chance": 10, "duration": 5 },
     "passiveStats": {
       "base": {
         "increased_attack_speed": 5,
@@ -1840,7 +1830,8 @@
       "perRank": {
         "increased_attack_speed": 0.5,
         "movement_speed": 0.25
-      }
+      },
+      "share": 8
     }
   },
   {
@@ -1914,17 +1905,10 @@
       "perLevel": 1
     },
     "attackScaling": {
+      "weaponElements": true,
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": false,
       "weaponDamagePct": { "base": 200, "perLevel": 35 },
-      "flatPhysicalMin": {
-        "base": 3,
-        "perLevel": 1
-      },
-      "flatPhysicalMax": {
-        "base": 12,
-        "perLevel": 2
-      },
       "attackRatingPct": {
         "base": 0,
         "perLevel": 5
@@ -2005,8 +1989,8 @@
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
           "effects": {
-            "base": { "physical_skill_damage": 0 },
-            "perRank": { "physical_skill_damage": 40 }
+            "base": { "subtree_damage_on_proc": 0 },
+            "perRank": { "subtree_damage_on_proc": 40 }
           },
           "appliesStates": ["stun"]
         }
@@ -2049,10 +2033,6 @@
         "name": "Ripping Hair",
         "description": "Chance to inflict bleed on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2080,6 +2060,10 @@
         "name": "Smacking Whip",
         "description": "Chance on hit to deal double damage.",
         "maxRank": 5,
+        "effects": {
+          "base": {"retained_damage_percent": 100},
+          "perRank": {"retained_damage_percent": 5}
+        },
         "proc": { "trigger": "on_hit", "chance": { "base": 0, "perRank": 5 } }
       },
       {
@@ -2111,14 +2095,14 @@
         "description": "Headbang with every attack dealing a portion of the damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"of_total_damage": 0, "area_of_effect": 0},
-          "perRank": {"of_total_damage": 80, "area_of_effect": 20}
+          "base": {"retained_damage_percent": 0, "area_of_effect": 0},
+          "perRank": {"retained_damage_percent": 80, "area_of_effect": 20}
         }
       },
       {
         "id": "hair_tornado",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 60, "note": "LSSD += p12.s9 %, value per planner"}, {"kind": "extra_hits", "byRank": [0.3333, 0.3333, 0.3333], "per": "use", "note": "tornado (damage[0] = attack hit, no tick) +1 hit per headbang = every 3rd attack -> 1/3 per attack; with p11 every attack headbangs -> 1 per attack"}], "confidence": "C", "note": "card 407 table p12 (Bard_Hair_Tornado_Controller_obj)", "plannerFix": "planner area_of_effect 25/r has no counterpart in card (single target); card has the tornado hitting once per headbang (every 3rd attack)"},
+        "dummy": {"effects": [{"kind": "damage_pct", "base": 0, "perRank": 60, "note": "LSSD += p12.s9 %, value per planner"}, {"kind": "extra_hits", "byRank": [1, 1, 1], "per": "use", "note": "tornado (damage[0] = the swing's, no tick) made with every attack while p12 is learned: TalentsBard#407 L0x2ed gates it on local 0x2bd8 (L0x281-L0x283, p12 learned) alone, after the headbang and plain swings rejoin; projType 0 flies it through the dummy: 1 hit per attack (skill_mods/headbanger.rs)"}], "confidence": "C", "note": "card 407 table p12 (Bard_Hair_Tornado_Controller_obj)", "plannerFix": "planner area_of_effect 25/r sizes the tornado and the headbang visual (local 0x638), no extra hits on one dummy"},
         "name": "Hair Tornado",
         "description": "Unleash a tornado of hair dealing increased damage.",
         "maxRank": 3,
@@ -2130,7 +2114,7 @@
       {
         "id": "slapping_around",
         "positionIndex": 13,
-        "dummy": {"effects": [{"kind": "zero_on_dummy", "note": "knockback [103]/[104] and terrain damage [108] are 0 on dummy (em[171] = 1 blocks the block in ProjectileCrowdControlCollision)"}, {"kind": "cast_speed_pct", "base": 0, "perRank": 15, "note": "attack speed + p13.s10 %; value per planner 15/r"}], "confidence": "C", "note": "card 407 table p13 + R4 407#1", "plannerFix": "planner gives physical_skill_damage 100/r; card: terrain damage [108] is 0 on the dummy (knockback blocked), so no DPS from it"},
+        "dummy": {"ownDamage": true, "effects": [{"kind": "zero_on_dummy", "note": "knockback [103]/[104] and terrain damage [108] are 0 on dummy (em[171] = 1 blocks the block in ProjectileCrowdControlCollision)"}, {"kind": "cast_speed_pct", "base": 0, "perRank": 15, "note": "attack speed + p13.s10 %; value per planner 15/r"}], "confidence": "C", "note": "card 407 table p13 + R4 407#1", "plannerFix": "planner gives physical_skill_damage 100/r; card: terrain damage [108] is 0 on the dummy (knockback blocked), so no DPS from it"},
         "name": "Slapping Around",
         "description": "Knock monsters back when headbanging causing them to take increased damage when hitting terrain.",
         "maxRank": 3,
@@ -2147,14 +2131,14 @@
         "description": "Headbang now stacks bleeding with increased damage.",
         "maxRank": 3,
         "effects": {
-          "base": {"max_skill_stacks": 1, "increased_bleeding_damage": 0, "subtree_damage": 0},
-          "perRank": {"max_skill_stacks": 1, "increased_bleeding_damage": 20, "subtree_damage": 25}
+          "base": {"max_skill_stacks": 1, "subtree_damage": 0},
+          "perRank": {"max_skill_stacks": 1, "subtree_damage": 25}
         },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 100, "perRank": 0 },
           "appliesStates": [
-            { "state": "bleeding", "amount": { "base": 0, "perRank": 20 } }
+            { "state": "bleeding", "amount": { "base": 0, "perRank": 20 }, "multiplies": true }
           ]
         }
       }
@@ -2230,31 +2214,34 @@
         "rank": 1
       }
     ],
-    "passiveStats": {
-      "base": {
-        "fire_skill_damage": 5
-      },
-      "perRank": {
-        "fire_skill_damage": 0.5
-      }
+    "passiveConverts": {
+      "perRank": [
+        {
+          "from": "enhanced_damage",
+          "to": "fire_skill_damage",
+          "basePct": 4.5,
+          "pct": 0.5
+        }
+      ]
     }
   },
   {
     "id": "moshpit_massacre",
     "activationKind": "cast",
     "speedPath": "attack",
-    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per entity action: one Pit_Fighter_Moshpit_obj attack creates a Hitbox_Summon_obj (70x36 rotated rectangle in front of the fighter toward the dummy, singleHit, active after 2 frames) = 1 hit of fire damage damage[3] = floor(D of the zone) x (1 + summon stats) = 1.0 main hit equivalent (R4 415#1, C). Not every fighter action lands on the dummy: 3 fighters are spawned every 120 frames (life 120 frames), walk (15 frame delay, 3.42 px/frame) and strike with a 30 frame wind-up, period >= 36 frames: simulation gives H = 1.17 hits per fighter (0 hits for 9%, 1 for 65%, 2 for 26%) = ~1.75 fire hits/s from 3 fighters (range of H 1.10-1.24, path I). On top, the orbiting crowd (not entity actions, physical D): members on orbit r_k = 80+k*(R-120)/3 hit the dummy once per revolution (omega_k/6 per s) only if |r_k - rho| <= 28 px: at 160 px k=1 and k=2 reach (margin 1.3 px, I) = ~0.50 physical hits/s. Use these rates to calibrate the entity-rate knob (the zone is permanent, cooldown 5 s only toggles it)."},
+    "dummyHits": {"base": 1.0, "baseProjectiles": 1, "perExtraProjectile": 0.0, "confidence": "C", "note": "Per entity action: one Pit_Fighter_Moshpit_obj attack creates a Hitbox_Summon_obj 8 px toward the dummy (sprite_index = hitBoxSprite Hitbox_Damned_Legion_spr, an 80x68 rotated box from origin 1, 34; singleHit, active after 2 frames; skill_mods/moshpit_massacre.rs sim: 1 hit) = 1 hit of fire damage damage[3] = floor(D of the zone) x (1 + summon stats) = 1.0 main hit equivalent (R4 415#1, C). Not every fighter action lands on the dummy: 3 fighters are spawned every 120 frames (life 120 frames), walk (15 frame delay, 3.42 px/frame) and strike with a 30 frame wind-up, period >= 36 frames: simulation gives H = 1.17 hits per fighter (0 hits for 9%, 1 for 65%, 2 for 26%) = ~1.75 fire hits/s from 3 fighters (range of H 1.10-1.24, path I). On top, the orbiting crowd (not entity actions, physical D): members on orbit r_k = 80+k*(R-120)/3 hit the dummy once per revolution (omega_k/6 per s) only if |r_k - rho| <= 28 px: at 160 px k=1 and k=2 reach (margin 1.3 px, I) = ~0.50 physical hits/s. Use these rates to calibrate the entity-rate knob (the zone is permanent, cooldown 5 s only toggles it)."},
     "classId": "bard",
     "name": "Moshpit Massacre",
     "kind": "active",
     "description": "Summon a death metal crowd to fight monsters within the area radius draining a portion of your maximum mana over time dealing physical damage.",
     "damageType": "physical",
+    "summonHit": {},
     "tags": [
       "Cast",
       "Active",
-      "Spell",
       "Summon",
-      "Orbital"
+      "Orbital",
+      "Strike"
     ],
     "movementDuringUse": 65,
     "baseCooldown": 5,
@@ -2279,15 +2266,7 @@
     "attackScaling": {
       "weaponBonusScaling": true,
       "weaponSubtreeScalesFullHit": true,
-      "weaponDamagePct": { "base": 170, "perLevel": 30 },
-      "flatPhysicalMin": {
-        "base": 4,
-        "perLevel": 0
-      },
-      "flatPhysicalMax": {
-        "base": 12,
-        "perLevel": 1
-      }
+      "weaponDamagePct": { "base": 170, "perLevel": 30 }
     },
     "passiveStats": {
       "base": {
@@ -2394,10 +2373,6 @@
         "name": "Broken Noses",
         "description": "Pit fighters have a chance to inflict bleed on hit.",
         "maxRank": 5,
-        "effects": {
-          "base": {"increased_bleeding_damage": 0},
-          "perRank": {"increased_bleeding_damage": 30}
-        },
         "proc": {
           "trigger": "on_hit",
           "chance": { "base": 0, "perRank": 4 },
@@ -2438,8 +2413,8 @@
         "description": "Increases the critical strike chance and damage of the pit fighters.",
         "maxRank": 5,
         "effects": {
-          "base": {"spell_crit_chance": 0, "spell_crit_damage": 0},
-          "perRank": {"spell_crit_chance": 4, "spell_crit_damage": 30}
+          "base": {"crit_chance": 0, "crit_damage": 0},
+          "perRank": {"crit_chance": 4, "crit_damage": 30}
         }
       },
       {
@@ -2469,13 +2444,13 @@
       {
         "id": "pitfighting_colossus",
         "positionIndex": 12,
-        "dummy": {"effects": [{"kind": "damage_mult", "byRank": [3.6, 4.2, 4.8], "note": "colossus hit = fighter fire hit x N*p12.s9 % with p12.s9 = 100 + 20r (base s6 = 100), N = 3: N*(1 + 0.2r) = 3.6 / 4.2 / 4.8 (was read as 0.6 / 1.2 / 1.8 = N*0.2r)"}, {"kind": "cast_speed_pct", "byRank": [33.3, 33.3, 33.3], "note": "moshpitAS/MS += N*p12.s9 % = 3.6+ saturates the attack period at the 36-frame punch animation (48 -> 36 frames, same cap as p3 r4+)"}, {"kind": "other", "note": "transformation: moshpitColossus = 1, size 1.5; the spawn loop creates ONE colossus per 120 frames instead of 3 fighters. Entity count 3 -> 1 is not hits per action; hits on the dummy per colossus action (bigger hitbox, period 36 frames, walk) are not computed in the card"}], "confidence": "I", "note": "card 415 table p12 + Po R4 (b, rule 39): p12.s9 = 100 + 20r; planner conversion_summon_count 100 + 20/r matches the value"},
+        "dummy": {"count": {"base": 3, "items": true, "entities": true}, "effects": [{"kind": "damage_mult", "byRank": [3.6, 4.2, 4.8], "note": "colossus hit = fighter fire hit x N*p12.s9 % with p12.s9 = 100 + 20r (base s6 = 100), N = 3: N*(1 + 0.2r) = 3.6 / 4.2 / 4.8 (was read as 0.6 / 1.2 / 1.8 = N*0.2r)"}, {"kind": "cast_speed_pct", "byRank": [33.3, 33.3, 33.3], "note": "moshpitAS/MS += N*p12.s9 % = 3.6+ saturates the attack period at the 36-frame punch animation (48 -> 36 frames, same cap as p3 r4+)"}, {"kind": "other", "note": "transformation: moshpitColossus = 1, size 1.5; the spawn loop creates ONE colossus per 120 frames instead of 3 fighters. Entity count 3 -> 1 is not hits per action; hits on the dummy per colossus action (bigger hitbox, period 36 frames, walk) are not computed in the card"}], "confidence": "I", "note": "card 415 table p12 + Po R4 (b, rule 39): p12.s9 = 100 + 20r; planner conversion_summon_count 100 + 20/r matches the value"},
         "name": "Pitfighting Colossus",
         "description": "Only spawn one pit fighter with increased stats scaling off of the total amount of pit fighters.",
         "maxRank": 3,
         "effects": {
-          "base": {"conversion_summon_count": 100},
-          "perRank": {"conversion_summon_count": 20}
+          "base": {"retained_damage_percent": 100},
+          "perRank": {"retained_damage_percent": 20}
         }
       },
       {

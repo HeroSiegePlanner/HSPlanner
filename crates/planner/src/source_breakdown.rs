@@ -7,15 +7,16 @@ use gpui_kit::{
     prelude::*,
     *,
 };
-use hsplanner_build::session::Session;
+use hsplanner_build::{BuildSnapshot, session::Session};
 use hsplanner_engine::calc::stats::{
-    SourceContribution, SourceType, StatBreakdown, StatTypeSubtotal,
+    CUSTOM_SOURCE_LABEL, SourceContribution, SourceType, StatBreakdown, StatTypeSubtotal,
 };
 use hsplanner_ui::components::{
     ModalSize, PlannerDialogExt, modal_eyebrow, modal_footer, modal_header, modal_layout,
     modal_status,
 };
 use hsplanner_ui::i18n::{tr, trf};
+use hsplanner_ui::numbers::{number, range};
 use hsplanner_ui::scroll::PageScroll;
 use hsplanner_ui::tooltip::CursorTooltipExt;
 use hsplanner_ui::{
@@ -24,45 +25,23 @@ use hsplanner_ui::{
 };
 use std::sync::Arc;
 
+#[cfg(test)]
+#[path = "source_window_tests.rs"]
+mod window_tests;
+
 fn units(value: f32) -> Rems {
     rems(value / 13.)
 }
 
-fn number(value: f64, precision: usize) -> String {
-    let value = if value.abs() < 0.000_001 { 0. } else { value };
-    let text = format!("{value:.precision$}");
-    text.trim_end_matches('0').trim_end_matches('.').to_owned()
-}
-
 pub(crate) fn format_total(value: (f64, f64), percent: bool) -> String {
     let sign = if value.0 >= 0. { "+" } else { "" };
-    let a = number(value.0, 2);
-    let b = number(value.1, 2);
-    let range = if a == b { a } else { format!("{a}–{b}") };
-    format!("{sign}{range}{}", if percent { "%" } else { "" })
-}
-
-pub(crate) fn format_source(value: (f64, f64), percent: bool) -> String {
-    let a = number(value.0, 2);
-    let b = number(value.1, 2);
-    if a == b {
-        return format_total(value, percent);
-    }
-    format!(
-        "{}[{a}-{b}]{}",
-        if value.0 >= 0. { "+" } else { "" },
-        if percent { "%" } else { "" }
-    )
+    let total = range(&number(value.0, 2), &number(value.1, 2));
+    format!("{sign}{total}{}", if percent { "%" } else { "" })
 }
 
 fn multiplier(value: (f64, f64)) -> String {
-    let a = number(1. + value.0 / 100., 3);
-    let b = number(1. + value.1 / 100., 3);
-    if a == b {
-        format!("×{a}")
-    } else {
-        format!("×{a}–{b}")
-    }
+    let factor = |percent: f64| number(1. + percent / 100., 3);
+    format!("×{}", range(&factor(value.0), &factor(value.1)))
 }
 
 fn source_label(kind: SourceType) -> &'static str {
@@ -99,6 +78,9 @@ fn display_label(source: &SourceContribution) -> String {
             &[("0", (forge.mod_name).to_string())],
         );
     }
+    if source.label == CUSTOM_SOURCE_LABEL {
+        return tr("planner.config.custom").to_owned();
+    }
     if source.source_type != SourceType::Tree {
         return source.label.clone();
     }
@@ -120,15 +102,17 @@ fn display_label(source: &SourceContribution) -> String {
     format!("{}{}", &label[..start], &label[start + 2 + digits..])
 }
 
+fn magnitude((low, high): (f64, f64)) -> f64 {
+    low.abs().max(high.abs())
+}
+
 // Stable magnitude ordering, with forged contributions immediately below their item.
 fn ordered_sources(sources: &[SourceContribution]) -> Vec<&SourceContribution> {
     let mut sorted: Vec<_> = sources.iter().collect();
     sorted.sort_by(|a, b| {
-        b.value
-            .0
-            .abs()
-            .max(b.value.1.abs())
-            .total_cmp(&a.value.0.abs().max(a.value.1.abs()))
+        magnitude(b.value)
+            .total_cmp(&magnitude(a.value))
+            .then_with(|| a.label.cmp(&b.label))
     });
     let mut result = Vec::with_capacity(sorted.len());
     for source in sorted.iter().filter(|s| s.forge.is_none()) {
@@ -154,7 +138,54 @@ fn ordered_sources(sources: &[SourceContribution]) -> Vec<&SourceContribution> {
     result
 }
 
-fn section(key: &str, value: Option<String>, cx: &App) -> Div {
+/// Equal contributions drawn as one row: the tree gives dozens of them.
+struct SourceRow<'a> {
+    id: String,
+    label: String,
+    sources: Vec<&'a SourceContribution>,
+}
+
+impl SourceRow<'_> {
+    fn value(&self) -> (f64, f64) {
+        self.sources.iter().fold((0., 0.), |sum, source| {
+            (sum.0 + source.value.0, sum.1 + source.value.1)
+        })
+    }
+}
+
+fn merged_rows<'a>(
+    sources: impl IntoIterator<Item = &'a SourceContribution>,
+) -> Vec<SourceRow<'a>> {
+    let mut rows: Vec<SourceRow<'a>> = vec![];
+    for source in sources {
+        let label = display_label(source);
+        let item = source.forge.as_ref().map(|forge| &forge.item_name);
+        let id = format!(
+            "{:?}-{label}-{:?}-{item:?}",
+            source.source_type, source.value
+        );
+        match rows.iter_mut().find(|row| row.id == id) {
+            Some(row) => row.sources.push(source),
+            None => rows.push(SourceRow {
+                id,
+                label,
+                sources: vec![source],
+            }),
+        }
+    }
+    // Forged rows stay below their item; without them the largest sum comes first.
+    if rows.iter().all(|row| row.sources[0].forge.is_none()) {
+        rows.sort_by(|a, b| magnitude(b.value()).total_cmp(&magnitude(a.value())));
+    }
+    rows
+}
+
+/// The dialog's rows start where its title does; the tooltip stays dense.
+fn inset(in_dialog: bool) -> Rems {
+    rems(if in_dialog { 1.5 } else { 0.75 })
+}
+
+fn section(key: &str, value: Option<String>, in_dialog: bool, cx: &App) -> Div {
     let title = tr(key);
     let p = cx.global::<TooltipTheme>();
     div()
@@ -162,26 +193,27 @@ fn section(key: &str, value: Option<String>, cx: &App) -> Div {
         .items_baseline()
         .justify_between()
         .gap_2()
-        .px_3()
+        .px(inset(in_dialog))
         .py_1()
         .bg(p.accent_deep.opacity(0.1))
         .border_b_1()
         .border_color(p.border.opacity(0.4))
-        .text_size(units(10.))
+        .text_size(units(if in_dialog { 12. } else { 10. }))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(p.accent_hot.opacity(0.8))
-        .child(TooltipText::new(
+        .child(div().text_size(units(10.)).child(TooltipText::new(
             SharedString::from(format!("source-section-{key}")),
             title.to_uppercase(),
             0.12,
-        ))
-        .children(value.map(|v| {
+        )))
+        .children(value.map(|value| {
             div()
                 .font_family(theme::MONO_FONT_FAMILY)
-                .text_color(p.text.opacity(0.7))
-                .child(v)
+                .text_color(p.accent_hot)
+                .child(value)
         }))
 }
+
 pub(crate) fn value_row(label: &str, value: String, combined: bool, cx: &App) -> Div {
     let p = cx.global::<TooltipTheme>();
     div()
@@ -189,7 +221,7 @@ pub(crate) fn value_row(label: &str, value: String, combined: bool, cx: &App) ->
         .items_baseline()
         .justify_between()
         .gap_2()
-        .text_size(units(11.))
+        .text_size(units(12.))
         .text_color(if combined {
             p.accent_hot
         } else {
@@ -212,247 +244,173 @@ fn is_hard_cap(key: &str) -> bool {
         .is_some_and(|def| def.cap == Some(def.threshold))
 }
 
+/// The total, with the steps to it unless the sources simply add up.
 fn calculation(b: &StatBreakdown, cx: &App) -> Div {
     let p = cx.global::<TooltipTheme>();
-    let mut rows = div().px_3().py_2().flex().flex_col().gap_1();
     let total = format_total(b.combined, b.is_percent);
-    if !b.has_more && !b.has_increased {
-        rows = rows.child(value_row(
-            tr("planner.sources.total"),
-            total.clone(),
-            true,
-            cx,
-        ));
-    } else {
-        let flat = b.has_increased || !b.is_percent;
-        rows = rows.child(value_row(
-            if flat {
-                tr("planner.sources.additive_flat")
-            } else {
-                tr("planner.sources.additive")
-            },
-            format_total(b.additive_sum, !flat),
-            false,
-            cx,
-        ));
-        if b.has_increased {
-            rows = rows.child(value_row(
-                tr("planner.sources.increased_percent"),
-                format_total(b.increased_sum, true),
-                false,
-                cx,
-            ));
-        }
-        if b.has_more {
-            rows = rows.child(value_row(
-                if flat {
-                    tr("planner.sources.more")
-                } else {
-                    tr("planner.sources.multiplicative_symbol")
-                },
-                multiplier(b.more_sum),
-                false,
-                cx,
-            ));
-        }
-        rows = rows
-            .child(
-                div()
-                    .border_t_1()
-                    .border_dashed()
-                    .border_color(p.border.opacity(0.6))
-                    .pt_1()
-                    .font_family(theme::MONO_FONT_FAMILY)
-                    .text_size(units(10.))
-                    .text_color(p.text.opacity(0.4))
-                    .child(if flat {
-                        tr("planner.sources.flat_formula")
-                    } else {
-                        tr("planner.sources.percent_formula")
-                    }),
-            )
-            .child(
-                value_row(tr("planner.sources.combined"), total.clone(), true, cx)
-                    .border_t_1()
-                    .border_color(p.border.opacity(0.4))
-                    .pt_1(),
-            );
-    }
-    if let Some(raw) = b.pre_diminish {
+    let before_cap = b.pre_diminish.map(|raw| {
         let label = if is_hard_cap(&b.stat_key) {
             "planner.sources.overcap"
         } else {
             "planner.sources.before_returns"
         };
-        rows = rows.child(value_row(
-            tr(label),
-            format_total(raw, b.is_percent),
-            false,
-            cx,
-        ));
+        value_row(tr(label), format_total(raw, b.is_percent), false, cx)
+    });
+    let rows = || div().px(inset(true)).py_2().flex().flex_col().gap_1();
+    if !b.has_more && !b.has_increased {
+        return div()
+            .child(section("planner.sources.total", Some(total), true, cx))
+            .children(before_cap.map(|row| rows().child(row)));
     }
+    let flat = b.has_increased || !b.is_percent;
+    let step = |key: &str, value: String| value_row(tr(key), value, false, cx);
+    let [additive, more, formula] = if flat {
+        [
+            "planner.sources.additive_flat",
+            "planner.sources.more",
+            "planner.sources.flat_formula",
+        ]
+    } else {
+        [
+            "planner.sources.additive",
+            "planner.sources.multiplicative_symbol",
+            "planner.sources.percent_formula",
+        ]
+    };
+    let steps = rows()
+        .child(step(additive, format_total(b.additive_sum, !flat)))
+        .when(b.has_increased, |rows| {
+            let increased = format_total(b.increased_sum, true);
+            rows.child(step("planner.sources.increased_percent", increased))
+        })
+        .when(b.has_more, |rows| {
+            rows.child(step(more, multiplier(b.more_sum)))
+        })
+        .child(
+            div()
+                .border_t_1()
+                .border_dashed()
+                .border_color(p.border.opacity(0.6))
+                .pt_1()
+                .font_family(theme::MONO_FONT_FAMILY)
+                .text_size(units(11.))
+                .text_color(p.text.opacity(0.4))
+                .child(tr(formula)),
+        )
+        .child(
+            value_row(tr("planner.sources.combined"), total, true, cx)
+                .border_t_1()
+                .border_color(p.border.opacity(0.4))
+                .pt_1(),
+        )
+        .children(before_cap);
     div()
-        .child(section("planner.sources.calculation", Some(total), cx))
-        .child(rows)
+        .child(section("planner.sources.calculation", None, true, cx))
+        .child(steps)
 }
-fn subtotal_rows(rows: &[StatTypeSubtotal], percent: bool, more: bool, cx: &App) -> Div {
-    let p = cx.global::<TooltipTheme>();
-    div().children(rows.iter().map(|s| {
-        div()
-            .flex()
-            .items_baseline()
-            .justify_between()
-            .gap_2()
-            .px_3()
-            .py_0p5()
-            .text_size(units(11.))
-            .child(
-                div()
-                    .flex()
-                    .items_baseline()
-                    .gap_1p5()
-                    .child(
-                        div()
-                            .text_size(units(9.))
-                            .text_color(source_color(s.source_type, p))
-                            .child(source_label(s.source_type)),
-                    )
-                    .child(
-                        div()
-                            .text_size(units(10.))
-                            .font_family(theme::MONO_FONT_FAMILY)
-                            .text_color(p.text.opacity(0.6))
-                            .child(format!("×{}", s.count)),
-                    ),
-            )
-            .child(
-                div()
-                    .font_family(theme::MONO_FONT_FAMILY)
-                    .text_color(p.accent_hot)
-                    .child(if more {
-                        multiplier(s.sum)
-                    } else {
-                        format_total(s.sum, percent)
-                    }),
-            )
-    }))
-}
-fn by_source(b: &StatBreakdown, cx: &App) -> Div {
-    let p = cx.global::<TooltipTheme>();
-    let mut rows = div().py_1().child(subtotal_rows(
-        &b.additive_by_type,
-        b.is_percent && !b.has_increased,
-        false,
-        cx,
-    ));
-    for (title, sources, more) in [
-        (tr("planner.sources.increased"), &b.increased_by_type, false),
-        (tr("planner.sources.multiplicative"), &b.more_by_type, true),
-    ] {
-        if !sources.is_empty() {
-            rows = rows
-                .child(
-                    div()
-                        .mx_3()
-                        .my_1()
-                        .border_t_1()
-                        .border_dashed()
-                        .border_color(p.border.opacity(0.4)),
-                )
-                .child(
-                    div()
-                        .px_3()
-                        .py_0p5()
-                        .text_size(units(9.))
-                        .text_color(p.text.opacity(0.4))
-                        .child(title.to_uppercase()),
-                )
-                .child(subtotal_rows(sources, true, more, cx));
-        }
-    }
+
+fn count_text(count: usize, cx: &App) -> Div {
     div()
-        .child(section("planner.sources.by_source", None, cx))
-        .child(rows)
+        .flex_shrink_0()
+        .font_family(theme::MONO_FONT_FAMILY)
+        .text_color(cx.global::<TooltipTheme>().text.opacity(0.5))
+        .child(format!("×{count}"))
 }
-fn source_rows(
-    rows: &[SourceContribution],
+
+fn source_line(name: Div, value: Option<Div>, in_dialog: bool) -> Div {
+    div()
+        .w_full()
+        .px(inset(in_dialog))
+        // A row with a preview lies in a button, which has its own size and never wraps.
+        .text_size(units(if in_dialog { 12. } else { 11. }))
+        .whitespace_normal()
+        .line_height(relative(1.5))
+        .flex()
+        .items_baseline()
+        .justify_between()
+        .gap_2()
+        .child(name.flex_1().min_w_0().flex().items_baseline().gap_1p5())
+        .children(value.map(|value| value.flex_shrink_0().font_family(theme::MONO_FONT_FAMILY)))
+}
+
+fn source_row(
+    row: &SourceRow,
     percent: bool,
-    extended: bool,
-    snapshot: Option<&hsplanner_build::BuildSnapshot>,
     group: &str,
+    snapshot: Option<&BuildSnapshot>,
+    cx: &App,
+) -> AnyElement {
+    let p = cx.global::<TooltipTheme>();
+    let label = div()
+        .min_w_0()
+        .text_color(if row.sources[0].forge.is_some() {
+            p.negative
+        } else {
+            p.text.opacity(0.8)
+        })
+        .when(snapshot.is_none(), |label| label.truncate())
+        .child(row.label.clone());
+    let count = row.sources.len();
+    let name = div()
+        .child(label)
+        .when(count > 1, |name| name.child(count_text(count, cx)));
+    let value = div()
+        .text_color(p.accent_hot)
+        .child(format_total(row.value(), percent));
+    let line = source_line(name, Some(value), snapshot.is_some());
+    match snapshot {
+        Some(snapshot) => {
+            let id = format!("{group}-{}", row.id);
+            crate::source_preview::wrap(&id, &row.label, &row.sources, snapshot, line)
+        }
+        None => line.into_any_element(),
+    }
+}
+
+/// The sources under the name of their kind; a kind with several rows also says its sum.
+fn source_rows(
+    sources: &[SourceContribution],
+    by_type: &[StatTypeSubtotal],
+    percent: bool,
+    group: &str,
+    snapshot: Option<&BuildSnapshot>,
     cx: &App,
 ) -> Div {
     let p = cx.global::<TooltipTheme>();
-    // Identical engine contributions have no distinct domain ID; disambiguate only
-    // repeated occurrences within their stable source key and additive/more group.
-    let mut occurrences = std::collections::HashMap::<String, usize>::new();
-    div()
-        .flex()
-        .flex_col()
-        .gap_1()
-        .px_3()
-        .py_2()
-        .children(ordered_sources(rows).into_iter().map(|s| {
-            let label = display_label(s);
-            let row = div()
-                .flex()
-                .items_baseline()
-                .justify_between()
-                .gap_2()
-                .text_size(units(10.))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .flex()
-                        .items_baseline()
-                        .gap_1p5()
-                        .when(s.forge.is_none(), |v| {
-                            v.child(
-                                div()
-                                    .flex_shrink_0()
-                                    .text_size(units(9.))
-                                    .text_color(source_color(s.source_type, p))
-                                    .child(source_label(s.source_type)),
-                            )
-                        })
-                        .child(
-                            div()
-                                .min_w_0()
-                                .flex_1()
-                                .text_color(if s.forge.is_some() {
-                                    p.negative
-                                } else {
-                                    p.text.opacity(0.8)
-                                })
-                                .when(!extended, |v| v.truncate())
-                                .when(extended, |v| v.whitespace_normal())
-                                .child(label),
-                        ),
-                )
-                .child(
-                    div()
-                        .flex_shrink_0()
-                        .font_family(theme::MONO_FONT_FAMILY)
-                        .text_color(p.accent_hot)
-                        .child(format_source(s.value, percent)),
-                );
-            let key = format!(
-                "source-{group}-{}-{}-{:?}-{:?}",
-                source_label(s.source_type),
-                s.label,
-                s.forge,
-                s.value
-            );
-            let occurrence = occurrences.entry(key.clone()).or_default();
-            let id = SharedString::from(format!("{key}-{occurrence}"));
-            *occurrence += 1;
-            match snapshot {
-                Some(snapshot) => crate::source_preview::wrap(id.into(), s, snapshot, row),
-                None => row.into_any_element(),
-            }
-        }))
+    let in_dialog = snapshot.is_some();
+    let ordered = ordered_sources(sources);
+    let kinds = by_type.iter().map(|kind| {
+        let own = ordered.iter().copied();
+        let rows = merged_rows(own.filter(|source| source.source_type == kind.source_type));
+        let has_sum = rows.len() > 1;
+        let name = div()
+            .text_size(units(10.))
+            .child(
+                div()
+                    .text_color(source_color(kind.source_type, p))
+                    .child(source_label(kind.source_type)),
+            )
+            .when(has_sum, |name| {
+                name.child(count_text(kind.count as usize, cx))
+            });
+        let sum = has_sum.then(|| {
+            div()
+                .text_color(p.text.opacity(0.5))
+                .child(format_total(kind.sum, percent))
+        });
+        div()
+            .flex()
+            .flex_col()
+            .gap_0p5()
+            .child(source_line(name, sum, in_dialog))
+            .children(
+                rows.iter()
+                    .map(|row| source_row(row, percent, group, snapshot, cx)),
+            )
+    });
+    div().flex().flex_col().gap_2().py_2().children(kinds)
 }
+
 /// The main skill drawn beside a stat's sources.
 pub(crate) enum Diagram {
     Area(AreaPreview),
@@ -465,6 +423,7 @@ fn diagram(diagram: &Diagram, cx: &App) -> Div {
             .child(section(
                 "planner.sources.area",
                 crate::area_diagram::headline(area),
+                true,
                 cx,
             ))
             .child(crate::area_diagram::body(area, cx)),
@@ -472,80 +431,65 @@ fn diagram(diagram: &Diagram, cx: &App) -> Div {
             .child(section(
                 "planner.sources.flight",
                 crate::flight_diagram::headline(flight),
+                true,
                 cx,
             ))
             .child(crate::flight_diagram::body(flight, cx)),
     }
 }
 
+/// Everything about the stat: the dialog, which has the build at hand, adds the calculation.
 fn body(
     b: &StatBreakdown,
-    extended: bool,
-    snapshot: Option<&hsplanner_build::BuildSnapshot>,
+    snapshot: Option<&BuildSnapshot>,
     preview: Option<&Diagram>,
     cx: &App,
 ) -> Div {
-    let mut content = div().when(extended, |v| {
-        v.child(calculation(b, cx))
-            .when_some(preview, |v, preview| v.child(diagram(preview, cx)))
-            .child(by_source(b, cx))
-    });
-    let grouped = b.has_more || b.has_increased;
-    if grouped {
-        content = content.child(section(
-            if b.is_percent && !b.has_increased {
-                "planner.sources.additive"
-            } else {
-                "planner.sources.additive_flat"
-            },
-            Some(format_total(
-                b.additive_sum,
-                b.is_percent && !b.has_increased,
-            )),
-            cx,
-        ));
-    }
-    content = content.child(source_rows(
-        &b.additive_sources,
-        b.is_percent && !b.has_increased,
-        extended,
-        snapshot,
-        "additive",
-        cx,
-    ));
-    if b.has_increased {
-        content = content
-            .child(section(
-                "planner.sources.increased_percent",
-                Some(format_total(b.increased_sum, true)),
-                cx,
-            ))
-            .child(source_rows(
-                &b.increased_sources,
-                true,
-                extended,
-                snapshot,
-                "increased",
-                cx,
-            ));
-    }
-    if b.has_more {
-        content = content
-            .child(section(
-                "planner.sources.multiplicative_total",
-                Some(multiplier(b.more_sum)),
-                cx,
-            ))
-            .child(source_rows(
-                &b.more_sources,
-                true,
-                extended,
-                snapshot,
-                "more",
-                cx,
-            ));
-    }
-    content
+    let in_dialog = snapshot.is_some();
+    let is_percent = b.is_percent && !b.has_increased;
+    let additive = if is_percent {
+        "planner.sources.additive"
+    } else {
+        "planner.sources.additive_flat"
+    };
+    let band = |key: &str, value: String| section(key, Some(value), in_dialog, cx);
+    let rows = |sources, by_type, percent, group| {
+        source_rows(sources, by_type, percent, group, snapshot, cx)
+    };
+    div()
+        .when(in_dialog, |v| v.child(calculation(b, cx)))
+        .children(preview.map(|preview| diagram(preview, cx)))
+        .when(b.has_more || b.has_increased, |v| {
+            v.child(band(additive, format_total(b.additive_sum, is_percent)))
+        })
+        .child(rows(
+            &b.additive_sources,
+            &b.additive_by_type,
+            is_percent,
+            "additive",
+        ))
+        .when(b.has_increased, |v| {
+            let sum = format_total(b.increased_sum, true);
+            v.child(band("planner.sources.increased_percent", sum))
+                .child(rows(
+                    &b.increased_sources,
+                    &b.increased_by_type,
+                    true,
+                    "increased",
+                ))
+        })
+        .when(b.has_more, |v| {
+            let product = multiplier(b.more_sum);
+            v.child(band("planner.sources.multiplicative_total", product))
+                .child(rows(&b.more_sources, &b.more_by_type, true, "more"))
+        })
+}
+
+fn has_previews(b: &StatBreakdown, snapshot: &BuildSnapshot) -> bool {
+    [&b.additive_sources, &b.increased_sources, &b.more_sources]
+        .into_iter()
+        .flatten()
+        .any(|source| crate::source_preview::has_card(source, snapshot))
 }
 
 struct SourcesTooltip(Arc<StatBreakdown>);
@@ -593,11 +537,11 @@ impl Render for SourcesTooltip {
                             .child(tr("planner.sources.pin_hint")),
                     ),
             )
-            .child(body(&self.0, false, None, None, cx))
+            .child(body(&self.0, None, None, cx))
     }
 }
 struct SourceDialog {
-    snapshot: hsplanner_build::BuildSnapshot,
+    snapshot: BuildSnapshot,
     breakdown: Arc<StatBreakdown>,
     diagram: Option<Arc<Diagram>>,
     scroll: ScrollHandle,
@@ -611,7 +555,7 @@ impl Render for SourceDialog {
             .child(modal_header(
                 modal_eyebrow("breakdown-eyebrow", tr("planner.sources.title")),
                 crate::stat_labels::stat_name(&self.breakdown.stat_key, &self.breakdown.stat_name),
-                Some(self.breakdown.stat_key.clone().into()),
+                None,
                 cx,
             ))
             .child(
@@ -623,15 +567,15 @@ impl Render for SourceDialog {
                     .page_scroll(&self.scroll)
                     .child(body(
                         &self.breakdown,
-                        true,
                         Some(&self.snapshot),
                         self.diagram.as_deref(),
                         cx,
                     )),
             )
-            .child(
-                modal_footer(cx).child(modal_status(tr("planner.sources.preview_hint"), p.faint)),
-            )
+            .when(has_previews(&self.breakdown, &self.snapshot), |dialog| {
+                let hint = modal_status(tr("planner.sources.preview_hint"), p.faint);
+                dialog.child(modal_footer(cx).child(hint))
+            })
     }
 }
 fn open(
@@ -729,14 +673,14 @@ mod tests {
                 vec![source(SourceType::Tree, (5., 5.))],
             ),
         ]);
-        let b = compute_stat_breakdown(&sources, "increased_attack_speed", Some((183.5, 243.35)));
-        assert_eq!(format_total(b.combined, true), "+183.5–243.35%");
-        assert_eq!(format_source(b.additive_sum, true), "+[170-227]%");
+        let b = compute_stat_breakdown(&sources, "increased_attack_speed", Some((178.5, 238.35)));
+        assert_eq!(format_total(b.combined, true), "+178.5–238.35%");
+        assert_eq!(format_total(b.additive_sum, true), "+170–227%");
         assert_eq!(multiplier(b.more_sum), "×1.05");
         assert_eq!(b.additive_by_type[0].count, 1);
         assert_eq!(multiplier((-5., 10.)), "×0.95–1.1");
         assert_eq!(format_total((0., 0.), false), "+0");
-        assert_eq!(format_total((-1.25, 2.5), true), "-1.25–2.5%");
+        assert_eq!(format_total((-1.25, 2.5), true), "-1.25 – 2.5%");
     }
     #[::core::prelude::v1::test]
     fn plain_caps_read_as_overcap_and_curves_as_diminishing_returns() {

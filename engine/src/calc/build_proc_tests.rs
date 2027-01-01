@@ -1,3 +1,4 @@
+use super::super::types::EquippedItem;
 use super::*;
 
 fn winters_bite_for_class(
@@ -6,14 +7,26 @@ fn winters_bite_for_class(
     custom: &[(&str, &str)],
     enabled: bool,
 ) -> BuildPerformance {
+    let axe = EquippedItem {
+        base_id: "axe_heroic_winter_s_bite".into(),
+        ..Default::default()
+    };
+    item_cast_for_class(class, None, axe, "breath of ice", nodes, custom, enabled)
+}
+
+fn item_cast_for_class(
+    class: &str,
+    main: Option<&str>,
+    item: EquippedItem,
+    cast: &str,
+    nodes: &[(&str, &str, u32)],
+    custom: &[(&str, &str)],
+    enabled: bool,
+) -> BuildPerformance {
     let empty_ranks = HashMap::new();
-    let inventory = HashMap::from([(
-        "weapon".into(),
-        super::super::types::EquippedItem {
-            base_id: "axe_heroic_winter_s_bite".into(),
-            ..Default::default()
-        },
-    )]);
+    let ranks = main.map(|id| (id.to_owned(), 1)).into_iter().collect();
+    let toggles = HashMap::from([(item_cast_toggle_key(&item.base_id, cast), enabled)]);
+    let inventory = HashMap::from([("weapon".into(), item)]);
     let subskills = nodes
         .iter()
         .map(|(skill, node, rank)| (subskill_key(skill, node), *rank))
@@ -30,23 +43,19 @@ fn winters_bite_for_class(
     let sockets = HashMap::new();
     let projectiles = HashMap::new();
     let numbers = HashMap::new();
-    let toggles = HashMap::from([(
-        item_cast_toggle_key("axe_heroic_winter_s_bite", "breath of ice"),
-        enabled,
-    )]);
     compute_build_performance(&BuildPerformanceDeps {
         class_id: Some(class),
         level: 50,
         allocated_attrs: &empty_ranks,
         inventory: &inventory,
-        skill_ranks: &empty_ranks,
+        skill_ranks: &ranks,
         subskill_ranks: &subskills,
         active_aura_id: None,
         active_buffs: &bools,
         custom_stats: &custom,
         allocated_tree_nodes: &tree,
         tree_socketed: &sockets,
-        main_skill_id: None,
+        main_skill_id: main,
         enemy_conditions: &bools,
         player_conditions: &bools,
         skill_projectiles: &projectiles,
@@ -106,6 +115,29 @@ fn explicit_item_cast_level_is_not_increased_by_skill_rank_bonuses() {
             .expect("explicit item cast has a damage breakdown");
         assert_eq!(rank.value(), (60.0, 60.0), "{class}");
         assert_eq!(base.proc_dps_max, ranks.proc_dps_max, "{class}");
+    }
+}
+
+#[test]
+fn a_socketed_gem_can_bring_the_items_casts() {
+    let dps = |gem: Option<&str>, cast: &str| {
+        let gun = EquippedItem {
+            base_id: "gun_heroic_dreadnought".into(),
+            socket_count: 1,
+            socketed: vec![gem.map(Into::into)],
+            ..Default::default()
+        };
+        // Casts "when Attacking" need an attack as the main skill.
+        item_cast_for_class("pirate", Some("buckshot"), gun, cast, &[], &[], true).proc_dps_max
+    };
+    let (ruby, sapphire) = (Some("gem_pristine_ruby"), Some("gem_pristine_sapphire"));
+    for (own, other, cast) in [
+        (ruby, sapphire, "powder trail"),
+        (sapphire, ruby, "torrent"),
+        (sapphire, ruby, "land ahoy!"),
+    ] {
+        assert!(dps(own, cast) > 0.0, "{cast}");
+        assert_eq!((dps(other, cast), dps(None, cast)), (0.0, 0.0), "{cast}");
     }
 }
 
@@ -295,19 +327,18 @@ fn proc_target_keeps_damage_taken_effect_in_its_own_scope() {
 
 #[test]
 fn proc_target_resolves_its_own_conversion_crit_and_projectiles() {
-    let (proc, direct) = target_and_direct(
-        "white_mage",
-        "shadow_bolt",
-        "mana_orb",
-        &[
-            ("mana_orb", "burst_of_energy", 5),
-            ("mana_orb", "energy_orbit", 1),
-        ],
-        &[("to_energy", "200"), ("spell_crit_damage", "100")],
-        None,
-    );
+    let orb = |nodes: &[_]| {
+        let stats = [("to_energy", "200"), ("spell_crit_damage", "100")];
+        target_and_direct("white_mage", "shadow_bolt", "mana_orb", nodes, &stats, None)
+    };
+    let (plain, _) = orb(&[]);
+    let (proc, direct) = orb(&[
+        ("mana_orb", "burst_of_energy", 5),
+        ("mana_orb", "energy_orbit", 1),
+    ]);
     same_damage(&proc, &direct);
-    assert!(proc.flat_max > 0.0);
+    assert!(proc.hit_max > plain.hit_max);
+    assert!(proc.crit_damage_pct > plain.crit_damage_pct);
     assert!(proc.crit_chance > 0.0);
     assert!(proc.projectile_count > 1);
     assert!(proc
@@ -317,7 +348,7 @@ fn proc_target_resolves_its_own_conversion_crit_and_projectiles() {
 }
 
 #[test]
-fn proc_target_retains_signed_total_damage_penalties() {
+fn proc_target_keeps_its_subtree_share_of_the_hit() {
     let (base, _) = target_and_direct("demonspawn", "bone_fragments", "bone_storm", &[], &[], None);
     let (proc, direct) = target_and_direct(
         "demonspawn",
@@ -328,8 +359,12 @@ fn proc_target_retains_signed_total_damage_penalties() {
         None,
     );
     same_damage(&proc, &direct);
-    assert_eq!(proc.extra_damage_pct, -60.0);
-    assert!(proc.hit_max < base.hit_max);
+    assert!(
+        (proc.hit_max - base.hit_max * 60 / 100).abs() <= 1,
+        "{} of {}",
+        proc.hit_max,
+        base.hit_max
+    );
 }
 
 #[test]
@@ -415,8 +450,9 @@ fn granted_proc_excludes_main_subtree_damage_but_retains_global_buffs() {
     assert_eq!(node.proc_dps_max, base.proc_dps_max);
     assert!(node.avg_hit_dps_max > base.avg_hit_dps_max);
     let unholy = run(true, true);
-    assert!((unholy.proc_dps_min / base.proc_dps_min - 1.2).abs() < 1e-9);
-    assert!((unholy.proc_dps_max / base.proc_dps_max - 1.2).abs() < 1e-9);
+    // The game rounds every relic hit to a whole number.
+    assert!((unholy.proc_dps_min / base.proc_dps_min - 1.195).abs() < 1e-3);
+    assert!((unholy.proc_dps_max / base.proc_dps_max - 1.195).abs() < 1e-3);
 }
 
 fn damage_trace(damage: &SkillDamageBreakdown, label: &str) -> Ranged {
@@ -653,13 +689,11 @@ fn elemental_secondary_damage_coefficients_do_not_increase_the_primary_hit() {
             "storm_bolt",
             vec![
                 ("storm_bolt", "unleash_discharge", 5),
-                ("storm_bolt", "bouncing_charge", 3),
                 ("storm_bolt", "storm_claw", 3),
                 ("storm_bolt", "magnetize", 3),
             ],
             vec![
                 "discharge_damage",
-                "bounce_damage_increased",
                 "surge_damage",
                 "secondary_damage_increased",
                 "secondary_projectile_count",

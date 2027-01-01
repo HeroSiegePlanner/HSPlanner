@@ -1,16 +1,14 @@
-//! Custom config text: one stat per line, `//` notes, edited in its own dialog.
+//! Custom stats as text: one stat per line, `//` notes, edited in its own dialog.
 use super::*;
+use crate::text_window::{InsertStat, Problem, StatList, TextState, text_columns, text_footer};
 use gpui_kit::component::{
     WindowExt,
-    button::ButtonVariants,
     input::{InlineToken, InputContent},
 };
 use hsplanner_engine::calc::skills::Ranged;
 use hsplanner_ui::components::{
-    ModalSize, PlannerDialogExt, modal_eyebrow, modal_footer, modal_header, modal_height,
-    modal_layout, modal_status,
+    ModalSize, PlannerDialogExt, modal_eyebrow, modal_header, modal_height, modal_layout,
 };
-use hsplanner_ui::controls::{ButtonTone, modal_button};
 use std::ops::Range;
 
 pub(super) fn serialize_custom_stats(stats: &[CustomStat]) -> String {
@@ -27,10 +25,6 @@ pub(super) fn serialize_custom_stats(stats: &[CustomStat]) -> String {
         })
         .collect::<Vec<_>>()
         .join("\n")
-}
-
-fn insertable(def: &StatDef) -> bool {
-    !def.item_only.unwrap_or(false) && !def.skill_scoped.unwrap_or(false)
 }
 
 /// A stat line: its stat, value, and the byte range of the stat name in the line.
@@ -53,7 +47,7 @@ fn match_line(line: &str) -> Option<Option<LineMatch>> {
         data::game_config()
             .stats
             .iter()
-            .filter(|def| insertable(def))
+            .filter(|def| def.is_on_sheet())
             .find_map(|def| {
                 [def.name.as_str(), def.key.as_str()]
                     .into_iter()
@@ -150,12 +144,9 @@ impl ConfigView {
                 .child(
                     modal_layout(window)
                         .child(modal_header(
-                            modal_eyebrow(
-                                "custom-stats-eyebrow",
-                                tr("planner.config.custom_heading"),
-                            ),
+                            modal_eyebrow("custom-stats-eyebrow", tr("planner.config.title")),
                             tr("planner.config.custom"),
-                            None,
+                            Some(tr("planner.config.custom_text_hint").into()),
                             cx,
                         ))
                         .child(editor.clone()),
@@ -168,8 +159,7 @@ struct CustomStatsEditor {
     owner: WeakEntity<ConfigView>,
     build: Option<String>,
     text: Entity<TextareaState>,
-    search: Entity<InputState>,
-    stats: Vec<(String, String, bool)>,
+    stats: Entity<StatList>,
     issues: Vec<String>,
     totals: HashMap<String, Ranged>,
     hovered: Option<(String, Bounds<Pixels>)>,
@@ -192,13 +182,10 @@ impl CustomStatsEditor {
             state.set_value(tokenized(&value), window, cx);
             state
         });
-        let search = cx.new(|cx| {
-            InputState::new(window, cx).placeholder(tr("planner.stats.search_placeholder"))
-        });
         let mut stats: Vec<_> = data::game_config()
             .stats
             .iter()
-            .filter(|def| insertable(def))
+            .filter(|def| def.is_on_sheet())
             .map(|def| {
                 (
                     def.key.clone(),
@@ -209,20 +196,23 @@ impl CustomStatsEditor {
             .collect();
         stats.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.cmp(&b.0)));
         stats.dedup_by(|a, b| a.1.eq_ignore_ascii_case(&b.1));
+        let title = "planner.config.custom_insert";
+        let stats = cx.new(|cx| StatList::new(title, stats, window, cx));
         let subscriptions = vec![
             cx.subscribe(&text, |this, text, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
-                    this.issues = parse_custom_text(&text.read(cx).value().to_string()).1;
+                    this.issues = parse_custom_text(text.read(cx).value().as_ref()).1;
                     cx.notify();
                 }
             }),
-            cx.subscribe(&search, |_, _, _: &InputEvent, cx| cx.notify()),
+            cx.subscribe_in(&stats, window, |this, _, stat: &InsertStat, window, cx| {
+                this.insert(stat, window, cx)
+            }),
         ];
         Self {
             owner,
             build,
             text,
-            search,
             stats,
             issues,
             totals,
@@ -230,14 +220,7 @@ impl CustomStatsEditor {
             _subscriptions: subscriptions,
         }
     }
-    fn insert(
-        &mut self,
-        key: &str,
-        name: &str,
-        percent: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn insert(&mut self, stat: &InsertStat, window: &mut Window, cx: &mut Context<Self>) {
         let value = self.text.read(cx).value().to_string();
         let offset = value.len();
         let prefix = if value.is_empty() || value.ends_with('\n') {
@@ -245,13 +228,13 @@ impl CustomStatsEditor {
         } else {
             "\n"
         };
-        let line = format!("{prefix}+1{} ", if percent { "%" } else { "" });
-        let token = InlineToken::new(key.to_owned(), name.to_owned());
+        let line = format!("{prefix}{} ", stat.value());
+        let token = InlineToken::new(stat.key.clone(), stat.name.clone());
         self.text.update(cx, |state, cx| {
             state.set_selected_range(offset..offset, cx);
             state.replace(line, window, cx);
             if state.replace_with_token(token, window, cx).is_err() {
-                state.replace(name.to_owned(), window, cx);
+                state.replace(stat.name.clone(), window, cx);
             }
             let number = offset + prefix.len() + 1;
             state.set_selected_range(number..number + 1, cx);
@@ -288,80 +271,7 @@ impl CustomStatsEditor {
 impl Render for CustomStatsEditor {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = cx.global::<TooltipTheme>();
-        let (border, muted, text, accent, negative, background) = (
-            p.border,
-            p.muted,
-            p.text,
-            p.accent_hot,
-            p.negative,
-            p.panel_secondary,
-        );
-        let ready = self.issues.is_empty();
-        let query = self.search.read(cx).value().to_lowercase();
-        let mut list = div()
-            .id("custom-stat-choices")
-            .flex_1()
-            .min_h_0()
-            .overflow_y_scroll();
-        let mut matches = 0;
-        for (key, name, percent) in &self.stats {
-            let label = crate::stat_labels::stat_name(key, name);
-            if !name.to_lowercase().contains(&query)
-                && !label.to_lowercase().contains(&query)
-                && !key.contains(&query)
-            {
-                continue;
-            }
-            matches += 1;
-            let insert = name.clone();
-            let insert_key = key.clone();
-            let percent = *percent;
-            list = list.child(
-                Button::new(SharedString::from(format!("insert-custom-{key}")))
-                    .ghost()
-                    .w_full()
-                    .flex_none()
-                    .h(rems(26. / 13.))
-                    .border_0()
-                    .rounded_none()
-                    .justify_start()
-                    .text_xs()
-                    .child(
-                        div()
-                            .w_full()
-                            .min_w_0()
-                            .truncate()
-                            .text_left()
-                            .child(format!("+1{} {label}", if percent { "%" } else { "" })),
-                    )
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.insert(&insert_key, &insert, percent, window, cx)
-                    })),
-            );
-        }
-        if matches == 0 {
-            list = list.child(
-                div()
-                    .p_3()
-                    .text_xs()
-                    .text_color(muted)
-                    .child(tr("gear.no_matching_stats")),
-            );
-        }
-        let mut validation = div()
-            .id("custom-stats-validation")
-            .max_h(rems(12.))
-            .overflow_y_scroll()
-            .p_3()
-            .text_xs();
-        if ready {
-            validation = validation
-                .text_color(muted)
-                .child(tr("planner.config.custom_clear"));
-        }
-        for issue in &self.issues {
-            validation = validation.child(div().mb_2().text_color(negative).child(issue.clone()));
-        }
+        let (border, muted, text, background) = (p.border, p.muted, p.text, p.background);
         let hover_card = self.hovered.as_ref().map(|(key, bounds)| {
             let def = data::game_config().stats.iter().find(|def| &def.key == key);
             let percent = def.is_some_and(|def| def.format.as_deref() == Some("percent"));
@@ -401,13 +311,42 @@ impl Render for CustomStatsEditor {
                                 "planner.config.custom_current",
                                 &[(
                                     "value",
-                                    crate::source_breakdown::format_source(total, percent),
+                                    crate::source_breakdown::format_total(total, percent),
                                 )],
                             ))),
                     ),
             )
             .with_priority(2)
         });
+        let editor = cx.entity().downgrade();
+        let input = Textarea::new(&self.text)
+            .on_token_hover(move |event, _, cx| {
+                let token = || (event.token().id().to_string(), event.bounds());
+                let hovered = event.is_hovered().then(token);
+                let _ = editor.update(cx, |this, cx| {
+                    this.hovered = hovered;
+                    cx.notify();
+                });
+            })
+            .h_full()
+            .bordered(false)
+            .aria_label(tr("planner.config.custom"))
+            // The field adds as much again, which puts the text under the title.
+            .px_3()
+            .py_4()
+            .font_family(theme::MONO_FONT_FAMILY)
+            .text_sm()
+            .bg(background);
+        let problems = self.issues.iter().map(|issue| Problem {
+            text: issue.clone(),
+            is_warning: false,
+        });
+        let state = if self.issues.is_empty() {
+            TextState::Ready
+        } else {
+            TextState::Broken
+        };
+        let save = cx.listener(|this, _: &ClickEvent, window, cx| this.save(window, cx));
         // The fixed modal height bounds the textarea and list, so Save stays in the footer.
         div()
             .children(hover_card)
@@ -417,102 +356,7 @@ impl Render for CustomStatsEditor {
             .flex()
             .flex_col()
             .text_color(text)
-            .child(
-                div()
-                    .flex_1()
-                    .min_h_0()
-                    .mx_6()
-                    .my_4()
-                    .flex()
-                    .border_1()
-                    .border_color(border)
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .flex()
-                            .flex_col()
-                            .border_r_1()
-                            .border_color(border)
-                            .child(
-                                div()
-                                    .p_2()
-                                    .text_xs()
-                                    .text_color(muted)
-                                    .child(tr("planner.config.custom_text_hint")),
-                            )
-                            .child(
-                                div().flex_1().min_h_0().child(
-                                    Textarea::new(&self.text)
-                                        .on_token_hover({
-                                            let editor = cx.entity().downgrade();
-                                            move |event, _, cx| {
-                                                let hovered = event.is_hovered().then(|| {
-                                                    (event.token().id().to_string(), event.bounds())
-                                                });
-                                                let _ = editor.update(cx, |this, cx| {
-                                                    this.hovered = hovered;
-                                                    cx.notify();
-                                                });
-                                            }
-                                        })
-                                        .h_full()
-                                        .bordered(false)
-                                        .aria_label(tr("planner.config.custom"))
-                                        .p_3()
-                                        .font_family(theme::MONO_FONT_FAMILY)
-                                        .text_sm()
-                                        .bg(background),
-                                ),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .w(rems(27.))
-                            .max_w(relative(0.42))
-                            .min_w_0()
-                            .flex()
-                            .flex_col()
-                            .child(
-                                div()
-                                    .p_2()
-                                    .text_xs()
-                                    .text_color(accent)
-                                    .child(tr("gear.validation")),
-                            )
-                            .child(validation)
-                            .child(
-                                div()
-                                    .p_2()
-                                    .border_t_1()
-                                    .border_color(border)
-                                    .text_xs()
-                                    .child(tr("planner.config.custom_insert")),
-                            )
-                            .child(Input::new(&self.search).planner_style(cx))
-                            .child(list),
-                    ),
-            )
-            .child(
-                modal_footer(cx)
-                    .child(modal_status(
-                        if ready {
-                            tr("gear.ready_to_save")
-                        } else {
-                            tr("gear.fix_errors")
-                        },
-                        if ready { accent } else { muted },
-                    ))
-                    .child(
-                        modal_button(
-                            "save-custom-stats",
-                            tr("gear.save"),
-                            ButtonTone::Primary,
-                            cx,
-                        )
-                        .disabled(!ready)
-                        .on_click(cx.listener(|this, _, window, cx| this.save(window, cx))),
-                    ),
-            )
+            .child(text_columns(input, problems.collect(), &self.stats, cx))
+            .child(text_footer("save-custom-stats", state, save, cx))
     }
 }

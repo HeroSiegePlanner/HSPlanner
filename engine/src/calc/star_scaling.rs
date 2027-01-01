@@ -2,14 +2,25 @@ use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
+const STAR_SCALING_JSON: &str = include_str!("../../../data/star-scaling.json");
+const BASED_ON_LEVEL_SUFFIX: &str = "_based_on_level";
+const BASED_ON_LEVEL_UNIT: f64 = 100.0;
+
+static STAR_SCALING: LazyLock<StarScaling> = LazyLock::new(|| {
+    let dto: StarScalingData =
+        serde_json::from_str(STAR_SCALING_JSON).expect("data/star-scaling.json must be valid");
+    StarScaling {
+        max_stars: dto.max_stars,
+        map: dto.map.into_iter().map(|(k, v)| (k, v.into())).collect(),
+    }
+});
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum StarScaleConfig {
     Percent { per_star: f64 },
     Flat { per_star: f64 },
     None,
 }
-
-const STAR_SCALING_JSON: &str = include_str!("../../../data/star-scaling.json");
 
 #[derive(Deserialize, Clone, Copy)]
 #[serde(tag = "kind")]
@@ -50,15 +61,6 @@ struct StarScaling {
     map: HashMap<String, StarScaleConfig>,
 }
 
-static STAR_SCALING: LazyLock<StarScaling> = LazyLock::new(|| {
-    let dto: StarScalingData =
-        serde_json::from_str(STAR_SCALING_JSON).expect("data/star-scaling.json must be valid");
-    StarScaling {
-        max_stars: dto.max_stars,
-        map: dto.map.into_iter().map(|(k, v)| (k, v.into())).collect(),
-    }
-});
-
 fn configs() -> &'static StarScaling {
     &STAR_SCALING
 }
@@ -82,33 +84,32 @@ pub fn is_stat_star_immune(stat_key: Option<&str>) -> bool {
     matches!(get_star_scale_config(stat_key), StarScaleConfig::None)
 }
 
-// The game caps item field `p` at 5; a build carrying more must not out-scale it.
-fn capped(stars: Option<u32>) -> u32 {
-    stars.unwrap_or(0).min(max_stars())
+/// The game keeps amounts per level, the planner what they give at level 100.
+pub fn level_unit(stat_key: Option<&str>) -> f64 {
+    if stat_key.is_some_and(|key| key.ends_with(BASED_ON_LEVEL_SUFFIX)) {
+        BASED_ON_LEVEL_UNIT
+    } else {
+        1.0
+    }
 }
 
-pub fn stat_star_percent_multiplier(stat_key: Option<&str>, stars: Option<u32>) -> f64 {
+/// `stars` are those of `data::effective_stars`, here and below.
+pub fn stat_star_percent_multiplier(stat_key: Option<&str>, stars: Option<f64>) -> f64 {
     1.0 + stat_star_percent_bonus(stat_key, stars) / 100.0
 }
 
-pub fn stat_star_percent_bonus(stat_key: Option<&str>, stars: Option<u32>) -> f64 {
-    let s = capped(stars);
-    if s == 0 {
-        return 0.0;
-    }
+pub fn stat_star_percent_bonus(stat_key: Option<&str>, stars: Option<f64>) -> f64 {
     match get_star_scale_config(stat_key) {
-        StarScaleConfig::Percent { per_star } => s as f64 * per_star,
+        StarScaleConfig::Percent { per_star } => stars.unwrap_or(0.0) * per_star,
         _ => 0.0,
     }
 }
 
-pub fn stat_star_flat_bonus(stat_key: Option<&str>, stars: Option<u32>) -> f64 {
-    let s = capped(stars);
-    if s == 0 {
-        return 0.0;
-    }
+pub fn stat_star_flat_bonus(stat_key: Option<&str>, stars: Option<f64>) -> f64 {
     match get_star_scale_config(stat_key) {
-        StarScaleConfig::Flat { per_star } => s as f64 * per_star,
+        StarScaleConfig::Flat { per_star } => {
+            stars.unwrap_or(0.0) * per_star * level_unit(stat_key)
+        }
         _ => 0.0,
     }
 }
@@ -135,6 +136,14 @@ mod tests {
         assert_eq!(
             get_star_scale_config(Some("increased_all_attributes")),
             StarScaleConfig::Percent { per_star: 10.0 }
+        );
+        assert_eq!(
+            get_star_scale_config(Some("damage_return")),
+            StarScaleConfig::Percent { per_star: 8.0 }
+        );
+        assert_eq!(
+            get_star_scale_config(Some("damage_return_more")),
+            StarScaleConfig::Percent { per_star: 6.0 }
         );
     }
 
@@ -173,49 +182,36 @@ mod tests {
     fn stars_zero_or_missing_returns_identity() {
         assert_eq!(stat_star_percent_multiplier(Some("to_strength"), None), 1.0);
         assert_eq!(
-            stat_star_percent_multiplier(Some("to_strength"), Some(0)),
+            stat_star_percent_multiplier(Some("to_strength"), Some(0.)),
             1.0
         );
-        assert_eq!(stat_star_flat_bonus(Some("fire_skills"), Some(0)), 0.0);
+        assert_eq!(stat_star_flat_bonus(Some("fire_skills"), Some(0.)), 0.0);
         assert_eq!(stat_star_flat_bonus(Some("fire_skills"), None), 0.0);
     }
 
     #[test]
     fn percent_multiplier_math() {
-        assert!((stat_star_percent_multiplier(Some("to_strength"), Some(3)) - 1.15).abs() < 1e-12);
-        assert!((stat_star_percent_multiplier(Some("to_strength"), Some(5)) - 1.25).abs() < 1e-12);
+        assert!((stat_star_percent_multiplier(Some("to_strength"), Some(3.)) - 1.15).abs() < 1e-12);
+        assert!((stat_star_percent_multiplier(Some("to_strength"), Some(5.)) - 1.25).abs() < 1e-12);
         assert!(
-            (stat_star_percent_multiplier(Some("increased_all_attributes"), Some(5)) - 1.5).abs()
+            (stat_star_percent_multiplier(Some("increased_all_attributes"), Some(5.)) - 1.5).abs()
                 < 1e-12
         );
     }
 
     #[test]
     fn flat_bonus_math() {
-        assert!((stat_star_flat_bonus(Some("fire_skills"), Some(3)) - 1.2).abs() < 1e-12);
-        assert!((stat_star_flat_bonus(Some("fire_skills"), Some(5)) - 2.0).abs() < 1e-12);
-        let rank = stat_star_flat_bonus(Some("item_granted_skill_rank"), Some(4));
+        assert!((stat_star_flat_bonus(Some("fire_skills"), Some(3.)) - 1.2).abs() < 1e-12);
+        assert!((stat_star_flat_bonus(Some("fire_skills"), Some(5.)) - 2.0).abs() < 1e-12);
+        let rank = stat_star_flat_bonus(Some("item_granted_skill_rank"), Some(4.));
         assert!((rank - 2.4).abs() < 1e-12);
     }
 
     #[test]
-    fn stars_beyond_the_game_cap_are_clamped() {
-        assert_eq!(max_stars(), 5);
-        assert_eq!(
-            stat_star_percent_multiplier(Some("to_strength"), Some(99)),
-            stat_star_percent_multiplier(Some("to_strength"), Some(5))
-        );
-        assert_eq!(
-            stat_star_flat_bonus(Some("fire_skills"), Some(99)),
-            stat_star_flat_bonus(Some("fire_skills"), Some(5))
-        );
-    }
-
-    #[test]
     fn kinds_do_not_bleed_into_each_other() {
-        assert_eq!(stat_star_flat_bonus(Some("to_strength"), Some(5)), 0.0);
+        assert_eq!(stat_star_flat_bonus(Some("to_strength"), Some(5.)), 0.0);
         assert_eq!(
-            stat_star_percent_multiplier(Some("fire_skills"), Some(5)),
+            stat_star_percent_multiplier(Some("fire_skills"), Some(5.)),
             1.0
         );
     }
@@ -223,10 +219,13 @@ mod tests {
     #[test]
     fn none_kind_never_scales() {
         assert_eq!(
-            stat_star_percent_multiplier(Some("enhanced_defense"), Some(5)),
+            stat_star_percent_multiplier(Some("enhanced_defense"), Some(5.)),
             1.0
         );
-        assert_eq!(stat_star_flat_bonus(Some("enhanced_defense"), Some(5)), 0.0);
+        assert_eq!(
+            stat_star_flat_bonus(Some("enhanced_defense"), Some(5.)),
+            0.0
+        );
     }
 
     #[test]
@@ -240,7 +239,7 @@ mod tests {
     #[test]
     fn flat_magic_skill_damage_scales_like_the_other_flats() {
         assert_eq!(
-            stat_star_percent_multiplier(Some("flat_magic_skill_damage"), Some(5)),
+            stat_star_percent_multiplier(Some("flat_magic_skill_damage"), Some(5.)),
             1.25
         );
     }

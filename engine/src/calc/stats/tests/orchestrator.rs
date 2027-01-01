@@ -25,6 +25,36 @@ fn item_stat_conversions_reach_the_final_stats() {
     assert!(close(magic.0, intelligence.0 / 10.0) && close(magic.1, intelligence.1 / 10.0));
 }
 
+// 4 base, 21 allocated and 100 from gear. The 625 Defense they give would take 35%.
+#[test]
+fn the_armor_attribute_lowers_physical_hits_in_effective_hp() {
+    let allocated = HashMap::from([("armor".to_string(), 21)]);
+    let inventory = HashMap::new();
+    let ranks = HashMap::new();
+    let flags = HashMap::new();
+    let tree = HashSet::new();
+    let sockets = HashMap::new();
+    let custom = vec![CustomStat {
+        stat_key: "to_armor".into(),
+        value: "100".into(),
+    }];
+    let input = empty_input(
+        &allocated, &inventory, &ranks, &flags, &custom, &tree, &sockets, &flags, &ranks, &flags,
+    );
+    let result = compute_build_stats(&input);
+    assert_eq!(result.attributes["armor"], (125.0, 125.0));
+    let physical = &result.ehp.entries[0];
+    assert_eq!(physical.damage_type, "physical");
+    assert_eq!(
+        physical.layers,
+        [defense::EhpLayer {
+            label: "Armor attribute".into(),
+            pct: 25.0,
+        }]
+    );
+    assert_eq!(physical.multiplier, 0.75);
+}
+
 #[test]
 fn fuel_count_reaches_the_pipeline_and_mania_keeps_area_conversions_unchanged() {
     let allocated = HashMap::new();
@@ -122,11 +152,11 @@ fn hunger_for_blood_floors_the_aggregated_global_bleeding_bonus() {
     let conditions = HashMap::new();
     let subskills = HashMap::new();
     for (rank, other_source, expected) in [
-        (1, 0.0, 1.0),
-        (2, 0.0, 2.0),
-        (3, 0.0, 3.0),
-        (4, 0.0, 5.0),
-        (1, 0.75, 2.0),
+        (1, 0.0, 0.0),
+        (2, 0.0, 1.0),
+        (3, 0.0, 2.0),
+        (4, 0.0, 3.0),
+        (1, 1.25, 2.0),
     ] {
         let ranks = HashMap::from([("hunger_for_blood".into(), rank)]);
         let custom = vec![CustomStat {
@@ -284,7 +314,7 @@ fn subskill_stats_reach_only_their_own_skill() {
 
 #[test]
 fn skill_scoped_subskill_stats_bypass_the_shared_map() {
-    // charged_bolts/world_ender: of_total_damage 50 per rank, rank 3 → 150.
+    // charged_bolts/world_ender: retained_damage_percent 50 per rank, rank 3 → 150.
     let ranks: HashMap<String, u32> = HashMap::from([("charged_bolts:world_ender".to_string(), 3)]);
     let enemy = HashMap::new();
     let mut attrs = HashMap::new();
@@ -298,9 +328,10 @@ fn skill_scoped_subskill_stats_bypass_the_shared_map() {
         &mut stats,
         "",
     );
-    assert!(!stats.contains_key("of_total_damage"));
+    let key = "retained_damage_percent";
+    assert!(!stats.contains_key(key));
     assert_eq!(
-        subtree["charged_bolts"].scoped.get("of_total_damage"),
+        subtree["charged_bolts"].scoped.get(key),
         Some(&(150.0, 150.0))
     );
 }
@@ -684,8 +715,8 @@ fn light_in_the_dark_turns_light_radius_into_attributes() {
     );
 
     // 1545/1546/1549/1550/1551: "+1 to Light Radius". 1552 "Light In The Dark":
-    // "+3 to Light Radius" and "+40% of your Light Radius Added as Increased
-    // All Attributes" — 8 points, so +3.2% increased all attributes.
+    // "+3 to Light Radius" and "+30% of your Light Radius Added as Increased
+    // All Attributes" — 8 points, so +2.4% increased all attributes.
     let alloc_nodes: HashSet<u32> = [1545, 1546, 1549, 1550, 1551, 1552].into_iter().collect();
     let input = BuildStatsInput {
         allocated_tree_nodes: &alloc_nodes,
@@ -695,7 +726,7 @@ fn light_in_the_dark_turns_light_radius_into_attributes() {
 
     let get = |k: &str| with_nodes.stats.get(k).copied().unwrap_or((0.0, 0.0)).0;
     assert_eq!(get("light_radius"), 8.0);
-    assert!((get("increased_all_attributes") - 3.2).abs() < 1e-9);
+    assert!((get("increased_all_attributes") - 2.4).abs() < 1e-9);
 }
 
 #[test]
@@ -772,7 +803,10 @@ fn weapon_conditional_nodes_require_matching_weapon() {
     let allocated = HashMap::new();
     let skill_ranks = HashMap::new();
     let active_buffs = HashMap::new();
-    let custom_stats: Vec<CustomStat> = Vec::new();
+    let custom_stats = vec![CustomStat {
+        stat_key: "faster_cast_rate".into(),
+        value: "100".into(),
+    }];
     let alloc_tree = HashSet::new();
     let tree_socketed = HashMap::new();
     let player_conditions = HashMap::new();
@@ -851,13 +885,13 @@ fn weapon_conditional_nodes_require_matching_weapon() {
     );
     // Node 349: +20% Increased Total Ailment Damage and +5% Increased Ailment
     // Frequency, both gated on a two-handed weapon.
-    assert_eq!(delta(None, 349, "ailment_damage_all_more"), 0.0);
+    assert_eq!(delta(None, 349, "ailment_damage_all"), 0.0);
     assert_eq!(delta(None, 349, "increased_ailment_frequency"), 0.0);
     assert_eq!(
         delta(
             Some(("weapon", "base_mace_ogre_maul")),
             349,
-            "ailment_damage_all_more"
+            "ailment_damage_all"
         ),
         20.0
     );
@@ -931,6 +965,37 @@ fn granted_skill_ranks_from_input_apply_passive_stats() {
         "expected {expected:?} from '{}' on '{stat_key}'",
         granted.name
     );
+}
+
+#[test]
+fn es_energy_raises_energy_while_its_buff_is_on() {
+    let allocated = HashMap::from([("energy".to_string(), 100)]);
+    let relic = EquippedItem {
+        base_id: "relic_relic_es_energy".into(),
+        ..Default::default()
+    };
+    let inventory: Inventory = HashMap::from([("relic_1".to_string(), relic)]);
+    let (flags, ranks) = (HashMap::new(), HashMap::new());
+    let (tree, sockets) = (HashSet::new(), HashMap::new());
+    let energy = |conditions: &HashMap<String, bool>| {
+        let input = empty_input(
+            &allocated,
+            &inventory,
+            &ranks,
+            &flags,
+            &[],
+            &tree,
+            &sockets,
+            conditions,
+            &ranks,
+            &flags,
+        );
+        compute_build_stats(&input).attributes["energy"]
+    };
+    let off = energy(&HashMap::new());
+    let on = energy(&HashMap::from([("jonnen_valinta_buff".to_string(), true)]));
+    // Jonnen Valinta ranks 1-10: 4% increased energy per rank above the first.
+    assert_eq!(on, (off.0, (off.1 * 1.36).floor()));
 }
 
 #[test]
@@ -1270,6 +1335,48 @@ fn shiv_live_by_the_sword_buff_applies_when_toggled() {
     assert_eq!((on.0 - off.0, on.1 - off.1), (31.0, 58.0));
 }
 
+// #253: gear procs that cast a buff (Emblem of the Daemon's Demon Form 14-20) toggle like relics.
+#[test]
+fn emblem_demon_form_buff_applies_when_toggled() {
+    let allocated = HashMap::new();
+    let mut inventory: Inventory = HashMap::new();
+    inventory.insert(
+        "ring_1".to_string(),
+        crate::calc::types::EquippedItem {
+            base_id: "ring_heroic_emblem_of_the_daemon".to_string(),
+            ..Default::default()
+        },
+    );
+    let skill_ranks = HashMap::new();
+    let active_buffs = HashMap::new();
+    let custom_stats: Vec<CustomStat> = Vec::new();
+    let alloc_tree = HashSet::new();
+    let tree_socketed = HashMap::new();
+    let subskill_ranks = HashMap::new();
+    let enemy_conditions = HashMap::new();
+    let speed = |toggled: bool| {
+        let conditions = HashMap::from([("demon_form_buff".to_string(), toggled)]);
+        let out = compute_build_stats(&empty_input(
+            &allocated,
+            &inventory,
+            &skill_ranks,
+            &active_buffs,
+            &custom_stats,
+            &alloc_tree,
+            &tree_socketed,
+            &conditions,
+            &subskill_ranks,
+            &enemy_conditions,
+        ));
+        out.stats
+            .get("increased_attack_speed")
+            .copied()
+            .unwrap_or((0.0, 0.0))
+    };
+    let (off, on) = (speed(false), speed(true));
+    assert_eq!((on.0 - off.0, on.1 - off.1), (34.0, 46.0));
+}
+
 #[test]
 fn amazon_weapon_gates_allow_only_matching_weapons() {
     for (skill, node, weapon, key, amount) in [
@@ -1337,12 +1444,25 @@ fn timed_buff_stats_scale_by_uptime_with_skill_haste() {
             value: haste.into(),
         }];
         let mut input = empty_input(
-            &allocated, &inventory, &ranks, &buffs, &custom, &tree, &sockets, &conditions,
-            &subskills, &conditions,
+            &allocated,
+            &inventory,
+            &ranks,
+            &buffs,
+            &custom,
+            &tree,
+            &sockets,
+            &conditions,
+            &subskills,
+            &conditions,
         );
         input.class_id = Some(class);
         input.level = 50;
-        compute_build_stats(&input).stats.get(key).copied().unwrap_or((0.0, 0.0)).1
+        compute_build_stats(&input)
+            .stats
+            .get(key)
+            .copied()
+            .unwrap_or((0.0, 0.0))
+            .1
     };
     let gain = |class, skill, key, haste| {
         stat(class, skill, key, 1, haste) - stat(class, skill, key, 0, haste)

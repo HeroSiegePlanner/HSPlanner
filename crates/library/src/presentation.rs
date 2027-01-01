@@ -1,9 +1,40 @@
 use super::*;
+use hsplanner_engine::calc::{build::BuildPerformance, skills::Ranged};
 use hsplanner_ui::tooltip::CursorTooltipExt;
 use std::{
     collections::HashMap,
     sync::{Arc, LazyLock},
 };
+
+const RESISTS: &str = "resists";
+
+static ICONS: LazyLock<HashMap<&str, Arc<Image>>> = LazyLock::new(|| {
+    [
+        ("star", include_bytes!("../assets/star.svg").as_slice()),
+        (
+            "star-filled",
+            include_bytes!("../assets/star-filled.svg").as_slice(),
+        ),
+        ("import", include_bytes!("../assets/import.svg").as_slice()),
+        ("copy", include_bytes!("../assets/copy.svg").as_slice()),
+        ("rename", include_bytes!("../assets/rename.svg").as_slice()),
+        ("delete", include_bytes!("../assets/delete.svg").as_slice()),
+        ("tag", include_bytes!("../assets/tag.svg").as_slice()),
+        (
+            "newfolder",
+            include_bytes!("../assets/newfolder.svg").as_slice(),
+        ),
+        ("search", include_bytes!("../assets/search.svg").as_slice()),
+    ]
+    .into_iter()
+    .map(|(name, bytes)| {
+        (
+            name,
+            Arc::new(Image::from_bytes(ImageFormat::Svg, bytes.to_vec())),
+        )
+    })
+    .collect()
+});
 
 pub(super) fn portrait(class: Option<&str>, large: bool, cx: &App) -> Div {
     let palette = cx.global::<TooltipTheme>();
@@ -98,32 +129,6 @@ pub(super) fn toolbar_button(
 }
 
 pub(super) fn action_icon(name: &str) -> impl IntoElement {
-    static ICONS: LazyLock<HashMap<&str, Arc<Image>>> = LazyLock::new(|| {
-        [
-            ("star", include_bytes!("../assets/star.svg").as_slice()),
-            (
-                "star-filled",
-                include_bytes!("../assets/star-filled.svg").as_slice(),
-            ),
-            ("import", include_bytes!("../assets/import.svg").as_slice()),
-            ("copy", include_bytes!("../assets/copy.svg").as_slice()),
-            ("rename", include_bytes!("../assets/rename.svg").as_slice()),
-            ("delete", include_bytes!("../assets/delete.svg").as_slice()),
-            (
-                "newfolder",
-                include_bytes!("../assets/newfolder.svg").as_slice(),
-            ),
-            ("search", include_bytes!("../assets/search.svg").as_slice()),
-        ]
-        .into_iter()
-        .map(|(name, bytes)| {
-            (
-                name,
-                Arc::new(Image::from_bytes(ImageFormat::Svg, bytes.to_vec())),
-            )
-        })
-        .collect()
-    });
     img(ICONS[name].clone()).size(rems(12. / 13.)).flex_none()
 }
 
@@ -201,12 +206,24 @@ fn damage_name(kind: &str) -> &str {
     }
 }
 
+/// The planner's own reading: with multipliers when the stat has any.
+pub(super) fn shown_stat(performance: &BuildPerformance, key: &str) -> Option<Ranged> {
+    let combined = performance.stats_combined.get(key);
+    combined.or_else(|| performance.stats.get(key)).copied()
+}
+
+pub(super) fn class_name(class: Option<&str>) -> &str {
+    class
+        .and_then(hsplanner_engine::calc::data::get_class)
+        .map_or(tr("library.unknown"), |class| class.name.as_str())
+}
+
 impl LibraryView {
     pub(super) fn preview(&self, build: Option<&SavedBuild>, cx: &Context<Self>) -> Stateful<Div> {
         use gpui_kit::component::text::TextView;
         use hsplanner_build::loadout::LoadoutKind;
         use hsplanner_ui::{
-            numbers::{compact, compact_range},
+            numbers::{compact, compact_range, signed_stat},
             theme,
         };
         let p = cx.global::<TooltipTheme>();
@@ -242,12 +259,7 @@ impl LibraryView {
         };
         let snapshot = self.preview_snapshot.as_ref();
         let nodes = snapshot.map_or(0, |s| s.allocated_tree_nodes.len());
-        let class_name = build
-            .class_id
-            .as_deref()
-            .and_then(hsplanner_engine::calc::data::get_class)
-            .map(|c| c.name.as_str())
-            .unwrap_or(tr("library.unknown"));
+        let class_name = class_name(build.class_id.as_deref());
         view = view.child(
             div()
                 .flex()
@@ -308,34 +320,38 @@ impl LibraryView {
         let scale = &self.session.read(cx).state().settings.number_scale;
         let range = |value| compact_range(value, scale);
         let stat = |key: &str| {
-            perf.and_then(|v| v.current.stats.get(key))
-                .copied()
+            perf.and_then(|v| shown_stat(&v.current, key))
                 .map(range)
                 .unwrap_or_else(|| "—".into())
         };
-        let percent = |key: &str, prefix: &str| {
-            perf.and_then(|v| v.current.stats.get(key))
-                .map(|&(lo, hi)| {
-                    let fmt = |n: f64| format!("{prefix}{}%", compact(n, "none"));
-                    if (lo - hi).abs() < 0.5 {
-                        fmt(lo)
-                    } else {
-                        format!("{}–{}", fmt(lo), fmt(hi))
-                    }
-                })
+        let percent = |key: &str| {
+            perf.and_then(|v| shown_stat(&v.current, key))
+                .map(|value| signed_stat(value, true))
                 .unwrap_or_else(|| "—".into())
         };
         let mut stats = vec![
-            (tr("library.life").to_string(), stat("life"), p.negative),
-            (tr("library.mana").into(), stat("mana"), theme::mana_color()),
             (
+                "life".to_owned(),
+                tr("library.life").to_owned(),
+                stat("life"),
+                p.negative,
+            ),
+            (
+                "mana".into(),
+                tr("library.mana").into(),
+                stat("mana"),
+                theme::mana_color(),
+            ),
+            (
+                "crit".into(),
                 tr("library.crit").into(),
-                percent("crit_chance", ""),
+                percent("crit_chance"),
                 p.text,
             ),
             (
+                "crit-damage".into(),
                 tr("library.crit_damage").into(),
-                percent("crit_damage", "+"),
+                percent("crit_damage"),
                 p.text,
             ),
         ];
@@ -343,20 +359,21 @@ impl LibraryView {
             .iter()
             .map(|kind| {
                 perf.map(|v| {
-                    compact(
-                        v.current
-                            .stats
-                            .get(&format!("{kind}_resistance"))
-                            .map_or(0., |r| r.1),
-                        "none",
-                    )
+                    let value = shown_stat(&v.current, &format!("{kind}_resistance"));
+                    compact(value.unwrap_or_default().1, "none")
                 })
                 .unwrap_or_else(|| "0".into())
             })
             .collect::<Vec<_>>()
             .join("/");
-        stats.push((tr("library.resists").into(), resists, p.text));
         stats.push((
+            RESISTS.into(),
+            tr("library.resists").into(),
+            resists,
+            p.text,
+        ));
+        stats.push((
+            "nodes".into(),
             tr("library.nodes_skills").into(),
             snapshot
                 .map(|s| format!("{nodes} · {}", s.skill_ranks.len()))
@@ -364,6 +381,7 @@ impl LibraryView {
             p.text,
         ));
         stats.push((
+            "ether".into(),
             tr("library.ether").into(),
             snapshot
                 .map(|s| s.allocated_ether_nodes.len().to_string())
@@ -371,6 +389,7 @@ impl LibraryView {
             p.text,
         ));
         stats.push((
+            "mercenary".into(),
             tr("library.mercenary").into(),
             snapshot
                 .and_then(|s| s.merc_class_id.as_ref())
@@ -391,6 +410,7 @@ impl LibraryView {
                     .into_iter()
                     .map(|(name, value)| {
                         (
+                            format!("ehp-{name}"),
                             name,
                             value
                                 .map(|n| compact(n, "none"))
@@ -413,8 +433,11 @@ impl LibraryView {
             .border_color(p.border)
             .bg(p.border)
             .overflow_hidden()
-            .children(stats.iter().map(|(name, value, color)| {
+            .children(stats.iter().map(|(key, name, value, color)| {
                 div()
+                    .id(SharedString::from(format!("preview-{key}")))
+                    .test_support()
+                    .when(key == RESISTS, |cell| cell.col_span(2))
                     .min_w_0()
                     .bg(p.panel)
                     .px_3()
@@ -440,7 +463,7 @@ impl LibraryView {
                             .child(value.clone()),
                     )
             }))
-            .when(stats.len() % 2 == 1, |v| v.child(div().bg(p.panel)));
+            .when(stats.len() % 2 == 0, |v| v.child(div().bg(p.panel)));
         view = view.child(
             div()
                 .py_3p5()
@@ -588,6 +611,7 @@ impl LibraryView {
         if !notes.trim().is_empty() {
             view = view.child(
                 preview_section("library.notes", None, cx)
+                    .test_support()
                     .border_b_0()
                     .child(
                         div()

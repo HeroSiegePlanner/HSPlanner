@@ -209,7 +209,7 @@ pub(crate) static CONVERSION_RULES: LazyLock<Vec<ConversionRule>> = LazyLock::ne
                 Some(ParsedConversion {
                     from_key: "energy".to_string(),
                     from_kind: ConvertKind::Attribute,
-                    to_key: "flat_ranged_physical_damage".to_string(),
+                    to_key: "ranged_projectile_damage".to_string(),
                     to_kind: ConvertKind::Stat,
                     pct: num(&m[1]),
                 })

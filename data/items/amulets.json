@@ -4,35 +4,40 @@
     "name": "Amulet",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulets_normal_silver_necklace",
     "name": "Locket",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulets_normal_skull_trophy",
     "name": "Talisman",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulets_normal_hawks_claw_amulet",
     "name": "Carcanet",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulets_normal_elven_necklace",
     "name": "Necklace",
     "baseType": "Amulet",
     "slot": "amulet",
-    "rarity": "common"
+    "rarity": "common",
+    "grade": "S"
   },
   {
     "id": "amulet_heroic_compass_of_wealth",
@@ -318,6 +323,13 @@
         "trigger": "on_attack",
         "chance": 7,
         "description": "cast Live by the Sword Level [12-18]",
+        "grantedSkill": {
+          "name": "Live by the Sword",
+          "rank": [
+            12,
+            18
+          ]
+        },
         "details": "Temporarily increases your attack speed and movement speed."
       }
     ]
@@ -408,17 +420,17 @@
         35,
         50
       ],
-      "increased_intelligence": [
-        8,
-        15
-      ],
+      "increased_intelligence": 8,
       "intelligence_converted_to_magic_skill_dmg": [
         1,
         5
       ]
     },
     "sockets": 1,
-    "maxSockets": 1
+    "maxSockets": 1,
+    "rainbowSockets": [
+      1
+    ]
   },
   {
     "id": "amulet_satanic_all_seeing_eye",
@@ -450,7 +462,7 @@
     "baseType": "Amulet",
     "slot": "amulet",
     "rarity": "satanic",
-    "grade": "B",
+    "grade": "A",
     "requiresLevel": 38,
     "implicit": {
       "faster_cast_rate": 20,
@@ -995,6 +1007,7 @@
         35,
         45
       ],
+      "damage_return_more": 20,
       "to_vitality": [
         20,
         30
@@ -1007,7 +1020,6 @@
     "sockets": 0,
     "maxSockets": 0,
     "uniqueEffects": [
-      "+20% increased Damage Returned to the Attacker",
       "+[3-6]% Increased Defense"
     ]
   },
@@ -1199,6 +1211,13 @@
         "trigger": "on_attack",
         "chance": 6,
         "description": "cast Fire Enchant Level [10-15]",
+        "grantedSkill": {
+          "name": "Fire Enchant",
+          "rank": [
+            10,
+            15
+          ]
+        },
         "details": "Enchant your attacks with additive fire damage inflicting burning on monsters. Your spells also apply a stack of Ignite. "
       }
     ],
@@ -1563,10 +1582,7 @@
     "grade": "S",
     "requiresLevel": 78,
     "implicit": {
-      "increased_ailment_frequency": [
-        15,
-        30
-      ],
+      "increased_ailment_frequency": 10,
       "all_skills": [
         1,
         2
@@ -1780,17 +1796,17 @@
     "grade": "C",
     "requiresLevel": 21,
     "implicit": {
-      "life_replenish_pct": 200,
-      "mana_replenish_pct": 200,
-      "all_resistances": 25,
-      "increased_energy": [
-        1,
-        8
+      "life_replenish_pct": [
+        70,
+        100
       ],
-      "increased_vitality": [
-        1,
-        8
-      ]
+      "mana_replenish_pct": [
+        70,
+        100
+      ],
+      "all_resistances": 25,
+      "increased_energy": 3,
+      "increased_vitality": 3
     },
     "sockets": 0,
     "maxSockets": 0
@@ -2085,7 +2101,7 @@
       ],
       "faster_cast_rate": 20,
       "mana_replenish_pct": 75,
-      "mana_costs_decreased": [
+      "mana_cost_reduction": [
         5,
         10
       ]
@@ -2182,7 +2198,10 @@
       ]
     },
     "sockets": 1,
-    "maxSockets": 1
+    "maxSockets": 1,
+    "rainbowSockets": [
+      1
+    ]
   },
   {
     "id": "s10_blood_maggot_pendant",
@@ -2214,6 +2233,9 @@
       "ignore_arcane_res": 15
     },
     "sockets": 1,
-    "maxSockets": 1
+    "maxSockets": 1,
+    "rainbowSockets": [
+      1
+    ]
   }
 ]

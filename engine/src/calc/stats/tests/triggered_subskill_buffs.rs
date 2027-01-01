@@ -3,6 +3,34 @@ use super::empty_input;
 use crate::calc::skills::collect_extra_damage;
 use crate::calc::subskill::subskill_key;
 
+const HELLSENT: TemporaryNodeBuff = TemporaryNodeBuff {
+    skill: "butchers_hook",
+    node: "hellsent",
+    name: "Hellsent",
+    effects: &[("movement_speed", 0.0, 15.0), ("phasing", 1.0, 0.0)],
+    trigger: "on_cast",
+    duration: 1.75,
+};
+const KILLING_SPREE: TemporaryNodeBuff = TemporaryNodeBuff {
+    skill: "chain_swing",
+    node: "killing_spree",
+    name: "Killing Spree",
+    effects: &[("increased_attack_speed", 0.0, 8.0)],
+    trigger: "on_skill_complete",
+    duration: 5.0,
+};
+const RAGE_TRANCE: TemporaryNodeBuff = TemporaryNodeBuff {
+    skill: "chain_rip",
+    node: "rage_trance",
+    name: "Rage Trance",
+    effects: &[
+        ("physical_damage_reduction", 0.0, 8.0),
+        ("magic_damage_reduction", 0.0, 8.0),
+    ],
+    trigger: "on_cast",
+    duration: 3.0,
+};
+
 fn prey_stats(
     parent_rank: u32,
     node_rank: u32,
@@ -221,34 +249,6 @@ struct TemporaryNodeBuff {
     duration: f64,
 }
 
-const HELLSENT: TemporaryNodeBuff = TemporaryNodeBuff {
-    skill: "butchers_hook",
-    node: "hellsent",
-    name: "Hellsent",
-    effects: &[("movement_speed", 0.0, 15.0), ("phasing", 1.0, 0.0)],
-    trigger: "on_cast",
-    duration: 1.75,
-};
-const KILLING_SPREE: TemporaryNodeBuff = TemporaryNodeBuff {
-    skill: "chain_swing",
-    node: "killing_spree",
-    name: "Killing Spree",
-    effects: &[("increased_attack_speed", 0.0, 8.0)],
-    trigger: "on_skill_complete",
-    duration: 5.0,
-};
-const RAGE_TRANCE: TemporaryNodeBuff = TemporaryNodeBuff {
-    skill: "chain_rip",
-    node: "rage_trance",
-    name: "Rage Trance",
-    effects: &[
-        ("physical_damage_reduction", 0.0, 8.0),
-        ("magic_damage_reduction", 0.0, 8.0),
-    ],
-    trigger: "on_cast",
-    duration: 3.0,
-};
-
 #[allow(clippy::too_many_arguments)]
 fn temporary_node_stats(
     node: &TemporaryNodeBuff,
@@ -408,7 +408,7 @@ fn rage_trance_buff_requires_learned_parent_node_and_namespaced_active_flag() {
 fn temporary_subtree_buff_metadata_describes_acquisition_not_uptime() {
     for expected in [&HELLSENT, &KILLING_SPREE, &RAGE_TRANCE] {
         let skill = data::get_skills_by_class("butcher")
-            .into_iter()
+            .iter()
             .find(|skill| skill.id == expected.skill)
             .unwrap();
         let node = skill
@@ -567,7 +567,7 @@ fn rage_trance_adds_to_existing_reduction_pools_before_separate_ehp_layers() {
     let buffs = HashMap::from([(rage, true), (hellsent, true), ("holy_form".into(), true)]);
     let custom = [
         ("physical_damage_reduction", "10"),
-        ("magic_damage_reduction", "20"),
+        ("magic_damage_reduction", "10"),
         ("all_damage_taken_reduced_pct", "5"),
         ("fire_resistance", "25"),
     ]
@@ -594,7 +594,7 @@ fn rage_trance_adds_to_existing_reduction_pools_before_separate_ehp_layers() {
         input.main_skill_id = Some("slicing_throw");
         let result = compute_build_stats(&input);
         assert_eq!(result.stats["physical_damage_reduction"], (34.0, 34.0));
-        assert_eq!(result.stats["magic_damage_reduction"], (44.0, 44.0));
+        assert_eq!(result.stats["magic_damage_reduction"], (34.0, 34.0));
         assert_eq!(result.stats["all_damage_taken_reduced_pct"], (5.0, 5.0));
         assert_eq!(result.stats["damage_mitigation"], (15.0, 15.0));
         assert_eq!(result.stats["phasing"], (1.0, 1.0));
@@ -624,13 +624,13 @@ fn rage_trance_adds_to_existing_reduction_pools_before_separate_ehp_layers() {
             1
         );
 
-        let ehp = crate::calc::defense::compute_ehp(&result.stats);
         let life = result.stats["life"].1;
         for (damage_type, expected_multiplier) in [
             ("physical", 0.66 * 0.85 * 0.95),
-            ("fire", 0.75 * 0.56 * 0.85 * 0.95),
+            ("fire", 0.75 * 0.66 * 0.85 * 0.95),
         ] {
-            let entry = ehp
+            let entry = result
+                .ehp
                 .entries
                 .iter()
                 .find(|entry| entry.damage_type == damage_type)
